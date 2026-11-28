@@ -49,6 +49,11 @@ var classAttackRange = []float64{3.5, 9.0, 11.0}
 // nothing above it. Regular attacks are untouched.
 const mageUltDamageCap = 250.0
 
+// goldenBlessingDuration mirrors the fairy's Golden Blessing duration (the
+// ability cooldown, 36 s in hero.gd). A forged packet must not grant a longer
+// buff, and the server never owns the timer itself: it only relays the cast.
+const goldenBlessingDuration = 36.0
+
 // Bot difficulty profiles mirror HeroUnit.BOT_PROFILES on the client. The
 // server owns bot HP and validates damage, so the same multipliers must be
 // applied here or bot_states would pull the client HP back to another value.
@@ -272,6 +277,7 @@ type wsIncoming struct {
 	ItemID       string          `json:"item_id"`
 	Stun         float64         `json:"stun"`
 	Regen        float64         `json:"regen"`
+	Duration     float64         `json:"duration"`
 	Bots         []wsBotSnapshot `json:"bots"`
 	Shell        *wsShellState   `json:"shell"`
 }
@@ -416,6 +422,7 @@ type wsOutgoing struct {
 	ItemID          string          `json:"item_id,omitempty"`
 	OK              bool            `json:"ok,omitempty"`
 	Stun            float64         `json:"stun,omitempty"`
+	Duration        float64         `json:"duration,omitempty"`
 	// Tick is the per-entity HP revision this message was generated from.
 	// State packets and damage/heal/death/respawn packets are produced by
 	// different goroutines, so they can arrive swapped on the same socket.
@@ -1417,6 +1424,61 @@ func (h *wsHub) relayAttack(client *wsClient, message wsIncoming) {
 		Y:          message.Y,
 		Z:          message.Z,
 		Rotation:   message.Rotation,
+	})
+}
+
+// relayBlessing mirrors the fairy's client-simulated Golden Blessing. The
+// ability itself stays client-side (it only changes the outgoing damage
+// multiplier, no HP), but every other client needs the cast to bless its own
+// player/bots and RemotePlayer puppets. The server validates that the caster is
+// really a living fairy (the sender itself, or a bot owned by the host), takes
+// the team from that caster and caps the duration, so a forged packet cannot
+// buff the enemy team or last longer than the real ultimate.
+func (h *wsHub) relayBlessing(client *wsClient, message wsIncoming) {
+	if !finite(message.Duration) || message.Duration <= 0 {
+		return
+	}
+	duration := math.Min(message.Duration, goldenBlessingDuration)
+	h.mu.Lock()
+	room := h.rooms[client.roomID]
+	if room == nil || room.state != "live" || !client.alive {
+		h.mu.Unlock()
+		return
+	}
+	sourceID := message.SourceID
+	team := client.team
+	switch {
+	case sourceID == 0 || sourceID == client.id:
+		// The sender casts its own fairy ultimate.
+		if client.class != 2 {
+			h.mu.Unlock()
+			return
+		}
+		sourceID = client.id
+		team = client.team
+	case sourceID < 0 && room.hostID == client.id:
+		// The host casts on behalf of one of its fairy bots; the bot may be on
+		// either team and the blessing must use the bot's team, not the host's.
+		bot := findRoomBotLocked(room, sourceID)
+		if bot == nil || bot.class != 2 || !bot.alive {
+			h.mu.Unlock()
+			return
+		}
+		team = bot.team
+	default:
+		h.mu.Unlock()
+		return
+	}
+	roomID := room.id
+	targets := roomClientsLocked(room, client.id)
+	h.mu.Unlock()
+	h.sendToClients(targets, wsOutgoing{
+		Type:     "blessing",
+		ID:       sourceID,
+		RoomID:   roomID,
+		SourceID: sourceID,
+		Team:     team,
+		Duration: duration,
 	})
 }
 
@@ -3372,6 +3434,8 @@ func (c *wsClient) readPump() {
 			c.hub.relayStats(c, message)
 		case "heal":
 			c.hub.relayHeal(c, message)
+		case "blessing":
+			c.hub.relayBlessing(c, message)
 		case "death":
 			c.hub.relayDeath(c)
 		case "respawn":

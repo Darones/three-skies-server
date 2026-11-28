@@ -54,7 +54,7 @@ const ITEMS := {
 	},
 	6: {
 		"id": 6, "class": 1, "name": "Посох ученика",
-		"rarity": "Редкое", "price": 100,
+		"rarity": "Обычное", "price": 100,
 		"icon": "res://ui/shop/weapons/staff_wizard.png",
 		"builtin": false,
 		"shop_enabled": true,
@@ -93,7 +93,7 @@ const ITEMS := {
 	},
 	9: {
 		"id": 9, "class": 1, "name": "Кристальный посох",
-		"rarity": "Обычное", "price": 400,
+		"rarity": "Редкое", "price": 400,
 		"icon": "res://ui/shop/weapons/crystal_staff.png",
 		"builtin": false,
 		"shop_enabled": true,
@@ -160,9 +160,53 @@ const ITEMS := {
 		"glow": Color(0.45, 1.0, 0.7), "glow_energy": 1.5,
 		"description": "Зелёный свет лесной охотницы.",
 	},
+	# 14-15 — «Осколки неба» в магазине: готовые GLB в реальном масштабе,
+	# origin в рукояти. Свечение выключено: общий путь свечения красит один
+	# материал на все 4 поверхности и теряет золото/кожу/кристалл модели.
+	14: {
+		"id": 14, "class": 0, "name": "Клинок Небесного Осколка",
+		"rarity": "Легендарное", "price": 800,
+		"icon": "res://ui/shop/weapons/legendary_sword.png",
+		"builtin": false,
+		"shop_enabled": true,
+		"model": "res://assets/weapons/generated/legendary_sword.glb",
+		"hand": "handslot.r", "scale": 1.0,
+		"rotation": Vector3(75.10, -37.40, 38.52), "offset": Vector3(0.0, 0.0, 0.0),
+		"tip": Vector3(0.0, 0.86, 0.0), "roll": 0.0, "lean": 0.0,
+		"glow": Color(0.3, 0.95, 0.9), "glow_energy": 0.0,
+		"description": "Сталь из небесного осколка и бирюза в рукояти.",
+	},
+	15: {
+		"id": 15, "class": 1, "name": "Посох Небесного Осколка",
+		"rarity": "Легендарное", "price": 800,
+		"icon": "res://ui/shop/weapons/legendary_staff.png",
+		"builtin": false,
+		"shop_enabled": true,
+		"model": "res://assets/weapons/generated/legendary_staff.glb",
+		"hand": "handslot.r", "scale": 1.0,
+		"rotation": Vector3(76.61, -32.02, 43.74), "offset": Vector3(0.0, 0.0, 0.0),
+		"tip": Vector3(0.0, 0.96, 0.0), "lean": 0.0,
+		"glow": Color(0.72, 0.42, 1.0), "glow_energy": 0.0,
+		"description": "Аметистовое сердце в золотой короне посоха.",
+	},
+	# 16 — стандартный двуручный топор варвара из его rig.glb (2H_Axe).
+	# Модель вырезана из ассета, высота 1.5 м, origin в середине рукояти.
+	16: {
+		"id": 16, "class": 0, "name": "Топор варвара",
+		"rarity": "Редкое", "price": 500,
+		"icon": "res://ui/shop/weapons/barbarian_axe.png",
+		"builtin": false,
+		"shop_enabled": true,
+		"model": "res://assets/weapons/generated/barbarian_axe.glb",
+		"hand": "handslot.r", "scale": 1.0,
+		"rotation": Vector3(75.10, -37.40, 38.52), "offset": Vector3(0.0, 0.0, 0.0),
+		"tip": Vector3(0.0, 1.18, 0.0), "roll": -45.0, "lean": 12.0,
+		"glow": Color(0.0, 0.0, 0.0), "glow_energy": 0.0,
+		"description": "Тяжёлая сталь и дубовая рукоять без свечения.",
+	},
 }
 
-const ORDER := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+const ORDER := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 const CLASS_KEYS := ["warrior", "mage", "fairy"]
 
 # Local transform of the built-in fairy crossbows under handslot_l. Tuned in

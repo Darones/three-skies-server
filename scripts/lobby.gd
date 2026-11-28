@@ -93,6 +93,7 @@ const WeaponCatalog = preload("res://scripts/weapon_catalog.gd")
 const SkinCatalog = preload("res://scripts/skin_catalog.gd")
 const TOUCH_SCROLL := preload("res://scripts/touch_scroll.gd")
 const DAILY_QUESTS_PANEL := preload("res://scripts/daily_quests_panel.gd")
+const FEATURE_FLAGS := preload("res://scripts/feature_flags.gd")
 const NICKNAME_CHANGE_COST := 100
 # Гостевой ник: те же границы, что у сервера, плюс зарезервированные имена.
 const GUEST_NICK_MIN_LENGTH := 3
@@ -749,7 +750,11 @@ func _build_player_profile() -> void:
 ## Desktop: стол в лобби на месте старой плашки (x=28, top=122.4,
 ## width=min(380, W*0.27)). Mobile: оверлей z=42, который
 ## открывается жёлтой кнопкой из инвентаря.
+## Выключено центральным флагом (модерация VK/OK): панели не создаются вовсе,
+## поэтому обработчики ниже видят daily_quests_panel == null и выходят.
 func _build_daily_quests() -> void:
+	if not FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED:
+		return
 	daily_quests_panel = DAILY_QUESTS_PANEL.new() as Control
 	if DeviceProfile.mobile_ui:
 		daily_quests_panel.name = "DailyQuestsOverlay"
@@ -802,7 +807,10 @@ func _connect_daily_quests_panel(panel: Control, is_inline: bool) -> void:
 
 ## Жёлтая кнопка «ЗАДАНИЯ» 235x48 сразу под `menu_level_label` в колонке
 ## профиля инвентаря. Бейдж 0/3 показывает выполненные задания дня.
+## Выключено центральным флагом: ни кнопки, ни бейджа в инвентаре нет.
 func _build_daily_quests_button(parent: VBoxContainer) -> void:
+	if not FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED:
+		return
 	if not DeviceProfile.mobile_ui:
 		return
 	var scale := _mobile_design_scale()
@@ -836,6 +844,8 @@ func _build_daily_quests_button(parent: VBoxContainer) -> void:
 
 
 func _open_daily_quests_overlay() -> void:
+	if not FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED:
+		return
 	var target := daily_quests_overlay
 	if target == null or not is_instance_valid(target):
 		target = daily_quests_panel
@@ -864,6 +874,10 @@ func _restore_inventory_scroll() -> void:
 
 
 func _refresh_daily_quests() -> void:
+	# Kill-switch: no panels exist while the flag is off, and this also keeps
+	# every caller (profile refresh, welcome flow) from rebuilding anything.
+	if not FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED:
+		return
 	if daily_quests_panel != null and is_instance_valid(daily_quests_panel):
 		daily_quests_panel.call("refresh_from_source")
 	if daily_quests_overlay != null and daily_quests_overlay != daily_quests_panel \
@@ -914,6 +928,9 @@ func _daily_quests_source() -> Node:
 ## /profile даёт компактный daily-блок; полный /quests (строки, дни, замены)
 ## запрашивается, когда профиль уже есть на сервере.
 func _request_daily_quests() -> void:
+	# Kill-switch: while the UI is hidden the lobby makes no /quests request.
+	if not FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED:
+		return
 	var source := _daily_quests_source()
 	if source == null:
 		return
@@ -1065,28 +1082,36 @@ func _layout_action_buttons() -> void:
 		rules_button.custom_minimum_size = Vector2(block_w - side_h - gap, side_h)
 
 
-## Карточки героев. Область: left = max(table.right + 36, 430), right = W - 28,
-## top = логотип.bottom + 18 (и не выше магазина), bottom = H - 24.
-## Центр = вся высота области, ширина height*0.72; бока = 75% высоты центра,
-## ширина height*0.72. Группа центрируется, при нехватке ширины
-## масштабируется целиком. Бока затемнены modulate 0.65.
+## Карточки героев.
+##
+## Крупный ряд: left = 352 (правее колонки профиля и кнопок 28..328),
+## right = W - 28, top = логотип.bottom + 18 (и не выше магазина),
+## bottom = H - 24. Ширины заполняют область
+## (side + 1.15*side + side = area_w - 2*gap), центр = вся высота, бока = 75 %
+## высоты центра. Группа начинается от левого края области, без центрирования.
+##
+## С включёнными ежедневками стол стоит в левой колонке, поэтому left
+## сдвигается за него: max(table.right + 24, 352). Без стола остаётся 352 —
+## карточки по-прежнему крупные и занимают всю ширину справа от кнопок;
+## левая колонка (профиль сверху, кнопки снизу) не сдвигается.
 func _layout_hero_cards() -> void:
 	if DeviceProfile.mobile_ui:
 		return
-	if cards.size() < 3 or daily_quests_panel == null or lobby_logo == null:
+	if cards.size() < 3 or lobby_logo == null:
 		return
 	var viewport := get_viewport_rect().size
 	if viewport.x <= 0.0 or viewport.y <= 0.0:
 		return
-	var table_right := daily_quests_panel.get_rect().end.x
+	var area_left := 352.0
+	if FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED \
+			and daily_quests_panel != null and is_instance_valid(daily_quests_panel):
+		area_left = maxf(daily_quests_panel.get_rect().end.x + 24.0, 352.0)
 	var logo_bottom := lobby_logo.get_rect().end.y
 	var shop_bottom := 0.0
 	if shard_shop_button != null and is_instance_valid(shard_shop_button):
 		shop_bottom = shard_shop_button.get_rect().end.y
-	var area_left := maxf(table_right + 24.0, 352.0)
 	var area_right := viewport.x - 28.0
 	var area_top := maxf(logo_bottom + 18.0, shop_bottom + 12.0)
-	# Buttons moved to the left column, so the lower right is free again.
 	var area_bottom := viewport.y - 24.0
 	var area_w := area_right - area_left
 	var area_h := area_bottom - area_top
@@ -1099,15 +1124,13 @@ func _layout_hero_cards() -> void:
 	var available := area_w - 2.0 * gap
 	if available <= 60.0:
 		return
-	# Ширины заполняют освободившуюся область: side + 1.15*side + side.
+	# Ширины заполняют область: side + 1.15*side + side.
 	var side_w := available / 3.15
 	var center_w := side_w * 1.15
-	var group_w := center_w + 2.0 * side_w + 2.0 * gap
 
-	var group_left := area_left
 	var group_center_y := area_top + (area_h - center_h) * 0.5
 	var side_y := area_top + (area_h - side_h) * 0.5
-	var left_x := group_left
+	var left_x := area_left
 	var center_x := left_x + side_w + gap
 	var right_x := center_x + center_w + gap
 	var rects := [

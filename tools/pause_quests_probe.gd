@@ -23,6 +23,7 @@ const DEAD_API := "http://127.0.0.1:9"
 const SCENE_LIVE_TIMEOUT_USEC := 60_000_000
 const SHOTS_DIR := "user://ui_shots"
 const BANNED_GLYPHS := ["\u2713", "\u2714", "\u25C6", "\u21BB", "\u2717"]
+const FEATURE_FLAGS := preload("res://scripts/feature_flags.gd")
 
 var checks := 0
 var failures := 0
@@ -82,6 +83,12 @@ func _ready() -> void:
 		_finish()
 		return
 	await _wait(0.4)
+
+	# Флаг выключен: пауза проверяется на отсутствие ежедневок.
+	if not FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED:
+		await _check_disabled_pause()
+		_finish()
+		return
 
 	hud.call("_open_pause_menu")
 	await get_tree().process_frame
@@ -215,6 +222,72 @@ func _ready() -> void:
 	_check(not quests.visible and menu.visible, "empty snapshot 'Назад' returns to the menu")
 
 	_finish()
+
+
+## Ветка выключенного флага (модерация VK/OK): в меню паузы нет кнопки
+## «Задания дня» и нет панели, а само меню вернулось к 420x360 без дырки.
+func _check_disabled_pause() -> void:
+	var daily := get_node_or_null("/root/DailyQuests")
+	var sent_before := int(daily.get("requests_sent")) if daily != null else 0
+	hud.call("_open_pause_menu")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var overlay := hud.get("pause_overlay") as Control
+	var menu := hud.get("pause_menu_panel") as Control
+	_check(overlay != null and overlay.visible, "pause overlay opens")
+	_check(menu != null and menu.visible, "pause menu panel is visible")
+	_check(get_tree().paused, "local match pauses the tree")
+	if menu == null:
+		return
+
+	_check(hud.get("pause_quests_button") == null, "flag off: no 'Задания дня' button field")
+	_check(hud.get("pause_quests_panel") == null, "flag off: no pause quests panel field")
+	_check(menu.find_child("PauseQuestsButton", true, false) == null,
+		"flag off: no PauseQuestsButton node")
+	_check(overlay.find_child("PauseQuestsPanel", true, false) == null,
+		"flag off: pause overlay has no PauseQuestsPanel node")
+	_check(
+		absf(menu.size.x - 420.0) <= 1.0 and absf(menu.size.y - 360.0) <= 1.0,
+		"flag off: pause menu is 420x360 again (got %s)" % menu.size
+	)
+
+	var buttons: Array = []
+	for node in menu.find_children("*", "Button", true, false):
+		if (node as Button).is_visible_in_tree():
+			buttons.append(node)
+	var texts: Array = []
+	for node in buttons:
+		texts.append(String((node as Button).text))
+	_check(buttons.size() == 4,
+		"flag off: exactly 4 menu buttons (got %d %s)" % [buttons.size(), str(texts)])
+	_check(texts == ["Продолжить", "Правила", "Настройки", "В лобби"],
+		"flag off: menu keeps Продолжить/Правила/Настройки/В лобби (got %s)" % str(texts))
+	var overflow: Array = []
+	for node in menu.find_children("*", "Control", true, false):
+		var control := node as Control
+		if control == null or not control.visible or control.get_parent() == menu:
+			continue
+		if not _inside(control.get_global_rect(), menu.get_global_rect()):
+			overflow.append("%s %s" % [String(control.name), control.get_global_rect()])
+	_check(overflow.is_empty(), "flag off: no menu item overflows the panel %s" % str(overflow))
+	if not buttons.is_empty():
+		var last := buttons[buttons.size() - 1] as Button
+		var gap := menu.get_global_rect().end.y - 8.0 - last.get_global_rect().end.y
+		print("PAUSE_OFF_MENU menu=%s buttons=%s bottom_gap=%.1f" % [
+			menu.get_global_rect(), str(texts), gap
+		])
+		_check(gap <= 12.0, "flag off: no empty hole under 'В лобби' (gap %.1f px)" % gap)
+
+	# Скрытые обработчики не должны ни падать, ни ходить в сеть.
+	hud.call("_open_pause_quests")
+	await get_tree().process_frame
+	_check(menu.visible, "flag off: hidden quests handler is a no-op")
+	if daily != null:
+		_check(int(daily.get("requests_sent")) == sent_before,
+			"flag off: pause made no /quests request (sent=%d)" % int(daily.get("requests_sent")))
+	await _shot("off_menu")
+	hud.call("_close_pause_quests")
+	_check(menu.visible and get_tree().paused, "flag off: closing the hidden panel changes nothing")
 
 
 func _seed_daily_quests() -> void:

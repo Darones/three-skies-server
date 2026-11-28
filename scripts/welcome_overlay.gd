@@ -18,6 +18,7 @@ const KEYART: Texture2D = preload("res://ui/welcome/welcome_keyart.webp")
 const LOGO: Texture2D = preload("res://ui/logo.png")
 const FONT: FontFile = preload("res://assets/fonts/Philosopher-Regular.ttf")
 const FONT_BOLD: FontFile = preload("res://assets/fonts/Philosopher-Bold.ttf")
+const RULES_PANEL_SCRIPT := preload("res://scripts/rules_panel.gd")
 const LOGO_ASPECT := 1024.0 / 576.0
 
 const LOADING_TEXT := "Загрузка профиля…"
@@ -37,6 +38,8 @@ var state: State = State.HIDDEN
 var welcome_logo: TextureRect
 var loading_logo: TextureRect
 var play_button: Button
+var rules_button: Button
+var rules_panel: Control
 var welcome_legal: RichTextLabel
 var loading_layer: CenterContainer
 var loading_label: Label
@@ -206,6 +209,7 @@ func is_warming() -> bool:
 func hide_overlay() -> void:
 	state = State.HIDDEN
 	visible = false
+	_close_rules()
 
 
 func is_welcome_visible() -> bool:
@@ -310,6 +314,31 @@ func _build() -> void:
 	play_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	play_button.pressed.connect(func() -> void: play_pressed.emit())
 	_bottom.add_child(play_button)
+
+	# Secondary link directly under Play: small type, no gold frame, so the
+	# only primary action on the card stays Play. It opens the same rules
+	# panel the lobby uses, as a modal over the card.
+	rules_button = Button.new()
+	rules_button.name = "WelcomeRulesButton"
+	rules_button.text = "Правила"
+	rules_button.focus_mode = Control.FOCUS_NONE
+	rules_button.add_theme_font_override("font", FONT)
+	rules_button.add_theme_font_size_override("font_size", 14)
+	rules_button.add_theme_color_override("font_color", Color(1.0, 0.88, 0.62))
+	rules_button.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.84))
+	rules_button.add_theme_color_override("font_pressed_color", Color(1.0, 0.96, 0.84))
+	rules_button.add_theme_color_override("font_disabled_color", Color(0.68, 0.71, 0.78))
+	rules_button.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.85))
+	rules_button.add_theme_constant_override("shadow_offset_x", 1)
+	rules_button.add_theme_constant_override("shadow_offset_y", 1)
+	rules_button.add_theme_stylebox_override("normal", _rules_style(false))
+	rules_button.add_theme_stylebox_override("hover", _rules_style(true))
+	rules_button.add_theme_stylebox_override("pressed", _rules_style(true))
+	rules_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	rules_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rules_button.custom_minimum_size = Vector2(128.0, 28.0)
+	rules_button.pressed.connect(_open_rules)
+	_bottom.add_child(rules_button)
 
 	# Consent line: small plain text under Play, no links. VK/OK provide the legal
 	# documents in the app card.
@@ -507,6 +536,49 @@ func _secondary_style(hovered: bool) -> StyleBoxFlat:
 	return style
 
 
+## Rules is a text link, not a second CTA: transparent at rest, a faint
+## rounded tint on hover. Never a thick gold frame.
+func _rules_style(hovered: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.1, 0.12, 0.17, 0.72) if hovered else Color(0.0, 0.0, 0.0, 0.0)
+	style.border_color = Color(1.0, 0.88, 0.59, 0.45) if hovered else Color(0.0, 0.0, 0.0, 0.0)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 16.0
+	style.content_margin_right = 16.0
+	style.content_margin_top = 2.0
+	style.content_margin_bottom = 2.0
+	return style
+
+
+## Opens the shared rules screen as a modal child of this card. The panel
+## dims the whole viewport and stops input, so Play cannot be pressed behind
+## it. It is built on first use and freed on Back, leaving the card untouched.
+func _open_rules() -> void:
+	if state != State.WELCOME:
+		return
+	if rules_panel != null and is_instance_valid(rules_panel):
+		rules_panel.call("open")
+		return
+	var panel := RULES_PANEL_SCRIPT.new() as Control
+	panel.name = "WelcomeRulesPanel"
+	panel.z_index = 10
+	panel.visible = false
+	panel.connect("back_requested", _close_rules)
+	add_child(panel)
+	rules_panel = panel
+	panel.call("open")
+
+
+func _close_rules() -> void:
+	if rules_panel == null:
+		return
+	if is_instance_valid(rules_panel):
+		rules_panel.visible = false
+		rules_panel.queue_free()
+	rules_panel = null
+
+
 func _warmup_bar_style(fill: bool) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	if fill:
@@ -538,6 +610,11 @@ func _apply_state() -> void:
 	play_button.visible = welcome
 	play_button.disabled = not welcome
 	play_button.mouse_filter = Control.MOUSE_FILTER_STOP if welcome else Control.MOUSE_FILTER_IGNORE
+	rules_button.visible = welcome
+	rules_button.disabled = not welcome
+	rules_button.mouse_filter = Control.MOUSE_FILTER_STOP if welcome else Control.MOUSE_FILTER_IGNORE
+	if not welcome:
+		_close_rules()
 	# Consent is part of the Welcome card only: the loader, the error card and
 	# the warmup progress must not carry it.
 	if welcome_legal != null:
@@ -563,7 +640,9 @@ func _layout() -> void:
 	_bottom.offset_right = -pad_x
 	_bottom.offset_top = -bottom_margin
 	_bottom.offset_bottom = -bottom_margin
-	_bottom.add_theme_constant_override("separation", clampi(int(round(12.0 * k)), 8, 18))
+	# 8-12 px between Play and the rules link on every supported size; the
+	# link must never drift away from the button it belongs to.
+	_bottom.add_theme_constant_override("separation", clampi(int(round(12.0 * k)), 8, 12))
 
 	var button_width := clampf(width * 0.32, 240.0, 480.0)
 	var button_height := clampf(button_width * 0.19, 52.0, 86.0)
@@ -571,6 +650,17 @@ func _layout() -> void:
 	play_button.add_theme_font_size_override(
 		"font_size", clampi(int(round(button_height * 0.36)), 18, 34)
 	)
+
+	# Small secondary link: 26-32 px tall, 110-160 px wide, 13-15 px type.
+	# On 844x390 it shrinks to the floor but stays readable and clickable.
+	if rules_button != null:
+		rules_button.custom_minimum_size = Vector2(
+			clampf(128.0 * k, 110.0, 160.0),
+			clampf(28.0 * k, 26.0, 32.0)
+		)
+		rules_button.add_theme_font_size_override(
+			"font_size", clampi(int(round(14.0 * k)), 13, 15)
+		)
 
 	# Small print: 13 px minimum, never above 15, so it stays legible on
 	# 844x390 without ever competing with Play or growing on 1440.

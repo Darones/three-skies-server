@@ -15,6 +15,8 @@ signal failed(error: String)
 # Alias consumed by the quests panel (wave 3); `changed` stays the main signal.
 signal quests_updated
 
+const FEATURE_FLAGS := preload("res://scripts/feature_flags.gd")
+
 const REFRESH_INTERVAL_MS := 60000
 const DAILY_TOTAL := 3
 const REROLL_COST := 1
@@ -41,6 +43,10 @@ var _reroll_slot := -1
 var _claim_in_flight := false
 var _rollover_requested := false
 var _emitting_changed := false
+## GET /quests requests actually handed to NetworkClient. The UI is the only
+## caller, so with FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED = false this stays 0:
+## tools/daily_quests_probe.gd and tools/pause_quests_probe.gd assert it.
+var requests_sent := 0
 
 
 func _ready() -> void:
@@ -126,6 +132,11 @@ func apply_payload(payload: Dictionary) -> void:
 
 ## Ask the server for the current quest state when loaded and not throttled.
 func refresh(force := false) -> void:
+	# Kill-switch: while the daily-quests UI is hidden (VK/OK moderation) the
+	# client must not poll /quests at all. The snapshot stays empty and every
+	# consumer sees a null panel, so nothing draws a stale badge either.
+	if not FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED:
+		return
 	# A `changed` listener must not be able to force a request from inside the
 	# signal emission: that would let a UI rebuild loop hit the network.
 	if force and _emitting_changed:
@@ -142,6 +153,7 @@ func refresh(force := false) -> void:
 		return
 	_last_refresh_ms = Time.get_ticks_msec()
 	_request_in_flight = true
+	requests_sent += 1
 	NetworkClient.load_quests(pid)
 
 

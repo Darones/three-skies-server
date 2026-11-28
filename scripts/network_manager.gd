@@ -13,6 +13,7 @@ signal remote_damage_received(source_id: int, target_id: int, amount: float, ski
 signal remote_death_received(player_id: int, source_id: int)
 signal remote_respawn_received(player_id: int, position: Vector3, rotation: float)
 signal remote_heal_received(source_id: int, target_id: int, amount: float)
+signal remote_blessing_received(source_id: int, team: int, duration: float)
 signal remote_stats_updated(player_id: int, max_hp: float, hp: float, attack_damage: float)
 signal bot_state_updated(bot_id: int, info: Dictionary)
 signal bot_roster_received(bots: Array)
@@ -71,6 +72,28 @@ var _bot_hp_ticks: Dictionary = {}
 # a dropped match_score packet cannot leave the table wrong until the end.
 var _last_score := Vector2i(-1, -1)
 var _last_sudden_death := false
+# Network profiling (tools/net_perf_probe.gd). Off by default: every counter is
+# behind one bool check, so normal play pays nothing. When on, it records
+# messages/bytes by type plus the time the main thread spends inside
+# _drain_packets()/JSON.parse_string()/_handle_message(), which is exactly what
+# a probe needs to separate CPU hitches from network latency.
+var net_profile := false
+var net_rx_count: Dictionary = {}
+var net_rx_bytes: Dictionary = {}
+var net_tx_count: Dictionary = {}
+var net_tx_bytes: Dictionary = {}
+var net_rx_messages := 0
+var net_rx_total_bytes := 0
+var net_tx_messages := 0
+var net_tx_total_bytes := 0
+var net_parse_usec_total := 0
+var net_parse_usec_max := 0
+var net_handle_usec_total := 0
+var net_handle_usec_max := 0
+var net_drain_usec_total := 0
+var net_drain_usec_max := 0
+var net_drain_calls := 0
+var net_drain_frames := 0
 
 
 func _ready() -> void:
@@ -285,6 +308,20 @@ func send_heal(target_id: int, amount: float) -> void:
 		"target_id": target_id,
 		"amount": amount,
 	})
+
+
+func send_blessing(duration: float, source_id: int = 0) -> void:
+	# Team is server-owned: the packet names the caster (the local player or a
+	# host bot) and the server derives the team/validates the fairy class.
+	if state != State.CONNECTED or duration <= 0.0:
+		return
+	var payload := {
+		"type": "blessing",
+		"duration": duration,
+	}
+	if source_id != 0:
+		payload["source_id"] = source_id
+	_send_json(payload)
 
 
 func send_bot_damage(target_id: int, amount: float) -> void:
@@ -504,20 +541,48 @@ func _send_bot_states(delta: float, force := false) -> void:
 func _send_json(message: Dictionary) -> void:
 	if socket == null or socket.get_ready_state() != WebSocketPeer.STATE_OPEN:
 		return
-	socket.send_text(JSON.stringify(message))
+	var text := JSON.stringify(message)
+	if net_profile:
+		var message_type := String(message.get("type", "?"))
+		net_tx_count[message_type] = int(net_tx_count.get(message_type, 0)) + 1
+		net_tx_bytes[message_type] = int(net_tx_bytes.get(message_type, 0)) + text.to_utf8_buffer().size()
+		net_tx_messages += 1
+		net_tx_total_bytes += text.to_utf8_buffer().size()
+	socket.send_text(text)
 
 
 func _drain_packets() -> void:
+	var drain_started := Time.get_ticks_usec() if net_profile else 0
 	while socket != null and socket.get_available_packet_count() > 0:
 		var packet := socket.get_packet()
-		_handle_message(packet.get_string_from_utf8())
+		_handle_message(packet.get_string_from_utf8(), packet.size() if net_profile else 0)
+	if net_profile:
+		var drain_usec := Time.get_ticks_usec() - drain_started
+		net_drain_usec_total += drain_usec
+		net_drain_usec_max = maxi(net_drain_usec_max, drain_usec)
+		net_drain_calls += 1
+		if socket != null and socket.get_available_packet_count() > 0:
+			net_drain_frames += 1
 
 
-func _handle_message(text: String) -> void:
+func _handle_message(text: String, net_packet_bytes := 0) -> void:
+	var handle_started := Time.get_ticks_usec() if net_profile else 0
+	var parse_started := Time.get_ticks_usec() if net_profile else 0
 	var parsed: Variant = JSON.parse_string(text)
+	if net_profile:
+		var parse_usec := Time.get_ticks_usec() - parse_started
+		net_parse_usec_total += parse_usec
+		net_parse_usec_max = maxi(net_parse_usec_max, parse_usec)
 	if not parsed is Dictionary:
 		return
 	var message: Dictionary = parsed
+	if net_profile:
+		var message_type := String(message.get("type", "?"))
+		net_rx_count[message_type] = int(net_rx_count.get(message_type, 0)) + 1
+		net_rx_bytes[message_type] = int(net_rx_bytes.get(message_type, 0)) + net_packet_bytes
+		net_rx_messages += 1
+		net_rx_total_bytes += net_packet_bytes
+	var handler_started := Time.get_ticks_usec() if net_profile else 0
 	match String(message.get("type", "")):
 		"welcome":
 			_handle_welcome(message)
@@ -533,6 +598,8 @@ func _handle_message(text: String) -> void:
 			_handle_damage(message)
 		"heal":
 			_handle_heal(message)
+		"blessing":
+			_handle_blessing(message)
 		"stats":
 			_handle_stats(message)
 		"death":
@@ -635,6 +702,10 @@ func _handle_message(text: String) -> void:
 			host_id = int(message.get("host_id", message.get("id", 0)))
 			is_host = host_id == local_peer_id
 			host_changed.emit(host_id)
+	if net_profile:
+		var handle_usec := Time.get_ticks_usec() - handler_started
+		net_handle_usec_total += handle_usec
+		net_handle_usec_max = maxi(net_handle_usec_max, handle_usec)
 
 
 func _handle_welcome(message: Dictionary) -> void:
@@ -825,6 +896,7 @@ func _make_remote_info(message: Dictionary) -> Dictionary:
 		"class": clampi(int(message.get("class", 0)), 0, 2),
 		"team": clampi(int(message.get("team", 0)), 0, 1),
 		"bot": bool(message.get("bot", false)),
+		"slot": int(message.get("slot", -1)),
 		"position": Vector3.ZERO,
 		"rotation": 0.0,
 		"has_state": false,
@@ -872,10 +944,6 @@ func _handle_match_start(message: Dictionary) -> void:
 			local_class = clampi(int(entry.get("class", local_class)), 0, 2)
 		elif not bool(entry.get("bot", false)) or not is_host:
 			var info := _make_remote_info(entry)
-			if bool(entry.get("bot", false)):
-				info["position"] = Vector3(0.0, 0.76, 27.5 if int(info["team"]) == 0 else -27.5)
-				info["rotation"] = 0.0 if int(info["team"]) == 0 else PI
-				info["has_state"] = true
 			remote_players[player_id] = info
 			remote_player_joined.emit(player_id, info)
 	print("[NET] match_start room=", room_id, " host=", is_host, " team=", assigned_team, " players=", match_players.size(), " bots=", bot_difficulty)
@@ -1029,6 +1097,18 @@ func _handle_heal(message: Dictionary) -> void:
 			return
 		_bot_hp_ticks[target_id] = maxi(int(_bot_hp_ticks.get(target_id, 0)), tick)
 	remote_heal_received.emit(source_id, target_id, amount)
+
+
+func _handle_blessing(message: Dictionary) -> void:
+	var source_id := int(message.get("source_id", message.get("id", 0)))
+	var duration := float(message.get("duration", 0.0))
+	if duration <= 0.0:
+		return
+	remote_blessing_received.emit(
+		source_id,
+		clampi(int(message.get("team", 0)), 0, 1),
+		duration
+	)
 
 
 func _handle_stats(message: Dictionary) -> void:

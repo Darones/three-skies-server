@@ -4,6 +4,13 @@ extends Node3D
 ##
 ## godot_console --path . tools/DailyQuestsProbe.tscn -- --layout=1440x734
 ## godot_console --path . tools/DailyQuestsProbe.tscn -- --layout=844x390 --mobile
+##
+## С FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED = false проба проверяет обратное:
+## в лобби нет ни стола, ни оверлея, ни кнопки «ЗАДАНИЯ», ни бейджа, нет
+## запросов /quests, а карточки героев занимают освободившуюся область и не
+## пересекают профиль, логотип, «Играть» и правую колонку.
+
+const FEATURE_FLAGS := preload("res://scripts/feature_flags.gd")
 
 var _fail := 0
 var _pass := 0
@@ -52,8 +59,11 @@ func _ready() -> void:
 	if welcome is Control:
 		(welcome as Control).visible = false
 
-	print("DAILY_QUESTS viewport=", viewport_size(), " mobile=", DeviceProfile.mobile_ui)
-	if DeviceProfile.mobile_ui:
+	print("DAILY_QUESTS viewport=", viewport_size(), " mobile=", DeviceProfile.mobile_ui,
+		" enabled=", FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED)
+	if not FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED:
+		await _check_disabled(lobby)
+	elif DeviceProfile.mobile_ui:
 		await _check_mobile(lobby)
 	else:
 		await _check_desktop(lobby)
@@ -62,6 +72,197 @@ func _ready() -> void:
 	print("DAILY_QUESTS_RESULT=", "PASS" if _fail == 0 else "FAIL")
 	print("DAILY_QUESTS_DIR=", ProjectSettings.globalize_path("user://ui_shots"))
 	get_tree().quit(0 if _fail == 0 else 1)
+
+
+## Ветка выключенного флага (модерация VK/OK): ежедневок в лобби нет ни на
+## одной раскладке, запросов нет, карточки занимают освободившуюся область.
+func _check_disabled(lobby: Node) -> void:
+	# Даём время любому случайному refresh, если он где-то остался.
+	await get_tree().create_timer(0.6).timeout
+	var daily := get_node_or_null("/root/DailyQuests")
+	_check(daily != null, "flag off: autoload DailyQuests alive, code kept")
+	_check(lobby.get("daily_quests_panel") == null, "flag off: no inline table / overlay field")
+	_check(lobby.get("daily_quests_overlay") == null, "flag off: no overlay field")
+	_check(lobby.get("daily_quests_button") == null, "flag off: no «ЗАДАНИЯ» button")
+	_check(lobby.get("daily_quests_badge") == null, "flag off: no X/3 badge")
+	for node_name in ["DailyQuestsTable", "DailyQuestsOverlay", "DailyQuestsButton", "DailyQuestsBadge"]:
+		_check(lobby.find_child(node_name, true, false) == null,
+			"flag off: no node %s in the lobby" % node_name)
+	if daily != null:
+		_check(int(daily.get("requests_sent")) == 0,
+			"flag off: no /quests request (sent=%d)" % int(daily.get("requests_sent")))
+		_check(not bool(daily.get("loaded")), "flag off: quest snapshot stays empty")
+	# Все прежние вызовы/сигналы должны безопасно выходить при пустой таблице.
+	lobby.call("_request_daily_quests")
+	lobby.call("_refresh_daily_quests")
+	lobby.call("_open_daily_quests_overlay")
+	lobby.call("_layout_daily_quests_table")
+	lobby.call("_layout_lobby_layout")
+	await get_tree().process_frame
+	_check(true, "flag off: handlers exit safely with a null table")
+	if daily != null:
+		_check(int(daily.get("requests_sent")) == 0,
+			"flag off: handlers made no /quests request (sent=%d)" % int(daily.get("requests_sent")))
+		# Прямая проверка выключателя: игрок и просроченный день есть, значит
+		# без флага refresh(true) обязательно пошёл бы в сеть.
+		daily.set("resets_at", int(Time.get_unix_time_from_system()) - 1)
+		MetaProgression.player_id = maxi(1, MetaProgression.player_id)
+		daily.call("refresh", true)
+		await get_tree().process_frame
+		_check(int(daily.get("requests_sent")) == 0,
+			"flag off: forced refresh sends nothing (sent=%d)" % int(daily.get("requests_sent")))
+
+	var cards: Array = lobby.get("cards")
+	_check(cards.size() == 3, "flag off: 3 hero cards exist")
+	if cards.size() < 3:
+		return
+	if DeviceProfile.mobile_ui:
+		await _check_disabled_mobile(lobby, cards)
+		return
+	for layout in [Vector2i(1440, 734), Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		get_tree().root.content_scale_size = layout
+		DisplayServer.window_set_size(layout)
+		for i in 4:
+			await get_tree().process_frame
+		lobby.call("_layout_lobby_layout")
+		for i in 2:
+			await get_tree().process_frame
+		var tag := "%dx%d" % [layout.x, layout.y]
+		await _check_disabled_desktop(lobby, cards, tag)
+		await _save_shot("daily_off_%s" % tag)
+
+
+func _check_disabled_desktop(lobby: Node, cards: Array, tag: String) -> void:
+	var view := viewport_size()
+	var origin := (lobby as Control).get_global_rect().position
+	var logo := lobby.get("lobby_logo") as Control
+	var profile := lobby.get("profile_button") as Control
+	var shop := lobby.get("shard_shop_button") as Control
+	var play := lobby.get("play_button") as Control
+	var tutorial := lobby.get("tutorial_button") as Control
+	var settings := lobby.get("settings_button") as Control
+	var rules := lobby.get("rules_button") as Control
+	var rects: Array = []
+	for i in 3:
+		rects.append(_local_rect(cards[i] as Control, origin))
+	var left: Rect2 = rects[0]
+	var center: Rect2 = rects[1]
+	var right: Rect2 = rects[2]
+
+	# Ожидаемый крупный ряд (как до выключения таблицы): left = 352,
+	# right = W-28, top = logo.bottom+18, bottom = H-24, ширины из area_w,
+	# центр = вся высота, бока = 75 % высоты центра, группа от area_left.
+	var area_left := 352.0
+	var area_right := view.x - 28.0
+	var area_top := maxf(_local_rect(logo, origin).end.y + 18.0,
+		_local_rect(shop, origin).end.y + 12.0)
+	var area_bottom := view.y - 24.0
+	var area_w := area_right - area_left
+	var area_h := area_bottom - area_top
+	var gap := maxf(12.0, view.x * 0.012)
+	var side_w := (area_w - 2.0 * gap) / 3.15
+	var center_w := side_w * 1.15
+	var side_h := area_h * 0.75
+	var side_y := area_top + (area_h - side_h) * 0.5
+	var expected := [
+		Rect2(Vector2(area_left, side_y), Vector2(side_w, side_h)),
+		Rect2(Vector2(area_left + side_w + gap, area_top), Vector2(center_w, area_h)),
+		Rect2(Vector2(area_left + side_w + gap + center_w + gap, side_y), Vector2(side_w, side_h)),
+	]
+	print("DAILY_OFF_RECTS layout=%s area=(%.1f,%.1f)-(%.1f,%.1f) cards=[%s | %s | %s] expected=[%s | %s | %s] play=%s profile=%s logo=%s shop=%s" % [
+		tag, area_left, area_top, area_right, area_bottom, left, center, right,
+		expected[0], expected[1], expected[2],
+		_local_rect(play, origin), _local_rect(profile, origin),
+		_local_rect(logo, origin), _local_rect(shop, origin),
+	])
+	_check(_rect_near(left, expected[0], 1.0),
+		"%s: left card is the pre-quests row %s (got %s)" % [tag, expected[0], left])
+	_check(_rect_near(center, expected[1], 1.0),
+		"%s: centre card is the pre-quests row %s (got %s)" % [tag, expected[1], center])
+	_check(_rect_near(right, expected[2], 1.0),
+		"%s: right card is the pre-quests row %s (got %s)" % [tag, expected[2], right])
+	_check(_near(left.position.x, 352.0, 0.75),
+		"%s: row starts at the 352 px left column (%.1f)" % [tag, left.position.x])
+	_check(_near(right.end.x, area_right, 0.75),
+		"%s: row ends at W-28 (%.1f)" % [tag, right.end.x])
+	_check(_near(center.position.y, area_top, 0.75) and _near(center.end.y, area_bottom, 0.75),
+		"%s: centre card uses the full height %.1f..%.1f (got %.1f..%.1f)" % [
+			tag, area_top, area_bottom, center.position.y, center.end.y
+		])
+	_check(_near(left.size.y / maxf(1.0, center.size.y), 0.75, 0.01),
+		"%s: side cards are 75%% of the centre" % tag)
+	_check(_near(center.size.x / maxf(1.0, left.size.x), 1.15, 0.01),
+		"%s: centre is 1.15x the side width" % tag)
+	_check(left.size.x > 200.0 and center.size.y > 300.0,
+		"%s: cards stay large (%s)" % [tag, center.size])
+	_check(center.size.x > left.size.x and center.size.y > left.size.y,
+		"%s: centre card is the biggest" % tag)
+	var blockers: Array = [profile, logo, shop, play, tutorial, settings, rules]
+	var hits: Array = []
+	for i in 3:
+		var rect: Rect2 = rects[i]
+		for blocker in blockers:
+			if blocker is Control and (blocker as Control).visible:
+				if rect.intersects(_local_rect(blocker as Control, origin)):
+					hits.append("%d-%s" % [i, String((blocker as Control).name)])
+	for i in 3:
+		for j in range(i + 1, 3):
+			if (rects[i] as Rect2).intersects(rects[j] as Rect2):
+				hits.append("cards-%d-%d" % [i, j])
+	_check(hits.is_empty(), "%s: no overlaps %s" % [tag, str(hits)])
+	var screen := Rect2(Vector2.ZERO, view)
+	_check(screen.encloses(left) and screen.encloses(center) and screen.encloses(right),
+		"%s: cards are fully on screen" % tag)
+
+
+func _check_disabled_mobile(lobby: Node, cards: Array) -> void:
+	await get_tree().create_timer(0.4).timeout
+	var view := viewport_size()
+	var origin := (lobby as Control).get_global_rect().position
+	var rects: Array = []
+	for i in 3:
+		rects.append(_local_rect(cards[i] as Control, origin))
+	print("DAILY_OFF_RECTS layout=%dx%d cards=[%s | %s | %s]" % [
+		int(view.x), int(view.y), rects[0], rects[1], rects[2]
+	])
+	var blockers: Array = [lobby.get("profile_button"), lobby.get("lobby_logo"),
+		lobby.get("shard_shop_button"), lobby.get("play_button"),
+		lobby.get("tutorial_button"), lobby.get("settings_button")]
+	var hits: Array = []
+	for i in 3:
+		var rect: Rect2 = rects[i]
+		_check(rect.size.x > 40.0 and rect.size.y > 60.0,
+			"flag off mobile: card %d has a real size %s" % [i, rect.size])
+		for blocker in blockers:
+			if blocker is Control and (blocker as Control).visible:
+				if rect.intersects(_local_rect(blocker as Control, origin)):
+					hits.append("%d-%s" % [i, String((blocker as Control).name)])
+	for i in 3:
+		for j in range(i + 1, 3):
+			if (rects[i] as Rect2).intersects(rects[j] as Rect2):
+				hits.append("cards-%d-%d" % [i, j])
+	_check(hits.is_empty(), "flag off mobile: cards do not overlap the UI %s" % str(hits))
+	await _save_shot("daily_off_%dx%d" % [int(view.x), int(view.y)])
+
+	# Инвентарь на телефоне: без кнопки «ЗАДАНИЯ» колонка профиля целая.
+	# Настоящий телефон рисует мобильный холст 960x540, поэтому для инвентаря
+	# возвращаем его (снимок окна остаётся 844x390, как просили).
+	get_tree().root.content_scale_size = DeviceProfile.MOBILE_CONTENT_SCALE
+	DisplayServer.window_set_size(Vector2i(844, 390))
+	for i in 4:
+		await get_tree().process_frame
+	lobby.call("_open_player_menu")
+	await get_tree().create_timer(0.4).timeout
+	var menu := lobby.get("player_menu_panel") as Control
+	_check(menu != null and menu.visible, "flag off mobile: inventory opens")
+	if menu != null:
+		_check(menu.find_child("DailyQuestsButton", true, false) == null,
+			"flag off mobile: inventory has no «ЗАДАНИЯ» button")
+		_check(menu.find_child("DailyQuestsBadge", true, false) == null,
+			"flag off mobile: inventory has no X/3 badge")
+	await _save_shot("daily_off_%dx%d_inventory" % [int(view.x), int(view.y)])
+	lobby.call("_close_player_menu")
+	await get_tree().process_frame
 
 
 func _check_desktop(lobby: Node) -> void:
@@ -501,6 +702,13 @@ func _week(full_days: int) -> Array:
 
 func _near(value: float, expected: float, tolerance := 0.75) -> bool:
 	return absf(value - expected) <= tolerance
+
+
+func _rect_near(actual: Rect2, expected: Rect2, tolerance := 1.0) -> bool:
+	return _near(actual.position.x, expected.position.x, tolerance) \
+		and _near(actual.position.y, expected.position.y, tolerance) \
+		and _near(actual.size.x, expected.size.x, tolerance) \
+		and _near(actual.size.y, expected.size.y, tolerance)
 
 
 func _banned_glyphs(root: Node) -> Array:

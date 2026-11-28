@@ -30,8 +30,17 @@ const VISIBILITY_COLLISION_MASK := 3
 const VISIBILITY_REFRESH_INTERVAL := 0.2
 const VFX_POOL_SIZE := 10
 const SHELL_BEAM_POOL_SIZE := 5
-const PROJECTILE_POOL_SIZE := 16
+const PROJECTILE_POOL_SIZE := 24
 const ROOT_SPIKE_POOL_SIZE := 24
+# Lightning strikes were the biggest per-cast allocation: every mage storm or
+# shell bolt built a Node3D, 26 segment meshes, 3 materials and 2 tweens. Six
+# sets cover a full storm (one strike per enemy) and are reused forever.
+const LIGHTNING_POOL_SIZE := 6
+const LIGHTNING_SEGMENTS := 13
+const LIGHTNING_BRANCHES := 3
+const EARTHQUAKE_POOL_SIZE := 2
+const EARTHQUAKE_REFERENCE_RADIUS := 8.0
+const NUMBER_LABEL_PREALLOC := 32
 const GOLD_COIN_INTERVAL := 1.0
 const GOLD_COIN_MAX_COUNT := 30
 const GOLD_COIN_PULL_RADIUS := 4.0
@@ -240,6 +249,13 @@ var ring_pool: Array[Dictionary] = []
 var root_spike_pool: Array[Dictionary] = []
 var shell_beam_pool: Array[Dictionary] = []
 var projectile_pool: Array[Dictionary] = []
+var lightning_pool: Array[Dictionary] = []
+var earthquake_pool: Array[Dictionary] = []
+var gold_coin_pool: Array[Node3D] = []
+## Active damage/heal number animations. Replaces one Tween + one lambda per
+## number in dense fights (20-40 per second around the fountain).
+var number_label_animations: Array[Dictionary] = []
+var _pools_ready := false
 var projectile_mesh: SphereMesh
 var projectile_bolt_mesh: BoxMesh
 var shake_amount := 0.0
@@ -385,12 +401,23 @@ func _warm_battle_world() -> void:
 
 
 func _warm_combat_world() -> void:
-	# Render the freshly spawned heroes (weapons, nameplates, particles) and
-	# every combat VFX scene once in the real World3D. The warm camera is
-	# tiny and off-screen, so only the shader cache is affected.
+	# Real-World3D warm of the whole combat set. WarmupFlow draws the arena and
+	# the rigs in its own world (no match fog, base lights, shell light or the
+	# fountain), so on Compatibility the match still linked new variants on the
+	# first hit, the shell spawn and the first visit to the fountain. Everything
+	# here is drawn through the real Main.tscn world at y=-100, behind the
+	# class-select panel, before state becomes "live".
+	if not is_inside_tree():
+		return
+	# Serialize with _warm_first_clash_world: both show/hide the pooled nodes.
+	var gate := Time.get_ticks_msec() + 1800
+	while _clash_warm_running and not _clash_warm_done and Time.get_ticks_msec() < gate:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	var warm_viewport := SubViewport.new()
 	warm_viewport.name = "CombatWarmupViewport"
-	warm_viewport.size = Vector2i(192, 192)
+	warm_viewport.size = Vector2i(320, 180)
 	warm_viewport.own_world_3d = false
 	warm_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(warm_viewport)
@@ -404,7 +431,19 @@ func _warm_combat_world() -> void:
 	warm_camera.current = true
 	for _frame in 3:
 		await get_tree().process_frame
-	warm_camera.position = Vector3(0.0, -94.0, 8.0)
+
+	# 1. Heroes already exist (start_match spawned them before this call):
+	# draw both spawn clusters with their weapons, weapon glows, rings, lights
+	# and health bars. This is the set that used to compile on the first live
+	# frame; WarmupFlow only warms bare class rigs.
+	await _warm_spawn_views(warm_camera)
+	# 2. The fountain: well, gold bars/nuggets, coin stacks and the fountain
+	# OmniLight only become visible when the camera reaches that corner.
+	await _warm_fountain_view(warm_camera)
+
+	# 3. Pooled VFX. The off-screen camera draws them at y = -100 without
+	# touching the fight.
+	warm_camera.global_position = Vector3(0.0, -94.0, 8.0)
 	warm_camera.look_at(Vector3(0.0, -100.0, 0.0), Vector3.UP)
 	var vfx_paths := [
 		"res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn",
@@ -415,6 +454,8 @@ func _warm_combat_world() -> void:
 		"res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn",
 	]
 	for path in vfx_paths:
+		if state == "live":
+			break
 		var packed := load(path) as PackedScene
 		if packed == null:
 			continue
@@ -428,9 +469,172 @@ func _warm_combat_world() -> void:
 			await get_tree().process_frame
 		effect.queue_free()
 		await get_tree().process_frame
+
+	# 4. Shell, crystal, coins, blessing rune, crit ring, damage numbers and
+	# the remote-player rigs. Each one used to compile its material at its
+	# first in-match appearance (shell at 6:00, crystal at shell death...).
+	await _warm_gameplay_props(warm_camera)
 	if is_instance_valid(warm_viewport):
 		warm_viewport.queue_free()
 	await get_tree().process_frame
+
+
+## Both base spawn clusters with the real heroes and their weapons.
+func _warm_spawn_views(camera: Camera3D) -> void:
+	var views := [
+		[Vector3(0.0, 2.6, BASE_POSITION_Z - 7.6), Vector3(0.0, 1.2, BASE_POSITION_Z - 0.6)],
+		[Vector3(0.0, 2.6, -BASE_POSITION_Z + 7.6), Vector3(0.0, 1.2, -BASE_POSITION_Z + 0.6)],
+	]
+	for view in views:
+		if not _alive_warm(camera):
+			return
+		camera.global_position = view[0]
+		camera.look_at(view[1], Vector3.UP)
+		for _frame in 2:
+			await get_tree().process_frame
+
+
+## The fountain corner: the props and the OmniLight that lights them.
+func _warm_fountain_view(camera: Camera3D) -> void:
+	if gold_fountain == null or not is_instance_valid(gold_fountain) or not _alive_warm(camera):
+		return
+	var center := gold_fountain.global_position
+	camera.global_position = center + Vector3(-7.0, 3.8, 7.0)
+	camera.look_at(center + Vector3(0.0, 1.1, 0.0), Vector3.UP)
+	for _frame in 2:
+		await get_tree().process_frame
+
+
+## Everything that is spawned on demand during a match but is not one of the
+## six hit scenes: shell, shard, coin, blessing, crit ring, numbers, remotes.
+func _warm_gameplay_props(camera: Camera3D) -> void:
+	if not _alive_warm(camera):
+		return
+	_prepare_crystal_node()
+	var origin := Vector3(0.0, -100.0, 0.0)
+	camera.global_position = Vector3(0.0, -94.0, 8.0)
+	camera.look_at(Vector3(0.0, -100.0, 0.0), Vector3.UP)
+
+	# Shell: model, aura torus, health-bar shader and its Label3D "ОБОЛОЧКА",
+	# lit by the shell's own OmniLight exactly like the 6:00 spawn.
+	if shell_pool != null and is_instance_valid(shell_pool) and not shell_pool.alive:
+		var parked := shell_pool.global_position
+		shell_pool.global_position = origin
+		shell_pool.visible = true
+		shell_pool.scale = Vector3.ONE
+		if shell_pool.health_fill != null:
+			shell_pool.health_fill.visible = true
+		for _frame in 3:
+			await get_tree().process_frame
+		shell_pool.visible = false
+		shell_pool.global_position = parked
+
+	# Gold coin: the shared mesh/material used by all 30 fountain coins.
+	if _ensure_gold_coin_assets():
+		var coin := _new_gold_coin()
+		coin.global_position = origin + Vector3(1.6, 0.0, 0.0)
+		coin.visible = true
+		for _frame in 2:
+			await get_tree().process_frame
+		coin.queue_free()
+
+	# Shard/crystal with its emissive material copy, OmniLight and ground glow.
+	var crystal := crystal_node
+	var crystal_was_visible := crystal != null and is_instance_valid(crystal) and crystal.visible
+	var crystal_parked := Vector3.ZERO
+	if crystal != null and is_instance_valid(crystal):
+		crystal_parked = crystal.global_position
+		crystal.global_position = origin + Vector3(-1.8, 0.0, 0.0)
+		crystal.visible = true
+		for _frame in 2:
+			await get_tree().process_frame
+		crystal.visible = crystal_was_visible
+		crystal.global_position = crystal_parked
+
+	# Golden Blessing rune (shared material in FxUtils) + its omni glow.
+	var rune := FxUtils.blessing_rune(2.8)
+	rune.position = origin + Vector3(0.0, 0.12, 0.0)
+	add_child(rune)
+	var rune_light: OmniLight3D = null
+	if not DeviceProfile.mobile_ui:
+		rune_light = OmniLight3D.new()
+		rune_light.light_color = Color(1.0, 0.72, 0.2)
+		rune_light.light_energy = 2.2
+		rune_light.omni_range = 4.0
+		rune_light.position = origin + Vector3(0.0, 0.6, 0.0)
+		add_child(rune_light)
+	for _frame in 2:
+		await get_tree().process_frame
+	rune.queue_free()
+	if rune_light != null:
+		rune_light.queue_free()
+
+	# CriticalBuffRing: FxUtils ShaderMaterial built on the first `crit_buff`
+	# cast, per hero (bots cast it too). Draw one frame for every fighter.
+	var ring_heroes: Array = []
+	for hero in heroes:
+		if hero == null or not is_instance_valid(hero) or not hero.has_method("_set_crit_buff_ring"):
+			continue
+		hero.call("_set_crit_buff_ring", true)
+		ring_heroes.append(hero)
+	if ring_heroes.is_empty() and player != null and is_instance_valid(player) and player.has_method("_set_crit_buff_ring"):
+		player.call("_set_crit_buff_ring", true)
+		ring_heroes.append(player)
+	for _frame in 1:
+		await get_tree().process_frame
+	for hero in ring_heroes:
+		if hero != null and is_instance_valid(hero):
+			hero.call("_set_crit_buff_ring", false)
+
+	# Damage / heal / crit / shell number sizes. All pool labels, the same
+	# font/outline/billboard flags used in the fight.
+	var number_sizes := [DAMAGE_NUMBER_IN_SIZE, DAMAGE_NUMBER_IN_CRIT_SIZE, 64, 76, DAMAGE_NUMBER_OUT_SIZE, DAMAGE_NUMBER_OUT_CRIT_SIZE, 56]
+	var probes: Array[Label3D] = []
+	for index in number_sizes.size():
+		var label := _acquire_number_label()
+		label.text = "0123456789"
+		label.font_size = int(number_sizes[index])
+		label.modulate = Color(1.0, 0.85, 0.34)
+		label.outline_modulate = Color(0.05, 0.03, 0.08, 0.9)
+		label.global_position = origin + Vector3(-3.0 + float(index), 0.0, 0.0)
+		label.visible = true
+		probes.append(label)
+	for _frame in 2:
+		await get_tree().process_frame
+	for label in probes:
+		_release_number_label(label)
+
+	# A RemotePlayer of every class: the puppet rig, the default gear and the
+	# 2D name/HP tag that a second human brings into the match.
+	for cls in [0, 1, 2]:
+		if not _alive_warm(camera):
+			return
+		var remote := REMOTE_PLAYER_SCRIPT.new() as Node3D
+		if remote == null:
+			continue
+		var remote_spawn := origin + Vector3(-2.0 + 2.0 * float(cls), 0.0, 0.0)
+		remote.name = "WarmRemotePlayer%d" % cls
+		remote.set("game", self)
+		add_child(remote)
+		remote.call("setup", 900000 + cls, {
+			"name": "Warm %d" % cls,
+			"class": cls,
+			"team": cls % 2,
+			"bot": false,
+			"alive": true,
+			"has_state": true,
+			"position": remote_spawn,
+			"rotation": 0.0,
+		})
+		remote.global_position = remote_spawn
+		for _frame in 2:
+			await get_tree().process_frame
+		remote.queue_free()
+		await get_tree().process_frame
+
+
+func _alive_warm(camera: Camera3D) -> bool:
+	return is_inside_tree() and camera != null and is_instance_valid(camera)
 
 
 func _warm_first_clash_vfx() -> void:
@@ -635,6 +839,14 @@ func _warm_first_clash_world() -> void:
 	# (start_match no longer waits for it), and hiding a pool node that a real
 	# skill is playing, or resetting the earthquake timer of a real ultimate,
 	# would break the fight it is supposed to protect.
+	# The pools are built later in _ready; the first-clash warm runs deferred
+	# and may reach this point first. Wait for them (bounded) so the pooled
+	# lightning/rings/beams actually get their one real-world draw here.
+	var pools_deadline := Time.get_ticks_msec() + 3000
+	while not _pools_ready and Time.get_ticks_msec() < pools_deadline:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	if state == "live":
 		_finish_first_clash_warm(warm_viewport, started)
 		return
@@ -1279,30 +1491,22 @@ func _add_model_collision(parent: Node3D, model_root: Node3D, collision_name: St
 func _spawn_gold_coin(gold_value: int = 1, tutorial_spawn: bool = false) -> void:
 	if gold_fountain == null or not is_instance_valid(gold_fountain):
 		return
+	if not _ensure_gold_coin_assets():
+		return
+	var coin: MeshInstance3D = null
 	if gold_coins.size() >= GOLD_COIN_MAX_COUNT:
 		var oldest: Node3D = gold_coins.pop_front()
-		if is_instance_valid(oldest):
-			oldest.queue_free()
-
-	var coin := MeshInstance3D.new()
-	coin.name = "GoldCoin"
-	if gold_coin_mesh == null:
-		gold_coin_mesh = CylinderMesh.new()
-		gold_coin_mesh.top_radius = 0.22
-		gold_coin_mesh.bottom_radius = 0.22
-		gold_coin_mesh.height = 0.075
-		gold_coin_mesh.radial_segments = 12
-	if gold_coin_material == null:
-		gold_coin_material = StandardMaterial3D.new()
-		gold_coin_material.albedo_color = Color(1.0, 0.68, 0.12)
-		gold_coin_material.metallic = 0.78
-		gold_coin_material.roughness = 0.22
-		gold_coin_material.emission_enabled = true
-		gold_coin_material.emission = Color(1.0, 0.48, 0.04)
-		gold_coin_material.emission_energy_multiplier = 0.8
+		if oldest is MeshInstance3D and is_instance_valid(oldest):
+			coin = oldest as MeshInstance3D
+	elif not gold_coin_pool.is_empty():
+		coin = gold_coin_pool.pop_back() as MeshInstance3D
+	if coin == null:
+		coin = _new_gold_coin()
 	coin.mesh = gold_coin_mesh
 	coin.material_override = gold_coin_material
-	add_child(coin)
+	coin.visible = true
+	coin.scale = Vector3.ONE
+	coin.rotation = Vector3.ZERO
 	var coin_angle := randf_range(0.0, TAU)
 	var coin_radius := (
 		randf_range(5.0, 6.2)
@@ -1313,13 +1517,16 @@ func _spawn_gold_coin(gold_value: int = 1, tutorial_spawn: bool = false) -> void
 	var spawn_position := coin_center + Vector3(cos(coin_angle) * coin_radius, 0.45, sin(coin_angle) * coin_radius)
 	coin.global_position = clamp_to_arena(spawn_position)
 	coin.set_meta("gold_value", gold_value)
+	coin.set_meta("tutorial", tutorial_spawn)
 	if tutorial_spawn:
-		coin.set_meta("tutorial", true)
 		coin.set_meta("settle", 0.5)
 		coin.set_meta("age", 0.0)
 		# Let the coin visibly fall to the ground instead of appearing under
 		# the player's feet and being pulled instantly.
 		coin.global_position.y = 1.0
+	else:
+		coin.set_meta("settle", 0.0)
+		coin.set_meta("age", 0.0)
 	gold_coins.append(coin)
 
 
@@ -1369,10 +1576,10 @@ func _update_gold_fountain(delta: float) -> void:
 		var collector_target := collector.global_position + Vector3(0.0, 0.8, 0.0)
 		coin.global_position = coin.global_position.move_toward(collector_target, GOLD_COIN_PULL_SPEED * delta)
 		if coin.global_position.distance_to(collector_target) <= 0.75:
-			coin.queue_free()
+			var coin_value := int(coin.get_meta("gold_value", 1))
+			_release_gold_coin(coin)
 			gold_coins.remove_at(index)
 			collector.match_coins_collected += 1
-			var coin_value := int(coin.get_meta("gold_value", 1))
 			if collector.is_player:
 				play_sfx("coin_pickup", -10.0)
 				award_gold(coin_value)
@@ -1615,6 +1822,227 @@ func _prepare_effect_pools() -> void:
 		add_child(projectile)
 		projectile_pool.append({"node": projectile, "material": material, "busy": false})
 
+	_build_lightning_pool()
+	_build_earthquake_pool()
+	_prepare_gold_coin_pool()
+	_prepare_crystal_node()
+	_preallocate_number_labels()
+	_pools_ready = true
+
+
+## Six reusable lightning sets. Each set owns its materials (so two strikes with
+## different colours cannot repaint each other) but shares the meshes.
+func _build_lightning_pool() -> void:
+	var bolt_mesh := CylinderMesh.new()
+	bolt_mesh.top_radius = 1.0
+	bolt_mesh.bottom_radius = 1.0
+	bolt_mesh.height = 1.0
+	bolt_mesh.radial_segments = 4
+	var flash_mesh := SphereMesh.new()
+	flash_mesh.radius = 0.55
+	flash_mesh.height = 1.1
+	flash_mesh.radial_segments = 8
+	flash_mesh.rings = 4
+	for index in LIGHTNING_POOL_SIZE:
+		var root := Node3D.new()
+		root.name = "PooledLightning%d" % index
+		root.visible = false
+		add_child(root)
+		var core_material := StandardMaterial3D.new()
+		core_material.emission_enabled = true
+		core_material.emission_energy_multiplier = 5.5
+		core_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		core_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		core_material.no_depth_test = true
+		var halo_material := StandardMaterial3D.new()
+		halo_material.emission_enabled = true
+		halo_material.emission_energy_multiplier = 2.0
+		halo_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		halo_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		halo_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		halo_material.no_depth_test = true
+		var flash_material := StandardMaterial3D.new()
+		flash_material.emission_enabled = true
+		flash_material.emission_energy_multiplier = 4.5
+		flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		flash_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		flash_material.no_depth_test = true
+		var segments: Array[MeshInstance3D] = []
+		for _slot in (LIGHTNING_SEGMENTS + LIGHTNING_BRANCHES) * 2:
+			var segment := MeshInstance3D.new()
+			segment.mesh = bolt_mesh
+			segment.material_override = core_material if _slot % 2 == 0 else halo_material
+			segment.visible = false
+			root.add_child(segment)
+			segments.append(segment)
+		var flash := MeshInstance3D.new()
+		flash.mesh = flash_mesh
+		flash.material_override = flash_material
+		flash.visible = false
+		root.add_child(flash)
+		var light := OmniLight3D.new()
+		light.light_color = Color(0.55, 0.85, 1.0)
+		light.light_energy = 7.0
+		light.omni_range = 11.0
+		light.visible = false
+		root.add_child(light)
+		lightning_pool.append({
+			"root": root,
+			"core_material": core_material,
+			"halo_material": halo_material,
+			"flash_material": flash_material,
+			"segments": segments,
+			"flash": flash,
+			"light": light,
+			"busy": false,
+			"remaining": 0.0,
+		})
+
+
+## Two reusable earthquake crack decals. The mesh + material used to be built
+## with SurfaceTool on every warrior ultimate, inside the fight.
+func _build_earthquake_pool() -> void:
+	for index in EARTHQUAKE_POOL_SIZE:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.12, 0.065, 0.025, 0.95)
+		material.emission_enabled = true
+		material.emission = Color(0.65, 0.24, 0.035)
+		material.emission_energy_multiplier = 1.8
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for crack_index in range(12):
+			var angle := TAU * float(crack_index) / 12.0 + randf_range(-0.12, 0.12)
+			var direction := Vector3(cos(angle), 0.0, sin(angle))
+			var perpendicular := Vector3(-direction.z, 0.0, direction.x)
+			for section in range(5):
+				var start_t := 0.08 + float(section) * 0.17
+				var end_t := minf(0.96, start_t + 0.15)
+				var start_point := direction * EARTHQUAKE_REFERENCE_RADIUS * start_t + perpendicular * randf_range(-0.16, 0.16)
+				var end_point := direction * EARTHQUAKE_REFERENCE_RADIUS * end_t + perpendicular * randf_range(-0.16, 0.16)
+				var start_width := lerpf(0.075, 0.025, start_t)
+				var end_width := lerpf(0.075, 0.025, end_t)
+				var start_left := start_point + perpendicular * start_width
+				var start_right := start_point - perpendicular * start_width
+				var end_left := end_point + perpendicular * end_width
+				var end_right := end_point - perpendicular * end_width
+				surface.add_vertex(start_left)
+				surface.add_vertex(start_right)
+				surface.add_vertex(end_left)
+				surface.add_vertex(end_left)
+				surface.add_vertex(start_right)
+				surface.add_vertex(end_right)
+		surface.set_material(material)
+		var cracks := MeshInstance3D.new()
+		cracks.name = "PooledEarthquake%d" % index
+		cracks.mesh = surface.commit()
+		cracks.material_override = material
+		cracks.visible = false
+		add_child(cracks)
+		earthquake_pool.append({
+			"node": cracks,
+			"material": material,
+			"busy": false,
+			"remaining": 0.0,
+			"duration": 1.0,
+		})
+
+
+func _ensure_gold_coin_assets() -> bool:
+	if gold_coin_mesh == null:
+		gold_coin_mesh = CylinderMesh.new()
+		gold_coin_mesh.top_radius = 0.22
+		gold_coin_mesh.bottom_radius = 0.22
+		gold_coin_mesh.height = 0.075
+		gold_coin_mesh.radial_segments = 12
+	if gold_coin_material == null:
+		gold_coin_material = StandardMaterial3D.new()
+		gold_coin_material.albedo_color = Color(1.0, 0.68, 0.12)
+		gold_coin_material.metallic = 0.78
+		gold_coin_material.roughness = 0.22
+		gold_coin_material.emission_enabled = true
+		gold_coin_material.emission = Color(1.0, 0.48, 0.04)
+		gold_coin_material.emission_energy_multiplier = 0.8
+	return gold_coin_mesh != null and gold_coin_material != null
+
+
+func _new_gold_coin() -> MeshInstance3D:
+	var coin := MeshInstance3D.new()
+	coin.name = "GoldCoin"
+	coin.mesh = gold_coin_mesh
+	coin.material_override = gold_coin_material
+	coin.visible = false
+	add_child(coin)
+	return coin
+
+
+## 30 coins live on the ground at the fountain for the whole match; the old
+## code created one node per second and queue_free'd the oldest, which is pure
+## GC churn in the busiest area of the arena.
+func _prepare_gold_coin_pool() -> void:
+	if not _ensure_gold_coin_assets():
+		return
+	for _index in GOLD_COIN_MAX_COUNT:
+		gold_coin_pool.append(_new_gold_coin())
+
+
+func _release_gold_coin(coin: Node3D) -> void:
+	if coin == null or not is_instance_valid(coin):
+		return
+	coin.visible = false
+	coin.set_meta("tutorial", false)
+	if gold_coin_pool.size() < GOLD_COIN_MAX_COUNT:
+		gold_coin_pool.append(coin)
+	else:
+		coin.queue_free()
+
+
+## Built once at match start: the crystal used to be assembled (glb + emissive
+## material copy + light + soft-glow ShaderMaterial) on every shell death.
+func _prepare_crystal_node() -> void:
+	if crystal_node != null and is_instance_valid(crystal_node):
+		return
+	crystal_node = _build_crystal_node()
+	crystal_node.visible = false
+
+
+func _build_crystal_node() -> Node3D:
+	var c := Node3D.new()
+	c.name = "Crystal"
+	add_child(c)
+	var crystal_visual := CRYSTAL_SCENE.instantiate() as Node3D
+	crystal_visual.name = "CrystalModel"
+	crystal_visual.scale = Vector3.ONE * CRYSTAL_MODEL_SCALE
+	crystal_visual.position.y = -0.572
+	_apply_crystal_emission(crystal_visual)
+	c.add_child(crystal_visual)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.6, 0.9, 1.0)
+	light.light_energy = 3.0
+	light.omni_range = 9.0
+	c.add_child(light)
+	var ring := FxUtils.soft_ground_glow(2.6, Color(0.7, 0.95, 1.0, 0.55), 0.35, 0.42)
+	ring.name = "CrystalRing"
+	ring.position.y = -0.6
+	c.add_child(ring)
+	return c
+
+
+func _preallocate_number_labels() -> void:
+	for _index in NUMBER_LABEL_PREALLOC:
+		var label := Label3D.new()
+		label.font = UI_FONT
+		label.pixel_size = 0.008
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.outline_size = 12
+		label.visible = false
+		add_child(label)
+		number_label_pool.append(label)
+
 
 func _create_soft_particle_texture() -> Texture2D:
 	var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)
@@ -1708,6 +2136,94 @@ func _update_effect_pools(delta: float) -> void:
 			entry["busy"] = false
 		shell_beam_pool[index] = entry
 
+	_update_lightning_pool(delta)
+	_update_earthquake_pool(delta)
+	_update_number_labels(delta)
+
+
+func _update_lightning_pool(delta: float) -> void:
+	for index in lightning_pool.size():
+		var entry: Dictionary = lightning_pool[index]
+		if not bool(entry["busy"]):
+			continue
+		entry["remaining"] = float(entry["remaining"]) - delta
+		var remaining := float(entry["remaining"])
+		var progress := clampf(1.0 - remaining / 0.45, 0.0, 1.0)
+		var light := entry["light"] as OmniLight3D
+		light.light_energy = 7.0 * (1.0 - progress)
+		var flash := entry["flash"] as MeshInstance3D
+		flash.scale = Vector3.ONE * (1.0 + 1.4 * progress)
+		var flash_material := entry["flash_material"] as StandardMaterial3D
+		var tint := flash_material.albedo_color
+		tint.a = 0.75 * (1.0 - progress)
+		flash_material.albedo_color = tint
+		if remaining <= 0.0:
+			var root := entry["root"] as Node3D
+			root.visible = false
+			for segment in entry["segments"]:
+				(segment as MeshInstance3D).visible = false
+			flash.visible = false
+			light.visible = false
+			entry["busy"] = false
+		lightning_pool[index] = entry
+
+
+func _update_earthquake_pool(delta: float) -> void:
+	for index in earthquake_pool.size():
+		var entry: Dictionary = earthquake_pool[index]
+		if not bool(entry["busy"]):
+			continue
+		entry["remaining"] = float(entry["remaining"]) - delta
+		var duration := maxf(float(entry["duration"]), 0.001)
+		var progress := clampf(1.0 - float(entry["remaining"]) / duration, 0.0, 1.0)
+		var material := entry["material"] as StandardMaterial3D
+		var tint := material.albedo_color
+		tint.a = 0.95 * (1.0 - progress)
+		material.albedo_color = tint
+		material.emission_energy_multiplier = 1.8 * (1.0 - progress)
+		if float(entry["remaining"]) <= 0.0:
+			(entry["node"] as MeshInstance3D).visible = false
+			entry["busy"] = false
+		earthquake_pool[index] = entry
+
+
+func _update_number_labels(delta: float) -> void:
+	for index in range(number_label_animations.size() - 1, -1, -1):
+		var entry: Dictionary = number_label_animations[index]
+		var label := entry["label"] as Label3D
+		if label == null or not is_instance_valid(label):
+			number_label_animations.remove_at(index)
+			continue
+		entry["elapsed"] = float(entry["elapsed"]) + delta
+		var duration := maxf(float(entry["duration"]), 0.001)
+		var progress := clampf(float(entry["elapsed"]) / duration, 0.0, 1.0)
+		var from: Vector3 = entry["from"]
+		var to: Vector3 = entry["to"]
+		label.global_position = from.lerp(to, progress)
+		if bool(entry.get("pop", false)):
+			label.scale = Vector3.ONE * lerpf(1.18, 1.0, clampf(float(entry["elapsed"]) / 0.18, 0.0, 1.0))
+		var fade_start := float(entry.get("fade_start", 0.0))
+		if progress >= fade_start:
+			var fade := clampf((progress - fade_start) / maxf(0.001, 1.0 - fade_start), 0.0, 1.0)
+			var tint := label.modulate
+			tint.a = 1.0 - fade
+			label.modulate = tint
+		if progress >= 1.0:
+			number_label_animations.remove_at(index)
+			_release_number_label(label)
+
+
+func _animate_number_label(label: Label3D, target: Vector3, duration: float, fade_start: float, pop: bool) -> void:
+	number_label_animations.append({
+		"label": label,
+		"from": label.global_position,
+		"to": target,
+		"duration": maxf(duration, 0.05),
+		"elapsed": 0.0,
+		"fade_start": fade_start,
+		"pop": pop,
+	})
+
 
 func _acquire_burst(requested_count: int) -> Dictionary:
 	var selected_index := -1
@@ -1755,86 +2271,72 @@ func _activate_ring(pos: Vector3, color: Color, duration: float, start_scale: Ve
 		return
 
 
+func _acquire_lightning_set() -> Dictionary:
+	for index in lightning_pool.size():
+		var entry: Dictionary = lightning_pool[index]
+		if bool(entry["busy"]):
+			continue
+		entry["busy"] = true
+		lightning_pool[index] = entry
+		return entry
+	return {}
+
+
 func lightning_strike_fx(target: Vector3, bolt_color := Color(0.55, 0.85, 1.0)) -> void:
-	var root := Node3D.new()
-	root.name = "LightningStrike"
-	add_child(root)
-	# One mesh/material set per strike instead of one per segment: the old code
-	# created ~27 meshes and materials each cast, which froze the mage storm.
-	var core_mesh := CylinderMesh.new()
-	core_mesh.top_radius = 1.0
-	core_mesh.bottom_radius = 1.0
-	core_mesh.height = 1.0
-	core_mesh.radial_segments = 4
-	var core_material := StandardMaterial3D.new()
+	var entry := _acquire_lightning_set()
+	if entry.is_empty():
+		return
+	var root := entry["root"] as Node3D
+	var core_material := entry["core_material"] as StandardMaterial3D
+	var halo_material := entry["halo_material"] as StandardMaterial3D
+	var flash_material := entry["flash_material"] as StandardMaterial3D
 	core_material.albedo_color = bolt_color
-	core_material.emission_enabled = true
 	core_material.emission = bolt_color
-	core_material.emission_energy_multiplier = 5.5
-	core_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	core_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	core_material.no_depth_test = true
-	var halo_mesh := CylinderMesh.new()
-	halo_mesh.top_radius = 1.0
-	halo_mesh.bottom_radius = 1.0
-	halo_mesh.height = 1.0
-	halo_mesh.radial_segments = 4
-	var halo_material := StandardMaterial3D.new()
 	halo_material.albedo_color = Color(bolt_color.r, bolt_color.g, bolt_color.b, 0.22)
-	halo_material.emission_enabled = true
 	halo_material.emission = bolt_color
-	halo_material.emission_energy_multiplier = 2.0
-	halo_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	halo_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	halo_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	halo_material.no_depth_test = true
+	flash_material.albedo_color = Color(bolt_color.r, bolt_color.g, bolt_color.b, 0.75)
+	flash_material.emission = bolt_color
+	var segments: Array = entry["segments"]
+	var used := 0
 	var start := target + Vector3(randf_range(-1.2, 1.2), 15.0, randf_range(-1.2, 1.2))
 	var current := start
-	var segments := 11
-	for i in range(segments):
-		var t := float(i + 1) / float(segments)
+	var bolts := 11
+	for i in range(bolts):
+		var t := float(i + 1) / float(bolts)
 		var next := start.lerp(target, t) + Vector3(randf_range(-0.8, 0.8), 0.0, randf_range(-0.8, 0.8)) * (1.0 - t * 0.65)
-		if i == segments - 1:
+		if i == bolts - 1:
 			next = target
-		_add_lightning_segment(root, current, next, core_mesh, core_material, halo_mesh, halo_material, 0.05)
+		_place_lightning_segment(segments, used, current, next, 0.05)
+		used += 1
 		if i == 4 or i == 7:
 			var branch_end := current + Vector3(randf_range(-1.6, 1.6), -randf_range(0.8, 1.8), randf_range(-1.6, 1.6))
-			_add_lightning_segment(root, current, branch_end, core_mesh, core_material, halo_mesh, halo_material, 0.032)
+			_place_lightning_segment(segments, used, current, branch_end, 0.032)
+			used += 1
 		current = next
-	var flash := OmniLight3D.new()
-	flash.light_color = bolt_color
-	flash.light_energy = 7.0
-	flash.omni_range = 11.0
-	flash.position = target + Vector3(0.0, 1.4, 0.0)
-	root.add_child(flash)
-	var flash_tween := create_tween()
-	flash_tween.tween_property(flash, "light_energy", 0.0, 0.35)
-	var flash_sphere := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.55
-	sphere.height = 1.1
-	flash_sphere.mesh = sphere
-	var flash_material := StandardMaterial3D.new()
-	flash_material.albedo_color = Color(bolt_color.r, bolt_color.g, bolt_color.b, 0.75)
-	flash_material.emission_enabled = true
-	flash_material.emission = bolt_color
-	flash_material.emission_energy_multiplier = 4.5
-	flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	flash_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	flash_material.no_depth_test = true
-	flash_sphere.material_override = flash_material
-	flash_sphere.position = target + Vector3(0.0, 0.7, 0.0)
-	root.add_child(flash_sphere)
-	var sphere_tween := create_tween()
-	sphere_tween.tween_property(flash_sphere, "scale", Vector3.ONE * 2.4, 0.28)
-	sphere_tween.parallel().tween_property(flash_material, "albedo_color", Color(bolt_color.r, bolt_color.g, bolt_color.b, 0.0), 0.28)
+	for slot in range(used, (LIGHTNING_SEGMENTS + LIGHTNING_BRANCHES)):
+		(segments[slot * 2] as MeshInstance3D).visible = false
+		(segments[slot * 2 + 1] as MeshInstance3D).visible = false
+	var flash := entry["flash"] as MeshInstance3D
+	flash.position = target + Vector3(0.0, 0.7, 0.0)
+	flash.scale = Vector3.ONE
+	flash.visible = true
+	var light := entry["light"] as OmniLight3D
+	light.global_position = target + Vector3(0.0, 1.4, 0.0)
+	light.light_color = bolt_color
+	light.light_energy = 7.0
+	light.visible = true
+	root.visible = true
+	entry["remaining"] = 0.45
+	entry["busy"] = true
 	burst(target + Vector3(0.0, 0.5, 0.0), bolt_color, 22)
 	_activate_ring(Vector3(target.x, 0.22, target.z), bolt_color, 0.38, Vector3.ONE * 0.35, Vector3.ONE * 3.2, true, 0.85)
-	get_tree().create_timer(0.45).timeout.connect(root.queue_free)
 
 
-func _add_lightning_segment(parent: Node3D, from: Vector3, to: Vector3, core_mesh: Mesh, core_material: Material, halo_mesh: Mesh, halo_material: Material, thickness: float) -> void:
+## Places one pooled core/halo pair. The set owns the nodes and materials; only
+## the transforms change per cast, like the old per-cast code did.
+func _place_lightning_segment(segments: Array, slot: int, from: Vector3, to: Vector3, thickness: float) -> void:
+	if slot * 2 + 1 >= segments.size():
+		return
 	var diff := to - from
 	var length := diff.length()
 	if length < 0.001:
@@ -1846,17 +2348,13 @@ func _add_lightning_segment(parent: Node3D, from: Vector3, to: Vector3, core_mes
 	x_axis = x_axis.normalized()
 	var z_axis := x_axis.cross(y_axis).normalized()
 	var center := (from + to) * 0.5
-	var seg := MeshInstance3D.new()
-	seg.mesh = core_mesh
-	seg.material_override = core_material
-	seg.transform = Transform3D(Basis(x_axis * thickness, y_axis * length, z_axis * thickness), center)
-	parent.add_child(seg)
-	var halo := MeshInstance3D.new()
-	halo.mesh = halo_mesh
-	halo.material_override = halo_material
+	var core := segments[slot * 2] as MeshInstance3D
+	core.transform = Transform3D(Basis(x_axis * thickness, y_axis * length, z_axis * thickness), center)
+	core.visible = true
+	var halo := segments[slot * 2 + 1] as MeshInstance3D
 	var halo_radius := thickness * 3.4
 	halo.transform = Transform3D(Basis(x_axis * halo_radius, y_axis * length, z_axis * halo_radius), center)
-	parent.add_child(halo)
+	halo.visible = true
 
 
 func _activate_shell_beam(pos: Vector3, beam_color := Color(0.85, 0.7, 1.0, 0.95)) -> void:
@@ -1920,6 +2418,84 @@ func play_sfx(key: String, volume_db := -4.0, pitch := 1.0) -> void:
 		return
 
 
+## Server slot -> spawn row index. Light team (0) reads slots 0..2 left to
+## right; the dark team is mirrored, so slot 3 is the dark-side counterpart of
+## the light slot 0 point and slot 5 of light slot 2 (server/ws.go lays both
+## teams out with x = ((slot%3)-1)*2).
+func _network_spot_index(team: int, slot: int) -> int:
+	var idx := posmod(slot, 3)
+	return idx if team == 0 else 2 - idx
+
+
+## Spawn point for a server slot 0..5. Same six points start_match uses.
+func network_spot_for(team: int, slot: int) -> Vector3:
+	var light_spots: Array[Vector3] = [Vector3(-2.0, 0.76, BASE_POSITION_Z - 1.5), Vector3(0.0, 0.76, BASE_POSITION_Z - 1.0), Vector3(2.0, 0.76, BASE_POSITION_Z - 1.5)]
+	var dark_spots: Array[Vector3] = [Vector3(2.0, 0.76, -BASE_POSITION_Z + 1.5), Vector3(0.0, 0.76, -BASE_POSITION_Z + 1.0), Vector3(-2.0, 0.76, -BASE_POSITION_Z + 1.5)]
+	var spots: Array[Vector3] = light_spots if clampi(team, 0, 1) == 0 else dark_spots
+	return spots[_network_spot_index(clampi(team, 0, 1), slot)]
+
+
+## Slot of the local player in the match_start roster, or -1 when the server
+## does not send slots (old build).
+func _network_local_slot() -> int:
+	var local_id := int(NetworkManager.local_peer_id)
+	if local_id <= 0:
+		return -1
+	for entry in network_match_players:
+		if entry is Dictionary and int(entry.get("id", 0)) == local_id:
+			return int(entry.get("slot", -1))
+	return -1
+
+
+func _network_local_spawn_spot(team: int, fallback: Vector3) -> Vector3:
+	var slot := _network_local_slot()
+	if slot >= 0:
+		return network_spot_for(team, slot)
+	return fallback
+
+
+## Slots already taken by humans in the roster, so a bot can never be placed
+## on a teammate even if the server sends a duplicate slot.
+func _network_occupied_slots() -> Dictionary:
+	var used := {}
+	for entry in network_match_players:
+		if entry is Dictionary and not bool(entry.get("bot", false)):
+			var slot := int(entry.get("slot", -1))
+			if slot >= 0:
+				used[slot] = true
+	return used
+
+
+func _first_free_network_slot(team: int, used_slots: Dictionary) -> int:
+	for index in 3:
+		var slot: int = index if team == 0 else index + 3
+		if not used_slots.has(slot):
+			return slot
+	return -1
+
+
+## One bot's spawn point. The server slot (0..5) is unique per match, so it is
+## used as-is; a duplicate slot picks the first free team spot, and an old
+## server without slots (or an unknown id) keeps the legacy round-robin order.
+func _network_bot_spot(entry: Dictionary, next_index: Array, used_slots: Dictionary) -> Vector3:
+	var bot_team := clampi(int(entry.get("team", 0)), 0, 1)
+	var slot := int(entry.get("slot", -1))
+	if slot < 0:
+		# Old server: bot ids are -slot-1 (see wsBot ids in server/ws.go).
+		slot = -int(entry.get("id", 0)) - 1
+	if slot >= 0 and slot < 6:
+		if used_slots.has(slot):
+			slot = _first_free_network_slot(bot_team, used_slots)
+		if slot >= 0:
+			used_slots[slot] = true
+			return network_spot_for(bot_team, slot)
+	# No usable slot at all: legacy per-team order, only ever hit by old data.
+	var fallback_index: int = mini(int(next_index[bot_team]), 2)
+	next_index[bot_team] = fallback_index + 1
+	var fallback_slot: int = fallback_index if bot_team == 0 else fallback_index + 3
+	return network_spot_for(bot_team, fallback_slot)
+
+
 func start_match(player_class: int, requested_team: int = -1) -> void:
 	if state != "select" or match_started:
 		return
@@ -1964,18 +2540,23 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 	for c in classes:
 		if c != player_class:
 			ally_classes.append(c)
-	var light_spots: Array[Vector3] = [Vector3(-2.0, 0.76, BASE_POSITION_Z - 1.5), Vector3(0.0, 0.76, BASE_POSITION_Z - 1.0), Vector3(2.0, 0.76, BASE_POSITION_Z - 1.5)]
-	var dark_spots: Array[Vector3] = [Vector3(2.0, 0.76, -BASE_POSITION_Z + 1.5), Vector3(0.0, 0.76, -BASE_POSITION_Z + 1.0), Vector3(-2.0, 0.76, -BASE_POSITION_Z + 1.5)]
+	var light_spots: Array[Vector3] = [network_spot_for(0, 0), network_spot_for(0, 1), network_spot_for(0, 2)]
+	# The dark array keeps its original visual order (+2, 0, -2): solo matches
+	# index it by ally/enemy number, network slots come from network_spot_for().
+	var dark_spots: Array[Vector3] = [network_spot_for(1, 5), network_spot_for(1, 4), network_spot_for(1, 3)]
 	var own_spots: Array[Vector3] = light_spots if player_team == 0 else dark_spots
 	var enemy_spots: Array[Vector3] = dark_spots if player_team == 0 else light_spots
 	var enemy_team := 1 - player_team
-	player = _spawn_hero(player_class, player_team, true, own_spots[0])
+	var player_spot := own_spots[0]
+	if network_play:
+		player_spot = _network_local_spawn_spot(player_team, own_spots[0])
+	player = _spawn_hero(player_class, player_team, true, player_spot)
 	if DeviceProfile.mobile_ui:
 		await get_tree().process_frame
 	if not tutorial_mode:
 		if network_play:
 			if network_host:
-				await _spawn_network_bots(light_spots, dark_spots)
+				await _spawn_network_bots()
 		else:
 			var ai_index := 1
 			for c in ally_classes:
@@ -2005,14 +2586,12 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 	var clash_warm_deadline := Time.get_ticks_msec() + 400
 	while _clash_warm_running and not _clash_warm_done and Time.get_ticks_msec() < clash_warm_deadline:
 		await get_tree().process_frame
-	var needs_shader_warmup := (DeviceProfile.mobile_ui or OS.has_feature("web")) and not battle_prewarmed
-	if needs_shader_warmup and not tutorial_mode:
-		# Warm the freshly spawned hero models and every hit VFX while the
-		# class-select panel still covers the screen. Without this the first
-		# frames of the match hitch on shader compilation. Web/Compatibility
-		# has no ubershaders, so this must run on desktop web too, not only on
-		# phones. Tutorial does its own deferred warmup below, once the welcome
-		# card is already on screen.
+	if not tutorial_mode:
+		# Warm the freshly spawned hero models, both spawn clusters, the
+		# fountain, the shell, the shard, the blessing and every hit VFX in the
+		# REAL match world while the class-select panel still covers the screen.
+		# This is the set that used to compile on the first live frame / first
+		# shell spawn / first fountain visit.
 		await _warm_combat_world()
 		await _warm_first_clash_vfx()
 	if player_class == HeroUnit.Cls.FAIRY and not tutorial_mode:
@@ -2063,17 +2642,16 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 			announce("Бой за осколки!", Color(1.0, 0.86, 0.55), 2.6)
 
 
-func _spawn_network_bots(light_spots: Array[Vector3], dark_spots: Array[Vector3]) -> void:
+func _spawn_network_bots() -> void:
 	var next_index := [0, 0]
+	var used_slots := _network_occupied_slots()
 	for entry in network_match_players:
 		if not entry is Dictionary or not bool(entry.get("bot", false)):
 			continue
 		var bot_team := clampi(int(entry.get("team", 0)), 0, 1)
 		var bot_class := clampi(int(entry.get("class", 0)), 0, 2)
-		var spots: Array[Vector3] = light_spots if bot_team == 0 else dark_spots
-		var spot_index: int = mini(next_index[bot_team], 2)
-		next_index[bot_team] += 1
-		var bot := _spawn_hero(bot_class, bot_team, false, spots[spot_index], bot_difficulty)
+		var pos := _network_bot_spot(entry, next_index, used_slots)
+		var bot := _spawn_hero(bot_class, bot_team, false, pos, bot_difficulty)
 		bot.network_id = int(entry.get("id", 0))
 		var bot_name := normalize_bot_name(String(entry.get("name", "")))
 		if bot_name.is_empty():
@@ -2859,33 +3437,20 @@ func on_shell_died(s: SkyShell, source: Node = null) -> void:
 
 
 func spawn_crystal(pos: Vector3, spawn_on_pedestal := false) -> void:
-	if crystal_node != null and is_instance_valid(crystal_node):
-		crystal_node.queue_free()
 	if carrier != null and is_instance_valid(carrier):
 		_set_carrier_state(carrier, false)
-	var c := Node3D.new()
-	c.name = "Crystal"
-	add_child(c)
-	var crystal_visual := CRYSTAL_SCENE.instantiate() as Node3D
-	crystal_visual.name = "CrystalModel"
-	crystal_visual.scale = Vector3.ONE * CRYSTAL_MODEL_SCALE
-	crystal_visual.position.y = -0.572
-	_apply_crystal_emission(crystal_visual)
-	c.add_child(crystal_visual)
-	var light := OmniLight3D.new()
-	light.light_color = Color(0.6, 0.9, 1.0)
-	light.light_energy = 3.0
-	light.omni_range = 9.0
-	c.add_child(light)
-	var ring := FxUtils.soft_ground_glow(2.6, Color(0.7, 0.95, 1.0, 0.55), 0.35, 0.42)
-	ring.name = "CrystalRing"
-	ring.position.y = -0.6
-	c.add_child(ring)
+	var c := crystal_node
+	if c == null or not is_instance_valid(c):
+		c = _build_crystal_node()
+		crystal_node = c
+	c.visible = true
+	c.scale = Vector3.ONE
+	var ring := c.get_node_or_null("CrystalRing") as MeshInstance3D
 	var drop_position := Vector3.ZERO if spawn_on_pedestal else _find_crystal_drop_position(pos)
 	c.global_position = Vector3(drop_position.x, 1.3, drop_position.z)
-	ring.position.y = 0.02 - c.global_position.y
+	if ring != null:
+		ring.position.y = 0.02 - c.global_position.y
 	c.set_meta("spin", 0.0)
-	crystal_node = c
 	crystal_state = "ground"
 	crystal_timer = 0.0
 	pickup_delay = CRYSTAL_PICKUP_DELAY
@@ -3882,10 +4447,28 @@ func heal_area(center: Vector3, radius: float, amount: float, team: int, max_tar
 			count += 1
 
 
-func bless_team(team: int, duration: float) -> void:
+func bless_team(team: int, duration: float, source: HeroUnit = null) -> void:
+	# Allies are local heroes on the client that simulates them (the host's
+	# bots) and RemotePlayer puppets everywhere else. Blessing only `heroes`
+	# left every human ally unbuffed in a network match.
 	for hero in heroes:
 		if hero.team == team and not hero.dead:
 			hero.apply_blessing(duration, team)
+	for remote in remote_players.values():
+		if remote == null or not is_instance_valid(remote) or bool(remote.get("dead")):
+			continue
+		if int(remote.get("team")) != team:
+			continue
+		if remote.has_method("apply_blessing"):
+			remote.call("apply_blessing", duration, team)
+	if source == null or not is_instance_valid(source) or not network_play:
+		return
+	# Only the client that owns the caster broadcasts: its own player, or the
+	# host that runs the bots. The server relays the buff to every other
+	# client, where the ally applies it to its own HeroUnit.
+	if not source.is_player and not network_host:
+		return
+	NetworkManager.send_blessing(duration, int(source.get("network_id")))
 
 
 func spawn_projectile(from: Vector3, target: Node3D, damage: float, color: Color, source: HeroUnit, stun_time := 0.0, damage_type: String = "physical", effect_type: String = "", is_crit := false) -> void:
@@ -4089,47 +4672,32 @@ func earthquake_fx(center: Vector3, radius: float, duration: float) -> void:
 	earthquake_intensity = maxf(earthquake_intensity, 0.28)
 	if player != null and is_instance_valid(player) and player.global_position.distance_to(center) <= radius + 5.0:
 		shake(earthquake_intensity)
-	var crack_material := StandardMaterial3D.new()
-	crack_material.albedo_color = Color(0.12, 0.065, 0.025, 0.95)
-	crack_material.emission_enabled = true
-	crack_material.emission = Color(0.65, 0.24, 0.035)
-	crack_material.emission_energy_multiplier = 1.8
-	crack_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	crack_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	crack_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for crack_index in range(12):
-		var angle := TAU * float(crack_index) / 12.0 + randf_range(-0.12, 0.12)
-		var direction := Vector3(cos(angle), 0.0, sin(angle))
-		var perpendicular := Vector3(-direction.z, 0.0, direction.x)
-		for section in range(5):
-			var start_t := 0.08 + float(section) * 0.17
-			var end_t := minf(0.96, start_t + 0.15)
-			var start_point := direction * radius * start_t + perpendicular * randf_range(-0.16, 0.16)
-			var end_point := direction * radius * end_t + perpendicular * randf_range(-0.16, 0.16)
-			var start_width := lerpf(0.075, 0.025, start_t)
-			var end_width := lerpf(0.075, 0.025, end_t)
-			var start_left := start_point + perpendicular * start_width
-			var start_right := start_point - perpendicular * start_width
-			var end_left := end_point + perpendicular * end_width
-			var end_right := end_point - perpendicular * end_width
-			surface.add_vertex(start_left)
-			surface.add_vertex(start_right)
-			surface.add_vertex(end_left)
-			surface.add_vertex(end_left)
-			surface.add_vertex(start_right)
-			surface.add_vertex(end_right)
-	surface.set_material(crack_material)
-	var cracks := MeshInstance3D.new()
-	cracks.mesh = surface.commit()
-	cracks.material_override = crack_material
-	add_child(cracks)
-	cracks.global_position = Vector3(center.x, 0.055, center.z)
-	var fade_tween := create_tween()
-	fade_tween.tween_property(crack_material, 'albedo_color:a', 0.0, duration)
-	fade_tween.parallel().tween_property(crack_material, 'emission_energy_multiplier', 0.0, duration)
-	fade_tween.tween_callback(cracks.queue_free)
+	var entry := _acquire_earthquake_set()
+	if entry.is_empty():
+		return
+	var cracks := entry["node"] as MeshInstance3D
+	var material := entry["material"] as StandardMaterial3D
+	material.albedo_color = Color(0.12, 0.065, 0.025, 0.95)
+	material.emission = Color(0.65, 0.24, 0.035)
+	material.emission_energy_multiplier = 1.8
+	cracks.global_position = Vector3(center.x, center.y + 0.055, center.z)
+	var radius_scale := maxf(radius, 0.1) / EARTHQUAKE_REFERENCE_RADIUS
+	cracks.scale = Vector3(radius_scale, 1.0, radius_scale)
+	cracks.visible = true
+	entry["remaining"] = maxf(duration, 0.05)
+	entry["duration"] = maxf(duration, 0.05)
+	earthquake_timer = maxf(earthquake_timer, duration)
+
+
+func _acquire_earthquake_set() -> Dictionary:
+	for index in earthquake_pool.size():
+		var entry: Dictionary = earthquake_pool[index]
+		if bool(entry["busy"]):
+			continue
+		entry["busy"] = true
+		earthquake_pool[index] = entry
+		return entry
+	return {}
 
 
 func golden_blessing_fx(center: Vector3, team: int, caster: HeroUnit) -> void:
@@ -4146,6 +4714,18 @@ func golden_blessing_fx(center: Vector3, team: int, caster: HeroUnit) -> void:
 		_activate_ring(Vector3(hero_position.x, 0.24, hero_position.z), gold, 0.8, Vector3.ONE * 0.35, Vector3(2.8, 1.0, 2.8), true, 0.85)
 		if caster != null and is_instance_valid(caster):
 			caster.spawn_ability_vfx(2, hero_position)
+	# Human allies are RemotePlayers on the caster's client; give them the same
+	# arrival burst so the ultimate visibly reaches everyone it blessed.
+	for remote in remote_players.values():
+		if remote == null or not is_instance_valid(remote) or bool(remote.get("dead")):
+			continue
+		if int(remote.get("team")) != team:
+			continue
+		var remote_position: Vector3 = (remote as Node3D).global_position
+		burst(remote_position + Vector3(0.0, 1.25, 0.0), gold, 18)
+		_activate_ring(Vector3(remote_position.x, 0.24, remote_position.z), gold, 0.8, Vector3.ONE * 0.35, Vector3(2.8, 1.0, 2.8), true, 0.85)
+		if caster != null and is_instance_valid(caster):
+			caster.spawn_ability_vfx(2, remote_position)
 
 
 func fairy_ult_burst_fx(center: Vector3, radius: float, color: Color) -> void:
@@ -4208,9 +4788,6 @@ func _acquire_number_label() -> Label3D:
 	while not number_label_pool.is_empty():
 		var node = number_label_pool.pop_back()
 		if node != null and is_instance_valid(node):
-			var old_tween = node.get_meta("number_tween", null)
-			if old_tween is Tween:
-				(old_tween as Tween).kill()
 			node.visible = true
 			node.modulate.a = 1.0
 			node.scale = Vector3.ONE
@@ -4268,18 +4845,10 @@ func damage_number(pos: Vector3, amount: float, team: int, is_shell := false, is
 	label.outline_modulate = Color(0.05, 0.03, 0.08, 0.9)
 	label.global_position = pos + Vector3(randf_range(-0.3, 0.3), 0.0, randf_range(-0.3, 0.3))
 	var target := label.global_position + Vector3(0.0, rise, 0.0)
-	var tween := create_tween()
-	label.set_meta("number_tween", tween)
-	if outgoing:
-		# A short pop sells the hit without a second tween on the pooled label.
-		label.scale = Vector3.ONE * 1.18
-		tween.tween_property(label, "scale", Vector3.ONE, 0.18).set_ease(Tween.EASE_OUT)
-		tween.parallel().tween_property(label, "global_position", target, duration)
-		tween.parallel().tween_property(label, "modulate:a", 0.0, duration).set_delay(duration * 0.45)
-	else:
-		tween.tween_property(label, "global_position", target, duration)
-		tween.parallel().tween_property(label, "modulate:a", 0.0, duration)
-	tween.tween_callback(_release_number_label.bind(label))
+	# Animated by _update_number_labels: one array entry instead of a Tween per
+	# number. Dense fights spawn dozens of numbers per second.
+	label.scale = Vector3.ONE * (1.18 if outgoing else 1.0)
+	_animate_number_label(label, target, duration, 0.45 if outgoing else 0.0, outgoing)
 	if CombatProfiler.enabled:
 		CombatProfiler.mark("number", "%.0f crit=%s %.1fms" % [amount, str(is_crit), (Time.get_ticks_usec() - profiler_start) / 1000.0])
 
@@ -4291,11 +4860,7 @@ func heal_number(pos: Vector3, amount: float) -> void:
 	label.modulate = Color(0.6, 1.0, 0.7)
 	label.outline_modulate = Color(0.03, 0.08, 0.05, 0.9)
 	label.global_position = pos
-	var tween := create_tween()
-	label.set_meta("number_tween", tween)
-	tween.tween_property(label, "global_position", pos + Vector3(0.0, 1.0, 0.0), 0.7)
-	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.7)
-	tween.tween_callback(_release_number_label.bind(label))
+	_animate_number_label(label, pos + Vector3(0.0, 1.0, 0.0), 0.7, 0.0, false)
 
 
 func shake(amount: float) -> void:
@@ -4323,6 +4888,8 @@ func _setup_network_play() -> void:
 		NetworkManager.remote_respawn_received.connect(_on_remote_respawn_received)
 	if not NetworkManager.remote_heal_received.is_connected(_on_remote_heal_received):
 		NetworkManager.remote_heal_received.connect(_on_remote_heal_received)
+	if not NetworkManager.remote_blessing_received.is_connected(_on_remote_blessing_received):
+		NetworkManager.remote_blessing_received.connect(_on_remote_blessing_received)
 	if not NetworkManager.remote_stats_updated.is_connected(_on_remote_stats_updated):
 		NetworkManager.remote_stats_updated.connect(_on_remote_stats_updated)
 	if not NetworkManager.bot_state_updated.is_connected(_on_bot_state_updated):
@@ -4545,6 +5112,18 @@ func _on_remote_respawn_received(player_id: int, position: Vector3, rotation_y: 
 	var remote = remote_players.get(player_id)
 	if remote != null and is_instance_valid(remote):
 		remote.apply_network_respawn(position, rotation_y)
+
+
+## The fairy's Golden Blessing is client-simulated, so the caster's client
+## sends a `blessing` packet and the server relays it to every other client.
+## Each client applies it to the heroes it simulates (its own player and, on
+## the host, the bots of that team) plus the RemotePlayer puppets, exactly the
+## same team-wide rules bless_team uses locally. No HP state is involved, so
+## there is no echo to reconcile.
+func _on_remote_blessing_received(source_id: int, team: int, duration: float) -> void:
+	if source_id == NetworkManager.local_peer_id:
+		return
+	bless_team(team, duration)
 
 
 func _on_remote_heal_received(source_id: int, target_id: int, amount: float) -> void:

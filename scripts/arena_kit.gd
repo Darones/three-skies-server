@@ -469,6 +469,29 @@ static func _add_ground_overlay(arena_root: Node3D) -> void:
 		overlay.add_child(pad)
 
 
+## Merges several box pieces into one ArrayMesh so a fence side costs one draw
+## call instead of nine. Used by the perimeter wall: 44 MeshInstance3D became 12.
+static func _merged_box_mesh(node_name: String, boxes: Array, material: Material) -> MeshInstance3D:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(material)
+	for box_spec in boxes:
+		var box := BoxMesh.new()
+		box.size = box_spec["size"]
+		var center: Vector3 = box_spec["center"]
+		var basis := Basis()
+		if box_spec.has("rot_y"):
+			basis = Basis(Vector3.UP, float(box_spec["rot_y"]))
+		surface.append_from(box, 0, Transform3D(basis, center))
+	var mesh := ArrayMesh.new()
+	surface.commit(mesh)
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mesh
+	instance.material_override = material
+	return instance
+
+
 static func _ensure_boundary_wall_style(arena_root: Node3D) -> void:
 	var island := arena_root.get_node_or_null("Island") as Node3D
 	if island != null:
@@ -490,33 +513,27 @@ static func _ensure_boundary_wall_style(arena_root: Node3D) -> void:
 	var pilaster_mat := StandardMaterial3D.new()
 	pilaster_mat.albedo_color = Color(0.29, 0.3, 0.27)
 	pilaster_mat.roughness = 0.95
-	var specs := [
-		{"center": Vector3(0.0, 0.6, ARENA_HALF_Z), "size": Vector3(ARENA_HALF_X * 2.0, 1.2, 1.2), "axis": "x", "length": ARENA_HALF_X * 2.0},
-		{"center": Vector3(0.0, 0.6, -ARENA_HALF_Z), "size": Vector3(ARENA_HALF_X * 2.0, 1.2, 1.2), "axis": "x", "length": ARENA_HALF_X * 2.0},
-		{"center": Vector3(ARENA_HALF_X, 0.6, 0.0), "size": Vector3(1.2, 1.2, ARENA_HALF_Z * 2.0), "axis": "z", "length": ARENA_HALF_Z * 2.0},
-		{"center": Vector3(-ARENA_HALF_X, 0.6, 0.0), "size": Vector3(1.2, 1.2, ARENA_HALF_Z * 2.0), "axis": "z", "length": ARENA_HALF_Z * 2.0},
+	var wall_specs := [
+		{"name": "North", "center": Vector3(0.0, 0.6, ARENA_HALF_Z), "size": Vector3(ARENA_HALF_X * 2.0, 1.2, 1.2), "axis": "x", "length": ARENA_HALF_X * 2.0},
+		{"name": "South", "center": Vector3(0.0, 0.6, -ARENA_HALF_Z), "size": Vector3(ARENA_HALF_X * 2.0, 1.2, 1.2), "axis": "x", "length": ARENA_HALF_X * 2.0},
+		{"name": "East", "center": Vector3(ARENA_HALF_X, 0.6, 0.0), "size": Vector3(1.2, 1.2, ARENA_HALF_Z * 2.0), "axis": "z", "length": ARENA_HALF_Z * 2.0},
+		{"name": "West", "center": Vector3(-ARENA_HALF_X, 0.6, 0.0), "size": Vector3(1.2, 1.2, ARENA_HALF_Z * 2.0), "axis": "z", "length": ARENA_HALF_Z * 2.0},
 	]
-	for spec in specs:
-		var wall := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = spec["size"]
-		wall.mesh = box
-		wall.material_override = wall_mat
-		wall.position = spec["center"]
-		wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		walls.add_child(wall)
-		var cap := MeshInstance3D.new()
-		var cap_box := BoxMesh.new()
+	for spec in wall_specs:
+		var side := Node3D.new()
+		side.name = "Wall%s" % str(spec["name"])
+		walls.add_child(side)
+		side.add_child(_merged_box_mesh("Base", [{"size": spec["size"], "center": spec["center"]}], wall_mat))
 		var wall_size: Vector3 = spec["size"]
-		cap_box.size = Vector3(
+		var cap_size := Vector3(
 			wall_size.x + (0.3 if spec["axis"] == "z" else 0.0),
 			0.18,
 			wall_size.z + (0.3 if spec["axis"] == "x" else 0.0)
 		)
-		cap.mesh = cap_box
-		cap.material_override = cap_mat
-		cap.position = spec["center"] + Vector3(0.0, 0.69, 0.0)
-		walls.add_child(cap)
+		var cap_center: Vector3 = spec["center"] + Vector3(0.0, 0.69, 0.0)
+		side.add_child(_merged_box_mesh("Cap", [{"size": cap_size, "center": cap_center}], cap_mat))
+		var pilasters: Array = []
+		var pilaster_rot := 0.0 if spec["axis"] == "x" else PI / 2.0
 		for i in range(-4, 5):
 			var offset := float(i) * (float(spec["length"]) / 10.0)
 			var pil_position: Vector3 = spec["center"]
@@ -525,25 +542,22 @@ static func _ensure_boundary_wall_style(arena_root: Node3D) -> void:
 			else:
 				pil_position.z += offset
 			pil_position.y = 0.66
-			var pilaster := MeshInstance3D.new()
-			var pilaster_box := BoxMesh.new()
-			pilaster_box.size = Vector3(0.55, 1.34, 1.46) if spec["axis"] == "x" else Vector3(1.46, 1.34, 0.55)
-			pilaster.mesh = pilaster_box
-			pilaster.material_override = pilaster_mat
-			pilaster.position = pil_position
-			walls.add_child(pilaster)
+			pilasters.append({
+				"size": Vector3(0.55, 1.34, 1.46),
+				"center": pil_position,
+				"rot_y": pilaster_rot,
+			})
+		side.add_child(_merged_box_mesh("Pilasters", pilasters, pilaster_mat))
 	var torch_positions := [
 		Vector3(-ARENA_HALF_X + 2.0, 0.0, ARENA_HALF_Z - 2.0),
 		Vector3(ARENA_HALF_X - 2.0, 0.0, ARENA_HALF_Z - 2.0),
 		Vector3(-ARENA_HALF_X + 2.0, 0.0, -ARENA_HALF_Z + 2.0),
 		Vector3(ARENA_HALF_X - 2.0, 0.0, -ARENA_HALF_Z + 2.0),
-		Vector3(0.0, 0.0, ARENA_HALF_Z - 2.0),
-		Vector3(0.0, 0.0, -ARENA_HALF_Z + 2.0),
-		Vector3(-ARENA_HALF_X + 2.0, 0.0, 0.0),
-		Vector3(ARENA_HALF_X - 2.0, 0.0, 0.0),
 	]
+	# Четыре факела по углам вместо восьми по всему периметру и без OmniLight:
+	# периметр за стеной не должен добавлять свет в кадр боя (было 4 огня).
 	for i in torch_positions.size():
-		_add_kaykit_torch(walls, torch_positions[i], 1.8, i < 4)
+		_add_kaykit_torch(walls, torch_positions[i], 1.8, false)
 	# Стена и её факелы за периметром: тени не попадают в игровую зону.
 	_disable_shadows(walls)
 
@@ -1490,59 +1504,83 @@ static func _add_kaykit_structures(decor: Node3D) -> void:
 
 
 static func _add_decor(decor: Node3D, _mat_rock: StandardMaterial3D) -> void:
-	# Лес кольцом снаружи стены: игровая площадка остаётся свободной.
-	var tree_count := 24
-	for i in tree_count:
-		var ang := TAU * float(i) / float(tree_count) + 0.11
-		var margin := 3.6 + 1.2 * sin(float(i) * 1.7)
-		var p := _perimeter_point(ang, margin, margin)
-		var pos := Vector3(p.x, 0.0, p.y)
-		var scale_factor := 1.1 + 0.3 * sin(float(i) * 1.3 + 0.4)
-		if not _is_free(pos, 2.8 * scale_factor, 1.5):
-			continue
-		_add_kaykit_tree(decor, pos, scale_factor, i)
-		_occupy(pos, 2.8 * scale_factor)
-
-	# Второе, внешнее кольцо леса: плотная стена деревьев за стеной.
-	var outer_count := 22
-	for i in outer_count:
-		var ang := TAU * float(i) / float(outer_count) + 0.37
-		var margin := 9.0 + 1.5 * sin(float(i) * 2.1)
-		var p := _perimeter_point(ang, margin, margin)
-		var pos := Vector3(p.x, 0.0, p.y)
-		var scale_factor := 1.1 + 0.35 * sin(float(i) * 1.7 + 1.2)
-		if not _is_free(pos, 3.2 * scale_factor, 1.0):
-			continue
-		_add_kaykit_tree(decor, pos, scale_factor, i + 100)
-		_occupy(pos, 3.2 * scale_factor)
-
-	# Дальний горизонт: высокая стена леса, скрывающая край острова.
-	var horizon_count := 28
-	for i in horizon_count:
-		var ang := TAU * float(i) / float(horizon_count) + 0.23
-		var margin := 18.0 + 2.0 * sin(float(i) * 1.9)
-		var p := _perimeter_point(ang, margin, margin)
-		var pos := Vector3(p.x, 0.0, p.y)
-		var scale_factor := 1.0 + 0.35 * sin(float(i) * 1.1 + 0.7)
-		if not _is_free(pos, 3.6 * scale_factor, 1.0):
-			continue
-		_add_kaykit_tree(decor, pos, scale_factor, i + 200)
-		_occupy(pos, 3.6 * scale_factor)
-
-	# Камни и валуны по внешнему кольцу.
-	var rock_count := 14
-	for i in rock_count:
-		var ang := TAU * float(i) / float(rock_count) + 0.42
-		var margin := 5.0 + 1.5 * sin(float(i) * 2.7)
-		var p := _perimeter_point(ang, margin, margin)
-		var pos := Vector3(p.x, 0.0, p.y)
-		var rock_scale := 1.7 + 0.7 * sin(float(i) * 1.3)
-		if not _is_free(pos, 1.2 * rock_scale, 1.0):
-			continue
-		_add_kaykit_rock(decor, pos, rock_scale, i)
-		_occupy(pos, 1.2 * rock_scale)
-
+	# Один двухрядный пояс леса сразу за стеной. Внешние кольца (9–22 м от
+	# стены) убраны 28.11.2026: бой видит только 10 м вокруг героя, дальше
+	# чёрный туман, поэтому 50 деревьев и валунов давали draw calls и ноль
+	# картинки. Ближний пояс по-прежнему закрывает горизонт у стены.
+	_add_forest_ring(decor)
 	_add_kaykit_structures(decor)
+
+
+## Лес за стеной: два ряда на 2.6–6.8 м от периметра, сгруппированные в
+## MultiMesh по варианту дерева (5 draw calls вместо 56). Коллайдеры не нужны:
+## игрок за FenceCollision не попадает, а лучи видимости героев не выходят за
+## прямоугольник арены, так что стволы на линии огня всё равно не стоят.
+static func _add_forest_ring(decor: Node3D) -> void:
+	var rows := [
+		{"count": 18, "margin": 2.6, "jitter": 1.0, "offset": 0.11},
+		{"count": 18, "margin": 5.4, "jitter": 1.4, "offset": 0.37},
+	]
+	var transforms_by_variant: Dictionary = {}
+	var variants := [0, 2, 4, 7, 10]
+	var instance_index := 0
+	for row in rows:
+		var row_count := int(row["count"])
+		for i in row_count:
+			var ang := TAU * float(i) / float(row_count) + float(row["offset"])
+			var margin := float(row["margin"]) + float(row["jitter"]) * (0.5 + 0.5 * sin(float(instance_index) * 1.7))
+			var p := _perimeter_point(ang, margin, margin)
+			var scale_factor := 1.05 + 0.3 * sin(float(instance_index) * 1.3 + 0.4)
+			var variant := int(variants[instance_index % variants.size()])
+			if not transforms_by_variant.has(variant):
+				transforms_by_variant[variant] = []
+			var basis := Basis(Vector3.UP, float(instance_index) * 1.37 + 0.4).scaled(Vector3.ONE * scale_factor)
+			var transforms: Array = transforms_by_variant[variant]
+			transforms.append(Transform3D(basis, Vector3(p.x, 0.0, p.y)))
+			transforms_by_variant[variant] = transforms
+			instance_index += 1
+	for variant in transforms_by_variant.keys():
+		_add_tree_batch(decor, int(variant), transforms_by_variant[variant])
+
+
+static func _tree_mesh(scene: PackedScene) -> Mesh:
+	if scene == null:
+		return null
+	var root := scene.instantiate()
+	if root == null:
+		return null
+	var mesh: Mesh = null
+	if root is MeshInstance3D:
+		mesh = (root as MeshInstance3D).mesh
+	else:
+		for node in root.find_children("*", "MeshInstance3D", true, false):
+			var mesh_instance := node as MeshInstance3D
+			if mesh_instance.mesh != null:
+				mesh = mesh_instance.mesh
+				break
+	root.free()
+	return mesh
+
+
+## Собирает MultiMesh одного варианта дерева. Тени выключены: пояс стоит за
+## стеной, его тени на арену не попадают, а shadow pass на WebGL дорогой.
+static func _add_tree_batch(decor: Node3D, variant: int, transforms: Array) -> void:
+	if transforms.is_empty():
+		return
+	var mesh := _tree_mesh(KAYKIT_TREE_SCENES[variant])
+	if mesh == null:
+		return
+	var multi_mesh := MultiMesh.new()
+	multi_mesh.transform_format = MultiMesh.TRANSFORM_3D
+	multi_mesh.mesh = mesh
+	multi_mesh.instance_count = transforms.size()
+	for index in transforms.size():
+		multi_mesh.set_instance_transform(index, transforms[index])
+	var batch := MultiMeshInstance3D.new()
+	batch.name = "ForestTrees_%02d" % variant
+	batch.multimesh = multi_mesh
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	decor.add_child(batch)
 
 
 static func _add_tree(parent: Node3D, pos: Vector3, scale_factor: float, dark: bool, trunk_mat: StandardMaterial3D, green_mat: StandardMaterial3D, gold_mat: StandardMaterial3D, dark_mat: StandardMaterial3D) -> void:

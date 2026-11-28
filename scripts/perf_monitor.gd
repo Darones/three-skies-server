@@ -243,6 +243,7 @@ func _exit_tree() -> void:
 			"time_scale": Engine.time_scale,
 			"window": [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y],
 		},
+		"render": _render_settings(),
 		"samples": samples,
 	}
 	DirAccess.make_dir_recursive_absolute(LOG_DIR)
@@ -263,6 +264,36 @@ func _exit_tree() -> void:
 			project_file.store_string(JSON.stringify(report, "  "))
 			project_file.close()
 			print("PERF_REPORT_PROJECT ", ProjectSettings.globalize_path(project_path))
+
+
+func _render_settings() -> Dictionary:
+	## Effective render budget next to the frame samples: without it a report
+	## from "quality high" and one from the web default cannot be compared.
+	var viewport := get_viewport()
+	if viewport == null:
+		return {}
+	var data := {
+		"quality": DeviceProfile.effective_quality(),
+		"render_scale": snappedf(viewport.scaling_3d_scale, 0.01),
+		"msaa_3d": viewport.msaa_3d,
+		"screen_space_aa": viewport.screen_space_aa,
+		"positional_shadow_atlas": viewport.positional_shadow_atlas_size,
+		"positional_shadow_16_bits": viewport.positional_shadow_atlas_16_bits,
+		"canvas": [
+			int(viewport.get_visible_rect().size.x),
+			int(viewport.get_visible_rect().size.y),
+		],
+		"max_fps": Engine.max_fps,
+		"dpr": "",
+	}
+	if OS.has_feature("web") and Engine.has_singleton("JavaScriptBridge"):
+		var bridge := Engine.get_singleton("JavaScriptBridge")
+		data["dpr"] = str(bridge.call(
+			"eval",
+			"window.__tsDpr ? window.__tsDpr.applied : window.devicePixelRatio",
+			true
+		))
+	return data
 
 
 func _hero_class_name() -> String:

@@ -772,7 +772,7 @@ func _release_vfx(effect: Node3D, key: String) -> void:
 			elif node is CPUParticles3D:
 				(node as CPUParticles3D).emitting = false
 	var pool: Array = _vfx_pool.get(key, [])
-	if pool.size() < 4:
+	if pool.size() < 8:
 		pool.append(effect)
 		_vfx_pool[key] = pool
 	else:
@@ -3473,7 +3473,7 @@ func use_ability(index: int, manual := true) -> bool:
 				game.spawn_projectile(origin + Vector3(0.0, 1.3, 0.0), target2, roll_direct_damage(_outgoing_damage(40.0) * get_blessing_damage_multiplier()), color, self, 1.5, "physical", "stun")
 			game.burst(origin, color, 10)
 		"golden_blessing":
-			game.bless_team(team, float(data["cd"]))
+			game.bless_team(team, float(data["cd"]), self)
 			game.golden_blessing_fx(origin, team, self)
 			for enemy in game.enemies_in_radius(origin, FAIRY_ULT_RADIUS, team, self):
 				enemy.take_damage(roll_direct_damage(_outgoing_damage(FAIRY_ULT_DAMAGE) * get_blessing_damage_multiplier()), self, "magic", "fairy_ult")
@@ -3735,10 +3735,14 @@ func warm_crit_cast_visuals() -> void:
 		return
 	if not _prepare_crit_cast_visuals():
 		return
+	# The crit channel also paints the ground buff ring (FxUtils ShaderMaterial,
+	# created on the first crit). Draw it here so it is not built mid-fight.
+	_set_crit_buff_ring(true)
 	_begin_crit_cast_visuals()
 	_update_crit_cast_visuals()
 	for _frame in 2:
 		await get_tree().process_frame
+	_set_crit_buff_ring(false)
 	_stop_crit_cast_visuals()
 	crit_cast_visuals_warmed = true
 
@@ -3826,28 +3830,9 @@ func apply_blessing(duration: float, source_team: int = -1) -> void:
 		glow.omni_range = 4.0
 		glow.position = Vector3(0.0, 0.6, 0.0)
 		root.add_child(glow)
-	var rune := MeshInstance3D.new()
+	var rune := FxUtils.blessing_rune(2.8)
 	rune.name = "BlessingRune"
-	var rune_mesh := QuadMesh.new()
-	rune_mesh.size = Vector2(2.8, 2.8)
-	rune.mesh = rune_mesh
-	var rune_material := StandardMaterial3D.new()
-	rune_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rune_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	rune_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	rune_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	rune_material.no_depth_test = false
-	rune_material.render_priority = 2
-	rune_material.albedo_texture = preload("res://ui/fx/blessing_rune.png")
-	rune_material.albedo_color = Color(1.0, 0.88, 0.48, 0.9)
-	rune_material.emission_enabled = true
-	rune_material.emission = Color(1.0, 0.68, 0.18)
-	rune_material.emission_energy_multiplier = 1.5
-	rune_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	rune.material_override = rune_material
-	rune.rotation_degrees.x = -90.0
 	rune.position = Vector3(0.0, 0.12, 0.0)
-	rune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(rune)
 	blessing_rune = rune
 	add_child(root)

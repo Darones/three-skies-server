@@ -2,6 +2,7 @@ extends Node3D
 
 const FONT: FontFile = preload("res://assets/fonts/Philosopher-Regular.ttf")
 const WorldNameLayer := preload("res://scripts/world_name_layer.gd")
+const BLESSING_RUNE_TEXTURE: Texture2D = preload("res://ui/fx/blessing_rune.png")
 const MODEL_DIRS := [
 	"res://art/generated/warrior",
 	"res://art/generated/mage",
@@ -67,6 +68,12 @@ var _bush_meshes: Array[MeshInstance3D] = []
 var occluded_from_player := false
 var _name_refresh_timer := 0.0
 var _placeholder_body: MeshInstance3D = null
+# Golden Blessing state mirrored from the fairy's cast. RemotePlayer has no
+# combat simulation of its own, but the buff must be visible (and readable by
+# probes/UI) on every client, exactly like the local HeroUnit's blessing_timer.
+var blessing_timer := 0.0
+var _blessing_ring: Node3D = null
+var _blessing_rune: MeshInstance3D = null
 
 
 func setup(player_id: int, info: Dictionary) -> void:
@@ -83,10 +90,21 @@ func setup(player_id: int, info: Dictionary) -> void:
 	attack_damage = maxf(float(info.get("attack_damage", 0.0)), 0.0)
 
 	var spawn := Vector3(0.0, 0.76, 28.0 if team == 0 else -28.0)
-	if bool(info.get("has_state", false)) and info.get("position") is Vector3:
+	var spawn_rotation := 0.0
+	var slot := int(info.get("slot", -1))
+	var has_state := bool(info.get("has_state", false)) and info.get("position") is Vector3
+	# Before the first state packet arrives, the server slot is the only
+	# correct spot: the old fallback put every teammate on one line at
+	# z = +-28 (and every guest bot at z = +-27.5), sometimes on the player.
+	# A slot spawn is computed, never marked as has_state.
+	if not has_state and slot >= 0 and game != null and is_instance_valid(game) and game.has_method("network_spot_for"):
+		spawn = game.call("network_spot_for", team, slot)
+		spawn_rotation = 0.0 if team == 0 else PI
+	if has_state:
 		spawn = info["position"]
+		spawn_rotation = float(info.get("rotation", 0.0))
 	global_position = spawn
-	rotation.y = float(info.get("rotation", 0.0))
+	rotation.y = spawn_rotation
 	target_position = spawn
 	target_rotation = rotation.y
 	_has_target = true
@@ -243,6 +261,7 @@ func _play_bot_animation(anim_name: String) -> void:
 
 
 func _process(delta: float) -> void:
+	_update_blessing(delta)
 	if bush_reveal_timer > 0.0:
 		bush_reveal_timer = maxf(0.0, bush_reveal_timer - delta)
 		if bush_reveal_timer <= 0.0:
@@ -547,6 +566,10 @@ func _set_body_visible(shown: bool) -> void:
 		_model_root.visible = shown
 	elif _placeholder_body != null and is_instance_valid(_placeholder_body):
 		_placeholder_body.visible = shown
+	# The blessing rune is a sibling of the model, so fog/bush occlusion has to
+	# hide it explicitly or a concealed ally would glow through the leaves.
+	if _blessing_ring != null and is_instance_valid(_blessing_ring):
+		_blessing_ring.visible = shown
 
 
 func _has_ally_within_view() -> bool:
@@ -715,6 +738,83 @@ func apply_network_respawn(position: Vector3, rotation_y: float) -> void:
 	_refresh_visibility()
 	if _model_root != null:
 		_play_idle(_model_root)
+
+
+## Golden Blessing (fairy ultimate). The buff is applied to every allied
+## HeroUnit and RemotePlayer on the caster's client; the server relays a
+## `blessing` packet so the ally's own client can apply it here too.
+func apply_blessing(duration: float, source_team: int = -1) -> void:
+	if dead or duration <= 0.0:
+		return
+	if source_team >= 0 and team != source_team:
+		return
+	blessing_timer = maxf(blessing_timer, duration)
+	if _blessing_ring != null and is_instance_valid(_blessing_ring):
+		return
+	var root := Node3D.new()
+	root.name = "GoldenBlessingRing"
+	# RemotePlayer's node sits at hero height (y = 0.76); the rune belongs on
+	# the ground below the model.
+	root.position = Vector3(0.0, -0.70, 0.0)
+	if not DeviceProfile.mobile_ui:
+		var glow := OmniLight3D.new()
+		glow.name = "Glow"
+		glow.light_color = Color(1.0, 0.72, 0.2)
+		glow.light_energy = 2.2
+		glow.omni_range = 4.0
+		glow.position = Vector3(0.0, 0.6, 0.0)
+		root.add_child(glow)
+	var rune := MeshInstance3D.new()
+	rune.name = "BlessingRune"
+	var rune_mesh := QuadMesh.new()
+	rune_mesh.size = Vector2(2.8, 2.8)
+	rune.mesh = rune_mesh
+	var rune_material := StandardMaterial3D.new()
+	rune_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rune_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rune_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	rune_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	rune_material.no_depth_test = false
+	rune_material.render_priority = 2
+	rune_material.albedo_texture = BLESSING_RUNE_TEXTURE
+	rune_material.albedo_color = Color(1.0, 0.88, 0.48, 0.9)
+	rune_material.emission_enabled = true
+	rune_material.emission = Color(1.0, 0.68, 0.18)
+	rune_material.emission_energy_multiplier = 1.5
+	rune_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	rune.material_override = rune_material
+	rune.rotation_degrees.x = -90.0
+	rune.position = Vector3(0.0, 0.12, 0.0)
+	rune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(rune)
+	add_child(root)
+	_blessing_rune = rune
+	_blessing_ring = root
+
+
+func get_blessing_damage_multiplier() -> float:
+	return 1.1 if blessing_timer > 0.0 else 1.0
+
+
+func _update_blessing(delta: float) -> void:
+	if blessing_timer <= 0.0:
+		return
+	blessing_timer = maxf(0.0, blessing_timer - delta)
+	if _blessing_rune != null and is_instance_valid(_blessing_rune):
+		_blessing_rune.rotation.y += delta * 0.35
+	if blessing_timer == 0.0 and _blessing_ring != null:
+		if is_instance_valid(_blessing_ring):
+			_blessing_ring.queue_free()
+		_blessing_ring = null
+		_blessing_rune = null
+
+
+func clear_blessing() -> void:
+	blessing_timer = 0.0
+	if _blessing_ring != null and is_instance_valid(_blessing_ring):
+		_blessing_ring.queue_free()
+	_blessing_ring = null
+	_blessing_rune = null
 
 
 func play_attack(_attack_type: String) -> void:

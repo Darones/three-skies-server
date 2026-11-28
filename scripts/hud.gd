@@ -58,6 +58,7 @@ const UI_FONT := preload("res://assets/fonts/Philosopher-Regular.ttf")
 const SETTINGS_PANEL_SCRIPT := preload("res://scripts/settings_panel.gd")
 const RULES_PANEL_SCRIPT := preload("res://scripts/rules_panel.gd")
 const DAILY_QUESTS_PANEL_SCRIPT := preload("res://scripts/daily_quests_panel.gd")
+const FEATURE_FLAGS := preload("res://scripts/feature_flags.gd")
 const SkinCatalog = preload("res://scripts/skin_catalog.gd")
 const HERO_PORTRAITS := {
 	HeroUnit.Cls.WARRIOR: preload("res://assets/ui/heroes/warrior_face.webp"),
@@ -1770,9 +1771,12 @@ func _build_pause_menu(root: Control) -> void:
 	panel.anchor_right = 0.5
 	panel.anchor_bottom = 0.5
 	panel.offset_left = -210.0
-	panel.offset_top = -202.0
+	# Пятая кнопка «Задания дня» поднимала панель до 420x404. С выключенным
+	# флагом меню возвращается к прежним 420x360 без пустой дырки снизу.
+	var menu_half_height := 180.0 if not FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED else 202.0
+	panel.offset_top = -menu_half_height
 	panel.offset_right = 210.0
-	panel.offset_bottom = 202.0
+	panel.offset_bottom = menu_half_height
 	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.78, 0.62, 0.32), Color(0.035, 0.045, 0.07, 0.99)))
 	pause_overlay.add_child(panel)
 	pause_menu_panel = panel
@@ -1787,11 +1791,14 @@ func _build_pause_menu(root: Control) -> void:
 	pause_resume_button = resume_button
 	resume_button.pressed.connect(_resume_game)
 	layout.add_child(resume_button)
-	var quests_button := _pause_action_button("Задания дня", false)
-	quests_button.name = "PauseQuestsButton"
-	pause_quests_button = quests_button
-	quests_button.pressed.connect(_open_pause_quests)
-	layout.add_child(quests_button)
+	# «Задания дня» живут за центральным флагом: при выключенном флаге кнопки
+	# нет, а само меню остаётся ровно таким, каким было до ежедневок.
+	if FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED:
+		var quests_button := _pause_action_button("Задания дня", false)
+		quests_button.name = "PauseQuestsButton"
+		pause_quests_button = quests_button
+		quests_button.pressed.connect(_open_pause_quests)
+		layout.add_child(quests_button)
 	var rules_button := _pause_action_button("Правила", false)
 	rules_button.pressed.connect(_open_pause_rules)
 	layout.add_child(rules_button)
@@ -1803,6 +1810,12 @@ func _build_pause_menu(root: Control) -> void:
 	pause_lobby_button = exit_button
 	exit_button.pressed.connect(_exit_game)
 	layout.add_child(exit_button)
+	if not FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED:
+		# Четыре кнопки в прежней панели 420x360: делим высоту между ними,
+		# иначе под «В лобби» остаётся пустая полоса ~49 px.
+		for child in layout.get_children():
+			if child is Button:
+				(child as Button).size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 	pause_settings_panel = SETTINGS_PANEL_SCRIPT.new() as Control
 	pause_settings_panel.name = "PauseSettingsPanel"
@@ -1818,17 +1831,18 @@ func _build_pause_menu(root: Control) -> void:
 	pause_rules_panel.connect("back_requested", _on_pause_rules_back)
 	pause_overlay.add_child(pause_rules_panel)
 
-	pause_quests_panel = DAILY_QUESTS_PANEL_SCRIPT.new() as Control
-	pause_quests_panel.name = "PauseQuestsPanel"
-	# Read-only overlay: 3 cards, week footer and the 300 chip; no replace,
-	# no weekly claim. The only way out is "Назад" (back to the pause menu).
-	pause_quests_panel.set("mode", DAILY_QUESTS_PANEL_SCRIPT.MODE_OVERLAY)
-	pause_quests_panel.set("read_only", true)
-	pause_quests_panel.set("fit_margin", 40.0)
-	pause_quests_panel.z_index = 12
-	pause_quests_panel.connect("back_requested", _on_pause_quests_back)
-	pause_overlay.add_child(pause_quests_panel)
-	pause_quests_panel.visible = false
+	if FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED:
+		pause_quests_panel = DAILY_QUESTS_PANEL_SCRIPT.new() as Control
+		pause_quests_panel.name = "PauseQuestsPanel"
+		# Read-only overlay: 3 cards, week footer and the 300 chip; no replace,
+		# no weekly claim. The only way out is "Назад" (back to the pause menu).
+		pause_quests_panel.set("mode", DAILY_QUESTS_PANEL_SCRIPT.MODE_OVERLAY)
+		pause_quests_panel.set("read_only", true)
+		pause_quests_panel.set("fit_margin", 40.0)
+		pause_quests_panel.z_index = 12
+		pause_quests_panel.connect("back_requested", _on_pause_quests_back)
+		pause_overlay.add_child(pause_quests_panel)
+		pause_quests_panel.visible = false
 
 
 func _pause_action_button(text: String, primary: bool) -> Button:

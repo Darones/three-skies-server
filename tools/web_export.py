@@ -349,6 +349,53 @@ def patch_meta_and_icons() -> None:
     html_path.write_text(html, encoding="utf-8", newline="")
 
 
+DPR_DESKTOP_MARKER = "TS_DPR_CLAMP_DESKTOP"
+DPR_OLD_COMMENT = "/* TS_DPR_CLAMP: phones/VK pay DPR 2.5-4 for a 960x540 HUD. */"
+DPR_NEW_COMMENT = (
+    "/* TS_DPR_CLAMP_DESKTOP: phones and desktops both cap the canvas backing "
+    "store. */"
+)
+DPR_OLD_BRANCH_RE = re.compile(r"else if \(phone\) \{\s*cap = 1\.5;\s*\}")
+DPR_NEW_BRANCH = (
+    "else {\n"
+    "\t\t\t\t// Phones capped at 1.5 before, desktops had no cap: a DPR 2-3\n"
+    "\t\t\t\t// screen drew 4-9x the pixels of a 1280x720 canvas. 1.5 keeps\n"
+    "\t\t\t\t// UI text crisp while the WebGL canvas stays near the 3D\n"
+    "\t\t\t\t// resolution. ?dpr=native or ?dpr=<1..3> overrides.\n"
+    "\t\t\t\tcap = 1.5;\n"
+    "\t\t\t}"
+)
+
+
+def patch_dpr_cap_html(path: Path) -> bool:
+    """Rewrite the phone-only DPR clamp into a phone+desktop cap."""
+    if not path.exists():
+        return False
+    html = path.read_text(encoding="utf-8")
+    if DPR_DESKTOP_MARKER in html:
+        return False
+    html = html.replace(DPR_OLD_COMMENT, DPR_NEW_COMMENT, 1)
+    html, count = DPR_OLD_BRANCH_RE.subn(DPR_NEW_BRANCH, html, count=1)
+    if count == 0:
+        return False
+    path.write_text(html, encoding="utf-8", newline="")
+    return True
+
+
+def patch_quality_shell() -> None:
+    """Cap the canvas backing store on desktop as well as on phones.
+
+    The WebGL cost scales with devicePixelRatio squared: 1440x734 CSS at DPR 2
+    is 2880x1468, four times the pixels of DPR 1, for a 3D view that is drawn
+    near 1280x720 anyway. phones were already capped at 1.5; desktops and
+    scaled Windows/Retina screens now are too. `?dpr=native` restores the old
+    behaviour for measurements, `?dpr=<1..3>` picks an explicit value.
+    """
+    for path in (OUT_DIR / "index.html", SERVER_WEB / "index.html"):
+        if patch_dpr_cap_html(path):
+            print("DPR_CAP", path.relative_to(ROOT))
+
+
 def copy_editor_page() -> None:
     editor = ROOT / "ui_editor.html"
     if not editor.exists():
@@ -541,6 +588,8 @@ def main() -> None:
     if len(packs) != 1:
         raise SystemExit(f"expected one index_*.pck in {OUT_DIR}, found {len(packs)}")
     prepare_server_web(packs[0])
+    # After the copy: both build/web and server/web get the desktop DPR cap.
+    patch_quality_shell()
     write_platform_shells()
 
     print("FILES")

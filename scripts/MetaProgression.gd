@@ -368,7 +368,7 @@ func _load_loadout() -> void:
 			# Old saves stored only "use the legendary variant" as a bool.
 			if bool(config.get_value("weapons", String(key), false)):
 				fallback = 1 if String(key) == "warrior" else (3 if String(key) == "mage" else 2)
-		equipped_weapons[key] = clampi(int(config.get_value("equipped", String(key), fallback)), 0, 13)
+		equipped_weapons[key] = _valid_weapon_id(int(config.get_value("equipped", String(key), fallback)))
 	for key in equipped_skins.keys():
 		equipped_skins[key] = clampi(int(config.get_value("skin", String(key), 0)), 0, 2)
 
@@ -391,7 +391,15 @@ func is_weapon_enabled(character_key: String) -> bool:
 
 
 func get_equipped_weapon(character_key: String) -> int:
-	return clampi(int(equipped_weapons.get(character_key, 0)), 0, 13)
+	return _valid_weapon_id(int(equipped_weapons.get(character_key, 0)))
+
+
+## Keeps every saved/equipped id inside the catalogue, so adding item 14 or 15
+## does not need a new clamp bound in three places.
+func _valid_weapon_id(weapon_id: int) -> int:
+	if weapon_id == 0:
+		return 0
+	return weapon_id if not WeaponCatalog.get_item(weapon_id).is_empty() else 0
 
 
 func set_equipped_weapon(character_key: String, weapon_id: int) -> bool:
@@ -730,7 +738,7 @@ func buy_wing(wing_id: int, cost: int) -> bool:
 
 
 func buy_weapon(weapon_id: int, cost: int) -> bool:
-	var known_item := (weapon_id >= 1 and weapon_id <= 13) or (weapon_id >= 101 and weapon_id <= 102)
+	var known_item := not WeaponCatalog.get_item(weapon_id).is_empty() or (weapon_id >= 101 and weapon_id <= 102)
 	if not known_item or cost <= 0 or weapon_id in unlocked_weapons:
 		return false
 	if player_id <= 0 or not profile_loaded or pending_purchase_type != "":
@@ -779,7 +787,7 @@ func _on_profile_loaded(success: bool, loaded_player_id: int, server_shards: int
 			unlocked_wings.append(parsed_wing_id)
 	for weapon_id in server_weapons:
 		var parsed_weapon_id := int(weapon_id)
-		var known_weapon := (parsed_weapon_id >= 1 and parsed_weapon_id <= 13) or (parsed_weapon_id >= 101 and parsed_weapon_id <= 102)
+		var known_weapon := not WeaponCatalog.get_item(parsed_weapon_id).is_empty() or (parsed_weapon_id >= 101 and parsed_weapon_id <= 102)
 		if known_weapon and parsed_weapon_id not in unlocked_weapons:
 			unlocked_weapons.append(parsed_weapon_id)
 	var loadout_changed := false

@@ -15,10 +15,21 @@ const QUALITY_LOW := "low"
 const QUALITY_MEDIUM := "medium"
 const QUALITY_HIGH := "high"
 const QUALITY_VALUES := [QUALITY_LOW, QUALITY_MEDIUM, QUALITY_HIGH]
+## Web/Compatibility default. High keeps glow, fog, shadows and extra shader
+## variants; in a browser those show up as long main-thread stalls, so a fresh
+## web player starts on medium. The settings panel can still pick high and the
+## choice is saved.
+const WEB_DEFAULT_QUALITY := QUALITY_MEDIUM
+## Web high renders 3D at 0.9 of the canvas instead of native: the browser
+## already caps the canvas backing store with the DPR clamp in the shell.
+const WEB_HIGH_RENDER_SCALE := 0.9
+const WEB_SHADOW_ATLAS := 2048
+const WEB_SHADOW_ATLAS_MOBILE := 1024
 
 const PHONE_PROBE_JS := "(function(){try{var ua=navigator.userAgent||'';var touch=(navigator.maxTouchPoints||0)>0;var coarse=false;try{coarse=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);}catch(e){}var uaPhone=/Android|iPhone|iPad|iPod|Mobi|Windows Phone/i.test(ua);var narrow=(window.innerWidth||0)<=900;return uaPhone||narrow||(touch&&coarse);}catch(e){return false;}})()"
 
 var mobile_ui := false
+var is_web := false
 var is_vk := false
 var touch_controls := false
 var quality_override := ""
@@ -42,11 +53,11 @@ var _quality_saved := false
 var _fps_label: Label
 var _fps_timer := 0.0
 var _base_msaa := -1
-var _base_screen_aa := -1
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	is_web = OS.has_feature("web")
 	_load_display_settings()
 	var args := OS.get_cmdline_user_args()
 	var url_search := ""
@@ -54,6 +65,14 @@ func _ready() -> void:
 		if arg == "--mobile" or arg == "--touch":
 			mobile_ui = true
 			touch_controls = true
+		elif arg == "--web":
+			# QA/probe switch: exercise the web defaults on a desktop build.
+			is_web = true
+		elif arg.begins_with("--quality="):
+			var quality_arg := arg.trim_prefix("--quality=")
+			if QUALITY_VALUES.has(quality_arg):
+				graphics_quality = quality_arg
+				_quality_saved = true
 		elif arg == "--edit":
 			edit_mode = true
 			mobile_ui = true
@@ -138,10 +157,36 @@ func _ready() -> void:
 		max_zoom_distance = MOBILE_MAX_ZOOM
 
 	if not _quality_saved:
-		# Phones start on low: less heat and a steadier frame rate. Desktop
-		# keeps the full look. The player can change this in the settings.
-		graphics_quality = QUALITY_LOW if mobile_ui else QUALITY_HIGH
+		# Phones start on low: less heat and a steadier frame rate. Browsers
+		# start on medium (no glow/fog/shadows, fewer shader variants to link);
+		# a native desktop build keeps the full look. The player can change
+		# this in the settings and the choice is saved.
+		if mobile_ui:
+			graphics_quality = QUALITY_LOW
+		elif is_web:
+			graphics_quality = WEB_DEFAULT_QUALITY
+		else:
+			graphics_quality = QUALITY_HIGH
 	apply_graphics_quality()
+	if is_web:
+		# A 120/144 Hz browser redraws the whole WebGL canvas at the display
+		# rate. Cap only when the refresh rate is known to be high; on a 60 Hz
+		# panel (or an unknown rate) the browser already paces at 60 and a cap
+		# could turn a missed frame into a 30 fps one.
+		var refresh := DisplayServer.screen_get_refresh_rate()
+		if refresh > 75.0:
+			Engine.max_fps = 60
+	var debug_viewport := get_tree().root
+	print("[DeviceProfile] quality=%s scale=%.2f web=%s mobile=%s msaa=%d screen_aa=%d pos_shadow=%d max_fps=%d" % [
+		effective_quality(),
+		debug_viewport.scaling_3d_scale,
+		is_web,
+		mobile_ui,
+		debug_viewport.msaa_3d,
+		debug_viewport.screen_space_aa,
+		debug_viewport.positional_shadow_atlas_size,
+		Engine.max_fps,
+	])
 	_setup_fps_overlay()
 
 	if not _screenshot_path.is_empty():
@@ -151,19 +196,24 @@ func _ready() -> void:
 func effective_quality() -> String:
 	if quality_override == "full":
 		return QUALITY_HIGH
+	# ?q=low|medium|high forces a preset without touching the saved setting.
+	if QUALITY_VALUES.has(quality_override):
+		return quality_override
 	return graphics_quality
 
 
 func quality_render_scale() -> float:
 	if quality_override == "full" or quality_override == "noscale":
 		return 1.0
-	match graphics_quality:
+	match effective_quality():
 		QUALITY_LOW:
 			return 0.5
 		QUALITY_MEDIUM:
 			return 0.65 if mobile_ui else 0.85
 		_:
-			return 0.9 if mobile_ui else 1.0
+			if mobile_ui:
+				return 0.9
+			return WEB_HIGH_RENDER_SCALE if is_web else 1.0
 
 
 func apply_graphics_quality() -> void:
@@ -174,14 +224,32 @@ func apply_graphics_quality() -> void:
 		return
 	if _base_msaa < 0:
 		_base_msaa = viewport.msaa_3d
-		_base_screen_aa = viewport.screen_space_aa
 	viewport.scaling_3d_scale = quality_render_scale()
-	if effective_quality() == QUALITY_HIGH:
+	var quality := effective_quality()
+	# Web never pays for MSAA or a full-screen AA pass: the render scale plus
+	# the DPR clamp already keep the canvas small. A native desktop build on
+	# high keeps the FXAA edge it had before (project default is now off).
+	var desktop_full := quality == QUALITY_HIGH and not is_web and not mobile_ui
+	if desktop_full:
 		viewport.msaa_3d = _base_msaa
-		viewport.screen_space_aa = _base_screen_aa
+		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	else:
 		viewport.msaa_3d = Viewport.MSAA_DISABLED
 		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	if is_web:
+		_apply_web_shadow_budget(viewport)
+
+
+## Cheaper shadow storage on the web: 2048 (1024 on phones) instead of the
+## 4096 project default, 16-bit depth, so the atlas is a quarter of the VRAM
+## and bandwidth. Medium/low already switch the arena shadows off entirely;
+## this also protects a web player who picks high.
+func _apply_web_shadow_budget(viewport: Viewport) -> void:
+	var atlas := WEB_SHADOW_ATLAS_MOBILE if mobile_ui else WEB_SHADOW_ATLAS
+	if viewport.positional_shadow_atlas_size != atlas:
+		viewport.positional_shadow_atlas_size = atlas
+	viewport.positional_shadow_atlas_16_bits = true
+	RenderingServer.directional_shadow_atlas_set_size(atlas, true)
 
 
 func set_graphics_quality(value: String) -> void:

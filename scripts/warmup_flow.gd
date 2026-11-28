@@ -55,10 +55,9 @@ const TWO_PASS_TRIGGER_MB := 380.0
 ## alone is already past 320 MB has no room for that overlap.
 const TWO_PASS_MOBILE_BUDGET_MB := 320.0
 
-## Base rigs. Cosmetic skins are added only when the local player has one
-## equipped: warming all 5 models used to compile two paid skins that most
-## rooms never see. Remote players' skins are unknown when the search starts;
-## a rare remote skin compiles on its first spawn instead of for everyone.
+## Base rigs plus every cosmetic skin. All classes appear in a room and a
+## remote player may wear either paid skin, so warming only the locally
+## equipped one left the other skin to compile on its first spawn in the fight.
 const BASE_CHARACTER_SCENES := [
 	"res://art/generated/warrior/character.tscn",
 	"res://art/generated/mage/character.tscn",
@@ -77,6 +76,7 @@ const PROP_SCENES := [
 	"res://addons/low_poly_rpg_items/models/round_shield_model.glb",
 	"res://addons/low_poly_rpg_items/models/helmet_nasal_model.glb",
 	"res://scenes/LegendaryBow.tscn",
+	"res://art/generated/shell/3d_1793744338028.glb",
 	"res://assets/shop_stall/3d_4f92fe433b084100af7a1d7f_1790958942025.glb",
 	"res://assets/models/detail-crystal.glb",
 	"res://assets/kaykit_arena/medieval/building_well_green.gltf",
@@ -542,24 +542,17 @@ func _setup_viewport(pass_two := false) -> void:
 		_viewport.add_child(ground)
 
 
-## Base rigs plus the local player's equipped skin (if any). Every room can
-## contain all three base classes, so those stay; a paid skin is warmed only
-## when the local player actually wears it.
+## Base rigs plus the local equipped skin and every other cosmetic skin
+## (remote players bring them; two models total).
 func _hero_scene_paths() -> Array[String]:
 	var paths: Array[String] = []
 	for path in BASE_CHARACTER_SCENES:
 		paths.append(String(path))
-	var selected := 0
-	if get_tree() != null:
-		selected = clampi(int(get_tree().get_meta("selected_class", 0)), 0, CLASS_KEYS.size() - 1)
-	var meta := get_node_or_null("/root/MetaProgression")
-	if meta != null and meta.has_method("get_equipped_skin"):
-		var skin_id := int(meta.call("get_equipped_skin", CLASS_KEYS[selected]))
-		if skin_id > 0:
-			var item: Dictionary = SKIN_CATALOG.get_item(skin_id)
-			var model := String(item.get("model", ""))
-			if not model.is_empty() and not paths.has(model):
-				paths.append(model)
+	for skin_id in SKIN_CATALOG.ORDER:
+		var item: Dictionary = SKIN_CATALOG.get_item(int(skin_id))
+		var model := String(item.get("model", ""))
+		if not model.is_empty() and not paths.has(model):
+			paths.append(model)
 	return paths
 
 
@@ -653,6 +646,10 @@ func _warm_vfx() -> void:
 	# particle shader, which used to hitch right after the arena appears.
 	await _warm_gpu_particles()
 	await _pace()
+	# Shell label/light, gold coin, emissive shard and the blessing rune are
+	# created at runtime with material flag combinations no baked prop has.
+	await _warm_combat_props()
+	await _pace()
 	# Base spawn domes use the rim-lit transparent StandardMaterial variant.
 	# Low/medium no longer enable it (game.gd), so warming it there would link
 	# a variant the match never draws. High keeps the rim and the warmup.
@@ -681,6 +678,86 @@ func _warm_emissive_flash() -> void:
 	await _render_frames(2)
 	probe.queue_free()
 	await _render_frames(1)
+
+
+func _warm_combat_props() -> void:
+	# Runtime-built combat materials that no baked prop shares the exact flag
+	# set with: the shell nameplate (fallback font) + its omni light, the gold
+	# coin, the emissive shard material copy and the Golden Blessing rune.
+	if not _alive() or _camera == null:
+		return
+	_camera.position = Vector3(0.0, 2.6, 6.0)
+	_camera.look_at(Vector3(0.0, 1.2, 0.8), Vector3.UP)
+	await _render_frames(1)
+	var shell_light := OmniLight3D.new()
+	shell_light.light_color = Color(0.68, 0.35, 1.0)
+	shell_light.light_energy = 3.5
+	shell_light.omni_range = 5.0
+	shell_light.position = Vector3(0.0, 1.8, 1.2)
+	_viewport.add_child(shell_light)
+	var shell_label := Label3D.new()
+	shell_label.text = "ОБОЛОЧКА"
+	shell_label.font = ThemeDB.fallback_font
+	shell_label.font_size = 48
+	shell_label.pixel_size = 0.006
+	shell_label.outline_size = 10
+	shell_label.outline_modulate = Color(0.0, 0.0, 0.0, 1.0)
+	shell_label.modulate = Color(0.95, 0.75, 1.0)
+	shell_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	shell_label.no_depth_test = true
+	shell_label.position = Vector3(0.0, 1.7, 0.8)
+	_viewport.add_child(shell_label)
+	var coin := MeshInstance3D.new()
+	var coin_mesh := CylinderMesh.new()
+	coin_mesh.top_radius = 0.22
+	coin_mesh.bottom_radius = 0.22
+	coin_mesh.height = 0.075
+	coin_mesh.radial_segments = 12
+	coin.mesh = coin_mesh
+	var coin_material := StandardMaterial3D.new()
+	coin_material.albedo_color = Color(1.0, 0.68, 0.12)
+	coin_material.metallic = 0.78
+	coin_material.roughness = 0.22
+	coin_material.emission_enabled = true
+	coin_material.emission = Color(1.0, 0.48, 0.04)
+	coin_material.emission_energy_multiplier = 0.8
+	coin.material_override = coin_material
+	coin.position = Vector3(0.9, 1.0, 0.8)
+	_viewport.add_child(coin)
+	var crystal_packed := load("res://assets/models/detail-crystal.glb") as PackedScene
+	if crystal_packed != null:
+		var crystal := crystal_packed.instantiate() as Node3D
+		if crystal != null:
+			crystal.scale = Vector3.ONE * 0.5
+			crystal.position = Vector3(-1.1, 1.0, 0.8)
+			_apply_warm_crystal_emission(crystal)
+			_viewport.add_child(crystal)
+	var rune := FxUtils.blessing_rune(1.4)
+	rune.position = Vector3(0.0, 1.0, 1.3)
+	_viewport.add_child(rune)
+	await _render_frames(3)
+	shell_label.queue_free()
+	coin.queue_free()
+	rune.queue_free()
+	shell_light.queue_free()
+	await _render_frames(1)
+
+
+func _apply_warm_crystal_emission(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		var source := mesh_instance.get_active_material(0) as StandardMaterial3D
+		var material := StandardMaterial3D.new()
+		if source != null:
+			material = source.duplicate() as StandardMaterial3D
+		material.roughness = 0.22
+		material.metallic = 0.25
+		material.emission_enabled = true
+		material.emission = Color(0.16, 0.68, 1.0)
+		material.emission_energy_multiplier = 1.8
+		mesh_instance.material_override = material
+	for child in node.get_children():
+		_apply_warm_crystal_emission(child)
 
 
 func _warm_rim_material() -> void:

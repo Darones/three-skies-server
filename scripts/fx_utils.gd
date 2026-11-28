@@ -2,6 +2,43 @@ class_name FxUtils
 extends RefCounted
 
 const SOFT_GROUND_GLOW_SHADER: Shader = preload("res://shaders/soft_ground_glow.gdshader")
+const BLESSING_RUNE_TEXTURE: Texture2D = preload("res://ui/fx/blessing_rune.png")
+
+## One shared material for every Golden Blessing rune (HeroUnit and the
+## RemotePlayer puppets used to build their own copy on the first cast). The
+## material never changes after creation, so one instance is enough and the
+## first blessing no longer allocates / links a material in the fight.
+static var _blessing_rune_material: StandardMaterial3D = null
+
+
+static func blessing_rune_material() -> StandardMaterial3D:
+	if _blessing_rune_material == null:
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		material.no_depth_test = false
+		material.render_priority = 2
+		material.albedo_texture = BLESSING_RUNE_TEXTURE
+		material.albedo_color = Color(1.0, 0.88, 0.48, 0.9)
+		material.emission_enabled = true
+		material.emission = Color(1.0, 0.68, 0.18)
+		material.emission_energy_multiplier = 1.5
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_blessing_rune_material = material
+	return _blessing_rune_material
+
+
+static func blessing_rune(size: float = 2.8) -> MeshInstance3D:
+	var rune := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size, size)
+	rune.mesh = quad
+	rune.material_override = blessing_rune_material()
+	rune.rotation_degrees.x = -90.0
+	rune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return rune
 
 
 static func soft_ground_glow(size: float, color: Color, ring_bias := 0.0, intensity := 0.8, inner_fade := 0.0) -> MeshInstance3D:
