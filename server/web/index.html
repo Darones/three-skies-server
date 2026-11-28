@@ -157,7 +157,7 @@ body {
 				: Promise.resolve();
 		</script>
 				<script>
-		/* TS_DPR_CLAMP: phones/VK pay DPR 2.5-4 for a 960x540 HUD. */
+		/* TS_DPR_CLAMP_DESKTOP: phones and desktops both cap the canvas backing store. */
 		(function () {
 			var match = /[?&]dpr=([^&]+)/.exec(window.location.search || '');
 			var requested = match ? match[1] : '';
@@ -169,7 +169,11 @@ body {
 				cap = 0;
 			} else if (requested && !isNaN(parseFloat(requested))) {
 				cap = Math.max(1, Math.min(3, parseFloat(requested)));
-			} else if (phone) {
+			} else {
+				// Phones capped at 1.5 before, desktops had no cap: a DPR 2-3
+				// screen drew 4-9x the pixels of a 1280x720 canvas. 1.5 keeps
+				// UI text crisp while the WebGL canvas stays near the 3D
+				// resolution. ?dpr=native or ?dpr=<1..3> overrides.
 				cap = 1.5;
 			}
 			var applied = nativeDpr;
@@ -213,7 +217,7 @@ body {
 		<script src="vk_perf_diag.js"></script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":28635436,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":28711928,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

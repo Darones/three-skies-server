@@ -1231,3 +1231,73 @@ func TestStartRoomAppliesEasyBotProfile(t *testing.T) {
 		room.finishTimer.Stop()
 	}
 }
+
+func TestRelayBlessingBlessesAlliesOnly(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	fairy := newTestClient(1, 0, -2, 24)
+	ally := newTestClient(2, 0, -4, 24)
+	enemy := newTestClient(3, 1, 22, -22)
+	room := newTestRoom(fairy, ally, enemy)
+	// newTestRoom alternates teams by index; this match is 2v1 on purpose.
+	ally.team = 0
+	enemy.team = 1
+	fairy.class = 2 // fairy owns golden_blessing
+	hub.rooms[room.id] = room
+
+	hub.relayBlessing(fairy, wsIncoming{Duration: 36})
+	if messages := collectMessages(t, fairy); len(messages) != 0 {
+		t.Fatalf("caster received its own blessing echo: %+v", messages)
+	}
+	allyMessages := collectMessages(t, ally)
+	blessing := findMessage(allyMessages, "blessing")
+	if blessing == nil {
+		t.Fatalf("ally did not receive the blessing: %+v", allyMessages)
+	}
+	if blessing.SourceID != fairy.id || blessing.Team != 0 || blessing.Duration != 36 {
+		t.Fatalf("unexpected blessing payload: %+v", blessing)
+	}
+	if messages := collectMessages(t, enemy); findMessage(messages, "blessing") == nil {
+		t.Fatalf("enemy client did not receive the relay it needs for the caster's bots: %+v", messages)
+	} else if enemyBlessing := findMessage(messages, "blessing"); enemyBlessing.Team != 0 {
+		t.Fatalf("relay leaked a forged team: %+v", enemyBlessing)
+	}
+
+	// A forged long duration is capped to the real 36 s ultimate.
+	hub.relayBlessing(fairy, wsIncoming{Duration: 600})
+	capped := findMessage(collectMessages(t, ally), "blessing")
+	if capped == nil || capped.Duration != goldenBlessingDuration {
+		t.Fatalf("blessing duration was not capped: %+v", capped)
+	}
+
+	// Only the fairy class may broadcast it.
+	fairy.class = 0
+	hub.relayBlessing(fairy, wsIncoming{Duration: 36})
+	if messages := collectMessages(t, ally); findMessage(messages, "blessing") != nil {
+		t.Fatalf("non-fairy client broadcast a blessing: %+v", messages)
+	}
+
+	// A dead caster cannot buff the team.
+	fairy.class = 2
+	fairy.alive = false
+	hub.relayBlessing(fairy, wsIncoming{Duration: 36})
+	if messages := collectMessages(t, ally); findMessage(messages, "blessing") != nil {
+		t.Fatalf("dead caster broadcast a blessing: %+v", messages)
+	}
+
+	// The host may cast for a fairy bot on either team; the relay must use the
+	// bot's team, not the (possibly different) host team.
+	fairy.alive = true
+	bot := &wsBot{id: -7, class: 2, team: 1, alive: true, hp: 100, maxHP: 100}
+	room.bots[0] = bot
+	hub.relayBlessing(fairy, wsIncoming{Duration: 36, SourceID: bot.id})
+	botBlessing := findMessage(collectMessages(t, ally), "blessing")
+	if botBlessing == nil || botBlessing.Team != 1 || botBlessing.SourceID != bot.id {
+		t.Fatalf("host fairy bot relay is wrong: %+v", botBlessing)
+	}
+	// A non-fairy bot is rejected.
+	bot.class = 0
+	hub.relayBlessing(fairy, wsIncoming{Duration: 36, SourceID: bot.id})
+	if messages := collectMessages(t, ally); findMessage(messages, "blessing") != nil {
+		t.Fatalf("non-fairy host bot broadcast a blessing: %+v", messages)
+	}
+}
