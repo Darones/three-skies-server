@@ -231,6 +231,11 @@ const GEAR_VARIANT_IDS := {
 # fallback: it is never unlocked, equipped or sent to the server, and shop item
 # 4 (the battle axe) stays an unrelated product.
 const SKIN_FALLBACK_BLADE_ID := 7
+# The stock mage rig ships `1H_Wand` (a pale crystal twig) and `2H_Staff`
+# (a glowing blob), while the class card shows plain wood. The standard mage
+# therefore holds catalogue item 6 — the wooden student staff — with no glow,
+# and the built-in wand mesh stays hidden.
+const MAGE_STANDARD_STAFF_ID := 6
 const SHIELD_FALLBACK_ORDER := [
 	"Barbarian_Round_Shield", "Spike_Shield", "Round_Shield",
 	"Rectangle_Shield", "Badge_Shield",
@@ -1227,10 +1232,15 @@ func _apply_gear_selection() -> void:
 	weapon_attachment = null
 	if not shown.is_empty():
 		weapon_attachment = gear_nodes.get(String(shown[0])) as Node3D
-	if weapon_id >= 4:
+	if _uses_external_model(weapon_id):
 		# External weapons replace the built-in gear entirely; the model is
 		# attached to the hand bone and follows the same animation.
 		_setup_external_weapon(weapon_id)
+	elif hero_class == Cls.MAGE and weapon_id == 0:
+		# Standard mage: the wooden staff instead of the rig's crystal twig.
+		_setup_external_weapon(MAGE_STANDARD_STAFF_ID)
+		if weapon_instance != null and is_instance_valid(weapon_instance):
+			weapon_attachment = weapon_instance
 	else:
 		var fallback_blade_id := _skin_stock_blade_id(selected)
 		if fallback_blade_id > 0:
@@ -1258,6 +1268,16 @@ func _resolved_gear_names(selected: Array) -> Array:
 					resolved.append(candidate)
 				break
 	return resolved
+
+
+func _uses_external_model(weapon_id: int) -> bool:
+	# Catalogue items without the `builtin` flag carry their own GLB (ids 4+ and
+	# the reworked legendary wizard staff 3): those replace the rig meshes and
+	# hang on the hand bone.
+	var item := WeaponCatalog.get_item(weapon_id)
+	if item.is_empty() or bool(item.get("builtin", false)):
+		return false
+	return not String(item.get("model", "")).is_empty()
 
 
 func _skin_stock_blade_id(selected: Array) -> int:
@@ -1297,14 +1317,18 @@ func _equipped_skin_id() -> int:
 
 
 func _selected_gear(weapon_id: int) -> Array:
+	if hero_class == Cls.MAGE and weapon_id == 0:
+		# The standard staff is an external wooden model (MAGE_STANDARD_STAFF_ID,
+		# attached in `_apply_gear_selection`), so the rig meshes stay hidden.
+		return []
 	var skin := SkinCatalog.get_item(_equipped_skin_id())
 	if not skin.is_empty():
-		if weapon_id >= 4:
+		if _uses_external_model(weapon_id):
 			return []
 		if weapon_id >= 1:
 			return skin.get("legendary_gear", [])
 		return skin.get("default_gear", [])
-	if weapon_id >= 4:
+	if _uses_external_model(weapon_id):
 		# External weapon: hide the built-in weapon and shield meshes.
 		return []
 	if weapon_id >= 1:
@@ -1375,29 +1399,36 @@ func _setup_external_weapon(weapon_id: int) -> void:
 
 func _apply_external_weapon_glow(weapon: Node3D, item: Dictionary) -> void:
 	var energy := float(item.get("glow_energy", 0.0))
-	if energy <= 0.0:
+	# `tip_glow_energy` lights only the head of the weapon: a staff keeps its own
+	# wood, gold and crystal instead of one emission colour over every surface.
+	var tip_energy := float(item.get("tip_glow_energy", 0.0))
+	if energy <= 0.0 and tip_energy <= 0.0:
 		return
 	var tint: Color = item.get("glow", Color.WHITE)
+	var tip: Vector3 = item.get("tip", Vector3.ZERO)
 	# The legendary bow scene already carries its own glow shader.
 	if String(item.get("model", "")).ends_with("LegendaryBow.tscn"):
-		_add_weapon_glow_orb(weapon, "ShopTipGlow", item.get("tip", Vector3.ZERO), 0.05, tint, energy)
+		_add_weapon_glow_orb(weapon, "ShopTipGlow", tip, 0.05, tint, maxf(energy, tip_energy))
 		return
-	for child in weapon.find_children("*", "MeshInstance3D", true, false):
-		var mesh_node := child as MeshInstance3D
-		if mesh_node == null:
-			continue
-		var source := mesh_node.get_active_material(0)
-		if source == null:
-			continue
-		var material := source.duplicate() as StandardMaterial3D
-		if material == null:
-			continue
-		material.emission_enabled = true
-		material.emission = tint
-		material.emission_energy_multiplier = energy
-		mesh_node.material_override = material
-	_add_weapon_glow_orb(weapon, "ShopTipGlow", item.get("tip", Vector3.ZERO), 0.06, tint, energy)
-	_add_weapon_glow_halo(weapon, "ShopTipHalo", item.get("tip", Vector3.ZERO), 0.26, tint, 0.38)
+	if energy > 0.0:
+		for child in weapon.find_children("*", "MeshInstance3D", true, false):
+			var mesh_node := child as MeshInstance3D
+			if mesh_node == null:
+				continue
+			var source := mesh_node.get_active_material(0)
+			if source == null:
+				continue
+			var material := source.duplicate() as StandardMaterial3D
+			if material == null:
+				continue
+			material.emission_enabled = true
+			material.emission = tint
+			material.emission_energy_multiplier = energy
+			mesh_node.material_override = material
+	if tip_energy <= 0.0:
+		tip_energy = energy
+	_add_weapon_glow_orb(weapon, "ShopTipGlow", tip, 0.06, tint, tip_energy)
+	_add_weapon_glow_halo(weapon, "ShopTipHalo", tip, 0.26, tint, 0.38)
 
 
 func _clear_external_weapon() -> void:
@@ -2812,6 +2843,39 @@ func refresh_equipped_gear() -> void:
 	# Reuse the preview rig when only the weapon changes. Reloading the whole
 	# character model on every legendary equip caused a ~1 s inventory hitch.
 	_apply_gear_selection()
+	pose_preview_idle()
+
+
+## Lobby showcase only: replace the built-in gear with one catalogue weapon
+## model so the hand always matches the card art. Optional `glow` re-applies a
+## custom emission instead of the item's own (id 3 used to paint the whole staff
+## gold/red). Never used in a match: the hero is rebuilt for the arena.
+func preview_show_weapon_model(model_id: int, glow := Color.TRANSPARENT, glow_energy := 0.0) -> void:
+	_clear_external_weapon()
+	for gear_name in gear_nodes.keys():
+		var gear := gear_nodes[gear_name] as MeshInstance3D
+		if gear != null and is_instance_valid(gear):
+			gear.visible = false
+			gear.material_override = null
+	weapon_attachment = null
+	_setup_external_weapon(model_id)
+	if weapon_instance == null or not is_instance_valid(weapon_instance):
+		return
+	weapon_attachment = weapon_instance
+	for node in weapon_instance.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh == null:
+			continue
+		mesh.material_override = null
+		if glow.a <= 0.0 or glow_energy <= 0.0:
+			continue
+		var source := mesh.get_active_material(0)
+		if source is StandardMaterial3D:
+			var material := (source as StandardMaterial3D).duplicate() as StandardMaterial3D
+			material.emission_enabled = true
+			material.emission = glow
+			material.emission_energy_multiplier = glow_energy
+			mesh.material_override = material
 	pose_preview_idle()
 
 

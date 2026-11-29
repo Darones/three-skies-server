@@ -96,6 +96,7 @@ const SPATIAL_SHADERS := [
 	"res://shaders/cloud_wall.gdshader",
 	"res://shaders/soft_ground_glow.gdshader",
 	"res://shaders/fog_of_war.gdshader",
+	"res://shaders/preview_contact_shadow.gdshader",
 ]
 
 const CANVAS_SHADERS := [

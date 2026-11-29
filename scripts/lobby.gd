@@ -60,6 +60,36 @@ const VK_AUTH_TIMEOUT_DESKTOP := 60.0
 
 const GOLD := Color(0.95, 0.76, 0.38)
 const PALE := Color(0.9, 0.92, 0.98)
+# Showcase backdrop: a deep blue night instead of a black plate. The two flat
+# stops are drawn as 2D layers behind the transparent 3D viewport.
+const PREVIEW_BG_TOP := Color("16233a")
+const PREVIEW_BG_MID := Color("0b1422")
+const PREVIEW_BG_BOTTOM := Color("05080f")
+const RARITY_COLORS := {
+	"Обычное": Color(0.62, 0.68, 0.78),
+	"Редкое": Color(1.0, 0.55, 0.4),
+	"Легендарное": Color(1.0, 0.82, 0.42),
+	"Небесное": Color(0.55, 0.85, 1.0),
+	"Скин": Color(0.8, 0.55, 1.0),
+}
+# Card meta line is one short word: the long rarity would ellipsize on 844x390.
+const SHORT_RARITY := {
+	"Обычное": "Обычное",
+	"Редкое": "Редкое",
+	"Легендарное": "Легенда",
+	"Небесное": "Небесное",
+	"Скин": "Скин",
+}
+# Full names that do not fit a 2-column inventory card; the tooltip keeps the
+# original. Skins already ship their own short_name in SkinCatalog.
+const SHORT_ITEM_NAMES := {
+	"Клинок Небесного Осколка": "Клинок",
+	"Топор Небесного Осколка": "Топор",
+	"Тяжёлый арбалет": "Арбалет",
+	"Двуручное оружие": "Двуручный",
+	"Посох волшебника": "Посох",
+	"Кристальный посох": "Кристалл",
+}
 const UI_FONT := preload("res://assets/fonts/Philosopher-Regular.ttf")
 const PORTRAIT_SHADER_CODE := """
 shader_type canvas_item;
@@ -108,6 +138,9 @@ const SHOP_2H_CROSSBOW_ICON: Texture2D = preload("res://assets/ui/shop/weapon_cr
 const GEAR_1H_SWORD_ICON: Texture2D = preload("res://ui/icons/gear_1h_sword.png")
 const GEAR_STAFF_ICON: Texture2D = preload("res://ui/icons/gear_staff.png")
 const GEAR_1H_CROSSBOW_ICON: Texture2D = preload("res://ui/icons/gear_1h_crossbow.png")
+# The mage's card art is a wooden staff, so the standard weapon card uses the
+# same model's icon as the preview (not the old pink wand icon).
+const GEAR_WOODEN_STAFF_ICON: Texture2D = preload("res://ui/shop/weapons/staff_wizard.png")
 const SHOP_HERO_TABS := [
 	{"key": "fairy", "class": 2, "name": "Охотница", "portrait": "res://assets/ui/heroes/archer_face.webp"},
 	{"key": "mage", "class": 1, "name": "Маг", "portrait": "res://assets/ui/heroes/mage_face.webp"},
@@ -185,6 +218,10 @@ var preview_class := -1
 var preview_weapon_signature := ""
 var preview_skin_signature := ""
 var preview_render_generation := 0
+var preview_stage: Control
+var preview_round_material: ShaderMaterial
+var preview_name_label: Label
+var preview_rarity_label: Label
 var menu_level_label: Label
 var menu_xp_bar: ProgressBar
 var menu_xp_remaining_label: Label
@@ -1450,11 +1487,19 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var card := PanelContainer.new()
 	card.name = "ShopCard_%s%d" % [String(item["type"]), int(item["id"])]
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# No outline on the cards (26.11.2026): the art is the frame. The legendary
-	# skin still reads as legendary through its tier tag, purple type line and a
-	# slightly purple plate.
+	# A 1 px frame in the item's rarity colour plus a rarity gem keeps the plate
+	# from reading as a plain dark rectangle. The art still owns the card.
 	var card_fill := Color(0.075, 0.055, 0.12, 0.98) if is_legend_skin else Color(0.055, 0.07, 0.105, 0.98)
-	card.add_theme_stylebox_override("panel", _panel_style_borderless(card_fill))
+	var rarity_name := String(item.get("rarity", "Оружие"))
+	var rarity_color: Color = RARITY_COLORS.get("Скин" if String(item["type"]) == "skin" else rarity_name, Color(0.62, 0.68, 0.78))
+	var card_style := _panel_style(Color(rarity_color.r, rarity_color.g, rarity_color.b, 0.55), card_fill)
+	card_style.set_corner_radius_all(10)
+	var card_hover_style := _panel_style(Color(1.0, 0.88, 0.56, 0.92), Color(0.09, 0.115, 0.17, 0.99))
+	card_hover_style.set_corner_radius_all(10)
+	card.add_theme_stylebox_override("panel", card_style)
+	card.set_meta("style_normal", card_style)
+	card.set_meta("style_hover", card_hover_style)
+	_wire_card_hover(card)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 4 if mobile else (4 if compact_desktop else 6))
 	card.add_child(content)
@@ -1470,7 +1515,7 @@ func _make_shop_card(item: Dictionary) -> Control:
 	preview_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	preview_stack.custom_minimum_size = (
-		Vector2(120, 96)
+		Vector2(120, 132 if not card_image.is_empty() else 96)
 		if mobile
 		else Vector2(190, 118 if compact_desktop else 150)
 	)
@@ -1486,7 +1531,7 @@ func _make_shop_card(item: Dictionary) -> Control:
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = (
 		TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		if not card_image.is_empty()
+		if not card_image.is_empty() and not mobile
 		else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	)
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1499,7 +1544,12 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var rarity := String(item.get("rarity", "Оружие"))
 	var type_name := "Крылья" if String(item["type"]) == "wing" else ("Скин" if String(item["type"]) == "skin" else "Оружие · %s" % rarity)
 	var type_color := GOLD if rarity == "Легендарное" else (Color(0.8, 0.55, 1.0) if String(item["type"]) == "skin" else (Color(1.0, 0.55, 0.4) if rarity == "Редкое" else Color(0.62, 0.68, 0.78)))
-	content.add_child(_make_label(type_name, 10 if mobile else 12, type_color))
+	var type_row := HBoxContainer.new()
+	type_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	type_row.add_theme_constant_override("separation", 4)
+	type_row.add_child(_make_label("◆", 9 if mobile else 11, rarity_color))
+	type_row.add_child(_make_label(type_name, 10 if mobile else 12, type_color))
+	content.add_child(type_row)
 
 	var price_row := HBoxContainer.new()
 	price_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2208,23 +2258,29 @@ func _refresh_weapon_shop() -> void:
 		var status_label := weapon_inventory_statuses[weapon_id] as Label
 		var owned: bool = weapon_id in MetaProgression.unlocked_weapons
 		var equipped: bool = owned and equipped_id == int(weapon_id)
-		status_label.text = "Надето" if equipped else ("Куплено" if owned else "В магазине")
-		status_label.add_theme_color_override("font_color", GOLD if equipped else (Color(0.58, 0.9, 0.64) if owned else Color(0.62, 0.65, 0.72)))
+		var ribbon := status_label.get_parent() as Control
+		if ribbon != null:
+			ribbon.visible = equipped
+		status_label.text = "Надето"
 		var button := weapon_inventory_buttons.get(weapon_id) as Button
 		if button != null:
-			button.text = "Надето" if equipped else ("Надеть" if owned else "В магазине")
-			button.disabled = not owned or equipped
+			button.text = "Надеть"
+			button.visible = owned and not equipped
+			button.disabled = false
+		_apply_inventory_card_state(weapon_inventory_cards.get(weapon_id) as PanelContainer, equipped, owned)
 	var default_active := equipped_id == 0
 	if default_weapon_icon != null:
-		default_weapon_icon.texture = [GEAR_1H_SWORD_ICON, SHOP_WAND_ICON, GEAR_1H_CROSSBOW_ICON][selected_class]
+		default_weapon_icon.texture = [GEAR_1H_SWORD_ICON, GEAR_WOODEN_STAFF_ICON, GEAR_1H_CROSSBOW_ICON][selected_class]
 	if default_weapon_status != null:
-		default_weapon_status.text = "Надето" if default_active else "Стандартное"
-		default_weapon_status.add_theme_color_override("font_color", Color(0.58, 0.9, 0.64) if default_active else Color(0.62, 0.65, 0.72))
+		default_weapon_status.text = "Надето"
+		var default_weapon_ribbon := default_weapon_status.get_parent() as Control
+		if default_weapon_ribbon != null:
+			default_weapon_ribbon.visible = default_active
 	if default_weapon_button != null:
-		default_weapon_button.text = "Надето" if default_active else "Надеть"
-		default_weapon_button.disabled = default_active
-	if default_weapon_card != null:
-		default_weapon_card.add_theme_stylebox_override("panel", _wing_card_style(default_active))
+		default_weapon_button.text = "Надеть"
+		default_weapon_button.visible = not default_active
+		default_weapon_button.disabled = false
+	_apply_inventory_card_state(default_weapon_card, default_active, true)
 	var allowed_skins: Array[int] = []
 	for skin in SkinCatalog.items_for_class(selected_class):
 		var skin_id := int(skin["id"])
@@ -2239,26 +2295,29 @@ func _refresh_weapon_shop() -> void:
 		var skin_status := skin_inventory_statuses[skin_id] as Label
 		var skin_owned := MetaProgression.is_skin_unlocked(int(skin_id))
 		var skin_active := skin_owned and equipped_skin == int(skin_id)
-		skin_status.text = "Надето" if skin_active else ("Куплено" if skin_owned else "В магазине")
-		skin_status.add_theme_color_override("font_color", GOLD if skin_active else (Color(0.58, 0.9, 0.64) if skin_owned else Color(0.62, 0.65, 0.72)))
-		var skin_card_node := skin_inventory_cards.get(skin_id) as PanelContainer
-		if skin_card_node != null:
-			skin_card_node.add_theme_stylebox_override("panel", _wing_card_style(skin_active))
+		skin_status.text = "Надето"
+		var skin_ribbon := skin_status.get_parent() as Control
+		if skin_ribbon != null:
+			skin_ribbon.visible = skin_active
 		var skin_button := skin_inventory_buttons.get(skin_id) as Button
 		if skin_button != null:
-			skin_button.text = "Надето" if skin_active else ("Надеть" if skin_owned else "В магазине")
-			skin_button.disabled = not skin_owned or skin_active
+			skin_button.text = "Надеть"
+			skin_button.visible = skin_owned and not skin_active
+			skin_button.disabled = false
+		_apply_inventory_card_state(skin_inventory_cards.get(skin_id) as PanelContainer, skin_active, skin_owned)
 	var default_skin_active := equipped_skin == 0
 	if default_skin_icon != null:
 		default_skin_icon.texture = load("res://assets/ui/heroes/%s" % ["warrior_face.webp", "mage_face.webp", "archer_face.webp"][selected_class]) as Texture2D
 	if default_skin_status != null:
-		default_skin_status.text = "Надето" if default_skin_active else "Стандартный"
-		default_skin_status.add_theme_color_override("font_color", GOLD if default_skin_active else Color(0.62, 0.65, 0.72))
+		default_skin_status.text = "Надето"
+		var default_skin_ribbon := default_skin_status.get_parent() as Control
+		if default_skin_ribbon != null:
+			default_skin_ribbon.visible = default_skin_active
 	if default_skin_button != null:
-		default_skin_button.text = "Надето" if default_skin_active else "Надеть"
-		default_skin_button.disabled = default_skin_active
-	if default_skin_card != null:
-		default_skin_card.add_theme_stylebox_override("panel", _wing_card_style(default_skin_active))
+		default_skin_button.text = "Надеть"
+		default_skin_button.visible = not default_skin_active
+		default_skin_button.disabled = false
+	_apply_inventory_card_state(default_skin_card, default_skin_active, true)
 
 
 func _on_purchase_updated(success: bool, purchase_type: String, item_id: int, _new_shards: int) -> void:
@@ -2429,6 +2488,373 @@ func _wing_card_style(is_owned: bool) -> StyleBoxFlat:
 	return _panel_style(Color(0.38, 0.46, 0.62, 0.8), Color(0.055, 0.07, 0.105, 0.98))
 
 
+# --- Inventory cards -------------------------------------------------------
+# One row of the wardrobe: a 3:4 art thumb on the left, the name and rarity on
+# the right, and exactly one action at the bottom (a gold «Надето» ribbon when
+# equipped, a single «Надеть» button otherwise).
+
+func _make_inventory_section(parent: VBoxContainer, title: String) -> GridContainer:
+	var header := HBoxContainer.new()
+	header.name = "Section%s" % title
+	header.add_theme_constant_override("separation", 6)
+	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var accent := ColorRect.new()
+	accent.custom_minimum_size = Vector2(12, 2)
+	accent.color = Color(GOLD.r, GOLD.g, GOLD.b, 0.75)
+	accent.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(accent)
+	var label := _make_label(title, 11, GOLD)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(label)
+	var line := ColorRect.new()
+	line.custom_minimum_size = Vector2(0, 1)
+	line.color = Color(GOLD.r, GOLD.g, GOLD.b, 0.16)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(line)
+	parent.add_child(header)
+	var grid := GridContainer.new()
+	grid.name = "Grid_%s" % title
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	parent.add_child(grid)
+	return grid
+
+
+func _make_inventory_card(
+	node_name: String, art: Texture2D, title: String, meta: String, rarity_color: Color
+) -> Dictionary:
+	var mobile := DeviceProfile.mobile_ui
+	var art_size := Vector2(48, 64) if mobile else Vector2(72, 86)
+	var card := PanelContainer.new()
+	card.name = node_name
+	card.custom_minimum_size = Vector2(96, int(art_size.y) + 12)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.clip_contents = false
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	card.add_theme_stylebox_override("panel", _inventory_card_style(false, false))
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 7)
+	margin.add_theme_constant_override("margin_right", 8)
+	margin.add_theme_constant_override("margin_top", 6)
+	margin.add_theme_constant_override("margin_bottom", 6)
+	card.add_child(margin)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	margin.add_child(row)
+
+	var art_frame := PanelContainer.new()
+	art_frame.name = "Art"
+	art_frame.custom_minimum_size = art_size
+	art_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	art_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art_frame.add_theme_stylebox_override("panel", _inventory_art_style(rarity_color))
+	row.add_child(art_frame)
+	var image := TextureRect.new()
+	image.texture = art
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art_frame.add_child(image)
+
+	var text_col := VBoxContainer.new()
+	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_col.add_theme_constant_override("separation", 1)
+	row.add_child(text_col)
+	var name_label := _make_label(title, 16 if mobile else 14, PALE)
+	name_label.name = "Name"
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_col.add_child(name_label)
+	var meta_row := HBoxContainer.new()
+	meta_row.add_theme_constant_override("separation", 4)
+	meta_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_col.add_child(meta_row)
+	var gem := _make_label("◆", 12 if mobile else 9, rarity_color)
+	gem.name = "RarityGem"
+	gem.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	meta_row.add_child(gem)
+	var meta_label := _make_label(meta, 14 if mobile else 10, Color(rarity_color.r, rarity_color.g, rarity_color.b, 0.92))
+	meta_label.name = "Meta"
+	meta_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	meta_label.clip_text = true
+	meta_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	meta_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	meta_row.add_child(meta_label)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text_col.add_child(spacer)
+
+	var ribbon := PanelContainer.new()
+	ribbon.name = "EquippedRibbon"
+	ribbon.visible = false
+	ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ribbon.add_theme_stylebox_override("panel", _inventory_ribbon_style())
+	text_col.add_child(ribbon)
+	var status := _make_label("Надето", 15 if mobile else 11, GOLD)
+	status.name = "Status"
+	ribbon.add_child(status)
+
+	var button := _make_action_button("Надеть", false)
+	button.name = "Action"
+	button.custom_minimum_size = Vector2(0, 26)
+	button.add_theme_font_size_override("font_size", 16 if mobile else 12)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_col.add_child(button)
+
+	_wire_card_hover(card)
+	card.set_meta("inventory_action", button)
+	card.set_meta("inventory_ribbon", ribbon)
+	card.set_meta("inventory_art", art_frame)
+	return {
+		"card": card,
+		"image": image,
+		"name": name_label,
+		"meta": meta_label,
+		"gem": gem,
+		"button": button,
+		"status": status,
+		"ribbon": ribbon,
+	}
+
+
+func _inventory_card_style(equipped: bool, hovered: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.09, 0.12, 0.175, 0.99) if hovered else Color(0.052, 0.07, 0.108, 0.97)
+	# Thin gold everywhere, a solid 2 px gold plus a soft glow for the worn item.
+	style.border_color = Color(GOLD.r, GOLD.g, GOLD.b, 0.9) if equipped else Color(GOLD.r, GOLD.g, GOLD.b, 0.3)
+	if hovered:
+		style.border_color = Color(1.0, 0.88, 0.56, 1.0) if equipped else Color(GOLD.r, GOLD.g, GOLD.b, 0.62)
+	style.set_border_width_all(2 if equipped else 1)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 0.0
+	style.content_margin_right = 0.0
+	style.content_margin_top = 0.0
+	style.content_margin_bottom = 0.0
+	if equipped:
+		style.shadow_color = Color(GOLD.r, GOLD.g, GOLD.b, 0.2)
+		style.shadow_size = 5
+	return style
+
+
+func _inventory_art_style(rarity_color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.015, 0.024, 0.04, 1.0)
+	style.border_color = Color(rarity_color.r, rarity_color.g, rarity_color.b, 0.35)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 4.0
+	style.content_margin_right = 4.0
+	style.content_margin_top = 4.0
+	style.content_margin_bottom = 4.0
+	return style
+
+
+func _inventory_ribbon_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(GOLD.r, GOLD.g, GOLD.b, 0.15)
+	style.border_color = Color(GOLD.r, GOLD.g, GOLD.b, 0.7)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 8.0
+	style.content_margin_right = 8.0
+	style.content_margin_top = 1.0
+	style.content_margin_bottom = 1.0
+	return style
+
+
+func _rarity_color(rarity: String) -> Color:
+	return RARITY_COLORS.get(rarity, Color(0.62, 0.68, 0.78))
+
+
+## Applies the owned/equipped look to one wardrobe card. Keeps the hover pair
+## (normal/hover) on the card so the pointer can swap them without rebuilding.
+func _apply_inventory_card_state(card: PanelContainer, equipped: bool, owned: bool) -> void:
+	if card == null:
+		return
+	var normal := _inventory_card_style(equipped, false)
+	var hovered := _inventory_card_style(equipped, true)
+	card.set_meta("style_normal", normal)
+	card.set_meta("style_hover", hovered)
+	card.add_theme_stylebox_override("panel", normal)
+	card.modulate = Color.WHITE if owned or equipped else Color(0.72, 0.76, 0.84, 1.0)
+
+
+## 120 ms hover lift on desktop, press-in on touch. Layout is untouched: only
+## the control transform scales, and the pivot is recentred on every resize.
+func _wire_card_hover(card: Control) -> void:
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	card.resized.connect(_update_card_pivot.bind(card))
+	card.mouse_entered.connect(_set_card_hover.bind(card, true))
+	card.mouse_exited.connect(_on_card_mouse_exited.bind(card))
+	card.gui_input.connect(_on_card_gui_input.bind(card))
+
+
+func _update_card_pivot(card: Control) -> void:
+	if is_instance_valid(card):
+		card.pivot_offset = card.size * 0.5
+
+
+func _set_card_hover(card: Control, hovered: bool) -> void:
+	if not is_instance_valid(card) or not card.is_visible_in_tree():
+		return
+	if hovered and card.has_meta("style_hover"):
+		card.add_theme_stylebox_override("panel", card.get_meta("style_hover"))
+	elif not hovered and card.has_meta("style_normal"):
+		card.add_theme_stylebox_override("panel", card.get_meta("style_normal"))
+	_set_card_scale(card, 1.02 if hovered else 1.0)
+
+
+func _on_card_mouse_exited(card: Control) -> void:
+	# Moving onto the card's own button emits mouse_exited on the panel; only
+	# drop the lift when the pointer really left the card rect.
+	await get_tree().process_frame
+	if not is_instance_valid(card) or not card.is_visible_in_tree():
+		return
+	if card.get_global_rect().grow(2.0).has_point(get_viewport().get_mouse_position()):
+		return
+	_set_card_hover(card, false)
+
+
+func _on_card_gui_input(event: InputEvent, card: Control) -> void:
+	if not DeviceProfile.mobile_ui:
+		return
+	if event is InputEventScreenTouch or event is InputEventMouseButton:
+		var pressed := bool(event.get("pressed"))
+		_set_card_scale(card, 0.985 if pressed else 1.0)
+
+
+func _set_card_scale(card: Control, target: float) -> void:
+	if not is_instance_valid(card):
+		return
+	if card.has_meta("scale_tween"):
+		var running := card.get_meta("scale_tween") as Tween
+		if running != null and running.is_valid():
+			running.kill()
+	var tween := create_tween().bind_node(card)
+	tween.tween_property(card, "scale", Vector2.ONE * target, 0.12) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	card.set_meta("scale_tween", tween)
+
+
+# --- Showcase 2D layers ----------------------------------------------------
+
+## #16233A at the top fading to #05080F at the bottom, with a slightly colder
+## middle so the gradient never looks like a flat print.
+func _preview_backdrop_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	gradient.colors = PackedColorArray([PREVIEW_BG_TOP, PREVIEW_BG_MID, PREVIEW_BG_BOTTOM])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_LINEAR
+	texture.fill_from = Vector2(0.1, 0.0)
+	texture.fill_to = Vector2(0.1, 1.0)
+	texture.width = 64
+	texture.height = 128
+	return texture
+
+
+## Soft light pool behind the character's feet. It is an ellipse because the
+## texture is stretched to the portrait frame; the bottom edge sits off-frame.
+func _preview_pool_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.34, 0.7, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(0.32, 0.5, 0.8, 0.34),
+		Color(0.24, 0.4, 0.68, 0.2),
+		Color(0.12, 0.24, 0.44, 0.07),
+		Color(0.0, 0.0, 0.0, 0.0),
+	])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.92)
+	texture.fill_to = Vector2(1.0, 0.92)
+	texture.width = 128
+	texture.height = 128
+	return texture
+
+
+func _preview_riser_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(0.75, 0.8, 0.9),
+		Color(0.5, 0.56, 0.68),
+		Color(0.28, 0.33, 0.42),
+	])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 128
+	texture.height = 128
+	return texture
+
+
+## Full-height vertical fade used to blend the scroll edge into the panel.
+func _vertical_fade_texture(top_color: Color) -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.86, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(top_color.r, top_color.g, top_color.b, 0.0),
+		Color(top_color.r, top_color.g, top_color.b, 0.18),
+		Color(top_color.r, top_color.g, top_color.b, 0.96),
+	])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_LINEAR
+	texture.fill_from = Vector2(0.0, 0.0)
+	texture.fill_to = Vector2(0.0, 1.0)
+	texture.width = 8
+	texture.height = 256
+	return texture
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 128
+	texture.height = 128
+	return texture
+
+
+func _preview_vignette_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.72, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(0.0, 0.0, 0.0, 0.0),
+		Color(0.0, 0.0, 0.0, 0.0),
+		Color(0.004, 0.008, 0.016, 0.5),
+	])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 1.0)
+	texture.width = 128
+	texture.height = 128
+	return texture
+
+
+func _on_preview_stage_resized() -> void:
+	if preview_round_material != null and preview_stage != null:
+		preview_round_material.set_shader_parameter("rect_size", preview_stage.size)
+	# The camera distance depends on the portrait aspect: reframe, then render.
+	_frame_preview_camera()
+	_mark_preview_dirty()
+
+
 func _build_player_menu() -> void:
 	player_menu_overlay = ColorRect.new()
 	player_menu_overlay.name = "PlayerMenuOverlay"
@@ -2463,7 +2889,7 @@ func _build_player_menu() -> void:
 
 	var header := HBoxContainer.new()
 	layout.add_child(header)
-	var title := _make_label("ИНВЕНТАРЬ · СКИНЫ", 25, GOLD)
+	var title := _make_label("ИНВЕНТАРЬ", 25, GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
@@ -2490,7 +2916,7 @@ func _build_player_menu() -> void:
 
 	var profile_panel := PanelContainer.new()
 	profile_panel.name = "PlayerMenuProfile"
-	_place_inventory_column(profile_panel, 0.0, 0.35)
+	_place_inventory_column(profile_panel, 0.0, 0.295 if DeviceProfile.mobile_ui else 0.31)
 	profile_panel.custom_minimum_size = Vector2(250 if DeviceProfile.mobile_ui else 260, 0)
 	profile_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.4, 0.48, 0.63, 0.8), Color(0.045, 0.055, 0.085, 0.97)))
 	columns.add_child(profile_panel)
@@ -2619,7 +3045,7 @@ func _build_player_menu() -> void:
 
 	var hero_panel := PanelContainer.new()
 	hero_panel.name = "PlayerMenuHero"
-	_place_inventory_column(hero_panel, 0.37, 0.63)
+	_place_inventory_column(hero_panel, 0.31 if DeviceProfile.mobile_ui else 0.325, 0.575 if DeviceProfile.mobile_ui else 0.615)
 	hero_panel.custom_minimum_size = Vector2(240 if DeviceProfile.mobile_ui else 280, 0)
 	hero_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.57, 0.48, 0.31, 0.8), Color(0.025, 0.032, 0.05, 0.98)))
 	columns.add_child(hero_panel)
@@ -2648,25 +3074,99 @@ func _build_player_menu() -> void:
 	next_hero_button.pressed.connect(_cycle_selected_hero.bind(1))
 	hero_selector.add_child(next_hero_button)
 	var portrait_frame := PanelContainer.new()
+	portrait_frame.name = "HeroPreviewFrame"
 	portrait_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	portrait_frame.add_theme_stylebox_override("panel", _panel_style(Color(0.24, 0.27, 0.34), Color(0.01, 0.014, 0.025)))
+	var portrait_style := _panel_style(Color(0.95, 0.76, 0.38, 0.42), Color(0.02, 0.03, 0.05, 1.0))
+	portrait_style.set_corner_radius_all(12)
+	portrait_style.set_content_margin_all(3)
+	portrait_frame.add_theme_stylebox_override("panel", portrait_style)
 	hero_content.add_child(portrait_frame)
+	var portrait_content := VBoxContainer.new()
+	portrait_content.add_theme_constant_override("separation", 0)
+	portrait_frame.add_child(portrait_content)
+
+	# 2D backdrop layers (gradient, light pool, vignette) sit behind the
+	# transparent SubViewport. All of them share one rounded-corner material, so
+	# the 3D window never shows square corners inside the gold frame.
+	preview_stage = Control.new()
+	preview_stage.name = "HeroPreviewStage"
+	preview_stage.custom_minimum_size = Vector2(0, 190 if DeviceProfile.mobile_ui else 290)
+	preview_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preview_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_content.add_child(preview_stage)
+	preview_round_material = ShaderMaterial.new()
+	preview_round_material.shader = load("res://shaders/card_portrait.gdshader") as Shader
+	preview_round_material.set_shader_parameter("rect_size", Vector2(330.0, 440.0))
+	preview_round_material.set_shader_parameter("corner_px", 9.0)
+	var backdrop := TextureRect.new()
+	backdrop.name = "PreviewBackdrop"
+	backdrop.texture = _preview_backdrop_texture()
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+	backdrop.material = preview_round_material
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview_stage.add_child(backdrop)
+	var pool := TextureRect.new()
+	pool.name = "PreviewLightPool"
+	pool.texture = _preview_pool_texture()
+	pool.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pool.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pool.stretch_mode = TextureRect.STRETCH_SCALE
+	pool.material = preview_round_material
+	pool.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview_stage.add_child(pool)
 	var preview_container := SubViewportContainer.new()
 	preview_container.name = "SelectedHeroPreview"
-	preview_container.custom_minimum_size = Vector2(0, 190 if DeviceProfile.mobile_ui else 280)
-	preview_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preview_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	preview_container.stretch = true
+	preview_container.material = preview_round_material
 	preview_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait_frame.add_child(preview_container)
+	preview_stage.add_child(preview_container)
+	var vignette := TextureRect.new()
+	vignette.name = "PreviewVignette"
+	vignette.texture = _preview_vignette_texture()
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vignette.stretch_mode = TextureRect.STRETCH_SCALE
+	vignette.material = preview_round_material
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview_stage.add_child(vignette)
+	preview_stage.resized.connect(_on_preview_stage_resized)
+
+	# Caption under the showcase: the equipped skin (or the base look) and its
+	# rarity. One line each, no extra buttons.
+	var caption_divider := ColorRect.new()
+	caption_divider.name = "PreviewCaptionDivider"
+	caption_divider.custom_minimum_size = Vector2(0, 1)
+	caption_divider.color = Color(GOLD.r, GOLD.g, GOLD.b, 0.22)
+	portrait_content.add_child(caption_divider)
+	var caption := VBoxContainer.new()
+	caption.name = "HeroPreviewCaption"
+	caption.add_theme_constant_override("separation", 0)
+	var caption_margin := MarginContainer.new()
+	caption_margin.add_theme_constant_override("margin_left", 6)
+	caption_margin.add_theme_constant_override("margin_right", 6)
+	caption_margin.add_theme_constant_override("margin_top", 4)
+	caption_margin.add_theme_constant_override("margin_bottom", 3)
+	caption_margin.add_child(caption)
+	portrait_content.add_child(caption_margin)
+	preview_name_label = _make_label("Воин", 15, PALE)
+	preview_name_label.name = "PreviewSkinName"
+	caption.add_child(preview_name_label)
+	preview_rarity_label = _make_label("Воин · Базовый образ", 11, GOLD)
+	preview_rarity_label.name = "PreviewSkinRarity"
+	caption.add_child(preview_rarity_label)
+
 	preview_viewport = SubViewport.new()
 	preview_viewport.name = "HeroPreviewViewport"
 	preview_viewport.own_world_3d = true
 	preview_viewport.transparent_bg = true
+	preview_viewport.msaa_3d = Viewport.MSAA_2X
 	# The preview is a static posed model. Render it once per change instead of
 	# re-rendering the whole mini-scene every frame (phone heat in the lobby).
 	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	preview_container.add_child(preview_viewport)
-	preview_container.resized.connect(_mark_preview_dirty)
 	preview_root = Node3D.new()
 	preview_root.name = "PreviewRoot"
 	preview_viewport.add_child(preview_root)
@@ -2674,169 +3174,112 @@ func _build_player_menu() -> void:
 
 	var wardrobe_panel := PanelContainer.new()
 	wardrobe_panel.name = "PlayerMenuWardrobe"
-	_place_inventory_column(wardrobe_panel, 0.65, 1.0)
+	_place_inventory_column(wardrobe_panel, 0.59 if DeviceProfile.mobile_ui else 0.63, 1.0)
 	wardrobe_panel.custom_minimum_size = Vector2(260 if DeviceProfile.mobile_ui else 280, 0)
 	wardrobe_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.4, 0.48, 0.63, 0.8), Color(0.045, 0.055, 0.085, 0.97)))
 	columns.add_child(wardrobe_panel)
 	player_menu_wardrobe = wardrobe_panel
 	var wardrobe_content := VBoxContainer.new()
-	wardrobe_content.add_theme_constant_override("separation", 9)
+	wardrobe_content.add_theme_constant_override("separation", 6)
 	wardrobe_panel.add_child(wardrobe_content)
-	var inventory_tab := _make_action_button("ИНВЕНТАРЬ · СКИНЫ", true)
-	inventory_tab.custom_minimum_size = Vector2(0, 42)
-	inventory_tab.disabled = true
-	wardrobe_content.add_child(inventory_tab)
-	var inventory_grid := GridContainer.new()
-	inventory_grid.name = "LegendaryWeaponInventory"
-	inventory_grid.columns = 2 if DeviceProfile.mobile_ui else 3
-	inventory_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	inventory_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inventory_grid.add_theme_constant_override("h_separation", 8)
-	inventory_grid.add_theme_constant_override("v_separation", 8)
 	inventory_scroll = TOUCH_SCROLL.new()
 	inventory_scroll.name = "InventoryScroll"
 	inventory_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	inventory_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	# The last wardrobe row was clipped by the panel edge on 844x390; keep a
-	# small bottom gutter inside the scroll so the row is reachable.
+	# A couple of pixels of gutter around the grid: the hover lift grows the
+	# card by 2 % and must not be cut by the scroll rect.
 	var inventory_margin := MarginContainer.new()
 	inventory_margin.name = "InventoryMargin"
 	inventory_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	inventory_margin.add_theme_constant_override("margin_top", 2)
+	inventory_margin.add_theme_constant_override("margin_left", 3)
+	inventory_margin.add_theme_constant_override("margin_right", 3)
+	inventory_margin.add_theme_constant_override("margin_top", 4)
 	inventory_margin.add_theme_constant_override("margin_bottom", 14)
-	inventory_margin.add_child(inventory_grid)
+	var inventory_sections := VBoxContainer.new()
+	inventory_sections.name = "InventorySections"
+	inventory_sections.add_theme_constant_override("separation", 8)
+	inventory_margin.add_child(inventory_sections)
 	inventory_scroll.add_child(inventory_margin)
 	wardrobe_content.add_child(inventory_scroll)
-	default_weapon_card = PanelContainer.new()
-	default_weapon_card.name = "DefaultWeaponCard"
-	default_weapon_card.custom_minimum_size = Vector2(110, 140)
-	default_weapon_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	default_weapon_card.add_theme_stylebox_override("panel", _panel_style(Color(0.34, 0.37, 0.44), Color(0.065, 0.072, 0.09, 0.92)))
-	inventory_grid.add_child(default_weapon_card)
-	var default_content := VBoxContainer.new()
-	default_content.add_theme_constant_override("separation", 5)
-	default_weapon_card.add_child(default_content)
-	default_weapon_icon = TextureRect.new()
-	default_weapon_icon.texture = GEAR_1H_SWORD_ICON
-	default_weapon_icon.custom_minimum_size = Vector2(0, 52)
-	default_weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	default_weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	default_weapon_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	default_content.add_child(default_weapon_icon)
-	default_weapon_name_label = _make_label("Стандартное оружие", 12, PALE)
-	default_weapon_name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	default_content.add_child(default_weapon_name_label)
-	default_weapon_status = _make_label("Надето", 12, Color(0.58, 0.9, 0.64))
-	default_content.add_child(default_weapon_status)
-	default_weapon_button = _make_action_button("Надето", false)
-	default_weapon_button.custom_minimum_size = Vector2(0, 28)
-	default_weapon_button.add_theme_font_size_override("font_size", _fs(11))
+	if DeviceProfile.mobile_ui:
+		# Short phone screens cut the third card row at the scroll edge; fade it
+		# into the panel so the cut reads as "scroll for more", not as a bug.
+		var bottom_fade := TextureRect.new()
+		bottom_fade.name = "InventoryBottomFade"
+		bottom_fade.texture = _vertical_fade_texture(Color(0.045, 0.055, 0.085, 1.0))
+		bottom_fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bottom_fade.stretch_mode = TextureRect.STRETCH_SCALE
+		bottom_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wardrobe_panel.add_child(bottom_fade)
+	# Two separate sections: skins first (the preview above shows them), then
+	# weapons. Two columns on every layout keep each card readable and whole.
+	var skins_grid := _make_inventory_section(inventory_sections, "СКИНЫ")
+	var weapons_grid := _make_inventory_section(inventory_sections, "ОРУЖИЕ")
+	# Скины: стандартный вид + классовые скины.
+	var default_skin_entry := _make_inventory_card(
+		"DefaultSkinCard", null, "Стандарт", "Базовый", Color(0.62, 0.68, 0.78)
+	)
+	skins_grid.add_child(default_skin_entry["card"])
+	default_skin_card = default_skin_entry["card"]
+	default_skin_icon = default_skin_entry["image"]
+	default_skin_status = default_skin_entry["status"]
+	default_skin_button = default_skin_entry["button"]
+	default_skin_button.pressed.connect(_on_default_skin_pressed)
+	for skin_id in SkinCatalog.ORDER:
+		var skin_item := SkinCatalog.get_item(int(skin_id))
+		if skin_item.is_empty():
+			continue
+		var skin_id_int := int(skin_id)
+		var skin_art_path := String(skin_item.get("card", skin_item.get("icon", "")))
+		var skin_tier := String(skin_item.get("tier", ""))
+		var skin_entry := _make_inventory_card(
+			"SkinCard%d" % skin_id_int,
+			load(skin_art_path) as Texture2D,
+			String(skin_item.get("short_name", skin_item["name"])),
+			skin_tier if not skin_tier.is_empty() else "Скин",
+			RARITY_COLORS.get("Скин", GOLD)
+		)
+		var skin_card: PanelContainer = skin_entry["card"]
+		skins_grid.add_child(skin_card)
+		var skin_button: Button = skin_entry["button"]
+		skin_button.name = "SkinInventoryButton%d" % skin_id_int
+		skin_button.pressed.connect(_on_inventory_skin_pressed.bind(skin_id_int))
+		skin_inventory_statuses[skin_id_int] = skin_entry["status"]
+		skin_inventory_buttons[skin_id_int] = skin_button
+		skin_inventory_cards[skin_id_int] = skin_card
+		skin_card.tooltip_text = String(skin_item["name"])
+	# Оружие: стандартное + купленные классовые предметы.
+	var default_weapon_entry := _make_inventory_card(
+		"DefaultWeaponCard", GEAR_1H_SWORD_ICON, "Стандартное", "Базовое", Color(0.62, 0.68, 0.78)
+	)
+	weapons_grid.add_child(default_weapon_entry["card"])
+	default_weapon_card = default_weapon_entry["card"]
+	default_weapon_icon = default_weapon_entry["image"]
+	default_weapon_status = default_weapon_entry["status"]
+	default_weapon_button = default_weapon_entry["button"]
 	default_weapon_button.pressed.connect(_on_default_weapon_pressed)
-	default_content.add_child(default_weapon_button)
 	for item_id in WeaponCatalog.ORDER:
 		var weapon_id := int(item_id)
 		var weapon_item := WeaponCatalog.get_item(weapon_id)
 		if weapon_item.is_empty():
 			continue
-		var weapon_card := PanelContainer.new()
-		weapon_card.name = "LegendaryWeapon%d" % weapon_id
-		weapon_card.custom_minimum_size = Vector2(110, 140)
-		weapon_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		weapon_card.add_theme_stylebox_override("panel", _panel_style(Color(0.34, 0.37, 0.44), Color(0.065, 0.072, 0.09, 0.92)))
-		inventory_grid.add_child(weapon_card)
-		var weapon_content := VBoxContainer.new()
-		weapon_content.add_theme_constant_override("separation", 5)
-		weapon_card.add_child(weapon_content)
-		var weapon_icon := TextureRect.new()
-		weapon_icon.texture = load(String(weapon_item["icon"])) as Texture2D
-		weapon_icon.custom_minimum_size = Vector2(0, 52)
-		weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		weapon_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		weapon_content.add_child(weapon_icon)
-		var weapon_name := _make_label(String(weapon_item["name"]), 12, PALE)
-		weapon_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		weapon_content.add_child(weapon_name)
-		var weapon_status := _make_label("В магазине", 12, Color(0.62, 0.65, 0.72))
-		weapon_content.add_child(weapon_status)
-		var weapon_button := _make_action_button("Купить", false)
+		var weapon_name_full := String(weapon_item["name"])
+		var weapon_entry := _make_inventory_card(
+			"LegendaryWeapon%d" % weapon_id,
+			load(String(weapon_item["icon"])) as Texture2D,
+			String(SHORT_ITEM_NAMES.get(weapon_name_full, weapon_name_full)),
+			String(SHORT_RARITY.get(String(weapon_item.get("rarity", "")), weapon_item.get("rarity", "Оружие"))),
+			_rarity_color(String(weapon_item.get("rarity", "")))
+		)
+		var weapon_card: PanelContainer = weapon_entry["card"]
+		weapons_grid.add_child(weapon_card)
+		var weapon_button: Button = weapon_entry["button"]
 		weapon_button.name = "WeaponInventoryButton%d" % weapon_id
-		weapon_button.custom_minimum_size = Vector2(0, 28)
-		weapon_button.add_theme_font_size_override("font_size", _fs(11))
 		weapon_button.pressed.connect(_on_inventory_weapon_pressed.bind(weapon_id))
-		weapon_content.add_child(weapon_button)
-		weapon_inventory_statuses[weapon_id] = weapon_status
+		weapon_inventory_statuses[weapon_id] = weapon_entry["status"]
 		weapon_inventory_buttons[weapon_id] = weapon_button
 		weapon_inventory_cards[weapon_id] = weapon_card
-	# Скины: стандартный вид + классовые скины.
-	default_skin_card = PanelContainer.new()
-	default_skin_card.name = "DefaultSkinCard"
-	default_skin_card.custom_minimum_size = Vector2(110, 140)
-	default_skin_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	default_skin_card.add_theme_stylebox_override("panel", _panel_style(Color(0.4, 0.48, 0.63, 0.8), Color(0.065, 0.072, 0.09, 0.92)))
-	inventory_grid.add_child(default_skin_card)
-	var default_skin_content := VBoxContainer.new()
-	default_skin_content.add_theme_constant_override("separation", 5)
-	default_skin_card.add_child(default_skin_content)
-	default_skin_icon = TextureRect.new()
-	default_skin_icon.custom_minimum_size = Vector2(0, 52)
-	default_skin_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	default_skin_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	default_skin_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	default_skin_content.add_child(default_skin_icon)
-	var default_skin_name := _make_label("Стандартный вид", 12, PALE)
-	default_skin_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	default_skin_content.add_child(default_skin_name)
-	default_skin_status = _make_label("Надето", 12, GOLD)
-	default_skin_content.add_child(default_skin_status)
-	default_skin_button = _make_action_button("Надето", false)
-	default_skin_button.custom_minimum_size = Vector2(0, 28)
-	default_skin_button.add_theme_font_size_override("font_size", _fs(11))
-	default_skin_button.pressed.connect(_on_default_skin_pressed)
-	default_skin_content.add_child(default_skin_button)
-	for skin_id in SkinCatalog.ORDER:
-		var skin_item := SkinCatalog.get_item(int(skin_id))
-		if skin_item.is_empty():
-			continue
-		var skin_card := PanelContainer.new()
-		skin_card.name = "SkinCard%d" % int(skin_id)
-		skin_card.custom_minimum_size = Vector2(110, 140)
-		skin_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		skin_card.add_theme_stylebox_override("panel", _panel_style(Color(0.4, 0.48, 0.63, 0.8), Color(0.065, 0.072, 0.09, 0.92)))
-		inventory_grid.add_child(skin_card)
-		var skin_content := VBoxContainer.new()
-		skin_content.add_theme_constant_override("separation", 5)
-		skin_card.add_child(skin_content)
-		var skin_icon := TextureRect.new()
-		skin_icon.texture = load(String(skin_item["icon"])) as Texture2D
-		skin_icon.custom_minimum_size = Vector2(0, 52)
-		skin_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		skin_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		skin_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		skin_content.add_child(skin_icon)
-		var skin_name := _make_label(String(skin_item["name"]), 12, PALE)
-		skin_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		skin_content.add_child(skin_name)
-		var skin_status := _make_label("В магазине", 12, Color(0.62, 0.65, 0.72))
-		skin_content.add_child(skin_status)
-		var skin_button := _make_action_button("Купить", false)
-		skin_button.name = "SkinInventoryButton%d" % int(skin_id)
-		skin_button.custom_minimum_size = Vector2(0, 28)
-		skin_button.add_theme_font_size_override("font_size", _fs(11))
-		skin_button.pressed.connect(_on_inventory_skin_pressed.bind(int(skin_id)))
-		skin_content.add_child(skin_button)
-		skin_inventory_statuses[int(skin_id)] = skin_status
-		skin_inventory_buttons[int(skin_id)] = skin_button
-		skin_inventory_cards[int(skin_id)] = skin_card
-	# Скины держим сразу под стандартным оружием, чтобы не искать их внизу.
-	if default_skin_card != null:
-		inventory_grid.move_child(default_skin_card, 1)
-	var skin_slot := 2
-	for skin_key in SkinCatalog.ORDER:
-		var skin_card_node := skin_inventory_cards.get(int(skin_key)) as Control
-		if skin_card_node != null:
-			inventory_grid.move_child(skin_card_node, skin_slot)
-			skin_slot += 1
+		weapon_card.tooltip_text = weapon_name_full
 	# Крылья временно убраны из инвентаря.
 	_finish_player_menu_layout()
 	_refresh_player_menu()
@@ -2864,41 +3307,124 @@ func _finish_player_menu_layout() -> void:
 func _build_hero_preview_stage() -> void:
 	if preview_root == null:
 		return
+	# Keep the ambient low (0.34): the warm key, cold fill and teal rim should do
+	# the modelling, not a flat ambient wash.
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_CLEAR_COLOR
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.6, 0.68, 0.85)
-	environment.ambient_light_energy = 0.7
+	environment.ambient_light_color = Color(0.56, 0.67, 0.9)
+	environment.ambient_light_energy = 0.34
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.04
 	var world := WorldEnvironment.new()
+	world.name = "PreviewEnvironment"
 	world.environment = environment
 	preview_root.add_child(world)
+
+	# Warm key from the front-left. Shadows stay off: the micro-scene (a 0.6 m
+	# plinth, a 1.7 m hero) makes the directional shadow map produce acne on the
+	# face, hat and shoulder plates however the bias is tuned, and the preview
+	# already has a baked contact shadow on the riser (`preview_contact_shadow`).
 	var key := DirectionalLight3D.new()
-	key.light_color = Color(1.0, 0.93, 0.8)
-	key.light_energy = 1.7
-	key.rotation_degrees = Vector3(-35.0, -30.0, 0.0)
-	key.shadow_enabled = DeviceProfile.effective_quality() == DeviceProfile.QUALITY_HIGH
+	key.name = "PreviewKeyLight"
+	key.light_color = Color(1.0, 0.87, 0.68)
+	key.light_energy = 1.9
+	key.rotation_degrees = Vector3(-44.0, -34.0, 0.0)
+	key.shadow_enabled = false
 	preview_root.add_child(key)
+	# Cold fill from the front-right keeps the dark side readable.
+	var fill := DirectionalLight3D.new()
+	fill.name = "PreviewFillLight"
+	fill.light_color = Color(0.52, 0.7, 1.0)
+	fill.light_energy = 0.8
+	fill.rotation_degrees = Vector3(-14.0, 64.0, 0.0)
+	preview_root.add_child(fill)
+	# Teal rim from behind separates the silhouette from the blue backdrop.
 	var rim := DirectionalLight3D.new()
-	rim.light_color = Color(0.5, 0.75, 1.0)
-	rim.light_energy = 1.1
-	rim.rotation_degrees = Vector3(-20.0, 150.0, 0.0)
+	rim.name = "PreviewRimLight"
+	rim.light_color = Color(0.4, 0.86, 0.88)
+	rim.light_energy = 1.15
+	rim.rotation_degrees = Vector3(-8.0, 170.0, 0.0)
 	preview_root.add_child(rim)
-	var ground := MeshInstance3D.new()
-	var disk := CylinderMesh.new()
-	disk.top_radius = 1.25
-	disk.bottom_radius = 1.25
-	disk.height = 0.03
-	ground.mesh = disk
-	ground.position.y = -0.02
-	var ground_material := StandardMaterial3D.new()
-	ground_material.albedo_color = Color(0.08, 0.09, 0.13)
-	ground_material.roughness = 0.95
-	ground.material_override = ground_material
-	preview_root.add_child(ground)
+
+	# Additive ground pool: no rim, no edge, it dissolves into the gradient.
+	var pool := MeshInstance3D.new()
+	pool.name = "PreviewLightPool3D"
+	var pool_mesh := PlaneMesh.new()
+	pool_mesh.size = Vector2(7.5, 7.5)
+	pool.mesh = pool_mesh
+	pool.position.y = -0.004
+	var pool_material := ShaderMaterial.new()
+	pool_material.shader = load("res://shaders/soft_ground_glow.gdshader") as Shader
+	pool_material.set_shader_parameter("glow_color", Color(0.2, 0.33, 0.62, 0.45))
+	pool_material.set_shader_parameter("intensity", 0.5)
+	pool_material.set_shader_parameter("ring_bias", 0.0)
+	pool_material.set_shader_parameter("inner_fade", 0.5)
+	pool_material.set_shader_parameter("pulse_speed", 0.0)
+	pool_material.set_shader_parameter("pulse_amount", 0.0)
+	pool.material_override = pool_material
+	preview_root.add_child(pool)
+
+	# Small riser with a gold rim instead of the old wide grey pancake.
+	var riser := MeshInstance3D.new()
+	riser.name = "PreviewRiser"
+	var riser_mesh := CylinderMesh.new()
+	riser_mesh.top_radius = 0.58
+	riser_mesh.bottom_radius = 0.64
+	riser_mesh.height = 0.05
+	riser_mesh.radial_segments = 48
+	riser_mesh.rings = 1
+	riser.mesh = riser_mesh
+	riser.position.y = 0.0
+	var riser_material := StandardMaterial3D.new()
+	riser_material.albedo_color = Color(0.17, 0.21, 0.29)
+	riser_material.albedo_texture = _preview_riser_texture()
+	riser_material.roughness = 0.85
+	riser_material.metallic = 0.0
+	riser.material_override = riser_material
+	preview_root.add_child(riser)
+	var gold_rim := MeshInstance3D.new()
+	gold_rim.name = "PreviewGoldRim"
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.568
+	torus.outer_radius = 0.592
+	torus.rings = 64
+	torus.ring_segments = 8
+	gold_rim.mesh = torus
+	gold_rim.position.y = 0.026
+	var gold_material := StandardMaterial3D.new()
+	gold_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gold_material.albedo_color = Color(0.95, 0.76, 0.38)
+	gold_rim.material_override = gold_material
+	preview_root.add_child(gold_rim)
+
+	# Soft contact shadow on the riser. The flat box is 2 mm thick, so it never
+	# z-fights a zero-thickness quad against the plinth, and the multiply blend
+	# works on low/medium where the arena has no real shadows.
+	var contact := MeshInstance3D.new()
+	contact.name = "PreviewContactShadow"
+	var contact_mesh := BoxMesh.new()
+	contact_mesh.size = Vector3(0.82, 0.002, 0.82)
+	contact.mesh = contact_mesh
+	contact.position.y = 0.0265
+	var contact_material := ShaderMaterial.new()
+	# blend_mul darkens the plinth without touching its alpha, so the shadow
+	# survives the transparent SubViewport on every renderer. The shader is
+	# warmed with the arena shaders in warmup_flow.gd.
+	var contact_shader := load("res://shaders/preview_contact_shadow.gdshader") as Shader
+	contact_material.shader = contact_shader
+	contact_material.set_shader_parameter("strength", 0.6)
+	contact_material.set_shader_parameter("inner", 0.12)
+	contact_material.set_shader_parameter("outer", 0.95)
+	contact.material_override = contact_material
+	preview_root.add_child(contact)
+
 	preview_camera = Camera3D.new()
-	preview_camera.fov = 34.0
-	preview_camera.look_at_from_position(Vector3(0.0, 1.15, 4.4), Vector3(0.0, 1.05, 0.0), Vector3.UP)
+	preview_camera.name = "PreviewCamera"
+	preview_camera.fov = 29.0
+	preview_camera.near = 0.05
+	preview_camera.far = 20.0
+	preview_camera.look_at_from_position(Vector3(0.0, 1.15, 4.8), Vector3(0.0, 1.0, 0.0), Vector3.UP)
 	preview_root.add_child(preview_camera)
 	preview_camera.current = true
 
@@ -2910,13 +3436,18 @@ func _refresh_hero_preview() -> void:
 	var skin_id := MetaProgression.get_equipped_skin(character_key)
 	var signature := "%d:%d:%d" % [selected_class, MetaProgression.get_equipped_weapon(character_key), skin_id]
 	var skin_signature := "%d:%d" % [selected_class, skin_id]
+	_refresh_preview_caption(skin_id)
 	if preview_hero != null and is_instance_valid(preview_hero) and preview_class == selected_class and preview_skin_signature == skin_signature:
 		# Same model/skin, only the weapon changed. Re-applying the gear is much
 		# cheaper than freeing and reloading the whole rig (legendary equip
 		# used to hitch for about a second).
 		preview_weapon_signature = signature
 		preview_hero.refresh_equipped_gear()
+		_pose_preview_held_weapon()
+		_snap_preview_weapon_to_hand()
+		_frame_preview_camera()
 		_mark_preview_dirty()
+		_keep_preview_gear_above_plinth()
 		return
 	preview_class = selected_class
 	preview_weapon_signature = signature
@@ -2928,13 +3459,12 @@ func _refresh_hero_preview() -> void:
 	preview_hero.setup(null, selected_class, 0, false)
 	preview_hero.set_physics_process(false)
 	preview_hero.set_preview_mode(true)
-	preview_hero.position = Vector3.ZERO
-	preview_hero.visual.rotation.y = PI
+	# Feet rest on the riser (top at y = +0.025).
+	preview_hero.position = Vector3(0.0, 0.025, 0.0)
+	# 3/4 turn: the model faces the camera but the sword hand comes forward.
+	preview_hero.visual.rotation.y = PI - deg_to_rad(26.0)
 	var preview_scale := float([1.0, 0.8, 0.78][selected_class])
-	var preview_distance := float([4.4, 4.8, 4.6][selected_class])
 	preview_hero.scale = Vector3.ONE * preview_scale
-	if preview_camera != null:
-		preview_camera.look_at_from_position(Vector3(0.0, 1.2, preview_distance + 0.6), Vector3(0.0, 0.95, 0.0), Vector3.UP)
 	preview_hero.pose_preview_idle()
 	preview_hero.health_back.visible = false
 	preview_hero.health_fill.visible = false
@@ -2943,7 +3473,284 @@ func _refresh_hero_preview() -> void:
 	var ring := preview_hero.visual.get_node_or_null("TeamRing")
 	if ring != null:
 		ring.visible = false
+	_pose_preview_held_weapon()
+	_snap_preview_weapon_to_hand()
+	_frame_preview_camera()
 	_mark_preview_dirty()
+	_keep_preview_gear_above_plinth()
+
+
+## The neutral `Idle` clip hangs both arms. On the showcase plinth that made the
+## huntress's crossbow sink through the podium (1H -0.14, 2H -0.31 against a
+## plinth top of +0.025) and turned the mage's staff across the chest instead of
+## showing it like its card. The preview holds a class combat clip — the same
+## grip players see in a match: ranged aim for the huntress, the raised-staff
+## cast for the mage. The mage has to cast: held upright next to the body the
+## staff's tip crossed the wide hat brim. Bows sit in the off hand and keep the
+## neutral pose.
+func _pose_preview_held_weapon() -> void:
+	if preview_hero == null or not is_instance_valid(preview_hero):
+		return
+	var clip := ""
+	var hold := 0.45
+	match selected_class:
+		1:
+			clip = "Spellcast_Raise"
+			hold = 0.2
+		2:
+			if MetaProgression.get_equipped_weapon("fairy") >= 4:
+				return
+			clip = "1H_Ranged_Aiming"
+		_:
+			return
+	var player := preview_hero.anim_player
+	if player == null or not is_instance_valid(player) or not player.has_animation(clip):
+		return
+	player.play(clip)
+	var anim := player.get_animation(clip)
+	var length := 0.9
+	if anim != null:
+		length = maxf(anim.length, 0.01)
+	player.seek(clampf(hold, 0.0, maxf(length - 0.05, 0.0)), true)
+	player.pause()
+	preview_hero.current_anim = "idle"
+
+
+const PREVIEW_PLINTH_TOP := 0.025
+const PREVIEW_GEAR_CLEARANCE := 0.02
+
+
+## The skeleton pose of `pose_preview_idle` reaches the bone attachments a frame
+## later, so the first measure can still see the bind pose. Measure again once
+## the pose is on screen, then:
+##  * built-in gear that sinks is tilted about its grip (never translated);
+##  * an external model is snapped into the palm — the catalogue offset is tuned
+##    for the combat hand, and a showcase clip bends the wrist, so the shaft can
+##    hang beside the fist;
+##  * a model still under the plinth is raised as a last resort.
+## Preview only.
+func _keep_preview_gear_above_plinth() -> void:
+	for _i in 2:
+		await get_tree().process_frame
+		if not is_instance_valid(self) or preview_hero == null or not is_instance_valid(preview_hero):
+			return
+	var moved := _clear_preview_gear_floor()
+	if _snap_preview_weapon_to_hand():
+		moved = true
+	if _lift_external_weapon_above_plinth():
+		moved = true
+	if not moved:
+		return
+	_frame_preview_camera()
+	_mark_preview_dirty()
+
+
+## Snaps the nearest shaft point to the hand bone, so the preview always reads
+## as «held». Nothing is written back to the catalogue or the live hero: only the
+## preview instance's world offset changes, and it is reset from the catalogue on
+## every gear refresh.
+func _snap_preview_weapon_to_hand() -> bool:
+	if preview_hero == null or not is_instance_valid(preview_hero):
+		return false
+	var weapon := preview_hero.weapon_instance as Node3D
+	if weapon == null or not is_instance_valid(weapon) or not weapon.visible:
+		return false
+	var skeleton := preview_hero.weapon_skeleton
+	var bone_index := preview_hero.weapon_bone_index
+	if skeleton == null or not is_instance_valid(skeleton) or bone_index < 0:
+		return false
+	var palm := (skeleton.global_transform * skeleton.get_bone_global_pose(bone_index)).origin
+	var moved := false
+	# Two passes: the nearest point moves with the model, and a dense scan is
+	# cheap for a single prop (a few thousand vertices) on an equip.
+	for _pass in 2:
+		var closest = _preview_weapon_closest_point(weapon, palm)
+		if closest == null:
+			break
+		var delta: Vector3 = palm - (closest as Vector3)
+		if delta.length() < 0.005:
+			break
+		preview_hero.weapon_world_offset += delta
+		preview_hero.call("_update_weapon_transform")
+		moved = true
+	return moved
+
+
+func _preview_weapon_closest_point(weapon: Node3D, point: Vector3):
+	var best := Vector3.ZERO
+	var best_distance := 1.0e20
+	var found := false
+	for node in weapon.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.mesh == null:
+			continue
+		# Glow orbs/halos are decorative helpers, not the shaft.
+		var mesh_name := String(mesh.name)
+		if mesh_name.contains("Glow") or mesh_name.contains("Halo"):
+			continue
+		var xform := mesh.global_transform
+		for surface in mesh.mesh.get_surface_count():
+			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var step := maxi(1, vertices.size() / 8000)
+			for i in range(0, vertices.size(), step):
+				var world: Vector3 = xform * vertices[i]
+				var distance := world.distance_squared_to(point)
+				if distance < best_distance:
+					best_distance = distance
+					best = world
+					found = true
+	return best if found else null
+
+
+func _lift_external_weapon_above_plinth() -> bool:
+	if preview_hero == null or not is_instance_valid(preview_hero):
+		return false
+	var weapon := preview_hero.weapon_instance
+	if weapon == null or not is_instance_valid(weapon) or not weapon.visible:
+		return false
+	var floor_y := PREVIEW_PLINTH_TOP + PREVIEW_GEAR_CLEARANCE
+	var weapon_min := _preview_weapon_shaft_min_y(weapon)
+	if weapon_min >= floor_y:
+		return false
+	preview_hero.weapon_world_offset.y += floor_y - weapon_min
+	preview_hero.call("_update_weapon_transform")
+	return true
+
+
+func _clear_preview_gear_floor() -> bool:
+	if preview_hero == null or not is_instance_valid(preview_hero):
+		return false
+	var floor_y := PREVIEW_PLINTH_TOP + PREVIEW_GEAR_CLEARANCE
+	var moved := false
+	for gear_name in preview_hero.gear_nodes.keys():
+		var gear := preview_hero.gear_nodes[gear_name] as MeshInstance3D
+		if gear == null or not is_instance_valid(gear) or not gear.visible:
+			continue
+		var base := gear.global_transform
+		var box: AABB = base * gear.get_aabb()
+		if box.position.y >= floor_y:
+			continue
+		var pivot := base.origin
+		# Horizontal axis perpendicular to the direction the model hangs in:
+		# the shortest tilt that lifts the lowest bound over the plinth.
+		var low := Vector3(box.get_center().x, box.position.y, box.get_center().z)
+		var hang := low - pivot
+		var axis := Vector3.UP.cross(Vector3(hang.x, 0.0, hang.z))
+		if axis.length() < 0.0001:
+			axis = Vector3.RIGHT
+		axis = axis.normalized()
+		var tilt := 0.0
+		for step_deg in range(5, 126, 5):
+			for direction in [1.0, -1.0]:
+				var candidate := _tilt_about(base, pivot, axis, deg_to_rad(step_deg * direction))
+				if (candidate * gear.get_aabb()).position.y >= floor_y:
+					tilt = step_deg * direction
+					break
+			if tilt != 0.0:
+				break
+		if tilt == 0.0:
+			# Cannot be tilted clear (e.g. the grip itself is under the plinth):
+			# raise it by the remaining amount instead.
+			gear.global_position.y += floor_y - box.position.y
+		else:
+			gear.global_transform = _tilt_about(base, pivot, axis, deg_to_rad(tilt))
+		moved = true
+	return moved
+
+
+func _preview_weapon_shaft_min_y(weapon: Node3D) -> float:
+	# Real vertices, not `get_aabb()`: a long diagonal staff has a much larger
+	# rotated-box bound than the model, and the inflated box used to lift the
+	# staff out of the palm.
+	var result := 999.0
+	for node in weapon.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.mesh == null:
+			continue
+		# The tip glow orb/halo sits outside the model and must not lift it.
+		var mesh_name := String(mesh.name)
+		if mesh_name.contains("Glow") or mesh_name.contains("Halo"):
+			continue
+		var xform := mesh.global_transform
+		for surface in mesh.mesh.get_surface_count():
+			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var step := maxi(1, vertices.size() / 4000)
+			for i in range(0, vertices.size(), step):
+				result = minf(result, (xform * vertices[i]).y)
+	return result
+
+
+func _tilt_about(base: Transform3D, pivot: Vector3, axis: Vector3, angle: float) -> Transform3D:
+	var turn := Basis(axis, angle)
+	return Transform3D(turn * base.basis, pivot + turn * (base.origin - pivot))
+
+
+## Bottom caption: equipped skin (or the base look) plus its rarity, with the
+## hero class so the panel still says who is on the stand.
+func _refresh_preview_caption(skin_id: int) -> void:
+	if preview_name_label == null or preview_rarity_label == null:
+		return
+	var skin := SkinCatalog.get_item(skin_id)
+	if skin.is_empty():
+		preview_name_label.text = "Стандартный вид"
+		preview_rarity_label.text = "%s · Базовый образ" % _hero_display_name()
+		preview_rarity_label.add_theme_color_override("font_color", Color(0.62, 0.68, 0.78))
+		return
+	var tier := String(skin.get("tier", ""))
+	preview_name_label.text = String(skin.get("short_name", skin["name"]))
+	preview_rarity_label.text = "%s · %s" % [_hero_display_name(), ("Легендарный скин" if not tier.is_empty() else "Скин")]
+	preview_rarity_label.add_theme_color_override("font_color", RARITY_COLORS.get("Скин", GOLD))
+
+
+## Frames the whole hero (weapon included) by its real mesh bounds: 74 % of the
+## portrait height, with the leftover split as head/foot air. FOV stays 29°.
+func _frame_preview_camera() -> void:
+	if preview_camera == null or preview_hero == null or not is_instance_valid(preview_hero):
+		return
+	var bounds := _preview_hero_bounds()
+	if bounds.size.y < 0.1:
+		return
+	var height := bounds.size.y
+	# Before the first layout the stage has no size; use a portrait estimate and
+	# let _on_preview_stage_resized reframe once the real rect exists.
+	var aspect := 0.78
+	if preview_stage != null and preview_stage.size.x > 1.0 and preview_stage.size.y > 1.0:
+		aspect = preview_stage.size.x / preview_stage.size.y
+	var fov := deg_to_rad(preview_camera.fov)
+	var vertical := height / 0.74
+	# Never let a wide weapon or a shield touch the portrait frame sides.
+	var horizontal_need := maxf(bounds.size.x * 1.06, bounds.size.x + 0.12)
+	var horizontal := vertical * maxf(aspect, 0.2)
+	if horizontal < horizontal_need:
+		vertical = horizontal_need / maxf(aspect, 0.2)
+	var distance := (vertical * 0.5) / tan(fov * 0.5)
+	var focus := Vector3(bounds.get_center().x, bounds.get_center().y + height * 0.015, bounds.get_center().z)
+	var camera_position := focus + Vector3(0.0, distance * tan(deg_to_rad(7.0)), distance)
+	preview_camera.look_at_from_position(camera_position, focus, Vector3.UP)
+
+
+func _preview_hero_bounds() -> AABB:
+	var boxes: Array[AABB] = []
+	_collect_preview_bounds(preview_hero, boxes)
+	if boxes.is_empty():
+		return AABB(Vector3(-0.4, 0.0, -0.4), Vector3(0.8, 1.6, 0.8))
+	var merged := boxes[0]
+	for index in range(1, boxes.size()):
+		merged = merged.merge(boxes[index])
+	return merged
+
+
+func _collect_preview_bounds(node: Node, boxes: Array[AABB]) -> void:
+	if node == null:
+		return
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.visible and mesh_instance.mesh != null:
+			boxes.append(mesh_instance.global_transform * mesh_instance.get_aabb())
+	for child in node.get_children():
+		_collect_preview_bounds(child, boxes)
 
 
 func _mark_preview_dirty() -> void:
