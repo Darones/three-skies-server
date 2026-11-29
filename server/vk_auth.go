@@ -270,10 +270,10 @@ func platformRenameDecision(oldNickname, newDisplayName string, hidden, custom b
 }
 
 func splitUnlockedItems(ids []int) ([]int, []int) {
-	skins := make([]int, 0, 4)
+	skins := make([]int, 0, 2)
 	weapons := make([]int, 0, len(ids))
 	for _, id := range ids {
-		if id >= 101 && id <= 104 {
+		if id >= 101 && id <= 102 {
 			skins = append(skins, id)
 		} else {
 			weapons = append(weapons, id)
