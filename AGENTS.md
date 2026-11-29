@@ -36,7 +36,43 @@ The `publish-your-game` skill has the steps; `summer ops search "publish my game
 
 # Состояние проекта «Небесные осколки» (three-skies)
 
-Обновлено: **29.11.2026, ночь (инвентарь C задеплоен)**. Это память для следующих сессий: читать до любых правок.
+Обновлено: **29.11.2026, ночь (после скипа обучения «Правила» не открываются)**. Это память для следующих сессий: читать до любых правок.
+
+## 29.11: после скипа обучения правила не открываются автоматически — ЗАДЕПЛОЕНО
+
+- **Фикс.** `scripts/tutorial_controller.gd` — единственный изменённый файл:
+  убрана константа `OPEN_RULES_META` и `get_tree().set_meta(OPEN_RULES_META,
+  true)` в `_skip_tutorial()`. Теперь скип ведёт прямо в лобби, и «Правила»
+  открываются только кнопкой игрока. `scripts/lobby.gd` не трогали: он
+  по-прежнему читает мету `open_rules_on_lobby` с дефолтом `false` (строка
+  409), то есть ветка просто больше никогда не срабатывает.
+- **Исходники `mobile-ui` — `df3ba1d`** (`fix: skipping the tutorial no longer
+  opens the rules panel`), запушен в `origin/mobile-ui`.
+- **PCK** **31 455 220** байт (−96 к прошлому), SHA256
+  `24C4D1D1698E02A85D35EE7BDCF25F93926F0AC193F7842BBB5F3215B3DF7855`;
+  скачан с прода — хэш совпал.
+- **Фикс внутри PCK доказан сравнением пакетов:** новый PCK против прошлого
+  задеплоенного отличается ровно одной записью —
+  `scripts/tutorial_controller.gdc` (18 439 → 18 341 байт, md5
+  `330e31c6…` → `ab8d1f8f…`); `scripts/lobby.gdc` и остальные 757 записей
+  побайтово те же. Состав PCK: 759 файлов, как и раньше.
+- **Деплой `HEAD:main` — `3e44bc9`** (`deploy: tutorial skip no longer opens
+  the rules panel (PCK 31455220)`) в deploy-репо (`three-skies-ads-deploy`,
+  ветка `deploy-ads`). Перезаписаны только `server/web/index.html` и
+  `server/web/index.pck`; серверные `main.go`/`moderation.go` и магазин не
+  трогались.
+- **Прод.** Рестарт в 23:40 (uptime 24 с на первом опросе), `/health` ok
+  (`database=ok`, `live_matches=0`, `online_players=0`), `/game/` 200,
+  `Content-Length` `/game/index.pck` = 31 455 220, в HTML `fileSizes`
+  `index.pck` = 31 455 220.
+- **Пробы.** `TutorialSkipProbe` 8/8, сквозная 8/8,
+  `godot_console --headless --path . --quit` = 0. Временных проб после
+  фикса не осталось (`TutorialSkipProbe.tscn` и `tools/tutorial_skip_probe.gd`
+  — давно в репозитории).
+- **Дашборд.** `/stats/dashboard` без валидного токена → 403 (маршрут жив):
+  `ADMIN_TOKEN`/`STATS_TOKEN` лежат только в RelaxDev → Variables, локально
+  их нет, старый `239837` → 403. 200 подтверждать с актуальным токеном.
+- **Геймплей/баланс/сервер/инвентарь не менялись.**
 
 ## 29.11 финал: инвентарь C, посохи, арбалет, shadow fix — ЗАДЕПЛЕНО
 
@@ -73,7 +109,8 @@ The `publish-your-game` skill has the steps; `summer ops search "publish my game
 - **Что осталось.** В витрине инвентаря посох мага стоит почти «в камеру»:
   хват верный, но древко уходит вглубь и в превью читается только голова
   посоха (косметика, не хват). `scripts/tutorial_controller.gd` остался
-  грязным от другой сессии и в этот PCK не вошёл. Временные пробы
+  грязным от другой сессии и в этот PCK не вошёл (исправлено и задеплоено
+  позже, см. блок «после скипа обучения» выше). Временные пробы
   (`_preview_grip_*`, `_MageStaff*`, `_FinalInventoryShots`) удалены,
   `tools/__pycache__` тоже.
 
