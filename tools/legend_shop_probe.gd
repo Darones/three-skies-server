@@ -130,28 +130,36 @@ func _ready() -> void:
 	_check(int(WeaponCatalog.get_item(16).get("id", 0)) == 16, "item 16 carries id 16")
 	_check(int(WeaponCatalog.get_item(14).get("id", 0)) == 14, "item 14 carries id 14")
 
-	# Warrior, page 2: the legendary sword (14) and the barbarian axe (16).
+	# Warrior, page 2: the legendary sword (14), the barbarian axe (16) and
+	# the legendary axe (17).
 	lobby.call("_select_shop_hero", 2)
 	await _frames(4)
 	lobby.call("_change_shop_page", 1)
 	await _frames(4)
 	_report_page(0, 14, "warrior")
 	_report_page(0, 16, "warrior")
-	await _shot("shop_new_warrior_14_16_%s" % tag)
+	_report_page(0, 17, "warrior")
+	await _shot("shop_new_warrior_14_16_17_%s" % tag)
 	_check(_has_card(14), "warrior page 2 shows card 14")
 	_check(_has_card(16), "warrior page 2 shows card 16")
+	_check(_has_card(17), "warrior page 2 shows card 17")
 	_check(not _has_card(15), "warrior page 2 does not show card 15")
 	_check(_card_price(14) == 800, "card 14 shows price 800")
 	_check(_card_price(16) == 500, "card 16 shows price 500")
+	_check(_card_price(17) == 1500, "card 17 shows price 1500")
 	_check(_card_icon_path(14).contains("legendary_sword.png"),
 		"card 14 uses the sword icon")
 	_check(_card_icon_path(16).contains("barbarian_axe.png"),
 		"card 16 uses the barbarian axe icon")
+	_check(_card_icon_path(17).contains("legendary_axe.png"),
+		"card 17 uses the legendary axe icon")
 	_check(_card_type_text(14) == "Оружие · Легендарное", "card 14 is legendary")
 	_check(_card_type_text(16) == "Оружие · Редкое", "card 16 is rare")
+	_check(_card_type_text(17) == "Оружие · Легендарное", "card 17 is legendary")
 	_check(_card_type_color(16).is_equal_approx(Color(1.0, 0.55, 0.4)),
 		"card 16 rare caption is orange")
 	_check(_card(16).get_global_rect().size.x > 10.0, "card 16 has a real width")
+	_check(_card(17).get_global_rect().size.x > 10.0, "card 17 has a real width")
 
 	# Mage, page 1: the two re-rarified staffs, ids 6 and 9.
 	lobby.call("_select_shop_hero", 1)
@@ -207,16 +215,27 @@ func _ready() -> void:
 		"card 16 says Куплено after purchase")
 	_check(axe_button != null and axe_button.disabled,
 		"buy button 16 is disabled once owned")
+	var shards_before_legend := MetaProgression.sky_shards
+	await _press_buy(17)
+	_check(MetaProgression.sky_shards == shards_before_legend - 1500,
+		"buying 17 charges exactly 1500 shards (had %d)" % shards_before_legend)
+	_check(17 in MetaProgression.unlocked_weapons, "weapon 17 is unlocked after purchase")
+	var legend_button := _buy_button(17)
+	_check(legend_button != null and legend_button.text == "Куплено",
+		"card 17 says Куплено after purchase")
+	_check(legend_button != null and legend_button.disabled,
+		"buy button 17 is disabled once owned")
 	await _shot("shop_new_after_buy_%s" % tag)
 
 	# A second press must not reach the server or charge again.
 	var shards_after := MetaProgression.sky_shards
 	await _press_buy(14)
 	await _press_buy(16)
+	await _press_buy(17)
 	await get_tree().create_timer(0.5).timeout
 	_check(MetaProgression.sky_shards == shards_after,
 		"second press does not charge again")
-	_check(_stub_requests() == 2, "exactly two /buy_weapon requests reached the server")
+	_check(_stub_requests() == 3, "exactly three /buy_weapon requests reached the server")
 
 	print("LEGEND_SHOP_FAILURES=%d" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
@@ -330,6 +349,11 @@ func _report_page(hero_index: int, weapon_id: int, tag_name: String) -> void:
 			"%s: card %d image stays inside the card" % [tag_name, weapon_id])
 		_check(image.get_global_rect().size.x >= 0.82 * card_rect.size.x,
 			"%s: card %d image uses at least 82%% of the width" % [tag_name, weapon_id])
+	var buy := _buy_button(weapon_id)
+	if buy != null:
+		_check(card_rect.encloses(buy.get_global_rect()),
+			"%s: buy button %d stays inside the card" % [tag_name, weapon_id])
+		_check(buy.visible, "%s: buy button %d is visible" % [tag_name, weapon_id])
 
 
 func _stub_requests() -> int:

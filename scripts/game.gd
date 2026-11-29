@@ -52,8 +52,16 @@ const SHOP_INTERACTION_POINT := Vector3(-40.0, 0.0, 0.0)
 const BASE_POSITION_Z := 28.0
 const BASE_DELIVERY_RADIUS := 6.0
 const SHOP_INTERACTION_RADIUS := 5.0
-const CRYSTAL_SCENE: PackedScene = preload("res://assets/models/detail-crystal.glb")
-const CRYSTAL_MODEL_SCALE := 2.7
+const CRYSTAL_SCENE: PackedScene = preload("res://assets/props/sky_shard.glb")
+# The shard is authored 0.985 m tall with its origin at the bottom; 1.0 keeps
+# it inside the 0.8-1.0 m window and well under a hero (2.15 m).
+const CRYSTAL_MODEL_SCALE := 1.0
+# The pickup node floats 1.1 m over the ground with a +/-0.12 m bob. The old
+# gem hung its bottom 0.572 m below the node; the shard is placed at -0.50 so
+# its lowest point (1.1 - 0.12 - 0.50 = 0.48) still clears the altar disc top
+# (0.445) and drop_crystal's landing y = 0.5 puts the bottom exactly on the
+# floor instead of through it.
+const CRYSTAL_MODEL_Y := -0.5
 const CRYSTAL_EMISSION_COLOR := Color(0.16, 0.68, 1.0)
 const BOT_NAME_PREFIX := "БОТ"
 const UI_FONT := preload("res://assets/fonts/Philosopher-Regular.ttf")
@@ -2074,7 +2082,7 @@ func _build_crystal_node() -> Node3D:
 	var crystal_visual := CRYSTAL_SCENE.instantiate() as Node3D
 	crystal_visual.name = "CrystalModel"
 	crystal_visual.scale = Vector3.ONE * CRYSTAL_MODEL_SCALE
-	crystal_visual.position.y = -0.572
+	crystal_visual.position.y = CRYSTAL_MODEL_Y
 	_apply_crystal_emission(crystal_visual)
 	c.add_child(crystal_visual)
 	var light := OmniLight3D.new()
@@ -3519,21 +3527,33 @@ func spawn_crystal(pos: Vector3, spawn_on_pedestal := false) -> void:
 	carrier = null
 
 
+## The old gem was a single-material model, so one blue emissive copy could
+## override it wholesale. The shard ships three authored materials (gold,
+## dark blue, cyan); override each surface separately and only lift the two
+## crystal surfaces, otherwise the gold trim would turn into a blue blob.
 func _apply_crystal_emission(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mesh_instance := node as MeshInstance3D
-		var source_material := mesh_instance.get_active_material(0) as StandardMaterial3D
-		var crystal_material := StandardMaterial3D.new()
-		if source_material != null:
-			crystal_material = source_material.duplicate() as StandardMaterial3D
-		else:
-			crystal_material.albedo_color = Color(0.45, 0.82, 1.0)
-		crystal_material.roughness = 0.22
-		crystal_material.metallic = 0.25
-		crystal_material.emission_enabled = true
-		crystal_material.emission = CRYSTAL_EMISSION_COLOR
-		crystal_material.emission_energy_multiplier = 1.8
-		mesh_instance.material_override = crystal_material
+		if mesh_instance.mesh != null:
+			for surface in mesh_instance.mesh.get_surface_count():
+				var source_material := mesh_instance.get_active_material(surface) as StandardMaterial3D
+				var crystal_material := StandardMaterial3D.new()
+				if source_material != null:
+					crystal_material = source_material.duplicate() as StandardMaterial3D
+				else:
+					crystal_material.albedo_color = Color(0.45, 0.82, 1.0)
+					crystal_material.emission_enabled = true
+					crystal_material.emission = CRYSTAL_EMISSION_COLOR
+					crystal_material.emission_energy_multiplier = 1.8
+				if crystal_material.emission_enabled:
+					crystal_material.emission_energy_multiplier *= 1.5
+				else:
+					# Gold: keep the authored metal, add only a whisper of warm
+					# glow so the trim still reads inside the fog.
+					crystal_material.emission_enabled = true
+					crystal_material.emission = Color(1.0, 0.78, 0.42)
+					crystal_material.emission_energy_multiplier = 0.2
+				mesh_instance.set_surface_override_material(surface, crystal_material)
 	for child in node.get_children():
 		_apply_crystal_emission(child)
 

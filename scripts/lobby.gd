@@ -1441,6 +1441,11 @@ func _refresh_shop() -> void:
 
 func _make_shop_card(item: Dictionary) -> Control:
 	var mobile := DeviceProfile.mobile_ui
+	# 1440x734 (logical 1412x720 with the project's canvas_items stretch) leaves
+	# the three-card row only ~367 px: keep a compact image floor and tighter
+	# vertical rhythm so the buy button always sits inside the card. Mobile and
+	# tall desktops keep the original spacing.
+	var compact_desktop := not mobile and get_viewport_rect().size.y < 820.0
 	var is_legend_skin := String(item["type"]) == "skin" and not String(item.get("tier", "")).is_empty()
 	var card := PanelContainer.new()
 	card.name = "ShopCard_%s%d" % [String(item["type"]), int(item["id"])]
@@ -1451,7 +1456,7 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var card_fill := Color(0.075, 0.055, 0.12, 0.98) if is_legend_skin else Color(0.055, 0.07, 0.105, 0.98)
 	card.add_theme_stylebox_override("panel", _panel_style_borderless(card_fill))
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 4 if mobile else 6)
+	content.add_theme_constant_override("separation", 4 if mobile else (4 if compact_desktop else 6))
 	card.add_child(content)
 
 	# The image area takes every pixel the card has left after the name, price
@@ -1464,7 +1469,11 @@ func _make_shop_card(item: Dictionary) -> Control:
 	preview_stack.name = "ShopCardImage"
 	preview_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preview_stack.custom_minimum_size = Vector2(120, 96) if mobile else Vector2(190, 150)
+	preview_stack.custom_minimum_size = (
+		Vector2(120, 96)
+		if mobile
+		else Vector2(190, 118 if compact_desktop else 150)
+	)
 	content.add_child(preview_stack)
 	var preview := TextureRect.new()
 	if not card_image.is_empty():
@@ -1507,11 +1516,19 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var button_text := "Куплено" if owned else ("Покупка..." if pending else ("Загрузка..." if not profile_ready else "Купить"))
 	var buy_button := _make_action_button(button_text, not owned and affordable and profile_ready)
 	buy_button.name = "ShopBuy_%s%d" % [String(item["type"]), int(item["id"])]
-	buy_button.custom_minimum_size = Vector2(0, 32) if mobile else Vector2(0, 40)
+	buy_button.custom_minimum_size = Vector2(0, 32) if mobile else Vector2(0, 38 if compact_desktop else 40)
 	buy_button.add_theme_font_size_override("font_size", _fs(13) if mobile else _fs(16))
 	buy_button.disabled = owned or pending or not profile_ready
 	buy_button.pressed.connect(_on_shop_item_pressed.bind(item))
 	content.add_child(buy_button)
+	if compact_desktop:
+		# A few pixels of air below the button so the rounded card edge never
+		# reads as a cropped button on short desktop windows.
+		var bottom_pad := Control.new()
+		bottom_pad.name = "ShopCardBottomPad"
+		bottom_pad.custom_minimum_size = Vector2(0, 4)
+		bottom_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(bottom_pad)
 	return card
 
 

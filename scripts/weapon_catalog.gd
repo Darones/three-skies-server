@@ -214,7 +214,7 @@ const ITEMS := {
 		"shop_enabled": true,
 		"model": "res://assets/weapons/generated/legendary_axe.glb",
 		"hand": "handslot.r", "scale": 1.0,
-		"rotation": Vector3(75.10, -37.40, 38.52), "offset": Vector3(0.0, 0.0, 0.0),
+		"rotation": Vector3(75.10, -37.40, 50.0), "offset": Vector3(0.0, 0.0, 0.0),
 		"tip": Vector3(0.0, 1.0, 0.0), "roll": 0.0, "lean": 0.0,
 		"glow": Color(0.3, 0.95, 0.9), "glow_energy": 0.0,
 		"description": "Сталь небесного осколка, золото и бирюза в сердце.",

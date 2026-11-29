@@ -370,7 +370,7 @@ func _load_loadout() -> void:
 				fallback = 1 if String(key) == "warrior" else (3 if String(key) == "mage" else 2)
 		equipped_weapons[key] = _valid_weapon_id(int(config.get_value("equipped", String(key), fallback)))
 	for key in equipped_skins.keys():
-		equipped_skins[key] = clampi(int(config.get_value("skin", String(key), 0)), 0, 2)
+		equipped_skins[key] = _valid_skin_id(int(config.get_value("skin", String(key), 0)))
 
 
 func _save_loadout() -> void:
@@ -400,6 +400,12 @@ func _valid_weapon_id(weapon_id: int) -> int:
 	if weapon_id == 0:
 		return 0
 	return weapon_id if not WeaponCatalog.get_item(weapon_id).is_empty() else 0
+
+
+func _valid_skin_id(skin_id: int) -> int:
+	if skin_id == 0:
+		return 0
+	return skin_id if not SkinCatalog.get_item(skin_id).is_empty() else 0
 
 
 func set_equipped_weapon(character_key: String, weapon_id: int) -> bool:
@@ -434,7 +440,7 @@ func buy_skin(skin_id: int, cost: int) -> bool:
 
 
 func get_equipped_skin(character_key: String) -> int:
-	return clampi(int(equipped_skins.get(character_key, 0)), 0, 2)
+	return _valid_skin_id(int(equipped_skins.get(character_key, 0)))
 
 
 func set_equipped_skin(character_key: String, skin_id: int) -> bool:
@@ -738,7 +744,7 @@ func buy_wing(wing_id: int, cost: int) -> bool:
 
 
 func buy_weapon(weapon_id: int, cost: int) -> bool:
-	var known_item := not WeaponCatalog.get_item(weapon_id).is_empty() or (weapon_id >= 101 and weapon_id <= 102)
+	var known_item := not WeaponCatalog.get_item(weapon_id).is_empty() or SkinCatalog.is_unlock_id(weapon_id)
 	if not known_item or cost <= 0 or weapon_id in unlocked_weapons:
 		return false
 	if player_id <= 0 or not profile_loaded or pending_purchase_type != "":
@@ -787,7 +793,7 @@ func _on_profile_loaded(success: bool, loaded_player_id: int, server_shards: int
 			unlocked_wings.append(parsed_wing_id)
 	for weapon_id in server_weapons:
 		var parsed_weapon_id := int(weapon_id)
-		var known_weapon := not WeaponCatalog.get_item(parsed_weapon_id).is_empty() or (parsed_weapon_id >= 101 and parsed_weapon_id <= 102)
+		var known_weapon := not WeaponCatalog.get_item(parsed_weapon_id).is_empty() or SkinCatalog.is_unlock_id(parsed_weapon_id)
 		if known_weapon and parsed_weapon_id not in unlocked_weapons:
 			unlocked_weapons.append(parsed_weapon_id)
 	var loadout_changed := false
