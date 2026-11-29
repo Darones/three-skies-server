@@ -421,7 +421,7 @@ func TestModerationPageHasPlayerAdminControls(t *testing.T) {
 }
 
 func TestPlayerModerationActionSet(t *testing.T) {
-	for _, action := range []string{"ban", "unban", "warn", "hide_nickname", "unhide_nickname", "grant_xp", "remove_weapon", "clear_weapons"} {
+	for _, action := range []string{"ban", "unban", "warn", "hide_nickname", "unhide_nickname", "grant_xp", "remove_weapon", "clear_weapons", "delete"} {
 		if !playerModerationActions[action] {
 			t.Fatalf("action %q is missing from playerModerationActions", action)
 		}
