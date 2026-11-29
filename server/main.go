@@ -2335,12 +2335,55 @@ func (service *api) handleMatchReward(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// handleAccountDelete removes the player's profile and personal fields.
-// Match history is kept but anonymized: its player_id is zeroed. Payment rows
-// stay for reconciliation with the platform but lose the platform user id;
-// analytics events keep only aggregate counters (player, session, user-agent
-// and payload are cleared). Reports authored by or filed against the player are
-// deleted by player id, not by nickname, because nicknames are not unique.
+// deletePlayerAccount removes the player's profile and personal fields inside
+// an existing transaction. Match history is kept but anonymized: its player_id
+// is zeroed. Payment rows stay for reconciliation with the platform but lose
+// the platform user id; analytics events keep only aggregate counters (player,
+// session, user-agent and payload are cleared). Reports authored by or filed
+// against the player are deleted by player id, not by nickname, because
+// nicknames are not unique. It reports whether the row still existed, so
+// callers can treat repeated deletion as a no-op.
+func deletePlayerAccount(ctx context.Context, transaction *sql.Tx, playerID int64) (bool, error) {
+	var platform string
+	var externalID sql.NullString
+	err := transaction.QueryRowContext(ctx,
+		`DELETE FROM players WHERE id = $1 RETURNING platform, external_id`, playerID,
+	).Scan(&platform, &externalID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	if externalID.Valid && externalID.String != "" {
+		if _, err := transaction.ExecContext(ctx,
+			`UPDATE payments SET external_id = '' WHERE platform = $1 AND external_id = $2`,
+			platform, externalID.String,
+		); err != nil {
+			return false, err
+		}
+	}
+	if _, err := transaction.ExecContext(ctx,
+		`UPDATE stats_events SET player_id = 0, session_id = '', user_agent = '', payload = '{}'::jsonb WHERE player_id = $1`,
+		playerID,
+	); err != nil {
+		return false, err
+	}
+	if _, err := transaction.ExecContext(ctx,
+		`UPDATE matches SET player_id = 0 WHERE player_id = $1`, playerID,
+	); err != nil {
+		return false, err
+	}
+	if _, err := transaction.ExecContext(ctx,
+		`DELETE FROM reports WHERE reporter_id = $1 OR reported_player_id = $1`, playerID,
+	); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// handleAccountDelete removes the player's profile and personal fields by
+// calling deletePlayerAccount. See that helper for the anonymization rules.
 func (service *api) handleAccountDelete(w http.ResponseWriter, r *http.Request) {
 	if !requirePost(w, r) {
 		return
@@ -2364,51 +2407,15 @@ func (service *api) handleAccountDelete(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	defer transaction.Rollback()
-	var platform string
-	var externalID sql.NullString
-	err = transaction.QueryRowContext(r.Context(),
-		`DELETE FROM players WHERE id = $1 RETURNING platform, external_id`, request.PlayerID,
-	).Scan(&platform, &externalID)
-	if errors.Is(err, sql.ErrNoRows) {
+	deleted, err := deletePlayerAccount(r.Context(), transaction, request.PlayerID)
+	if err != nil {
+		log.Printf("delete player account: %v", err)
+		writeJSON(w, http.StatusInternalServerError, accountDeleteResponse{Error: "Internal server error"})
+		return
+	}
+	if !deleted {
 		// Already deleted: deletion is idempotent.
 		writeJSON(w, http.StatusOK, accountDeleteResponse{Success: true})
-		return
-	}
-	if err != nil {
-		log.Printf("delete player: %v", err)
-		writeJSON(w, http.StatusInternalServerError, accountDeleteResponse{Error: "Internal server error"})
-		return
-	}
-	if externalID.Valid && externalID.String != "" {
-		if _, err := transaction.ExecContext(r.Context(),
-			`UPDATE payments SET external_id = '' WHERE platform = $1 AND external_id = $2`,
-			platform, externalID.String,
-		); err != nil {
-			log.Printf("anonymize payments: %v", err)
-			writeJSON(w, http.StatusInternalServerError, accountDeleteResponse{Error: "Internal server error"})
-			return
-		}
-	}
-	if _, err := transaction.ExecContext(r.Context(),
-		`UPDATE stats_events SET player_id = 0, session_id = '', user_agent = '', payload = '{}'::jsonb WHERE player_id = $1`,
-		request.PlayerID,
-	); err != nil {
-		log.Printf("anonymize stats: %v", err)
-		writeJSON(w, http.StatusInternalServerError, accountDeleteResponse{Error: "Internal server error"})
-		return
-	}
-	if _, err := transaction.ExecContext(r.Context(),
-		`UPDATE matches SET player_id = 0 WHERE player_id = $1`, request.PlayerID,
-	); err != nil {
-		log.Printf("anonymize matches: %v", err)
-		writeJSON(w, http.StatusInternalServerError, accountDeleteResponse{Error: "Internal server error"})
-		return
-	}
-	if _, err := transaction.ExecContext(r.Context(),
-		`DELETE FROM reports WHERE reporter_id = $1 OR reported_player_id = $1`, request.PlayerID,
-	); err != nil {
-		log.Printf("delete reports: %v", err)
-		writeJSON(w, http.StatusInternalServerError, accountDeleteResponse{Error: "Internal server error"})
 		return
 	}
 	if err := transaction.Commit(); err != nil {

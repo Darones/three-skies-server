@@ -67,8 +67,9 @@ The `publish-your-game` skill has the steps; `summer ops search "publish my game
   `NonCombatUiProbe` на 1440×734 и 844×390 — все 4 прогона
   `...FAILURES=0`, exit 0; `godot_console --headless --path . --quit` = 0,
   `SCRIPT ERROR`/`No loader` нет.
-- **Дашборд.** `ADMIN_TOKEN` теперь **`239837222863`**; старый `239837` → 403
-  (legacy-дефолт удалён). `/stats/dashboard?token=239837222863` → 200.
+- **Дашборд.** `ADMIN_TOKEN`/`STATS_TOKEN` заданы в RelaxDev → Variables;
+  в репозиторий токен не писать. Старый `239837` → 403 (legacy-дефолт удалён).
+  `/stats/dashboard?token=<актуальный>` → 200.
 - **Что осталось.** В витрине инвентаря посох мага стоит почти «в камеру»:
   хват верный, но древко уходит вглубь и в превью читается только голова
   посоха (косметика, не хват). `scripts/tutorial_controller.gd` остался
@@ -1520,7 +1521,7 @@ PCK 50 399 388. Боевая таблица: `0686a19`; deploy `c0a3eea`, PCK 50
   (`three-skies-ads-deploy`); `ws.go`/`ws_test.go` не менялись (хэши совпали).
 - **Прод:** `/health` ok, `database=ok`, `live=0`, uptime сброшен;
   `Content-Length /game/index.pck` = 28 912 936, скачанный PCK хэш совпал;
-  `/game/` 200, `/stats/dashboard?token=239837222863` 200.
+  `/game/` 200, `/stats/dashboard?token=<актуальный>` 200.
 - **Осталось:** топор не проверен в живом матче (только каталог/магазин);
   `assets/props/sky_shard.glb` — черновик, не коммитить; тест обучения на
   реальном телефоне не прогонялся.

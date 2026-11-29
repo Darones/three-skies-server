@@ -64,6 +64,7 @@ var playerModerationActions = map[string]bool{
 	"grant_xp":        true,
 	"remove_weapon":   true,
 	"clear_weapons":   true,
+	"delete":          true,
 }
 
 var (
@@ -601,6 +602,29 @@ func (service *api) handleModerationPlayerAction(w http.ResponseWriter, r *http.
 		response.Action = action
 		log.Printf("[MODERATION] player=%d action=%s", playerID, action)
 		writeJSON(w, http.StatusOK, response)
+		return
+	}
+
+	if action == "delete" {
+		// Admin deletion runs the same cleanup as a player's own account
+		// deletion: the profile goes away, history is anonymized, and the
+		// operation is idempotent so a retried request cannot fail.
+		if _, err := deletePlayerAccount(r.Context(), transaction, playerID); err != nil {
+			log.Printf("delete moderation player: %v", err)
+			writeJSON(w, http.StatusInternalServerError, moderationActionResponse{Error: "Internal server error"})
+			return
+		}
+		if err := transaction.Commit(); err != nil {
+			log.Printf("commit moderation player delete: %v", err)
+			writeJSON(w, http.StatusInternalServerError, moderationActionResponse{Error: "Internal server error"})
+			return
+		}
+		log.Printf("[MODERATION] player=%d action=%s", playerID, action)
+		writeJSON(w, http.StatusOK, moderationActionResponse{
+			Success:  true,
+			PlayerID: playerID,
+			Action:   action,
+		})
 		return
 	}
 
