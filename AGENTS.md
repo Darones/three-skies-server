@@ -83,9 +83,9 @@ The `publish-your-game` skill has the steps; `summer ops search "publish my game
    PCK 31 455 220).** В `tutorial_controller.gd::_skip_tutorial()` убран
    `set_meta(OPEN_RULES_META, true)`, константа удалена. Лобби открывается
    сразу; кнопка «Правила» работает вручную. **Не возвращать авто-открытие.**
-8. **Символы-тофу (в работе на 29.11, не задеплоено).** `◆` перед строкой
+8. **Символы-тофу (ЗАДЕПЛОЕНО 30.11, PCK 28 867 224).** `◆` перед строкой
    редкости в карточках магазина и инвентаря рисовался квадратом (шрифт
-   Philosopher его не содержит). Заменяется на рисованный ромб
+   Philosopher его не содержит). Заменён на рисованный ромб
    (`_make_rarity_gem`, два повёрнутых `ColorRect`, без текста).
    Плюс постоянные проверки: `tools/glyph_guard.py` (перед экспортом PCK,
    exit 1 при неподдерживаемом глифе) и `tools/ui_glyph_probe.*` (обход всех
@@ -1773,6 +1773,46 @@ PCK 50 399 388. Боевая таблица: `0686a19`; deploy `c0a3eea`, PCK 50
 - **Осталось:** топор не проверен в живом матче (только каталог/магазин);
   `assets/props/sky_shard.glb` — черновик, не коммитить; тест обучения на
   реальном телефоне не прогонялся.
+
+## 30.11.2026 — тофу-глифы `◆` → рисованный ромб, glyph_guard, ui_glyph_probe (ЗАДЕПЛОЕНО)
+
+- **Проблема:** в карточках магазина и инвентаря ромб редкости `◆` (U+25C6)
+  рисовался квадратом-тофу — Philosopher этот глиф не содержит.
+- **Фикс:** `scripts/lobby.gd` — `_make_rarity_gem()` + `_add_gem_diamond()`:
+  Control `RarityGem` из двух повёрнутых на 45° `ColorRect` (свечение + ядро),
+  10–12 px, без текста. В магазине заменён `Label` с `◆`, в инвентаре
+  `Label` → `Control` (имя `RarityGem` сохранено, раскладка карточки не менялась).
+- **Страж:** `tools/glyph_guard.py` сканирует `scripts/`, `scenes/`, `ui/`
+  (`.gd/.tscn/.tres`), вырезает комментарии, exit 1 на U+2190–21FF,
+  U+25A0–25FF, U+2600–27BF, U+2B00–2BFF, U+1F300–1FFFF, плюс U+2212/U+2699/U+FE0F.
+  Подключён в `tools/web_export.py::check_ui_glyphs()` **до** экспорта: при
+  находках PCK не собирается. `python tools/glyph_guard.py` → `GLYPH_GUARD_OK`.
+- **Проба:** `tools/ui_glyph_probe.gd` + `UiGlyphProbe.tscn` обходит лобби,
+  магазин (3 героя, все страницы), инвентарь (верх/низ), правила, настройки;
+  проверяет тексты, отсутствие `RarityGem`-Label и повёрнутые `ColorRect`.
+  1440×734 — 15 394/0, 844×390 — 14 964/0, `UI_GLYPH_RESULT=PASS`.
+- **Аудит шрифта:** `tools/font_coverage_audit.py` — Philosopher Regular/Bold
+  против UI-текста: 167 уникальных символов, 0 отсутствующих.
+- **Регрессии:** `NonCombatUiProbe` 1440/844 — 0 fail; `InventoryPreviewProbe`
+  1440 — 0 fail, 844 — 6 fail «art takes most of the card height» (карточка
+  184×124 при art 48×64). **Не регрессия:** на HEAD без патча те же 6 fail;
+  мобильную раскладку карточки чинить отдельно, не в этом патче.
+- **Сборка:** `EXPORT_EXIT 0`, `GLYPH_GUARD ok`, PCK **28 867 224**,
+  SHA256 `3310E05C593BD8517C33973A8ED95343612E7000DDD64F5CDF49A34E09CEBC71`.
+  PCK на 2,59 МБ меньше прошлого потому, что в сборочном дереве не было
+  `ui_shots/`: отладочные скриншоты проб раньше попадали в PCK (код их не
+  использует), теперь не пакуются.
+- **Коммиты:** исходники `mobile-ui` **`d04addd`**, deploy `main` **`357242a`**.
+  `scripts/ui_fonts.gd`, `assets/fonts/NotoSansSymbols2*` и `project.godot`
+  (autoload `UiFonts`) — работа другого агента: **не коммитились** и в этот
+  PCK не попали.
+- **Прод:** `/health` ok, `database=ok`, uptime 41 с (сброшен), `live=0`;
+  `Content-Length /game/index.pck` = 28 867 224 = `fileSizes` в HTML,
+  скачанный PCK SHA256 совпал; `/game/` 200; `/stats/dashboard` без токена 403
+  (токен только в RelaxDev → Variables).
+- **Осталось (отдельным патчем):** fallback-шрифт для ников с эмодзи
+  (`NotoSansSymbols2` + `UiFonts`, у другого агента в работе) — `◆`/эмодзи
+  в нике игрока и чате всё ещё могут дать тофу.
 
 
 
