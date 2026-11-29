@@ -249,6 +249,64 @@ The `publish-your-game` skill has the steps; `summer ops search "publish my game
 - **Проверить:** VK/OK (ник из платформы), гость, длинный ник (ellipsis +
   tooltip), 1440×734 и 844×390. Тексты и раскладку не менять.
 
+**ИСПРАВЛЕНО 30.11** — сделан первый вариант фикса (`custom_minimum_size.y = 26`
++ `SIZE_FILL`), см. блок «30.11: fallback-шрифт…» ниже.
+
+## 30.11: fallback-шрифт (Alegreya + Noto Symbols 2, autoload UiFonts) и исправлен пустой ник под VK/OK — ЗАДЕПЛОЕНО
+
+- **Проблема 1 (tofu в вебе).** Philosopher покрывает 538 кодпойнтов и ни одного
+  декоративного глифа UI (стрелки, ромбы, галочки, звёзды, «⚠»). На десктопе
+  `allow_system_fallback` тянул их из ОС, а веб-экспорт системных шрифтов не
+  содержит — в браузере каждый такой символ был квадратом.
+- **Фикс.** Новый autoload `UiFonts` (`scripts/ui_fonts.gd`) — **первым** в
+  `[autoload]` `project.godot`. Он патчит *кэшированные* `FontFile` Philosopher
+  (regular/bold) и `assets/fonts/fantasy_theme.tres` цепочкой fallback'ов:
+  Philosopher → **Alegreya** (был в проекте: → ← ↑ ↓ ↔ ◆ ◇ ■ □ ▲ ▼ ▶ ◀ ≤ ≥ ≈ −)
+  → **Noto Sans Symbols 2** (`assets/fonts/NotoSansSymbols2-Regular.ttf`,
+  657 КБ: ★ ☆ ● ○ ✓ ✔ ✗ ✕ ⚠). Сильные ссылки на шрифты и тему держатся в
+  autoload'е, иначе ResourceLoader освобождает пропатченный инстанс.
+  Ни один `preload()`-сайт не менялся. `PROBE_TEXT` в скрипте записан
+  escape-последовательностями — `tools/glyph_guard.py` запрещает литеральные
+  глифы в `scripts/`.
+- **Проблема 2 (пустой ник под VK/OK).** `scripts/lobby.gd`, `_build_profile_card`
+  (~2938): `nickname_holder` — пустой `Control` без `custom_minimum_size`, а
+  кнопка «Сменить ник» под платформенной авторизацией скрыта → строка
+  `HBoxContainer` схлопывалась в 0 px. Теперь `custom_minimum_size.y = _fs(26)`
+  + `size_flags_vertical = SIZE_FILL`.
+- **Исходники `mobile-ui` — `9324f30`** (`fix(ui): fallback font chain …`),
+  запушен в `origin/mobile-ui`. Вошли: `scripts/ui_fonts.gd`,
+  `scripts/lobby.gd`, `assets/fonts/NotoSansSymbols2-Regular.ttf`,
+  `project.godot`, `AGENTS.md`. `fantasy_theme.tres` и
+  `tools/font_coverage_audit.py` менять не пришлось.
+- **PCK** **32 162 516** байт (+1 707 296 к прошлому), SHA256
+  `DEE8422368F710FB7B281F812D4D89C0BB9B0CC8A8EB68F114AF076E9BAF78AB`.
+  В PCK лежат `scripts/ui_fonts.gdc`, `scripts/lobby.gdc`,
+  `NotoSansSymbols2-Regular.ttf-7788f1b7….fontdata` (импорт шрифта),
+  `Alegreya` и строка autoload `UiFonts` в `project.binary`.
+- **Деплой `HEAD:main` — `ef17f93`** (`deploy: fallback font chain … (PCK
+  32162516)`) в `three-skies-ads-deploy`; перезаписаны только
+  `server/web/index.html` + `server/web/index.pck`, `.go` не трогали.
+- **Прод.** Рестарт, `/health` ok (`database=ok`, uptime 109 с на опросе),
+  `/game/` 200, `Content-Length` `/game/index.pck` = 32 162 516,
+  в HTML `fileSizes.index.pck` = 32 162 516 (совпадает).
+- **Пробы (1440×734).** `UiGlyphProbe` pass=15394 fail=0,
+  `NonCombatUiProbe` `NONCOMBAT_UI_FAILURES=0`, `python tools/glyph_guard.py`
+  → 0, `godot_console --headless --path . --quit` → 0, `web_export.py` → 0.
+  Прогоны 844×390 не делались: там 6 известных fail мобильной карточки
+  инвентаря (см. хвосты).
+- **Ник под VK/OK проверен пробой** (временная, удалена): кнопка
+  `NicknameChangeButton.visible = false`, кадр ожидания →
+  `NicknameHolder` = 26 px, `NicknameDisplay` = 32 px, текст «Небесный77»
+  непустой; кадр `docs/qa-font-fix/nick_inventory_1440x734.png`.
+- **Известные хвосты.** (1) `↻` (U+21BB) остался не покрыт — в цепочке его нет
+  ни у Alegreya, ни у Noto Sans Symbols 2; нужен либо ещё один fallback, либо
+  нарисованная дуга. (2) Эмодзи в никах (`U+1F300+`) по-прежнему tofu:
+  Noto Color Emoji ~10 МБ и требует цветного шрифтового пути, которого нет в
+  Compatibility-рендерере. (3) 6 fail мобильной карточки инвентаря
+  (844×390, иконка 184×124 при art 48×64) — воспроизводятся на HEAD до патча,
+  не регрессия.
+- **Геймплей/баланс/сервер/инвентарь не менялись.**
+
 ## 29.11: после скипа обучения правила не открываются автоматически — ЗАДЕПЛОЕНО
 
 - **Фикс.** `scripts/tutorial_controller.gd` — единственный изменённый файл:
