@@ -1,7 +1,6 @@
 extends Node
 
 
-const OPEN_RULES_META := "open_rules_on_lobby"
 const COINS_TO_COLLECT := 15
 const COIN_BATCH := 5
 const GOLD_PER_COIN := 100
@@ -654,7 +653,8 @@ func _skip_tutorial() -> void:
 		"elapsed_ms": Time.get_ticks_msec() - started_msec,
 		"stage": stage,
 	})
-	get_tree().set_meta(OPEN_RULES_META, true)
+	# Skipping the tutorial lands straight in the lobby: the rules panel is
+	# opened only by the player's "Правила" button, never automatically.
 	return_to_lobby()
 
 
