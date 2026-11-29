@@ -38,6 +38,14 @@ The `publish-your-game` skill has the steps; `summer ops search "publish my game
 
 Обновлено: **29.11.2026, вечер (скины Мага 3/4 удалены)**. Это память для следующих сессий: читать до любых правок.
 
+## 29.11: удалены 183 тестовых аккаунта, keep 379/131/381, серверный delete — ЗАДЕПЛЕНО
+
+- **Удалено 183** тестовых профиля (`standalone`/QA/`Игрок N`/`Даронес*`/`кот`/`NetProbe2811`/`Крыжопа`) через новый админ-экшен `POST /admin/moderation/players/{id}/action` с `{"action":"delete"}`. Ошибок 0; удаление шло строго по снимку `delete_candidates.csv` (183 id), список не перезапрашивался.
+- **Осталось ровно 3:** 379 VK `Андрей Давлеев`, 131 OK `Андрей Давлеев`, 381 VK `Евгений Мартынов`; ники/платформы целы, удалённых id в базе нет. `Александр77` в БД отсутствует, его не трогали.
+- **Сервер:** `main.go` — общий `deletePlayerAccount` (та же очистка, что у `/account/delete`: payments/stats/matches анонимизируются, reports удаляются); `moderation.go` — `delete` в `playerModerationActions`, идемпотентно; тест `moderation_delete_test.go`. `go build/vet/test` ok, интеграционный тест на локальной копии БД ok.
+- **Deploy:** `23b7a02` (+ пустой `54af7bb` для рестарта) в `origin/main`; клиентский PCK не менялся.
+- **Проверка:** `/health` ok (`database=ok`, `live_matches=0`, uptime сброшен), `/stats/dashboard` 200. Снимки до/после: `%TEMP%\opencode\player_cleanup\players_before.json`, `players_after.json`.
+
 ## 29.11: удалены неудачные скины Мага 3/4, 1/2 целы — ЗАДЕПЛЕНО
 
 Снимок после удаления двух скинов. Раздел «29.11 финал» ниже — предыдущий
