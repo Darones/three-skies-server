@@ -204,9 +204,24 @@ const ITEMS := {
 		"glow": Color(0.0, 0.0, 0.0), "glow_energy": 0.0,
 		"description": "Тяжёлая сталь и дубовая рукоять без свечения.",
 	},
+	# 17 — легендарный двулезвийный топор Воина, сгенерированный hy3d.
+	# Высота 1.55 м, origin в середине хвата (33% от низа), 4 материала.
+	17: {
+		"id": 17, "class": 0, "name": "Топор Небесного Осколка",
+		"rarity": "Легендарное", "price": 1500,
+		"icon": "res://ui/shop/weapons/legendary_axe.png",
+		"builtin": false,
+		"shop_enabled": true,
+		"model": "res://assets/weapons/generated/legendary_axe.glb",
+		"hand": "handslot.r", "scale": 1.0,
+		"rotation": Vector3(75.10, -37.40, 38.52), "offset": Vector3(0.0, 0.0, 0.0),
+		"tip": Vector3(0.0, 1.0, 0.0), "roll": 0.0, "lean": 0.0,
+		"glow": Color(0.3, 0.95, 0.9), "glow_energy": 0.0,
+		"description": "Сталь небесного осколка, золото и бирюза в сердце.",
+	},
 }
 
-const ORDER := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+const ORDER := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 const CLASS_KEYS := ["warrior", "mage", "fairy"]
 
 # Local transform of the built-in fairy crossbows under handslot_l. Tuned in

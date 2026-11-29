@@ -177,6 +177,12 @@ var battle_prewarmed := false
 var _clash_warm_running := false
 var _clash_warm_done := false
 var first_clash_warm_ms := 0
+# One heavy combat-world warm per match scene. start_match can be entered more
+# than once (a second tap on a class card, a digit shortcut), and a second full
+# pass would stall the match again for nothing. Also the latch that stops the
+# warm from spawning anything once the fight is live (2026-11-29).
+var _combat_warm_running := false
+var _combat_warm_done := false
 var match_time := MATCH_LENGTH
 var time_up_announced := false
 var match_end_reason := ""
@@ -407,13 +413,25 @@ func _warm_combat_world() -> void:
 	# first hit, the shell spawn and the first visit to the fountain. Everything
 	# here is drawn through the real Main.tscn world at y=-100, behind the
 	# class-select panel, before state becomes "live".
+	#
+	# It is a match-only warm. The tutorial never starts it: its welcome card is
+	# on screen while the lesson runs, so the always-updating second viewport
+	# and the spawned rigs/props/VFX shared the main thread with live gameplay
+	# and took the web tutorial to 2 FPS (2026-11-29).
 	if not is_inside_tree():
 		return
+	if state == "live" or tutorial_mode:
+		return
+	# At most one heavy pass per match scene.
+	if _combat_warm_running or _combat_warm_done:
+		return
+	_combat_warm_running = true
 	# Serialize with _warm_first_clash_world: both show/hide the pooled nodes.
 	var gate := Time.get_ticks_msec() + 1800
 	while _clash_warm_running and not _clash_warm_done and Time.get_ticks_msec() < gate:
 		await get_tree().process_frame
 		if not is_inside_tree():
+			_combat_warm_running = false
 			return
 	var warm_viewport := SubViewport.new()
 	warm_viewport.name = "CombatWarmupViewport"
@@ -437,6 +455,9 @@ func _warm_combat_world() -> void:
 	# and health bars. This is the set that used to compile on the first live
 	# frame; WarmupFlow only warms bare class rigs.
 	await _warm_spawn_views(warm_camera)
+	if _warm_aborted(warm_camera):
+		_finish_combat_warm(warm_viewport)
+		return
 	# 2. The fountain: well, gold bars/nuggets, coin stacks and the fountain
 	# OmniLight only become visible when the camera reaches that corner.
 	await _warm_fountain_view(warm_camera)
@@ -454,7 +475,7 @@ func _warm_combat_world() -> void:
 		"res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn",
 	]
 	for path in vfx_paths:
-		if state == "live":
+		if _warm_aborted(warm_camera):
 			break
 		var packed := load(path) as PackedScene
 		if packed == null:
@@ -474,9 +495,25 @@ func _warm_combat_world() -> void:
 	# the remote-player rigs. Each one used to compile its material at its
 	# first in-match appearance (shell at 6:00, crystal at shell death...).
 	await _warm_gameplay_props(warm_camera)
+	_finish_combat_warm(warm_viewport)
+	await get_tree().process_frame
+
+
+## True once the fight is live or the warm camera is gone. Every warm step
+## checks this after its await: a warm that keeps spawning rigs, props and VFX
+## while the player fights shares the main thread with the match and turns web
+## gameplay into a slideshow (2026-11-29).
+func _warm_aborted(camera: Camera3D) -> bool:
+	return state == "live" or not _alive_warm(camera)
+
+
+## Shared tail of the combat-world warm: drop its viewport and latch it so the
+## same match scene never runs a second heavy pass.
+func _finish_combat_warm(warm_viewport: SubViewport) -> void:
 	if is_instance_valid(warm_viewport):
 		warm_viewport.queue_free()
-	await get_tree().process_frame
+	_combat_warm_running = false
+	_combat_warm_done = true
 
 
 ## Both base spawn clusters with the real heroes and their weapons.
@@ -486,29 +523,33 @@ func _warm_spawn_views(camera: Camera3D) -> void:
 		[Vector3(0.0, 2.6, -BASE_POSITION_Z + 7.6), Vector3(0.0, 1.2, -BASE_POSITION_Z + 0.6)],
 	]
 	for view in views:
-		if not _alive_warm(camera):
+		if _warm_aborted(camera):
 			return
 		camera.global_position = view[0]
 		camera.look_at(view[1], Vector3.UP)
 		for _frame in 2:
 			await get_tree().process_frame
+		if _warm_aborted(camera):
+			return
 
 
 ## The fountain corner: the props and the OmniLight that lights them.
 func _warm_fountain_view(camera: Camera3D) -> void:
-	if gold_fountain == null or not is_instance_valid(gold_fountain) or not _alive_warm(camera):
+	if gold_fountain == null or not is_instance_valid(gold_fountain) or _warm_aborted(camera):
 		return
 	var center := gold_fountain.global_position
 	camera.global_position = center + Vector3(-7.0, 3.8, 7.0)
 	camera.look_at(center + Vector3(0.0, 1.1, 0.0), Vector3.UP)
 	for _frame in 2:
 		await get_tree().process_frame
+	if _warm_aborted(camera):
+		return
 
 
 ## Everything that is spawned on demand during a match but is not one of the
 ## six hit scenes: shell, shard, coin, blessing, crit ring, numbers, remotes.
 func _warm_gameplay_props(camera: Camera3D) -> void:
-	if not _alive_warm(camera):
+	if _warm_aborted(camera):
 		return
 	_prepare_crystal_node()
 	var origin := Vector3(0.0, -100.0, 0.0)
@@ -528,6 +569,8 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 			await get_tree().process_frame
 		shell_pool.visible = false
 		shell_pool.global_position = parked
+		if _warm_aborted(camera):
+			return
 
 	# Gold coin: the shared mesh/material used by all 30 fountain coins.
 	if _ensure_gold_coin_assets():
@@ -537,6 +580,8 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 		for _frame in 2:
 			await get_tree().process_frame
 		coin.queue_free()
+		if _warm_aborted(camera):
+			return
 
 	# Shard/crystal with its emissive material copy, OmniLight and ground glow.
 	var crystal := crystal_node
@@ -550,6 +595,8 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 			await get_tree().process_frame
 		crystal.visible = crystal_was_visible
 		crystal.global_position = crystal_parked
+		if _warm_aborted(camera):
+			return
 
 	# Golden Blessing rune (shared material in FxUtils) + its omni glow.
 	var rune := FxUtils.blessing_rune(2.8)
@@ -568,6 +615,8 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 	rune.queue_free()
 	if rune_light != null:
 		rune_light.queue_free()
+	if _warm_aborted(camera):
+		return
 
 	# CriticalBuffRing: FxUtils ShaderMaterial built on the first `crit_buff`
 	# cast, per hero (bots cast it too). Draw one frame for every fighter.
@@ -585,6 +634,8 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 	for hero in ring_heroes:
 		if hero != null and is_instance_valid(hero):
 			hero.call("_set_crit_buff_ring", false)
+	if _warm_aborted(camera):
+		return
 
 	# Damage / heal / crit / shell number sizes. All pool labels, the same
 	# font/outline/billboard flags used in the fight.
@@ -603,11 +654,13 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 		await get_tree().process_frame
 	for label in probes:
 		_release_number_label(label)
+	if _warm_aborted(camera):
+		return
 
 	# A RemotePlayer of every class: the puppet rig, the default gear and the
 	# 2D name/HP tag that a second human brings into the match.
 	for cls in [0, 1, 2]:
-		if not _alive_warm(camera):
+		if _warm_aborted(camera):
 			return
 		var remote := REMOTE_PLAYER_SCRIPT.new() as Node3D
 		if remote == null:
@@ -631,6 +684,8 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 			await get_tree().process_frame
 		remote.queue_free()
 		await get_tree().process_frame
+		if _warm_aborted(camera):
+			return
 
 
 func _alive_warm(camera: Camera3D) -> bool:
@@ -932,6 +987,11 @@ func _warm_tutorial_assets() -> void:
 	# duel target), then the Warrior skill ring, then Mage and the ally
 	# Huntress. No HeroUnit, no heroes/tutorial_bots entry: only the real rigs
 	# are rendered once off-screen, so the first spawn does not compile them.
+	#
+	# Light only, on purpose: the heavy _warm_combat_world/_warm_first_clash_vfx
+	# passes are match-only. Started from here they ran a second always-updating
+	# viewport of the real world plus their rigs, props and VFX while the lesson
+	# was already live, and the web tutorial dropped to 2 FPS (2026-11-29).
 	if not tutorial_mode:
 		return
 	var started := Time.get_ticks_msec()
@@ -940,8 +1000,6 @@ func _warm_tutorial_assets() -> void:
 		player.call("_set_crit_buff_ring", true)
 		player.call("_set_crit_buff_ring", false)
 	await _warm_class_models([HeroUnit.Cls.MAGE, HeroUnit.Cls.FAIRY])
-	await _warm_combat_world()
-	await _warm_first_clash_vfx()
 	print("[Tutorial] warmup done ms=%d" % (Time.get_ticks_msec() - started))
 
 
@@ -2586,12 +2644,16 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 	var clash_warm_deadline := Time.get_ticks_msec() + 400
 	while _clash_warm_running and not _clash_warm_done and Time.get_ticks_msec() < clash_warm_deadline:
 		await get_tree().process_frame
-	if not tutorial_mode:
+	if not tutorial_mode and not _combat_warm_done:
 		# Warm the freshly spawned hero models, both spawn clusters, the
 		# fountain, the shell, the shard, the blessing and every hit VFX in the
 		# REAL match world while the class-select panel still covers the screen.
 		# This is the set that used to compile on the first live frame / first
 		# shell spawn / first fountain visit.
+		#
+		# Kept for every match (it is what fixed the first-fight hitches); only
+		# a second start_match in the same scene is skipped, and _warm_combat_world
+		# itself aborts as soon as state becomes "live" or in the tutorial.
 		await _warm_combat_world()
 		await _warm_first_clash_vfx()
 	if player_class == HeroUnit.Cls.FAIRY and not tutorial_mode:

@@ -205,6 +205,12 @@ func effective_quality() -> String:
 func quality_render_scale() -> float:
 	if quality_override == "full" or quality_override == "noscale":
 		return 1.0
+	# Godot 4.5-4.7 has a confirmed Web/ANGLE regression: any scaling_3d_scale
+	# below 1.0 upscales the depth/stencil buffer on the CPU every frame
+	# (godot#119317, fixed only in 4.8). On web we keep 1.0 and save pixels
+	# with the canvas DPR clamp instead.
+	if is_web:
+		return 1.0
 	match effective_quality():
 		QUALITY_LOW:
 			return 0.5
@@ -213,7 +219,7 @@ func quality_render_scale() -> float:
 		_:
 			if mobile_ui:
 				return 0.9
-			return WEB_HIGH_RENDER_SCALE if is_web else 1.0
+			return 1.0
 
 
 func apply_graphics_quality() -> void:

@@ -1,12 +1,12 @@
 extends Node3D
 
-## Shop QA for the generated legendary weapons (ids 14, 15) and the barbarian
-## axe cut from the warrior rig (id 16).
+## Shop QA for the generated legendary weapons (ids 14, 15, 17) and the
+## barbarian axe cut from the warrior rig (id 16).
 ##
-## Verifies class filtering, the shard prices (800/800/500), card geometry at
-## desktop and phone layouts, rarity captions of ids 6/9/16, and runs the real
-## client purchase path against a local stub of POST /buy_weapon (server/main.go
-## rules: fixed price, idempotent retry).
+## Verifies class filtering, the shard prices (800/800/500/1500), card
+## geometry at desktop and phone layouts, rarity captions of ids 6/9/16, and
+## runs the real client purchase path against a local stub of POST /buy_weapon
+## (server/main.go rules: fixed price, idempotent retry).
 ##
 ##   godot_console --path . tools/LegendShopProbe.tscn -- --layout=1440x734
 ##   godot_console --path . tools/LegendShopProbe.tscn -- --layout=844x390 --mobile
@@ -49,7 +49,7 @@ func _ready() -> void:
 	MetaProgression.player_nickname = "Александр77"
 	MetaProgression.nickname_custom = true
 	MetaProgression.profile_loaded = true
-	MetaProgression.sky_shards = 1600
+	MetaProgression.sky_shards = 5000
 	MetaProgression.matches_played = 128
 	MetaProgression.novice = false
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
@@ -65,13 +65,13 @@ func _ready() -> void:
 		await get_tree().process_frame
 
 	print("=== catalogue ===")
-	for weapon_id in [14, 15, 16]:
+	for weapon_id in [14, 15, 16, 17]:
 		var item := WeaponCatalog.get_item(weapon_id)
 		print("ITEM ", weapon_id, " name=", item.get("name"), " class=", item.get("class"),
 			" price=", item.get("price"), " rarity=", item.get("rarity"),
 			" shop=", item.get("shop_enabled"), " model=", item.get("model"))
-	var expected := {14: [0, 800], 15: [1, 800], 16: [0, 500]}
-	for weapon_id in [14, 15, 16]:
+	var expected := {14: [0, 800], 15: [1, 800], 16: [0, 500], 17: [0, 1500]}
+	for weapon_id in [14, 15, 16, 17]:
 		var item := WeaponCatalog.get_item(weapon_id)
 		_check(int(item.get("price", 0)) == int(expected[weapon_id][1]),
 			"item %d costs %d shards" % [weapon_id, int(expected[weapon_id][1])])
@@ -83,6 +83,20 @@ func _ready() -> void:
 		"item 16 is held in handslot.r")
 	_check(String(WeaponCatalog.get_item(16).get("model", "")).ends_with("barbarian_axe.glb"),
 		"item 16 points at barbarian_axe.glb")
+	_check(WeaponCatalog.get_item(17).get("name") == "Топор Небесного Осколка",
+		"item 17 is named Топор Небесного Осколка")
+	_check(WeaponCatalog.get_item(17).get("hand") == "handslot.r",
+		"item 17 is held in handslot.r")
+	_check(String(WeaponCatalog.get_item(17).get("model", "")).ends_with("legendary_axe.glb"),
+		"item 17 points at legendary_axe.glb")
+	_check(String(WeaponCatalog.get_item(17).get("icon", "")).ends_with("legendary_axe.png"),
+		"item 17 uses legendary_axe.png")
+	_check(WeaponCatalog.get_item(17).get("rarity") == "Легендарное",
+		"item 17 rarity is Легендарное")
+	_check(bool(WeaponCatalog.get_item(17).get("shop_enabled", false)),
+		"item 17 is enabled in the shop")
+	_check(not bool(WeaponCatalog.get_item(17).get("builtin", true)),
+		"item 17 is not builtin")
 	_check(WeaponCatalog.get_item(6).get("rarity") == "Обычное",
 		"item 6 rarity is Обычное")
 	_check(WeaponCatalog.get_item(9).get("rarity") == "Редкое",
@@ -97,13 +111,16 @@ func _ready() -> void:
 	_check(warrior_ids.has(4), "warrior shop lists 4")
 	_check(warrior_ids.has(14), "warrior shop lists 14")
 	_check(warrior_ids.has(16), "warrior shop lists 16")
+	_check(warrior_ids.has(17), "warrior shop lists 17")
 	_check(not mage_ids.has(16), "mage shop hides 16")
+	_check(not mage_ids.has(17), "mage shop hides 17")
 	_check(not warrior_ids.has(15), "warrior shop hides 15")
 	_check(mage_ids.has(15), "mage shop lists 15")
 	_check(mage_ids.has(6), "mage shop lists 6")
 	_check(mage_ids.has(9), "mage shop lists 9")
-	_check(warrior_ids.count(16) == 1 and warrior_ids.count(14) == 1 and warrior_ids.count(4) == 1,
-		"ids 4, 14 and 16 appear exactly once")
+	_check(warrior_ids.count(16) == 1 and warrior_ids.count(14) == 1 and warrior_ids.count(4) == 1
+		and warrior_ids.count(17) == 1,
+		"ids 4, 14, 16 and 17 appear exactly once")
 	_check(int(WeaponCatalog.get_item(4).get("price", 0)) != int(WeaponCatalog.get_item(16).get("price", 0)),
 		"axe 16 and axe 4 have different prices")
 	var unique_ids := {}
