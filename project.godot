@@ -25,6 +25,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+UiFonts="*res://scripts/ui_fonts.gd"
 DeviceProfile="*res://scripts/device_profile.gd"
 Platform="*res://scripts/platform/platform.gd"
 CombatProfiler="*res://scripts/combat_profiler.gd"

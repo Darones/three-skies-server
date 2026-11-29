@@ -2938,6 +2938,11 @@ func _build_player_menu() -> void:
 	var nickname_holder := Control.new()
 	nickname_holder.name = "NicknameHolder"
 	nickname_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# The row height must not depend on the «Сменить ник» button: under platform
+	# auth the button is hidden and a zero-min-size Control would collapse the
+	# row to 0 px, hiding the nickname (empty "Ник из профиля платформы" line).
+	nickname_holder.custom_minimum_size = Vector2(0, float(_fs(26)))
+	nickname_holder.size_flags_vertical = Control.SIZE_FILL
 	nickname_holder.clip_contents = true
 	nickname_holder.mouse_filter = Control.MOUSE_FILTER_PASS
 	nickname_row.add_child(nickname_holder)
