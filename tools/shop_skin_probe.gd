@@ -9,6 +9,7 @@ extends Node3D
 ##   godot_console --path . tools/ShopSkinProbe.tscn -- --layout=844x390 --mobile
 
 const OUT_DIR := "user://ui_shots"
+const SkinCatalog = preload("res://scripts/skin_catalog.gd")
 
 var failures := 0
 var tag := "desktop"
@@ -46,11 +47,35 @@ func _ready() -> void:
 	MetaProgression.matches_played = 128
 	MetaProgression.novice = false
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102])
+	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102, 103, 104])
 	MetaProgression.equipped_weapons = {"warrior": 4, "mage": 3, "fairy": 2}
 	# Fairy wears the hunter skin so the lobby avatar must show its card; the
 	# gold ЛЕГЕНДА caption was removed and must not come back.
-	MetaProgression.equipped_skins = {"warrior": 1, "mage": 0, "fairy": 2}
+	MetaProgression.equipped_skins = {"warrior": 1, "mage": 3, "fairy": 2}
+
+	# Mage skins 3/4 are deleted: only skins 1/2 may exist. Legacy 103/104
+	# unlocks in the profile must be ignored instead of reviving or crashing.
+	_check(SkinCatalog.ORDER == [1, 2], "skin catalogue has only ids 1 and 2")
+	_check(SkinCatalog.get_item(3).is_empty() and SkinCatalog.get_item(4).is_empty(),
+		"mage skins 3/4 are removed from the catalogue")
+	_check(SkinCatalog.items_for_class(1).is_empty(), "mage has no skin offers")
+	var warrior_skins := SkinCatalog.items_for_class(0)
+	var fairy_skins := SkinCatalog.items_for_class(2)
+	_check(warrior_skins.size() == 1 and int(warrior_skins[0]["id"]) == 1,
+		"warrior keeps skin 1")
+	_check(fairy_skins.size() == 1 and int(fairy_skins[0]["id"]) == 2,
+		"fairy keeps skin 2")
+	_check(MetaProgression.get_equipped_skin("mage") == 0,
+		"legacy mage skin 3 falls back to the standard skin")
+	_check(not MetaProgression.is_skin_unlocked(3) and not MetaProgression.is_skin_unlocked(4),
+		"legacy unlocks 103/104 do not unlock skins 3/4")
+	_check(not MetaProgression.set_equipped_skin("mage", 3),
+		"removed skin 3 cannot be equipped")
+	_check(not MetaProgression.buy_skin(3, 5000) and not MetaProgression.buy_skin(4, 5000),
+		"removed skins 3/4 cannot be bought")
+	MetaProgression.equipped_skins["mage"] = 0
+	MetaProgression.unlocked_weapons.erase(103)
+	MetaProgression.unlocked_weapons.erase(104)
 
 	lobby = (load("res://scenes/Lobby.tscn") as PackedScene).instantiate() as Control
 	add_child(lobby)
@@ -75,8 +100,49 @@ func _ready() -> void:
 		_report_cards(hero_index)
 		await _shot("qa_shop_cards_h%d_%s" % [hero_index, tag])
 
+	# Dedicated mage frame: weapons only, no Хранитель/Архимаг skins.
+	lobby.call("_select_shop_hero", 1)
+	for i in 5:
+		await get_tree().process_frame
+	await _shot("qa_shop_mage_standard_only_%s" % tag)
+
+	lobby.call("_close_shard_shop")
+	for i in 4:
+		await get_tree().process_frame
+	await _check_mage_inventory()
+
 	print("SHOP_SKIN_FAILURES=%d" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
+
+
+func _check_mage_inventory() -> void:
+	lobby.set("selected_class", 1)
+	lobby.call("_refresh_selection")
+	for i in 10:
+		await get_tree().process_frame
+	lobby.call("_open_player_menu")
+	for i in 20:
+		await get_tree().process_frame
+	var cards := lobby.get("skin_inventory_cards") as Dictionary
+	_check(cards != null and not cards.has(3) and not cards.has(4),
+		"mage inventory has no skin cards 3/4")
+	_check(cards != null and cards.has(1) and cards.has(2),
+		"skins 1/2 still exist in the inventory")
+	if cards != null:
+		var skin1 := cards.get(1) as Control
+		var skin2 := cards.get(2) as Control
+		_check(skin1 != null and not skin1.visible, "warrior skin 1 is hidden for the mage")
+		_check(skin2 != null and not skin2.visible, "fairy skin 2 is hidden for the mage")
+	var default_card := lobby.get("default_skin_card") as Control
+	var default_status := lobby.get("default_skin_status") as Label
+	_check(default_card != null and default_card.visible,
+		"mage inventory shows the standard skin card")
+	_check(default_status != null and default_status.text == "Надето",
+		"standard mage skin is equipped")
+	var menu := lobby.get("player_menu_panel") as Control
+	_check(menu != null and not _has_forbidden_skin_text(menu),
+		"inventory names no removed mage skins")
+	await _shot("qa_inventory_mage_default_%s" % tag)
 
 
 func _check_lobby_avatar() -> void:
@@ -143,6 +209,12 @@ func _report_cards(hero_index: int) -> void:
 					"card %d skin line names no tier" % index)
 		index += 1
 	_check(index == 3, "three cards per row on tab %d" % hero_index)
+	if hero_index == 1:
+		_check(lobby.find_child("ShopCard_skin3", true, false) == null
+			and lobby.find_child("ShopCard_skin4", true, false) == null,
+			"mage tab has no skin cards 3/4")
+		_check(not _has_forbidden_skin_text(row),
+			"mage tab names no removed skins")
 
 
 func _all_labels(node: Node) -> Array[Label]:
@@ -166,6 +238,14 @@ func _legend_caption_labels(node: Node) -> Array[Label]:
 
 func _is_legend_caption(text: String) -> bool:
 	return text.replace("◆", " ").strip_edges().to_upper() == "ЛЕГЕНДА"
+
+
+func _has_forbidden_skin_text(node: Node) -> bool:
+	for label in _all_labels(node):
+		var text := label.text.to_lower()
+		if text.contains("астральн") or text.contains("архимаг") or text.contains("хранитель небесного") or text.contains("тёмный маг") or text.contains("темный маг"):
+			return true
+	return false
 
 
 func _shot(screen_name: String) -> void:

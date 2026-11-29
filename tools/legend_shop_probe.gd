@@ -16,6 +16,7 @@ extends Node3D
 const OUT_DIR := "user://ui_shots"
 const STUB_LOG := "res://tools/shop_buy_requests.jsonl"
 const WeaponCatalog = preload("res://scripts/weapon_catalog.gd")
+const SkinCatalog = preload("res://scripts/skin_catalog.gd")
 
 var failures := 0
 var tag := "desktop"
@@ -106,6 +107,20 @@ func _ready() -> void:
 	_check(int(WeaponCatalog.get_item(9).get("price", 0)) == 400,
 		"item 9 still costs 400 shards")
 
+	print("=== skins ===")
+	_check(SkinCatalog.ORDER == [1, 2], "skin catalogue has only ids 1 and 2")
+	_check(SkinCatalog.get_item(3).is_empty() and SkinCatalog.get_item(4).is_empty(),
+		"mage skins 3/4 are removed from the catalogue")
+	_check(SkinCatalog.items_for_class(1).is_empty(), "mage has no skin offers")
+	var warrior_skins := SkinCatalog.items_for_class(0)
+	var fairy_skins := SkinCatalog.items_for_class(2)
+	_check(warrior_skins.size() == 1 and int(warrior_skins[0]["id"]) == 1,
+		"warrior keeps skin 1")
+	_check(fairy_skins.size() == 1 and int(fairy_skins[0]["id"]) == 2,
+		"fairy keeps skin 2")
+	_check(MetaProgression.get_equipped_skin("mage") == 0,
+		"mage uses the standard skin")
+
 	var warrior_ids: Array = WeaponCatalog.item_ids_for_class(0)
 	var mage_ids: Array = WeaponCatalog.item_ids_for_class(1)
 	_check(warrior_ids.has(4), "warrior shop lists 4")
@@ -175,6 +190,11 @@ func _ready() -> void:
 		"card 9 rare caption is orange")
 	_check(_card_price(6) == 100, "card 6 shows price 100")
 	_check(_card_price(9) == 400, "card 9 shows price 400")
+	_check(not _has_skin_card(3) and not _has_skin_card(4),
+		"mage page 1 has no removed skin cards")
+	var mage_row := lobby.get("shop_cards_row") as Control
+	_check(mage_row != null and not _has_forbidden_skin_text(mage_row),
+		"mage page 1 names no removed skins")
 
 	# Mage, page 2: the new staff is the only card, now 800.
 	lobby.call("_change_shop_page", 1)
@@ -275,6 +295,10 @@ func _buy_button(weapon_id: int) -> Button:
 
 func _has_card(weapon_id: int) -> bool:
 	return lobby.find_child("ShopCard_weapon%d" % weapon_id, true, false) != null
+
+
+func _has_skin_card(skin_id: int) -> bool:
+	return lobby.find_child("ShopCard_skin%d" % skin_id, true, false) != null
 
 
 func _card(weapon_id: int) -> Control:
@@ -389,6 +413,14 @@ func _all_labels(node: Node) -> Array[Label]:
 	for child in node.get_children():
 		labels.append_array(_all_labels(child))
 	return labels
+
+
+func _has_forbidden_skin_text(node: Node) -> bool:
+	for label in _all_labels(node):
+		var text := label.text.to_lower()
+		if text.contains("астральн") or text.contains("архимаг") or text.contains("хранитель небесного") or text.contains("тёмный маг") or text.contains("темный маг"):
+			return true
+	return false
 
 
 func _shot(screen_name: String) -> void:

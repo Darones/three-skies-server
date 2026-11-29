@@ -641,7 +641,7 @@ func isPlayerProgressAction(action string) bool {
 // applyPlayerProgressAction edits XP and the owned weapon/skin list inside the
 // caller's transaction. It never pays level-up shards: this is an admin test
 // operation, not a match reward. Owned items are a comma-separated ID list
-// (`players.unlocked_weapons`), shared by weapons 1..9 and skins 101..104.
+// (`players.unlocked_weapons`), shared by weapons 1..9 and skins 101..102.
 func applyPlayerProgressAction(ctx context.Context, transaction *sql.Tx, playerID int64, action string, request moderationActionRequest) (moderationActionResponse, error) {
 	var response moderationActionResponse
 	switch action {
