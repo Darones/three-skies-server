@@ -36,7 +36,34 @@ The `publish-your-game` skill has the steps; `summer ops search "publish my game
 
 # Состояние проекта «Небесные осколки» (three-skies)
 
-Обновлено: **29.11.2026, вечер (финал)**. Это память для следующих сессий: читать до любых правок.
+Обновлено: **29.11.2026, вечер (скины Мага 3/4 удалены)**. Это память для следующих сессий: читать до любых правок.
+
+## 29.11: удалены неудачные скины Мага 3/4, 1/2 целы — ЗАДЕПЛЕНО
+
+Снимок после удаления двух скинов. Раздел «29.11 финал» ниже — предыдущий
+снимок до удаления, оставлен для истории.
+
+- **Исходники `mobile-ui` — `66bea41`** (`fix: remove failed mage skins 3/4,
+  keep skins 1/2`). Удалены `art/generated/mage_astral`,
+  `art/generated/mage_dark`, `ui/skins/mage_*.webp`,
+  `ui/icons/skin_mage_*.png`; `skin_catalog.gd` — только id 1 «Варвар» и
+  2 «Охотница» (unlock 101/102), `ORDER = [1, 2]`. `server/main.go` без
+  103/104, `vk_auth.go` split 101–102, тесты и `moderation_page.go` без
+  имён 3/4; пробы обновлены.
+- **Деплой `HEAD:main` — `9671dff`** (`deploy: remove failed mage skins 3/4,
+  keep 1/2`) в `origin/main` (deploy-репо).
+- **Прод.** PCK **28 967 688** байт, SHA256
+  `BC8C8A0D892DD6D1EC5B35BA532687B57F6B9D72A11BFBB79F2E70BEA9B1C55D`.
+  `EXPORT_EXIT 0`; импорт `--import` exit 0, `No loader found` по
+  mage_astral/mage_dark нет. `/health` ok (database ok, live_matches=0,
+  uptime 68 с после рестарта), `/game/` 200, отданный `index.pck` =
+  28 967 688 байт, `/stats/dashboard?token=…` → 200.
+- **Проверка содержимого PCK:** строк `mage_astral`, `mage_dark`,
+  `skin_mage` — 0; `skin_barbarian` и `skin_archer_hood` — по 4 (скины 1/2
+  на месте). Легаси-разблокировки 103/104 в профиле игнорируются, скины
+  3/4 нельзя надеть/купить. Локально: ShopSkinProbe 61/0, LegendShopProbe
+  127/0 на 1440×734 и 844×390, `go test ./...` ok.
+- **Не менялось:** геймплей, магазин оружия, осколок, топор.
 
 ## 29.11 финал: скины Мага, осколок, топор, магазин, ник — ЗАДЕПЛЕНО
 
