@@ -1547,7 +1547,7 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var type_row := HBoxContainer.new()
 	type_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	type_row.add_theme_constant_override("separation", 4)
-	type_row.add_child(_make_label("◆", 9 if mobile else 11, rarity_color))
+	type_row.add_child(_make_rarity_gem(rarity_color, 10.0 if mobile else 11.0))
 	type_row.add_child(_make_label(type_name, 10 if mobile else 12, type_color))
 	content.add_child(type_row)
 
@@ -2578,9 +2578,7 @@ func _make_inventory_card(
 	meta_row.add_theme_constant_override("separation", 4)
 	meta_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_col.add_child(meta_row)
-	var gem := _make_label("◆", 12 if mobile else 9, rarity_color)
-	gem.name = "RarityGem"
-	gem.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var gem := _make_rarity_gem(rarity_color, 12.0 if mobile else 10.0)
 	meta_row.add_child(gem)
 	var meta_label := _make_label(meta, 14 if mobile else 10, Color(rarity_color.r, rarity_color.g, rarity_color.b, 0.92))
 	meta_label.name = "Meta"
@@ -5509,6 +5507,37 @@ func _shard_icon(icon_size: int) -> TextureRect:
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return icon
+
+
+## Rarity marker drawn as a real diamond. Philosopher has no diamond glyph, so
+## a text diamond rendered as a tofu square; two rotated ColorRects (soft glow
+## + solid core) read cleanly from 9 to 12 px and never depend on font coverage.
+func _make_rarity_gem(color: Color, size: float) -> Control:
+	var px := maxf(size, 10.0)
+	if DeviceProfile.mobile_ui:
+		px = maxf(px, 12.0)
+	var gem := Control.new()
+	gem.name = "RarityGem"
+	gem.custom_minimum_size = Vector2(px, px)
+	gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	gem.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_add_gem_diamond(gem, px, 0.74, Color(color.r, color.g, color.b, 0.22), "Glow")
+	_add_gem_diamond(gem, px, 0.56, color, "Core")
+	return gem
+
+
+func _add_gem_diamond(gem: Control, box: float, ratio: float, color: Color, node_name: String) -> void:
+	var diamond := ColorRect.new()
+	diamond.name = node_name
+	diamond.color = color
+	diamond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var side := box * ratio
+	diamond.size = Vector2(side, side)
+	diamond.position = Vector2((box - side) * 0.5, (box - side) * 0.5)
+	diamond.pivot_offset = Vector2(side, side) * 0.5
+	diamond.rotation = PI * 0.25
+	gem.add_child(diamond)
 
 
 ## Рамка всей карточки профиля: как у кнопки магазина, но 2 px и радиус 12.

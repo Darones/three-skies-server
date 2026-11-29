@@ -5,6 +5,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from glyph_guard import scan as scan_ui_glyphs
 from patch_chunk_loader import patch as patch_chunk_loader
 from vk_perf_web_export_patch import patch_web_shell
 
@@ -516,6 +517,25 @@ def write_platform_shells() -> None:
         print("SHELL", name, "always_ok=" + str(always_ok))
 
 
+def check_ui_glyphs() -> None:
+    """Refuse to build a PCK whose UI strings need glyphs Philosopher lacks.
+
+    A missing glyph renders as a tofu square in the shipped build and is only
+    visible by eye, so the check runs before the export starts.
+    """
+    problems = scan_ui_glyphs()
+    if not problems:
+        print("GLYPH_GUARD ok: UI strings only use supported glyphs")
+        return
+    print(
+        "GLYPH_GUARD_FAIL: %d unsupported Philosopher glyph(s); PCK not built"
+        % len(problems)
+    )
+    for problem in problems:
+        print("  " + problem.format())
+    raise SystemExit(1)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Export the single universal web build.")
     parser.add_argument(
@@ -527,6 +547,7 @@ def main() -> None:
     if args.platform != "standalone":
         print("SINGLE_BUILD: --platform", args.platform, "is ignored")
     print("PLATFORM single PRESET", PRESET_NAME, "OUT", OUT_DIR)
+    check_ui_glyphs()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if BACKUP.exists():
