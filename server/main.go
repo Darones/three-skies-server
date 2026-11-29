@@ -95,6 +95,8 @@ var weaponPrices = map[int]int{
 	17:  1500,
 	101: 5000,
 	102: 5000,
+	103: 5000,
+	104: 5000,
 }
 
 var startedAt = time.Now()
