@@ -36,7 +36,45 @@ The `publish-your-game` skill has the steps; `summer ops search "publish my game
 
 # Состояние проекта «Небесные осколки» (three-skies)
 
-Обновлено: **29.11.2026, вечер (скины Мага 3/4 удалены)**. Это память для следующих сессий: читать до любых правок.
+Обновлено: **29.11.2026, ночь (инвентарь C задеплоен)**. Это память для следующих сессий: читать до любых правок.
+
+## 29.11 финал: инвентарь C, посохи, арбалет, shadow fix — ЗАДЕПЛЕНО
+
+- **Исходники `mobile-ui` — `a5d0a49`** (`feat: inventory C showcase, staffs,
+  crossbow, contact shadow`). Вошли: `scripts/lobby.gd` (инвентарь C:
+  3D-витрина, карточки в 2 колонки, колонка профиля, лента «Надето»),
+  `scripts/hero.gd` (маг по умолчанию держит деревянный посох — item 6;
+  внешняя модель определяется по `model` в каталоге, а не по `id >= 4`),
+  `scripts/weapon_catalog.gd` (посохи на `wizards_staff_low`, хваты/типы),
+  `scripts/warmup_flow.gd` + `shaders/preview_contact_shadow.gdshader`
+  (мягкая контактная тень под пьедесталом), `tools/inventory_preview_probe.gd`
+  + `InventoryPreviewProbe.tscn`, обрезанные иконки `ui/shop/weapons/*.png`.
+  `server/*` в клиентский коммит не входит (админ-delete уже в `main`).
+- **Финальный snap хвата (после сборки не менялся).** `lobby.gd`
+  23:13:23, PCK собран 23:19 — **после** snap. Кисть ↔ древко 0.000 м,
+  шляпа ↔ посох: реального пересечения нет (min distance 0.39 м на
+  `Spellcast_Raise @0.2`), AABB overlap только по y 5.9 см — визуальный
+  зазор. Пользователь вид принял («посох лежит хорошо»).
+- **Деплой `HEAD:main` — `e31a91c`** (`deploy: inventory C showcase, staffs,
+  crossbow, contact shadow (PCK 31455316)`) в `origin/main` (deploy-репо).
+  Серверные `main.go`/`moderation.go`/`moderation_test.go` побайтово совпали
+  с deploy — не перезаписывались.
+- **Прод.** PCK **31 455 316** байт, SHA256
+  `5D4A69190F440B1E3FC1ECBF79B28FD2CC7E1FD887FD5FDBC6BF4C7770009872`
+  (скачан с прода — совпадает). `git push` 23:21, рестарт в 23:23 (uptime 47 с);
+  `/health` ok (`database=ok`, `live_matches=0`), `/game/` 200.
+- **Пробы (после финального snap).** `InventoryPreviewProbe` и
+  `NonCombatUiProbe` на 1440×734 и 844×390 — все 4 прогона
+  `...FAILURES=0`, exit 0; `godot_console --headless --path . --quit` = 0,
+  `SCRIPT ERROR`/`No loader` нет.
+- **Дашборд.** `ADMIN_TOKEN` теперь **`239837222863`**; старый `239837` → 403
+  (legacy-дефолт удалён). `/stats/dashboard?token=239837222863` → 200.
+- **Что осталось.** В витрине инвентаря посох мага стоит почти «в камеру»:
+  хват верный, но древко уходит вглубь и в превью читается только голова
+  посоха (косметика, не хват). `scripts/tutorial_controller.gd` остался
+  грязным от другой сессии и в этот PCK не вошёл. Временные пробы
+  (`_preview_grip_*`, `_MageStaff*`, `_FinalInventoryShots`) удалены,
+  `tools/__pycache__` тоже.
 
 ## 29.11: удалены 183 тестовых аккаунта, keep 379/131/381, серверный delete — ЗАДЕПЛЕНО
 
