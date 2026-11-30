@@ -3,13 +3,29 @@ extends Node3D
 ## Inventory showcase probe (29.11.2026).
 ##
 ## Guards the simple "variant C" inventory: the 3D showcase backdrop/framing,
-## the 2-column wardrobe cards and the fact that equipping a weapon or a skin
+## the one-column wardrobe cards and the fact that equipping a weapon or a skin
 ## actually re-renders the preview.
 ##
 ##   godot_console --path . tools/InventoryPreviewProbe.tscn -- --layout=1440x734
 ##   godot_console --path . tools/InventoryPreviewProbe.tscn -- --layout=844x390 --mobile
 
 const OUT_DIR := "user://ui_shots"
+
+# The right wardrobe column holds one card per row (the profile column on the
+# left got the extra width, so two columns per row no longer fit). A wardrobe
+# card is a row: a 3:4-ish art thumb on the left, the name / rarity / action
+# stack on the right. The thumb is the main visual, so it has to fill most of
+# the row height; when it shrinks to a stamp the text stack has grown out of
+# proportion with it (the 844x390 card used to be 124 px tall around a 64 px
+# thumb).
+const ART_MIN_HEIGHT_SHARE := 0.55
+# The rest of the row belongs to the name / rarity / action stack, so the thumb
+# must not take over the width either (it sits at 17-20 % of the row).
+const ART_MAX_WIDTH_SHARE := 0.35
+# Art is drawn in a 3:4 frame on mobile (48x64) and slightly wider on desktop
+# (72x86); keep it portrait so the item silhouette is not squashed.
+const ART_ASPECT_MIN := 0.70
+const ART_ASPECT_MAX := 0.95
 
 var failures := 0
 var tag := "desktop"
@@ -144,29 +160,56 @@ func _check_cards() -> void:
 	var wardrobe := lobby.get("player_menu_wardrobe") as Control
 	var skins_grid := wardrobe.find_child("Grid_СКИНЫ", true, false) as GridContainer
 	var weapons_grid := wardrobe.find_child("Grid_ОРУЖИЕ", true, false) as GridContainer
-	_check(skins_grid != null and skins_grid.columns == 2, "skins grid has two columns")
-	_check(weapons_grid != null and weapons_grid.columns == 2, "weapons grid has two columns")
+	_check(skins_grid != null and skins_grid.columns == 1,
+		"skins grid has one column (got %d)" % [0 if skins_grid == null else skins_grid.columns])
+	_check(weapons_grid != null and weapons_grid.columns == 1,
+		"weapons grid has one column (got %d)" % [0 if weapons_grid == null else weapons_grid.columns])
 	var cards := 0
 	for card in _visible_cards():
 		cards += 1
 		var card_rect := card.get_global_rect()
-		print("CARD ", card.name, " rect=", card_rect)
+		var grid := card.get_parent() as GridContainer
+		var grid_width := 0.0 if grid == null else grid.get_global_rect().size.x
+		print("CARD ", card.name, " rect=", card_rect, " grid_width=", grid_width)
 		# Cards live in a scroll: vertical clipping at the scroll edge is normal,
 		# horizontal overflow is not.
 		var panel_rect := wardrobe.get_global_rect()
 		_check(card_rect.position.x >= panel_rect.position.x - 1.0
 			and card_rect.end.x <= panel_rect.end.x + 1.0,
 			"card %s stays inside the wardrobe width" % card.name)
+		# One column: the single card takes the whole grid width (a scrollbar
+		# may sit to its right, the grid is already narrowed by it).
+		_check(grid_width <= 0.0 or absf(card_rect.size.x - grid_width) <= 2.0,
+			"card %s fills the one-column grid width (%.1f of %.1f)"
+			% [card.name, card_rect.size.x, grid_width])
 		var art := card.get_meta("inventory_art", null) as Control
 		if art != null:
-			_check(art.get_global_rect().size.y >= 0.6 * card_rect.size.y,
-				"card %s art takes most of the card height" % card.name)
+			var art_rect := art.get_global_rect()
+			var height_share := art_rect.size.y / maxf(1.0, card_rect.size.y)
+			var width_share := art_rect.size.x / maxf(1.0, card_rect.size.x)
+			var aspect := art_rect.size.x / maxf(1.0, art_rect.size.y)
+			print("ART ", card.name, " rect=", art_rect, " height_share=%.3f width_share=%.3f aspect=%.3f"
+				% [height_share, width_share, aspect])
+			_check(height_share >= ART_MIN_HEIGHT_SHARE,
+				"card %s art fills at least %d%% of the card height (got %d%%)"
+				% [card.name, int(ART_MIN_HEIGHT_SHARE * 100.0), int(round(height_share * 100.0))])
+			_check(width_share <= ART_MAX_WIDTH_SHARE,
+				"card %s keeps the row width for the text stack (art %d%%)"
+				% [card.name, int(round(width_share * 100.0))])
+			_check(card_rect.encloses(art_rect),
+				"card %s art stays inside the card" % card.name)
+			_check(aspect >= ART_ASPECT_MIN and aspect <= ART_ASPECT_MAX,
+				"card %s art keeps a portrait thumb (aspect %.2f)" % [card.name, aspect])
 		var button := card.get_meta("inventory_action", null) as Control
 		var ribbon := card.get_meta("inventory_ribbon", null) as Control
 		print("ACTIONS ", card.name, " button=", button != null and button.visible,
 			" ribbon=", ribbon != null and ribbon.visible)
 		var actions := int(button != null and button.visible) + int(ribbon != null and ribbon.visible)
 		_check(actions == 1, "card %s has exactly one action (ribbon or button)" % card.name)
+		var action := button if button != null and button.visible else ribbon
+		if action != null:
+			_check(card_rect.grow(1.0).encloses(action.get_global_rect()),
+				"card %s action stays inside the card" % card.name)
 		var name_label := card.find_child("Name", true, false) as Label
 		if name_label != null and not name_label.text.strip_edges().is_empty():
 			_check(name_label.text.ends_with("…") == false,

@@ -172,6 +172,9 @@ var profile_margin: MarginContainer
 var profile_avatar_frame: PanelContainer
 var profile_name_holder: Control
 var profile_xp_row: HBoxContainer
+var profile_info: VBoxContainer
+var profile_level_gap: Control
+var profile_bar_gap: Control
 var shard_shop_content: VBoxContainer
 var shard_shop_label: Label
 var shard_shop_icon: TextureRect
@@ -723,6 +726,7 @@ func _build_player_profile() -> void:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(info)
+	profile_info = info
 	# A 32-character platform nick used to widen the label and push the card
 	# layout. The label lives in a clipping holder, so its minimum size cannot
 	# grow the profile card; it trims with an ellipsis and keeps the full nick
@@ -754,6 +758,13 @@ func _build_player_profile() -> void:
 		"font_size", 16 if DeviceProfile.mobile_ui else _fs(16))
 	profile_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	info.add_child(profile_level_label)
+	# Spacers keep the XP caption and the bar where they were while the nick
+	# row is pulled up into its own empty leading (see _layout_player_profile).
+	var level_gap := Control.new()
+	level_gap.name = "ProfileLevelGap"
+	level_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(level_gap)
+	profile_level_gap = level_gap
 	experience_bar = ProgressBar.new()
 	experience_bar.name = "ExperienceBar"
 	# 7 px on the phone: the desktop 14 px bar was the last row that overflowed
@@ -796,6 +807,11 @@ func _build_player_profile() -> void:
 	profile_xp_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	xp_row.add_child(profile_xp_label)
 	xp_row.add_child(_shard_icon(14))
+	var bar_gap := Control.new()
+	bar_gap.name = "ProfileBarGap"
+	bar_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(bar_gap)
+	profile_bar_gap = bar_gap
 	info.add_child(experience_bar)
 
 
@@ -1127,9 +1143,26 @@ func _layout_player_profile() -> void:
 	var name_font := profile_name_label.get_theme_font("font")
 	var name_line := name_font.get_height(name_size) if name_font != null else 0.0
 	profile_name_holder.custom_minimum_size = Vector2(0, name_line + 2.0)
-	# ≈7 px at s=0.72 (phone) and 14 px at s=1.0 (desktop); never under 6.
+	# The nick line box carries its own leading above and below the glyphs
+	# (Philosopher's ascent/descent is much taller than the letters). Keep the
+	# holder tall enough not to clip the nick, but pull the following rows up
+	# into that empty leading with a negative separation; spacers keep the XP
+	# caption and the bar on their own rhythm, so nothing covers the text and
+	# the card loses the black band it had under the nick.
+	var pull := 0
+	if profile_info != null:
+		pull = int(roundf(8.0 * s))
+		profile_info.add_theme_constant_override("separation", -pull)
+	if profile_level_gap != null:
+		profile_level_gap.custom_minimum_size = Vector2(
+			0, float(2 * pull + maxi(4, int(roundf(4.0 * s)))))
+	if profile_bar_gap != null:
+		profile_bar_gap.custom_minimum_size = Vector2(
+			0, float(2 * pull + maxi(1, int(roundf(1.0 * s)))))
+	# ≈7 px at s=0.72 (phone) and 14 px at s=1.0 (desktop); never over 14,
+	# never under 6.
 	experience_bar.custom_minimum_size = Vector2(
-		0, clampf(roundf(14.0 * s * s), 6.0, 20.0))
+		0, clampf(roundf(14.0 * s * s), 6.0, 14.0))
 	profile_xp_row.visible = true
 
 	var avatar_w := maxf(32.0, roundf(62.0 * s))
@@ -1148,7 +1181,11 @@ func _layout_player_profile() -> void:
 			flat.content_margin_top = pad_y
 			flat.content_margin_bottom = pad_y
 
+	# Height is exactly the content: the nick / class / XP caption / bar block
+	# plus the same pad above and below. No leftover band under the bar.
 	var height := profile_margin.get_combined_minimum_size().y
+	if profile_info != null:
+		height = profile_info.get_combined_minimum_size().y + 2.0 * float(pad_y)
 	_place_button(profile_button, Rect2(Vector2(side, top_y), Vector2(width, height)))
 
 
@@ -1291,9 +1328,9 @@ func _layout_action_buttons() -> void:
 
 ## Три карточки всегда влезают в ряд. Ряд забирает ширину `vw - margins`
 ## справа от нижней левой колонки; ширина слота = (available - 2*gap)/3,
-## центральная карточка = 1.0 слота, боковые = 0.88 слота. Высота ограничена
-## `card_w * 1.45` и свободной высотой, поэтому правая карточка не уходит
-## за `vw`, а центральная остаётся крупнее боковых без наложения.
+## центральная карточка = 1.0 слота, боковые = 0.88 слота. Высота у всех трёх
+## одна (`card_h`): ряд выровнен по верхнему и нижнему краю и центрирован в
+## свободной области между верхними панелями и низом экрана.
 func _layout_hero_cards() -> void:
 	if cards.size() < 3 or lobby_logo == null:
 		return
@@ -1310,10 +1347,13 @@ func _layout_hero_cards() -> void:
 	var area_right := viewport.x - side
 	var area_bottom := viewport.y - roundf(24.0 * s)
 
-	# Панели сверху задают верхнюю границу: карточки не заходят ни на профиль,
-	# ни на баланс/шестерёнку, ни на логотип.
+	# Верхнюю границу задают только панели верхнего ряда (логотип, профиль,
+	# баланс). Шестерёнка стоит у нижнего левого угла рядом с «ПРАВИЛА», и
+	# раньше она попадала в этот максимум: area_h становился отрицательным,
+	# ряд вообще не раскладывался, а карточки оставались на стартовых
+	# смещениях «лесенкой» (боковые ниже и меньше центральной).
 	var top_limit := lobby_logo.get_rect().end.y
-	for panel in [profile_button, shard_shop_button, settings_button]:
+	for panel in [profile_button, shard_shop_button]:
 		if panel != null and is_instance_valid(panel):
 			top_limit = maxf(top_limit, (panel as Control).get_rect().end.y)
 	var area_top := top_limit + gap
@@ -1325,26 +1365,27 @@ func _layout_hero_cards() -> void:
 	var slot_w := available / 3.0
 	var center_w := slot_w
 	var side_w := slot_w * 0.88
-	var center_h := minf(center_w * HERO_CARD_ASPECT, area_h)
-	var side_max_h := area_h * 0.9
-	var side_h := minf(side_w * HERO_CARD_ASPECT, side_max_h)
-	var center_y := area_top + (area_h - center_h) * 0.5
-	var side_y := area_top + (area_h - side_h) * 0.5
+	# Одна высота на весь ряд: верх и низ всех трёх карточек совпадают.
+	# 0.86 от свободной высоты оставляет по ~7 % воздуха сверху и снизу, чтобы
+	# ряд не упирался в подписи/край экрана; ширина при этом не меняется, арт
+	# по-прежнему COVERED и обрезается, а не сплющивается.
+	var card_h := minf(center_w * HERO_CARD_ASPECT, area_h * 0.86)
+	var row_y := area_top + (area_h - card_h) * 0.5
 	var slot0_x := area_left
 	var slot1_x := slot0_x + slot_w + gap
 	var slot2_x := slot1_x + slot_w + gap
 	var rects := [
 		Rect2(
-			Vector2(slot0_x + (slot_w - side_w) * 0.5, side_y),
-			Vector2(side_w, side_h)
+			Vector2(slot0_x + (slot_w - side_w) * 0.5, row_y),
+			Vector2(side_w, card_h)
 		),
 		Rect2(
-			Vector2(slot1_x + (slot_w - center_w) * 0.5, center_y),
-			Vector2(center_w, center_h)
+			Vector2(slot1_x + (slot_w - center_w) * 0.5, row_y),
+			Vector2(center_w, card_h)
 		),
 		Rect2(
-			Vector2(slot2_x + (slot_w - side_w) * 0.5, side_y),
-			Vector2(side_w, side_h)
+			Vector2(slot2_x + (slot_w - side_w) * 0.5, row_y),
+			Vector2(side_w, card_h)
 		),
 	]
 
@@ -1707,10 +1748,10 @@ func _make_shop_card(item: Dictionary) -> Control:
 	card.add_child(content)
 
 	# The image area takes every pixel the card has left after the name, price
-	# and button. A skin card (SkinCatalog.card) is COVERED so the character
-	# fills the whole width instead of sitting in a small letterboxed box; a
-	# weapon icon is CENTERED and keeps its full outline, so it matches the skin
-	# height without cropping or stretching.
+	# and button. Skin art is a 3:4 character card and is always fitted whole:
+	# STRETCH_KEEP_ASPECT_CENTERED letterboxes it inside the plate instead of
+	# cropping the hood/head (the web card used to cut the figure top and
+	# bottom). Weapon icons keep their full outline the same way.
 	var card_image := String(item.get("card", ""))
 	var preview_stack := Control.new()
 	preview_stack.name = "ShopCardImage"
@@ -1731,11 +1772,7 @@ func _make_shop_card(item: Dictionary) -> Control:
 		preview.texture = load(String(item["preview"])) as Texture2D
 	preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	preview.stretch_mode = (
-		TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		if not card_image.is_empty() and not mobile
-		else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	)
+	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview_stack.add_child(preview)
 
@@ -2720,7 +2757,9 @@ func _make_inventory_section(parent: VBoxContainer, title: String) -> GridContai
 	parent.add_child(header)
 	var grid := GridContainer.new()
 	grid.name = "Grid_%s" % title
-	grid.columns = 2
+	# One column: the wider cards read better and the right panel is narrower
+	# than before (the left profile column got the extra width).
+	grid.columns = 1
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
@@ -2732,7 +2771,10 @@ func _make_inventory_card(
 	node_name: String, art: Texture2D, title: String, meta: String, rarity_color: Color
 ) -> Dictionary:
 	var mobile := DeviceProfile.mobile_ui
-	var art_size := Vector2(48, 64) if mobile else Vector2(72, 86)
+	# One-column wardrobe rows are wide and tall on the phone: a 48x64 thumb
+	# covered only ~52 % of the card height. 72x96 keeps a portrait ratio
+	# (0.75) and fills the row; desktop keeps its 72x86 thumb.
+	var art_size := Vector2(72, 96) if mobile else Vector2(72, 86)
 	var card := PanelContainer.new()
 	card.name = node_name
 	card.custom_minimum_size = Vector2(96, int(art_size.y) + 12)
@@ -2799,7 +2841,6 @@ func _make_inventory_card(
 	ribbon.visible = false
 	ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ribbon.add_theme_stylebox_override("panel", _inventory_ribbon_style())
-	text_col.add_child(ribbon)
 	var status := _make_label("Надето", 15 if mobile else 11, GOLD)
 	status.name = "Status"
 	ribbon.add_child(status)
@@ -2809,7 +2850,22 @@ func _make_inventory_card(
 	button.custom_minimum_size = Vector2(0, 26)
 	button.add_theme_font_size_override("font_size", 16 if mobile else 12)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_col.add_child(button)
+
+	# One fixed slot holds either the «Надеть» button or the «Надето» ribbon:
+	# before this the ribbon card was 11 px shorter than the button card and a
+	# column of mixed states looked ragged. The slot takes the taller of the
+	# two so neither action is squeezed or clipped.
+	var action_slot := Control.new()
+	action_slot.name = "ActionSlot"
+	action_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_slot.custom_minimum_size = Vector2(0, maxf(
+		maxf(button.get_combined_minimum_size().y, ribbon.get_combined_minimum_size().y),
+		26.0 if not mobile else 30.0))
+	action_slot.mouse_filter = Control.MOUSE_FILTER_PASS
+	text_col.add_child(action_slot)
+	for action_control in [ribbon, button]:
+		(action_control as Control).set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		action_slot.add_child(action_control)
 
 	_wire_card_hover(card)
 	card.set_meta("inventory_action", button)
@@ -3116,7 +3172,7 @@ func _build_player_menu() -> void:
 
 	var profile_panel := PanelContainer.new()
 	profile_panel.name = "PlayerMenuProfile"
-	_place_inventory_column(profile_panel, 0.0, 0.295 if DeviceProfile.mobile_ui else 0.31)
+	_place_inventory_column(profile_panel, 0.0, 0.36 if DeviceProfile.mobile_ui else 0.33)
 	profile_panel.custom_minimum_size = Vector2(250 if DeviceProfile.mobile_ui else 260, 0)
 	profile_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.4, 0.48, 0.63, 0.8), Color(0.045, 0.055, 0.085, 0.97)))
 	columns.add_child(profile_panel)
@@ -3284,7 +3340,7 @@ func _build_player_menu() -> void:
 
 	var hero_panel := PanelContainer.new()
 	hero_panel.name = "PlayerMenuHero"
-	_place_inventory_column(hero_panel, 0.31 if DeviceProfile.mobile_ui else 0.325, 0.575 if DeviceProfile.mobile_ui else 0.615)
+	_place_inventory_column(hero_panel, 0.375 if DeviceProfile.mobile_ui else 0.345, 0.66)
 	hero_panel.custom_minimum_size = Vector2(240 if DeviceProfile.mobile_ui else 280, 0)
 	hero_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.57, 0.48, 0.31, 0.8), Color(0.025, 0.032, 0.05, 0.98)))
 	columns.add_child(hero_panel)
@@ -3413,7 +3469,7 @@ func _build_player_menu() -> void:
 
 	var wardrobe_panel := PanelContainer.new()
 	wardrobe_panel.name = "PlayerMenuWardrobe"
-	_place_inventory_column(wardrobe_panel, 0.59 if DeviceProfile.mobile_ui else 0.63, 1.0)
+	_place_inventory_column(wardrobe_panel, 0.675, 1.0)
 	wardrobe_panel.custom_minimum_size = Vector2(260 if DeviceProfile.mobile_ui else 280, 0)
 	wardrobe_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.4, 0.48, 0.63, 0.8), Color(0.045, 0.055, 0.085, 0.97)))
 	columns.add_child(wardrobe_panel)
@@ -4919,7 +4975,13 @@ func _refresh_skill_info() -> void:
 		var text_box := VBoxContainer.new()
 		text_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text_box.add_theme_constant_override("separation", 0)
-		var title := _make_label("%s · %d с" % [String(abilities[index]["name"]), int(abilities[index]["cd"])], 15, PALE)
+		var title := _make_label(HeroUnit.skill_line(selected_class, index), 15, PALE)
+		# The phone column is ~297 px wide: the full names with cd and effect
+		# («Грозовой шквал · 42 с · урон 140/тик») need 16 px there, while
+		# _fs(15) would raise it to 18 px and ellipsize. 16 px stays above the
+		# 14 px legibility floor.
+		if DeviceProfile.mobile_ui:
+			title.add_theme_font_size_override("font_size", 16)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		title.clip_text = true
 		text_box.add_child(title)
@@ -5847,3 +5909,4 @@ func _fs(size: int) -> int:
 	if DeviceProfile.mobile_ui:
 		return maxi(size, 18)
 	return size
+

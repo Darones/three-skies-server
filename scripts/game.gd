@@ -172,6 +172,9 @@ var crystal_node: Node3D = null
 var carrier = null
 var crystal_carrier_node: Node3D = null
 var crystal_intent_timer := 0.0
+# One 64x64 soft-dot texture shared by every crystal rebuild (the carried
+# halo billboards sample it); built lazily so a spawn never bakes it twice.
+var _crystal_soft_texture: Texture2D = null
 
 var state := "select"
 var match_started := false
@@ -2094,7 +2097,67 @@ func _build_crystal_node() -> Node3D:
 	ring.name = "CrystalRing"
 	ring.position.y = -0.6
 	c.add_child(ring)
+	c.add_child(_build_crystal_carry_glow())
 	return c
+
+
+## Carried-shard halo: two additive billboards (a wide blue one and a tight
+## white one) around the mesh, hidden until somebody carries the shard. Two
+## quads and one generated 64x64 texture: no light, no particles, no shader of
+## its own, so it costs nothing on the Compatibility renderer the web build
+## uses. The pulse (0.8-1.2) is applied in _update_crystal_carry_glow().
+func _build_crystal_carry_glow() -> Node3D:
+	var glow := Node3D.new()
+	glow.name = "CarryGlow"
+	# Centre of the shard mesh: the model spans CRYSTAL_MODEL_Y .. +0.485.
+	glow.position.y = CRYSTAL_MODEL_Y + 0.5
+	if _crystal_soft_texture == null:
+		_crystal_soft_texture = _create_soft_particle_texture()
+	var texture := _crystal_soft_texture
+	var layers := [
+		["HaloBlue", 1.6, Color(0.16, 0.55, 1.0, 0.6)],
+		["HaloWhite", 0.75, Color(0.9, 0.97, 1.0, 0.55)],
+	]
+	for layer in layers:
+		var quad := QuadMesh.new()
+		quad.size = Vector2(float(layer[1]), float(layer[1]))
+		var halo := MeshInstance3D.new()
+		halo.name = String(layer[0])
+		halo.mesh = quad
+		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		# Keep the node scale so the pulse actually changes the halo size.
+		material.billboard_keep_scale = true
+		material.no_depth_test = false
+		material.render_priority = 2
+		material.albedo_texture = texture
+		material.albedo_color = layer[2]
+		halo.material_override = material
+		glow.add_child(halo)
+	glow.visible = false
+	return glow
+
+
+## Turns the carried halo on/off and runs its 0.8-1.2 pulse. Called from both
+## crystal update paths (local simulation and the server-driven one).
+func _update_crystal_carry_glow(carried: bool) -> void:
+	if crystal_node == null or not is_instance_valid(crystal_node):
+		return
+	var glow := crystal_node.get_node_or_null("CarryGlow") as Node3D
+	if glow == null:
+		return
+	if glow.visible != carried:
+		glow.visible = carried
+	if not carried:
+		return
+	# ~1.4 s period, 0.8-1.2 of the authored size.
+	var pulse := 1.0 + 0.2 * sin(float(Time.get_ticks_msec()) * 0.0045)
+	glow.scale = Vector3.ONE * pulse
 
 
 func _preallocate_number_labels() -> void:
@@ -3525,6 +3588,7 @@ func spawn_crystal(pos: Vector3, spawn_on_pedestal := false) -> void:
 	crystal_timer = 0.0
 	pickup_delay = CRYSTAL_PICKUP_DELAY
 	carrier = null
+	_update_crystal_carry_glow(false)
 
 
 ## The old gem was a single-material model, so one blue emissive copy could
@@ -3644,6 +3708,7 @@ func _update_crystal(delta: float) -> void:
 		pickup_delay = maxf(0.0, pickup_delay - delta)
 		crystal_node.rotation.y += delta * 1.8
 		crystal_node.position.y = 1.1 + sin(crystal_timer * 2.4) * 0.12
+		_update_crystal_carry_glow(false)
 		if crystal_timer >= GROUND_CRYSTAL_LIFETIME:
 			var expired_position := crystal_node.global_position
 			crystal_node.queue_free()
@@ -3674,6 +3739,7 @@ func _update_crystal(delta: float) -> void:
 			carrier.carrying = false
 			carrier = null
 		crystal_node.rotation.y += delta * 2.4
+		_update_crystal_carry_glow(true)
 		var base_z := BASE_POSITION_Z if carrier.team == 0 else -BASE_POSITION_Z
 		if Vector2(carrier.global_position.x, carrier.global_position.z - base_z).length() < BASE_DELIVERY_RADIUS:
 			_deliver(carrier)
@@ -3687,6 +3753,7 @@ func _update_network_crystal(delta: float) -> void:
 		crystal_timer += delta
 		crystal_node.rotation.y += delta * 1.8
 		crystal_node.position.y = 1.1 + sin(crystal_timer * 2.4) * 0.12
+		_update_crystal_carry_glow(false)
 		if crystal_intent_timer > 0.0 or state != "live":
 			return
 		var crystal_pos := Vector2(crystal_node.global_position.x, crystal_node.global_position.z)
@@ -3711,6 +3778,7 @@ func _update_network_crystal(delta: float) -> void:
 			carry_ring.global_position = Vector3(crystal_carrier_node.global_position.x, 0.08, crystal_carrier_node.global_position.z)
 			carry_ring.scale = Vector3(1.7, 1.0, 1.7)
 		crystal_node.rotation.y += delta * 2.4
+		_update_crystal_carry_glow(true)
 		if crystal_intent_timer > 0.0 or state != "live":
 			return
 		var source_id := _network_carrier_source_id()
@@ -3793,6 +3861,8 @@ func _on_crystal_state_received(state: Dictionary) -> void:
 		crystal_state = "ground"
 		if crystal_node == null or not is_instance_valid(crystal_node):
 			spawn_crystal(Vector3(x, y, z), true)
+		_show_crystal_node()
+		_update_crystal_carry_glow(false)
 		crystal_node.global_position = Vector3(x, 1.3, z)
 		crystal_timer = 0.0
 		pickup_delay = 0.0
@@ -3803,12 +3873,30 @@ func _on_crystal_state_received(state: Dictionary) -> void:
 		# carrier, so create the node first and only then bind the carrier.
 		if crystal_node == null or not is_instance_valid(crystal_node):
 			spawn_crystal(node.global_position if node != null else Vector3(x, y, z), true)
+		_show_crystal_node()
 		crystal_state = "carried"
 		crystal_carrier_node = node
 		carrier = node
 		if node != null:
 			_set_carrier_state(node, true)
 		crystal_node.global_position = (node.global_position if node != null else Vector3(x, y, z)) + Vector3(0.0, 2.9, 0.0)
+		_update_crystal_carry_glow(true)
+
+
+## The crystal node is built once at match start with visible = false and is
+## only shown by spawn_crystal(). The server-driven path used to just move that
+## node, so the FIRST shard of an online match stayed invisible the whole time
+## (on the altar and in the carrier's hands); later shards looked fine only
+## because a delivery frees the node and the next state rebuilds it through
+## spawn_crystal(). Reproduced in qa/ShardProbe.tscn: prebuilt visible=false,
+## state "ground" -> visible=false, state "carried" -> visible=false, while the
+## rebuilt node after a delivery -> visible=true.
+func _show_crystal_node() -> void:
+	if crystal_node == null or not is_instance_valid(crystal_node):
+		return
+	if not crystal_node.visible:
+		crystal_node.visible = true
+	crystal_node.scale = Vector3.ONE
 
 
 func _legacy_award_delivery(node: Node3D) -> void:

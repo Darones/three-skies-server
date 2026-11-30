@@ -49,7 +49,7 @@ const ITEMS := {
 	},
 	5: {
 		"id": 5, "class": 2, "name": "Короткий лук",
-		"rarity": "Редкое", "price": 100,
+		"rarity": "Обычное", "price": 100,
 		"icon": "res://ui/shop/weapons/short_bow.png",
 		"builtin": false,
 		"shop_enabled": true,
@@ -75,7 +75,7 @@ const ITEMS := {
 	},
 	7: {
 		"id": 7, "class": 0, "name": "Стальной меч",
-		"rarity": "Обычное", "price": 400,
+		"rarity": "Редкое", "price": 400,
 		"icon": "res://ui/shop/weapons/longsword.png",
 		"builtin": false,
 		"shop_enabled": true,

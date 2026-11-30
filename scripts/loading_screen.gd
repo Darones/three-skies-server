@@ -23,6 +23,11 @@ const SEARCH_SECONDS := 15.0
 const NETWORK_WAIT_SECONDS := 30.0
 const SLOTS_PER_TEAM := 3
 const SIMULATED_TARGET := 4
+## Roster cards (lobby language): a dark plate with a 1 px team border, a small
+## hero thumbnail on the left, the nickname and "Класс · Ур. N" on the right.
+## An empty slot is the same plate, dimmed, with "Поиск..." inside.
+const GHOST_SLOT_TEXT := 'Поиск...'
+const CARD_IN_SECONDS := 0.22
 const FONT: FontFile = preload('res://assets/fonts/Philosopher-Regular.ttf')
 const BATTLE_AUDIO := preload('res://scripts/audio_preloader.gd')
 ## How long the preloaded battle assets stay referenced after the match opens.
@@ -36,8 +41,9 @@ class SpinnerRing extends Control:
 		custom_minimum_size = Vector2(26.0, 26.0)
 		size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		pivot_offset = Vector2(13.0, 13.0)
+		pivot_offset = size * 0.5
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		resized.connect(func() -> void: pivot_offset = size * 0.5)
 
 	func _draw() -> void:
 		var center := size * 0.5
@@ -86,7 +92,13 @@ var tutorial_mode := false
 var tutorial_warmup_token := 0
 var welcome_card: WelcomeOverlay
 var title_label: Label
-var versus_label: Label
+## Points at the VS badge (a Control, not a Label): the tutorial card hides it.
+var versus_label: Control
+var versus_badge: Control
+var team_panels: Array[PanelContainer] = []
+var team_heading_labels: Array[Label] = []
+var team_count_labels: Array[Label] = []
+
 ## Holds the warmup's loaded resources through the scene switch (see
 ## BattleAssetKeeper). One keeper per transition.
 var asset_keeper: Node = null
@@ -120,6 +132,10 @@ func _ready() -> void:
 	network_flow = bool(get_tree().get_meta('network_play', false))
 	tutorial_mode = bool(get_tree().get_meta('tutorial_mode', true))
 	_build_screen()
+	# The roster cards are sized from the real panel height, so the first pass
+	# has to wait for the anchors to resolve; every window resize redoes it.
+	resized.connect(_on_screen_resized)
+	_layout_roster.call_deferred()
 	if tutorial_mode:
 		if bool(get_tree().get_meta('warmup_pending', false)):
 			_start_tutorial_warmup()
@@ -510,9 +526,7 @@ func _fill_lobby_slots(players: Array) -> void:
 		for slot_index in range(SLOTS_PER_TEAM):
 			var slot: Dictionary = team_slots[team_index][slot_index]
 			slot['state'] = 'searching'
-			slot['name'].text = ''
-			slot['portrait'].visible = false
-			slot['spinner'].visible = true
+			_apply_slot_visual(team_index, slot_index)
 	var team_counts := [0, 0]
 	for entry in players:
 		if not entry is Dictionary:
@@ -706,9 +720,8 @@ func _set_slot_player(team_index: int, slot_index: int, player_number: int, clas
 	slot['state'] = 'player'
 	slot['name'].text = '\u0418\u0433\u0440\u043e\u043a %04d' % player_number
 	slot['portrait'].texture = _class_portrait(class_index)
-	slot['portrait'].visible = true
-	slot['spinner'].visible = false
-	slot['panel'].add_theme_stylebox_override('panel', _slot_style(team_index, true))
+	slot['class'].text = _slot_subtitle(class_index, false, 0)
+	_apply_slot_visual(team_index, slot_index)
 
 func _set_slot_entry(team_index: int, slot_index: int, player_name: String, class_index: int, is_bot: bool) -> void:
 	var slot: Dictionary = team_slots[team_index][slot_index]
@@ -720,9 +733,10 @@ func _set_slot_entry(team_index: int, slot_index: int, player_name: String, clas
 		slot_name = 'БОТ · ' + player_name
 	slot['name'].text = slot_name
 	slot['portrait'].texture = _class_portrait(class_index)
-	slot['portrait'].visible = true
-	slot['spinner'].visible = false
-	slot['panel'].add_theme_stylebox_override('panel', _slot_style(team_index, not is_bot))
+	var is_local := not is_bot and player_name == MetaProgression.player_nickname
+	var level := _local_class_level(class_index) if is_local else 0
+	slot['class'].text = _slot_subtitle(class_index, is_bot, level)
+	_apply_slot_visual(team_index, slot_index)
 
 
 func _has_bot_prefix(name_text: String) -> bool:
@@ -752,9 +766,8 @@ func _fill_open_slots_with_bots() -> void:
 			slot['state'] = 'bot'
 			slot['name'].text = '\u0411\u041e\u0422 · \u0418\u0433\u0440\u043e\u043a %04d' % randi_range(1000, 9999)
 			slot['portrait'].texture = _class_portrait(class_index)
-			slot['portrait'].visible = true
-			slot['spinner'].visible = false
-			slot['panel'].add_theme_stylebox_override('panel', _slot_style(team_index, false))
+			slot['class'].text = _slot_subtitle(class_index, true, 0)
+			_apply_slot_visual(team_index, slot_index)
 
 func _update_search_progress() -> void:
 	var occupied := 0
@@ -764,6 +777,7 @@ func _update_search_progress() -> void:
 				occupied += 1
 	progress_bar.value = float(occupied) * 100.0 / 6.0
 	found_count_label.text = '\u0418\u0433\u0440\u043e\u043a\u0438 \u043d\u0430\u0439\u0434\u0435\u043d\u044b: %d / 6' % occupied
+	_update_team_counts()
 
 func _complete_match_search() -> void:
 	if transition_started:
@@ -830,28 +844,23 @@ func _build_screen() -> void:
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	logo.anchor_left = 0.36
 	logo.anchor_right = 0.64
-	logo.anchor_top = 0.015
-	logo.anchor_bottom = 0.205
+	# The phone gives the roster columns a taller band, so the logo and the
+	# title move up a little there and nothing is pushed off the canvas.
+	logo.anchor_top = 0.006 if DeviceProfile.mobile_ui else 0.015
+	logo.anchor_bottom = 0.158 if DeviceProfile.mobile_ui else 0.205
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(logo)
 	var mobile := DeviceProfile.mobile_ui
-	var title := _make_label('\u041f\u041e\u0418\u0421\u041a \u041c\u0410\u0422\u0427\u0410', 25, Color(1.0, 0.84, 0.53))
+	var title := _make_label('\u041f\u041e\u0418\u0421\u041a \u041c\u0410\u0422\u0427\u0410', 22 if mobile else 25, Color(1.0, 0.84, 0.53))
 	title.anchor_left = 0.28
 	title.anchor_right = 0.72
-	title.anchor_top = 0.205
-	title.anchor_bottom = 0.26
+	title.anchor_top = 0.162 if mobile else 0.205
+	title.anchor_bottom = 0.222 if mobile else 0.26
 	add_child(title)
 	title_label = title
 	_build_team_panel(0)
 	_build_team_panel(1)
-	var versus := _make_label('VS', 34, Color(1.0, 0.82, 0.42))
-	versus.name = 'VersusLabel'
-	versus.anchor_left = 0.43
-	versus.anchor_right = 0.57
-	versus.anchor_top = 0.43
-	versus.anchor_bottom = 0.53
-	add_child(versus)
-	versus_label = versus
+	_build_versus_badge()
 	search_label = _make_label('\u041f\u043e\u0438\u0441\u043a \u0438\u0433\u0440\u043e\u043a\u043e\u0432...', 22 if mobile else 26, Color(1.0, 0.9, 0.7))
 	search_label.anchor_left = 0.12
 	search_label.anchor_right = 0.88
@@ -899,74 +908,420 @@ func _build_screen() -> void:
 	tip_label.anchor_bottom = 0.988 if mobile else 0.962
 	tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(tip_label)
+	for team_index in range(2):
+		for slot_index in range(SLOTS_PER_TEAM):
+			_apply_slot_visual(team_index, slot_index)
 	_update_search_progress()
 
 func _build_team_panel(team_index: int) -> void:
 	var panel := PanelContainer.new()
 	panel.name = 'LightTeamPanel' if team_index == 0 else 'DarkTeamPanel'
-	panel.anchor_left = 0.035 if team_index == 0 else 0.665
-	panel.anchor_right = 0.395 if team_index == 0 else 0.965
-	panel.anchor_top = 0.24 if DeviceProfile.mobile_ui else 0.29
-	panel.anchor_bottom = 0.64 if DeviceProfile.mobile_ui else 0.735
-	panel.add_theme_stylebox_override('panel', _team_style(team_index))
+	_apply_team_panel_anchors(panel, team_index)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
+	panel.add_theme_stylebox_override('panel', _team_style(team_index, 12, 1.0))
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override('separation', 8)
+	layout.name = 'TeamLayout'
+	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(layout)
-	var heading_text := '\u041a\u041e\u041c\u0410\u041d\u0414\u0410 \u0421\u0412\u0415\u0422\u0410' if team_index == 0 else '\u041a\u041e\u041c\u0410\u041d\u0414\u0410 \u0422\u042c\u041c\u042b'
-	layout.add_child(_make_label(heading_text, 20, Color.WHITE))
+	# Heading in the lobby language: an accent dash, the team name, a hairline
+	# rule, then the slot counter in a small dim font.
+	var heading_row := HBoxContainer.new()
+	heading_row.name = 'TeamHeading'
+	heading_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layout.add_child(heading_row)
+	var accent := _team_accent(team_index)
+	var dash := ColorRect.new()
+	dash.name = 'HeadingDash'
+	dash.color = accent
+	dash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dash.custom_minimum_size = Vector2(18.0, 2.0)
+	dash.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	heading_row.add_child(dash)
+	var heading := _make_label(
+		'\u0421\u0412\u0415\u0422' if team_index == 0 else '\u0422\u042c\u041c\u0410',
+		15,
+		accent
+	)
+	heading.name = 'TeamTitle'
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	heading_row.add_child(heading)
+	var rule := ColorRect.new()
+	rule.name = 'HeadingRule'
+	rule.color = Color(accent.r, accent.g, accent.b, 0.26)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule.custom_minimum_size = Vector2(8.0, 1.0)
+	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	heading_row.add_child(rule)
+	var count := _make_label('0/%d' % SLOTS_PER_TEAM, 14, Color(0.86, 0.89, 0.96, 0.8))
+	count.name = 'TeamCount'
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	heading_row.add_child(count)
+	team_panels.append(panel)
+	team_heading_labels.append(heading)
+	team_count_labels.append(count)
 	team_slots[team_index] = []
 	for slot_index in range(SLOTS_PER_TEAM):
-		team_slots[team_index].append(_build_player_slot(team_index, slot_index, layout))
+		team_slots[team_index].append(_build_player_card(team_index, slot_index, layout))
 
-func _build_player_slot(team_index: int, slot_index: int, parent: VBoxContainer) -> Dictionary:
-	var panel := PanelContainer.new()
-	panel.name = 'PlayerSlot_%d' % (slot_index + 1)
-	panel.custom_minimum_size = Vector2(0.0, 48.0 if DeviceProfile.mobile_ui else 86.0)
-	panel.add_theme_stylebox_override('panel', _slot_style(team_index, false))
-	parent.add_child(panel)
+
+func _build_versus_badge() -> void:
+	# Small text badge between the columns — no medallion, no glow.
+	var badge := PanelContainer.new()
+	badge.name = 'VersusBadge'
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(badge)
+	var label := _make_label('VS', 26, Color(1.0, 0.84, 0.53))
+	label.name = 'VersusText'
+	badge.add_child(label)
+	versus_badge = badge
+	# The tutorial card and the failure state hide `versus_label`.
+	versus_label = badge
+
+
+func _apply_team_panel_anchors(panel: PanelContainer, team_index: int) -> void:
+	var mobile := DeviceProfile.mobile_ui
+	# Mirrored columns: equal widths, equal outer margins, so the gap centre is
+	# the screen centre and the VS badge lands exactly in the middle.
+	panel.anchor_left = 0.035 if team_index == 0 else 0.605
+	panel.anchor_right = 0.395 if team_index == 0 else 0.965
+	panel.anchor_top = 0.226 if mobile else 0.29
+	panel.anchor_bottom = 0.648 if mobile else 0.735
+
+
+func _build_player_card(team_index: int, slot_index: int, parent: VBoxContainer) -> Dictionary:
+	var card := PanelContainer.new()
+	card.name = 'PlayerSlot_%d' % (slot_index + 1)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Containers never touch scale, so a card can pop in from 0.96 and keep its
+	# slot: the pivot is refreshed whenever the card is re-measured.
+	card.resized.connect(func() -> void: card.pivot_offset = card.size * 0.5)
+	parent.add_child(card)
+
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override('separation', 8)
-	panel.add_child(row)
+	row.name = 'CardRow'
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(row)
+
+	var avatar := PanelContainer.new()
+	avatar.name = 'AvatarFrame'
+	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	avatar.clip_contents = true
+	row.add_child(avatar)
 	var portrait := TextureRect.new()
 	portrait.name = 'ClassIcon'
-	portrait.custom_minimum_size = Vector2(40.0 if DeviceProfile.mobile_ui else 72.0, 40.0 if DeviceProfile.mobile_ui else 72.0)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	portrait.visible = false
-	row.add_child(portrait)
-	var slot_name := _make_label('\u041e\u0436\u0438\u0434\u0430\u043d\u0438\u0435...', 15, Color(0.76, 0.78, 0.84))
-	slot_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slot_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	row.add_child(slot_name)
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	avatar.add_child(portrait)
 	var spinner := SpinnerRing.new()
-	row.add_child(spinner)
+	avatar.add_child(spinner)
 	searching_spinners.append(spinner)
-	return {'panel': panel, 'portrait': portrait, 'name': slot_name, 'spinner': spinner, 'state': 'searching'}
 
-func _team_style(team_index: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.015, 0.025, 0.05, 0.72)
-	style.border_color = Color(0.3, 0.62, 0.92, 0.85) if team_index == 0 else Color(0.64, 0.4, 0.86, 0.85)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(14)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
-	return style
+	var column := VBoxContainer.new()
+	column.name = 'CardText'
+	column.add_theme_constant_override('separation', 0)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(column)
+	var slot_name := _make_label('', 16, Color(0.96, 0.97, 1.0))
+	slot_name.name = 'SlotName'
+	slot_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	slot_name.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	slot_name.clip_text = true
+	slot_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	slot_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# The project theme adds ~10 px of line spacing to every label; the roster
+	# stacks two lines in one card, so it has to be dropped here.
+	slot_name.add_theme_constant_override('line_spacing', 0)
+	column.add_child(slot_name)
+	var slot_class := _make_label('', 13, _team_accent_soft(team_index))
+	slot_class.name = 'SlotClass'
+	slot_class.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	slot_class.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	slot_class.clip_text = true
+	slot_class.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	slot_class.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slot_class.add_theme_constant_override('line_spacing', 0)
+	column.add_child(slot_class)
 
-func _slot_style(team_index: int, occupied: bool) -> StyleBoxFlat:
+	return {
+		'panel': card,
+		'avatar': avatar,
+		'portrait': portrait,
+		'name': slot_name,
+		'class': slot_class,
+		'spinner': spinner,
+		'state': 'searching',
+	}
+
+
+## Team palette. Light is the lobby gold with a cold-blue secondary; Dark is
+## the violet-powder pair. Borders, dashes and the class line all come from
+## here, so the two columns read as one palette.
+func _team_accent(team_index: int) -> Color:
+	return Color(1.0, 0.84, 0.53) if team_index == 0 else Color(0.70, 0.53, 1.0)
+
+
+func _team_accent_soft(team_index: int) -> Color:
+	return Color(0.74, 0.86, 1.0) if team_index == 0 else Color(0.84, 0.76, 1.0)
+
+
+func _team_card_bg(team_index: int) -> Color:
+	return Color(0.043, 0.071, 0.125, 0.94) if team_index == 0 else Color(0.063, 0.094, 0.153, 0.94)
+
+
+func _apply_slot_visual(team_index: int, slot_index: int) -> void:
+	if team_index >= team_slots.size() or slot_index >= team_slots[team_index].size():
+		return
+	var slot: Dictionary = team_slots[team_index][slot_index]
+	if not slot.has('panel'):
+		return
+	var card := slot['panel'] as PanelContainer
+	var avatar := slot['avatar'] as PanelContainer
+	var searching := String(slot['state']) == 'searching'
+	card.add_theme_stylebox_override('panel', _card_style(team_index, not searching))
+	avatar.add_theme_stylebox_override('panel', _avatar_style(team_index, not searching))
+	(slot['portrait'] as TextureRect).visible = not searching
+	(slot['spinner'] as Control).visible = searching
+	(slot['class'] as Label).visible = not searching
+	var name_label := slot['name'] as Label
+	var s := _ui_scale()
+	if searching:
+		name_label.text = GHOST_SLOT_TEXT
+		name_label.add_theme_font_size_override('font_size', maxi(14, int(round(15.0 * s))))
+		name_label.add_theme_color_override('font_color', Color(0.70, 0.76, 0.88, 0.72))
+	else:
+		var fonts := _roster_fonts()
+		name_label.add_theme_font_size_override('font_size', fonts[0])
+		name_label.add_theme_color_override('font_color', Color(0.96, 0.97, 1.0))
+		_animate_card_in(card)
+	_update_team_counts()
+
+
+## A found player lands: fade in and a 0.96 → 1.0 pop, nothing else.
+func _animate_card_in(card: Control) -> void:
+	if not is_instance_valid(card):
+		return
+	card.pivot_offset = card.size * 0.5
+	card.scale = Vector2(0.96, 0.96)
+	card.modulate.a = 0.0
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(card, 'modulate:a', 1.0, CARD_IN_SECONDS).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(card, 'scale', Vector2.ONE, CARD_IN_SECONDS + 0.06).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func _update_team_counts() -> void:
+	for team_index in range(team_count_labels.size()):
+		var label := team_count_labels[team_index]
+		if not is_instance_valid(label) or team_index >= team_slots.size():
+			continue
+		var occupied := 0
+		for slot in team_slots[team_index]:
+			if String(slot['state']) != 'searching':
+				occupied += 1
+		label.text = '%d/%d' % [occupied, SLOTS_PER_TEAM]
+
+
+func _slot_subtitle(class_index: int, is_bot: bool, level: int) -> String:
+	var text := _class_name(class_index)
+	if is_bot:
+		return text + ' · \u0411\u041e\u0422'
+	if level > 1:
+		return text + ' · \u0423\u0440. %d' % level
+	if level == 1:
+		return text + ' · \u0412\u044b'
+	return text
+
+
+func _local_class_level(class_index: int) -> int:
+	var keys := ['warrior', 'mage', 'fairy']
+	if class_index < 0 or class_index >= keys.size():
+		return 0
+	return int(MetaProgression.char_levels.get(keys[class_index], 0))
+
+
+## Cards are sized from the real panel height, so the 390 px phone and the
+## 734 px canvas get the same composition with different numbers.
+func _on_screen_resized() -> void:
+	_layout_roster.call_deferred()
+
+
+func _layout_roster() -> void:
+	if team_panels.size() < 2 or team_slots.size() < 2 or team_slots[1].is_empty():
+		return
+	var s := _ui_scale()
+	var fonts := _roster_fonts()
+	var name_font: int = fonts[0]
+	var sub_font: int = fonts[1]
+	var gap := maxi(3, int(round(6.0 * s)))
+	var panel_pad := maxi(6, int(round(12.0 * s)))
+	for team_index in range(2):
+		var panel := team_panels[team_index]
+		panel.add_theme_stylebox_override('panel', _team_style(team_index, panel_pad, s))
+		var layout := panel.get_node_or_null('TeamLayout') as VBoxContainer
+		if layout == null:
+			continue
+		layout.add_theme_constant_override('separation', gap)
+		var heading_row := layout.get_node_or_null('TeamHeading') as HBoxContainer
+		var heading_h := maxi(20, int(round(22.0 * s)))
+		if team_index < team_heading_labels.size():
+			team_heading_labels[team_index].add_theme_font_size_override('font_size', maxi(14, int(round(15.0 * s))))
+		if team_index < team_count_labels.size():
+			team_count_labels[team_index].add_theme_font_size_override('font_size', maxi(14, int(round(14.0 * s))))
+		if heading_row != null:
+			heading_row.add_theme_constant_override('separation', maxi(4, int(round(7.0 * s))))
+			var dash := heading_row.get_node_or_null('HeadingDash') as ColorRect
+			if dash != null:
+				dash.custom_minimum_size = Vector2(maxf(12.0, 18.0 * s), 2.0)
+			# The bundled label carries a tall fallback font, so its real minimum
+			# height (not the 22 px design value) is what the heading occupies.
+			var heading_label := heading_row.get_node_or_null('TeamTitle') as Label
+			if heading_label != null:
+				heading_h = maxi(heading_h, int(ceil(heading_label.get_combined_minimum_size().y)))
+			heading_row.custom_minimum_size.y = float(heading_h)
+		# Size the cards from the anchored panel height, never from the measured
+		# one: a card that reports a larger minimum would grow the panel and the
+		# next pass would size the cards from that grown height (a ratchet).
+		var panel_h := (panel.anchor_bottom - panel.anchor_top) * get_viewport_rect().size.y
+		var inner_h := panel_h - float(panel_pad) * 2.0
+		var card_h := int(floor((inner_h - float(heading_h) - float(gap) * SLOTS_PER_TEAM) / float(SLOTS_PER_TEAM)))
+		card_h = maxi(card_h, 38)
+		var avatar := clampi(
+			card_h - maxi(6, int(round(9.0 * s))),
+			28,
+			maxi(40, int(round(64.0 * s)))
+		)
+		var ghost_font := maxi(14, int(round(15.0 * s)))
+		# The fallback-augmented label is ~1.5x its design height, so the two text
+		# lines are pulled together on the phone to keep the card compact.
+		var text_sep := 0 if not DeviceProfile.mobile_ui else -maxi(4, int(round(8.0 * s)))
+		for slot_index in range(SLOTS_PER_TEAM):
+			var slot: Dictionary = team_slots[team_index][slot_index]
+			var card := slot['panel'] as PanelContainer
+			card.custom_minimum_size.y = float(card_h)
+			(slot['avatar'] as PanelContainer).custom_minimum_size = Vector2(float(avatar), float(avatar))
+			var searching := String(slot['state']) == 'searching'
+			(slot['name'] as Label).add_theme_font_size_override('font_size', ghost_font if searching else name_font)
+			(slot['class'] as Label).add_theme_font_size_override('font_size', sub_font)
+			var row := card.get_node('CardRow') as HBoxContainer
+			row.add_theme_constant_override('separation', maxi(5, int(round(8.0 * s))))
+			var column := row.get_node('CardText') as VBoxContainer
+			column.add_theme_constant_override('separation', text_sep)
+	if versus_badge != null and is_instance_valid(versus_badge):
+		if versus_badge.has_node('VersusText'):
+			var vs_text := versus_badge.get_node('VersusText') as Label
+			vs_text.add_theme_font_size_override('font_size', maxi(18, int(round(26.0 * s))))
+		versus_badge.add_theme_stylebox_override('panel', _versus_style(s))
+		versus_badge.reset_size()
+		var left := team_panels[0]
+		var right := team_panels[1]
+		var gap_center := (left.position.x + left.size.x + right.position.x) * 0.5
+		var mid_y := (left.position.y + left.size.y * 0.5 + right.position.y + right.size.y * 0.5) * 0.5
+		versus_badge.position = Vector2(
+			gap_center - versus_badge.size.x * 0.5,
+			mid_y - versus_badge.size.y * 0.5
+		)
+
+
+
+## Name and class sizes per canvas: 1440x734 keeps the desk sizes, the 960x540
+## phone canvas keeps two lines inside a ~55 px card and never goes below the
+## 14 px floor.
+func _roster_fonts() -> Array[int]:
+	var s := _ui_scale()
+	var name_size := int(round(21.0 * s))
+	var sub_size := int(round(14.0 * s))
+	if DeviceProfile.mobile_ui:
+		name_size = maxi(name_size, 16)
+		sub_size = maxi(sub_size, 14)
+	else:
+		name_size = clampi(name_size, 16, 26)
+		sub_size = clampi(sub_size, 14, 18)
+	return [name_size, sub_size]
+
+
+## Lobby-compatible adaptive scale (lobby.gd::_ui_scale): 1440x734 = 1.0.
+func _ui_scale() -> float:
+	var viewport := get_viewport_rect().size
+	if viewport.x <= 0.0 or viewport.y <= 0.0:
+		return 1.0
+	return clampf(minf(viewport.x / 1440.0, viewport.y / 734.0), 0.72, 1.35)
+
+
+## The column frame: barely there, so the arena art stays visible.
+func _team_style(team_index: int, pad: int, s: float) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.04, 0.055, 0.085, 0.9) if occupied else Color(0.035, 0.04, 0.055, 0.82)
-	style.border_color = Color(0.55, 0.58, 0.66, 0.52) if not occupied else (Color(0.43, 0.74, 1.0, 0.75) if team_index == 0 else Color(0.76, 0.52, 1.0, 0.75))
+	var accent := _team_accent(team_index)
+	style.bg_color = Color(0.024, 0.039, 0.075, 0.30)
+	style.border_color = Color(accent.r, accent.g, accent.b, 0.20)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(9)
-	style.content_margin_left = 8
-	style.content_margin_right = 8
-	style.content_margin_top = 5
-	style.content_margin_bottom = 5
+	style.set_corner_radius_all(maxi(10, int(round(14.0 * s))))
+	style.content_margin_left = float(pad)
+	style.content_margin_right = float(pad)
+	style.content_margin_top = float(pad)
+	style.content_margin_bottom = float(pad)
 	return style
+
+
+## Player card: lobby plate. Dark blue-grey, 1 px team border, no shadow.
+func _card_style(team_index: int, occupied: bool) -> StyleBoxFlat:
+	var s := _ui_scale()
+	var accent := _team_accent(team_index)
+	var style := StyleBoxFlat.new()
+	style.set_corner_radius_all(maxi(8, int(round(11.0 * s))))
+	style.content_margin_left = float(maxi(4, int(round(6.0 * s))))
+	style.content_margin_right = float(maxi(6, int(round(10.0 * s))))
+	style.content_margin_top = float(maxi(3, int(round(5.0 * s))))
+	style.content_margin_bottom = float(maxi(3, int(round(5.0 * s))))
+	style.set_border_width_all(1)
+	if occupied:
+		style.bg_color = _team_card_bg(team_index)
+		style.border_color = Color(accent.r, accent.g, accent.b, 0.62)
+	else:
+		# A switched-off plate: darker and flatter, the same silhouette.
+		style.bg_color = Color(0.020, 0.028, 0.049, 0.80)
+		style.border_color = Color(0.52, 0.60, 0.76, 0.18)
+	return style
+
+
+func _avatar_style(team_index: int, occupied: bool) -> StyleBoxFlat:
+	var s := _ui_scale()
+	var accent := _team_accent(team_index)
+	var style := StyleBoxFlat.new()
+	style.set_corner_radius_all(maxi(6, int(round(9.0 * s))))
+	style.set_border_width_all(1)
+	style.content_margin_left = 1.0
+	style.content_margin_right = 1.0
+	style.content_margin_top = 1.0
+	style.content_margin_bottom = 1.0
+	if occupied:
+		style.bg_color = Color(0.06, 0.08, 0.12, 1.0)
+		style.border_color = Color(accent.r, accent.g, accent.b, 0.45)
+	else:
+		style.bg_color = Color(0.035, 0.047, 0.078, 0.6)
+		style.border_color = Color(0.52, 0.60, 0.76, 0.16)
+	return style
+
+
+func _versus_style(s: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.02, 0.03, 0.06, 0.62)
+	style.border_color = Color(1.0, 0.84, 0.53, 0.35)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(maxi(6, int(round(8.0 * s))))
+	style.content_margin_left = float(maxi(10, int(round(14.0 * s))))
+	style.content_margin_right = style.content_margin_left
+	style.content_margin_top = float(maxi(2, int(round(3.0 * s))))
+	style.content_margin_bottom = style.content_margin_top
+	return style
+
+
 
 func _progress_style(fill_color: Color, border_color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

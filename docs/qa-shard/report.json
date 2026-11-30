@@ -1,0 +1,1162 @@
+{
+  "after_shell_death": {
+    "carrier": "<null>",
+    "children": {
+      "@OmniLight3D@704": {
+        "aabb": "[P: (-9.0, -9.0, -9.0), S: (18.0, 18.0, 18.0)]",
+        "layers": 1,
+        "light_color": "(0.6, 0.9, 1.0, 1.0)",
+        "light_energy": 3.0,
+        "omni_range": 9.0,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "OmniLight3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CarryGlow": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": false,
+        "visible_in_tree": false
+      },
+      "CrystalModel": {
+        "position": [
+          0.0,
+          -0.5,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CrystalRing": {
+        "aabb": "[P: (-0.5, 0.0, -0.5), S: (1.0, 0.0, 1.0)]",
+        "layers": 1,
+        "material_override": true,
+        "mesh": true,
+        "mesh_class": "PlaneMesh",
+        "position": [
+          0.0,
+          -1.28,
+          0.0
+        ],
+        "scale": [
+          2.6,
+          1.0,
+          2.6
+        ],
+        "surfaces": [
+          {
+            "active": false,
+            "index": 0,
+            "overridden": false
+          }
+        ],
+        "type": "MeshInstance3D",
+        "visible": true,
+        "visible_in_tree": true
+      }
+    },
+    "crystal_state": "ground",
+    "global_position": [
+      0.0,
+      1.3,
+      0.0
+    ],
+    "inside_tree": true,
+    "node_valid": true,
+    "parent": "Main",
+    "position": [
+      0.0,
+      1.3,
+      0.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "view": {
+      "behind": false,
+      "camera": true,
+      "camera_distance": 16.7,
+      "camera_path": "/root/ShardProbe/Main/Camera3D",
+      "on_screen": true,
+      "screen": [
+        582.0,
+        96.0
+      ],
+      "viewport": [
+        1168.0,
+        540.0
+      ]
+    },
+    "visible": true,
+    "visible_in_tree": true
+  },
+  "carrier_matches_player": false,
+  "close_carry2_close": {
+    "draw_calls": 224,
+    "fps": 418.0,
+    "objects": 819,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_carry2_close.png"
+  },
+  "close_carry_close": {
+    "draw_calls": 211,
+    "fps": 354.0,
+    "objects": 777,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_carry_close.png"
+  },
+  "close_ground_close": {
+    "draw_calls": 209,
+    "fps": 472.0,
+    "objects": 742,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_ground_close.png"
+  },
+  "close_halo_off": {
+    "draw_calls": 231,
+    "fps": 405.0,
+    "objects": 799,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_halo_off.png"
+  },
+  "close_halo_on": {
+    "draw_calls": 237,
+    "fps": 405.0,
+    "objects": 828,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_halo_on.png"
+  },
+  "crystal_at_live": {
+    "carrier": "<null>",
+    "children": {
+      "@OmniLight3D@383": {
+        "aabb": "[P: (-9.0, -9.0, -9.0), S: (18.0, 18.0, 18.0)]",
+        "layers": 1,
+        "light_color": "(0.6, 0.9, 1.0, 1.0)",
+        "light_energy": 3.0,
+        "omni_range": 9.0,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "OmniLight3D",
+        "visible": true,
+        "visible_in_tree": false
+      },
+      "CarryGlow": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": false,
+        "visible_in_tree": false
+      },
+      "CrystalModel": {
+        "position": [
+          0.0,
+          -0.5,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": true,
+        "visible_in_tree": false
+      },
+      "CrystalRing": {
+        "aabb": "[P: (-0.5, 0.0, -0.5), S: (1.0, 0.0, 1.0)]",
+        "layers": 1,
+        "material_override": true,
+        "mesh": true,
+        "mesh_class": "PlaneMesh",
+        "position": [
+          0.0,
+          -0.6,
+          0.0
+        ],
+        "scale": [
+          2.6,
+          1.0,
+          2.6
+        ],
+        "surfaces": [
+          {
+            "active": false,
+            "index": 0,
+            "overridden": false
+          }
+        ],
+        "type": "MeshInstance3D",
+        "visible": true,
+        "visible_in_tree": false
+      }
+    },
+    "crystal_state": "none",
+    "global_position": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "inside_tree": true,
+    "node_valid": true,
+    "parent": "Main",
+    "position": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "view": {
+      "behind": false,
+      "camera": true,
+      "camera_distance": 36.31,
+      "camera_path": "/root/ShardProbe/Main/Camera3D",
+      "on_screen": false,
+      "screen": [
+        626.0,
+        -93.0
+      ],
+      "viewport": [
+        1168.0,
+        540.0
+      ]
+    },
+    "visible": false,
+    "visible_in_tree": false
+  },
+  "crystal_before_spawn": {
+    "carrier": "<null>",
+    "crystal_state": "none",
+    "node_valid": false
+  },
+  "crystal_carry": {
+    "carrier": "Маг_0_1:<CharacterBody3D#180321522038>",
+    "children": {
+      "@OmniLight3D@704": {
+        "aabb": "[P: (-9.0, -9.0, -9.0), S: (18.0, 18.0, 18.0)]",
+        "layers": 1,
+        "light_color": "(0.6, 0.9, 1.0, 1.0)",
+        "light_energy": 3.0,
+        "omni_range": 9.0,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "OmniLight3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CarryGlow": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.13,
+          1.13,
+          1.13
+        ],
+        "type": "Node3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CrystalModel": {
+        "position": [
+          0.0,
+          -0.5,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CrystalRing": {
+        "aabb": "[P: (-0.5, 0.0, -0.5), S: (1.0, 0.0, 1.0)]",
+        "layers": 1,
+        "material_override": true,
+        "mesh": true,
+        "mesh_class": "PlaneMesh",
+        "position": [
+          0.0,
+          -2.95,
+          0.0
+        ],
+        "scale": [
+          1.7,
+          1.0,
+          1.7
+        ],
+        "surfaces": [
+          {
+            "active": false,
+            "index": 0,
+            "overridden": false
+          }
+        ],
+        "type": "MeshInstance3D",
+        "visible": true,
+        "visible_in_tree": true
+      }
+    },
+    "crystal_state": "carried",
+    "global_position": [
+      -0.58,
+      3.03,
+      1.97
+    ],
+    "inside_tree": true,
+    "node_valid": true,
+    "parent": "Main",
+    "position": [
+      -0.58,
+      3.03,
+      1.97
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "view": {
+      "behind": false,
+      "camera": true,
+      "camera_distance": 16.77,
+      "camera_path": "/root/ShardProbe/Main/Camera3D",
+      "on_screen": true,
+      "screen": [
+        560.0,
+        10.0
+      ],
+      "viewport": [
+        1168.0,
+        540.0
+      ]
+    },
+    "visible": true,
+    "visible_in_tree": true
+  },
+  "crystal_carry2": {
+    "carrier": "Player:<CharacterBody3D#175389020380>",
+    "children": {
+      "@OmniLight3D@718": {
+        "aabb": "[P: (-9.0, -9.0, -9.0), S: (18.0, 18.0, 18.0)]",
+        "layers": 1,
+        "light_color": "(0.6, 0.9, 1.0, 1.0)",
+        "light_energy": 3.0,
+        "omni_range": 9.0,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "OmniLight3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CarryGlow": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.2,
+          1.2,
+          1.2
+        ],
+        "type": "Node3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CrystalModel": {
+        "position": [
+          0.0,
+          -0.5,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CrystalRing": {
+        "aabb": "[P: (-0.5, 0.0, -0.5), S: (1.0, 0.0, 1.0)]",
+        "layers": 1,
+        "material_override": true,
+        "mesh": true,
+        "mesh_class": "PlaneMesh",
+        "position": [
+          0.0,
+          -2.95,
+          0.0
+        ],
+        "scale": [
+          1.7,
+          1.0,
+          1.7
+        ],
+        "surfaces": [
+          {
+            "active": false,
+            "index": 0,
+            "overridden": false
+          }
+        ],
+        "type": "MeshInstance3D",
+        "visible": true,
+        "visible_in_tree": true
+      }
+    },
+    "crystal_state": "carried",
+    "global_position": [
+      0.0,
+      3.03,
+      14.0
+    ],
+    "inside_tree": true,
+    "node_valid": true,
+    "parent": "Main",
+    "position": [
+      0.0,
+      3.03,
+      14.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "view": {
+      "behind": false,
+      "camera": true,
+      "camera_distance": 10.74,
+      "camera_path": "/root/ShardProbe/Main/Camera3D",
+      "on_screen": true,
+      "screen": [
+        480.0,
+        196.0
+      ],
+      "viewport": [
+        960.0,
+        558.0
+      ]
+    },
+    "visible": true,
+    "visible_in_tree": true
+  },
+  "crystal_ground": {
+    "carrier": "<null>",
+    "children": {
+      "@OmniLight3D@704": {
+        "aabb": "[P: (-9.0, -9.0, -9.0), S: (18.0, 18.0, 18.0)]",
+        "layers": 1,
+        "light_color": "(0.6, 0.9, 1.0, 1.0)",
+        "light_energy": 3.0,
+        "omni_range": 9.0,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "OmniLight3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CarryGlow": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": false,
+        "visible_in_tree": false
+      },
+      "CrystalModel": {
+        "position": [
+          0.0,
+          -0.5,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CrystalRing": {
+        "aabb": "[P: (-0.5, 0.0, -0.5), S: (1.0, 0.0, 1.0)]",
+        "layers": 1,
+        "material_override": true,
+        "mesh": true,
+        "mesh_class": "PlaneMesh",
+        "position": [
+          0.0,
+          -1.28,
+          0.0
+        ],
+        "scale": [
+          2.6,
+          1.0,
+          2.6
+        ],
+        "surfaces": [
+          {
+            "active": false,
+            "index": 0,
+            "overridden": false
+          }
+        ],
+        "type": "MeshInstance3D",
+        "visible": true,
+        "visible_in_tree": true
+      }
+    },
+    "crystal_state": "ground",
+    "global_position": [
+      0.0,
+      1.21,
+      0.0
+    ],
+    "inside_tree": true,
+    "node_valid": true,
+    "parent": "Main",
+    "position": [
+      0.0,
+      1.21,
+      0.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "view": {
+      "behind": false,
+      "camera": true,
+      "camera_distance": 16.75,
+      "camera_path": "/root/ShardProbe/Main/Camera3D",
+      "on_screen": true,
+      "screen": [
+        584.0,
+        101.0
+      ],
+      "viewport": [
+        1168.0,
+        540.0
+      ]
+    },
+    "visible": true,
+    "visible_in_tree": true
+  },
+  "crystal_ground2": {
+    "carrier": "<null>",
+    "children": {
+      "@OmniLight3D@718": {
+        "aabb": "[P: (-9.0, -9.0, -9.0), S: (18.0, 18.0, 18.0)]",
+        "layers": 1,
+        "light_color": "(0.6, 0.9, 1.0, 1.0)",
+        "light_energy": 3.0,
+        "omni_range": 9.0,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "OmniLight3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CarryGlow": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": false,
+        "visible_in_tree": false
+      },
+      "CrystalModel": {
+        "position": [
+          0.0,
+          -0.5,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CrystalRing": {
+        "aabb": "[P: (-0.5, 0.0, -0.5), S: (1.0, 0.0, 1.0)]",
+        "layers": 1,
+        "material_override": true,
+        "mesh": true,
+        "mesh_class": "PlaneMesh",
+        "position": [
+          0.0,
+          -1.28,
+          0.0
+        ],
+        "scale": [
+          2.6,
+          1.0,
+          2.6
+        ],
+        "surfaces": [
+          {
+            "active": false,
+            "index": 0,
+            "overridden": false
+          }
+        ],
+        "type": "MeshInstance3D",
+        "visible": true,
+        "visible_in_tree": true
+      }
+    },
+    "crystal_state": "ground",
+    "global_position": [
+      0.0,
+      1.21,
+      0.0
+    ],
+    "inside_tree": true,
+    "node_valid": true,
+    "parent": "Main",
+    "position": [
+      0.0,
+      1.21,
+      0.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "view": {
+      "behind": false,
+      "camera": true,
+      "camera_distance": 19.4,
+      "camera_path": "/root/ShardProbe/Main/Camera3D",
+      "on_screen": true,
+      "screen": [
+        584.0,
+        47.0
+      ],
+      "viewport": [
+        1168.0,
+        540.0
+      ]
+    },
+    "visible": true,
+    "visible_in_tree": true
+  },
+  "crystal_meshes": [
+    {
+      "path": "CrystalModel/SkyShard",
+      "visible": true,
+      "world_center": [
+        -0.58,
+        3.02,
+        1.97
+      ],
+      "world_size": [
+        0.37,
+        0.98,
+        0.41
+      ]
+    },
+    {
+      "path": "CrystalRing",
+      "visible": true,
+      "world_center": [
+        -0.58,
+        0.08,
+        1.97
+      ],
+      "world_size": [
+        1.98,
+        0.0,
+        1.98
+      ]
+    },
+    {
+      "path": "CarryGlow/HaloBlue",
+      "visible": true,
+      "world_center": [
+        -0.58,
+        3.03,
+        1.97
+      ],
+      "world_size": [
+        0.27,
+        1.52,
+        1.49
+      ]
+    },
+    {
+      "path": "CarryGlow/HaloWhite",
+      "visible": true,
+      "world_center": [
+        -0.58,
+        3.03,
+        1.97
+      ],
+      "world_size": [
+        0.13,
+        0.71,
+        0.7
+      ]
+    }
+  ],
+  "layout": [
+    844,
+    390
+  ],
+  "method": "forward_plus",
+  "net_carry": {
+    "carrier": "Player:<CharacterBody3D#175389020380>",
+    "children": {
+      "@OmniLight3D@383": {
+        "aabb": "[P: (-9.0, -9.0, -9.0), S: (18.0, 18.0, 18.0)]",
+        "layers": 1,
+        "light_color": "(0.6, 0.9, 1.0, 1.0)",
+        "light_energy": 3.0,
+        "omni_range": 9.0,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "OmniLight3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CarryGlow": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CrystalModel": {
+        "position": [
+          0.0,
+          -0.5,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CrystalRing": {
+        "aabb": "[P: (-0.5, 0.0, -0.5), S: (1.0, 0.0, 1.0)]",
+        "layers": 1,
+        "material_override": true,
+        "mesh": true,
+        "mesh_class": "PlaneMesh",
+        "position": [
+          0.0,
+          -2.95,
+          0.0
+        ],
+        "scale": [
+          1.7,
+          1.0,
+          1.7
+        ],
+        "surfaces": [
+          {
+            "active": false,
+            "index": 0,
+            "overridden": false
+          }
+        ],
+        "type": "MeshInstance3D",
+        "visible": true,
+        "visible_in_tree": true
+      }
+    },
+    "crystal_state": "carried",
+    "global_position": [
+      0.0,
+      3.03,
+      6.0
+    ],
+    "inside_tree": true,
+    "node_valid": true,
+    "parent": "Main",
+    "position": [
+      0.0,
+      3.03,
+      6.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "view": {
+      "behind": false,
+      "camera": true,
+      "camera_distance": 10.74,
+      "camera_path": "/root/ShardProbe/Main/Camera3D",
+      "on_screen": true,
+      "screen": [
+        584.0,
+        190.0
+      ],
+      "viewport": [
+        1168.0,
+        540.0
+      ]
+    },
+    "visible": true,
+    "visible_in_tree": true
+  },
+  "net_ground": {
+    "carrier": "<null>",
+    "children": {
+      "@OmniLight3D@383": {
+        "aabb": "[P: (-9.0, -9.0, -9.0), S: (18.0, 18.0, 18.0)]",
+        "layers": 1,
+        "light_color": "(0.6, 0.9, 1.0, 1.0)",
+        "light_energy": 3.0,
+        "omni_range": 9.0,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "OmniLight3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CarryGlow": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": false,
+        "visible_in_tree": false
+      },
+      "CrystalModel": {
+        "position": [
+          0.0,
+          -0.5,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "type": "Node3D",
+        "visible": true,
+        "visible_in_tree": true
+      },
+      "CrystalRing": {
+        "aabb": "[P: (-0.5, 0.0, -0.5), S: (1.0, 0.0, 1.0)]",
+        "layers": 1,
+        "material_override": true,
+        "mesh": true,
+        "mesh_class": "PlaneMesh",
+        "position": [
+          0.0,
+          -0.6,
+          0.0
+        ],
+        "scale": [
+          2.6,
+          1.0,
+          2.6
+        ],
+        "surfaces": [
+          {
+            "active": false,
+            "index": 0,
+            "overridden": false
+          }
+        ],
+        "type": "MeshInstance3D",
+        "visible": true,
+        "visible_in_tree": true
+      }
+    },
+    "crystal_state": "ground",
+    "global_position": [
+      0.0,
+      1.22,
+      0.0
+    ],
+    "inside_tree": true,
+    "node_valid": true,
+    "parent": "Main",
+    "position": [
+      0.0,
+      1.22,
+      0.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "view": {
+      "behind": false,
+      "camera": true,
+      "camera_distance": 16.74,
+      "camera_path": "/root/ShardProbe/Main/Camera3D",
+      "on_screen": true,
+      "screen": [
+        584.0,
+        101.0
+      ],
+      "viewport": [
+        1168.0,
+        540.0
+      ]
+    },
+    "visible": true,
+    "visible_in_tree": true
+  },
+  "picked_up_first": true,
+  "picked_up_second": true,
+  "player_carrying": true,
+  "player_dead": false,
+  "prebuilt_exists": true,
+  "prebuilt_visible": false,
+  "pulse": {
+    "max": 1.2,
+    "min": 0.8
+  },
+  "renderer": "opengl3",
+  "shot_before": {
+    "draw_calls": 120,
+    "fps": 488.0,
+    "objects": 529,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_before.png",
+    "screen_center": [
+      -1.0,
+      -1.0
+    ],
+    "size": [
+      844,
+      390
+    ],
+    "sky_pixels": 0
+  },
+  "shot_carry": {
+    "draw_calls": 225,
+    "fps": 354.0,
+    "objects": 787,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_carry.png",
+    "screen_center": [
+      405.0,
+      7.0
+    ],
+    "size": [
+      844,
+      390
+    ],
+    "sky_pixels": 455
+  },
+  "shot_carry2": {
+    "draw_calls": 183,
+    "fps": 418.0,
+    "objects": 729,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_carry2.png",
+    "screen_center": [
+      422.0,
+      137.0
+    ],
+    "size": [
+      844,
+      390
+    ],
+    "sky_pixels": 1278
+  },
+  "shot_ground": {
+    "draw_calls": 156,
+    "fps": 389.0,
+    "objects": 641,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_ground.png",
+    "screen_center": [
+      422.0,
+      73.0
+    ],
+    "size": [
+      844,
+      390
+    ],
+    "sky_pixels": 1958
+  },
+  "shot_ground2": {
+    "draw_calls": 190,
+    "fps": 354.0,
+    "objects": 670,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_ground2.png",
+    "screen_center": [
+      422.0,
+      34.0
+    ],
+    "size": [
+      844,
+      390
+    ],
+    "sky_pixels": 1528
+  },
+  "shot_net_carry": {
+    "draw_calls": 119,
+    "fps": 488.0,
+    "objects": 599,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_net_carry.png",
+    "screen_center": [
+      422.0,
+      137.0
+    ],
+    "size": [
+      844,
+      390
+    ],
+    "sky_pixels": 2542
+  },
+  "shot_net_ground": {
+    "draw_calls": 114,
+    "fps": 642.0,
+    "objects": 498,
+    "path": "C:/myGames3D/three-skies/docs/qa-shard/shard_measure_net_ground.png",
+    "screen_center": [
+      422.0,
+      73.0
+    ],
+    "size": [
+      844,
+      390
+    ],
+    "sky_pixels": 2085
+  },
+  "warm_done": true
+}

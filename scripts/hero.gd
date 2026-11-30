@@ -162,9 +162,9 @@ const CLASS_DATA := {
 		"ranged": false,
 		"color": Color(1.0, 0.78, 0.4),
 		"abilities": [
-			{"name": "Теневой рывок", "cd": 8.0, "type": "shadow_assassin"},
-			{"name": "Жажда крови", "cd": 10.0, "type": "crit_buff"},
-			{"name": "Крик ужаса", "cd": 37.5, "type": "fear_ult"},
+			{"name": "Теневой рывок", "cd": 8.0, "type": "shadow_assassin", "effect": "урон 88"},
+			{"name": "Жажда крови", "cd": 10.0, "type": "crit_buff", "effect": "след. удар ×2"},
+			{"name": "Крик ужаса", "cd": 37.5, "type": "fear_ult", "effect": "урон 120"},
 		],
 	},
 	Cls.MAGE: {
@@ -178,9 +178,9 @@ const CLASS_DATA := {
 		"ranged": true,
 		"color": Color(0.6, 0.95, 1.0),
 		"abilities": [
-			{"name": "Лозы", "cd": 10.0, "type": "root"},
-			{"name": "Исцеление", "cd": 8.0, "type": "heal"},
-			{"name": "Грозовой шквал", "cd": 42.0, "type": "ult_lightning_storm"},
+			{"name": "Лозы", "cd": 10.0, "type": "root", "effect": "урон 40"},
+			{"name": "Исцеление", "cd": 8.0, "type": "heal", "effect": "+100–300 HP"},
+			{"name": "Грозовой шквал", "cd": 42.0, "type": "ult_lightning_storm", "effect": "урон 140/тик"},
 		],
 	},
 	Cls.FAIRY: {
@@ -194,9 +194,9 @@ const CLASS_DATA := {
 		"ranged": true,
 		"color": Color(0.72, 0.95, 0.55),
 		"abilities": [
-			{"name": "Оглушающий выстрел", "cd": 12.0, "type": "stun_shot"},
-			{"name": "100% Крит", "cd": 15.0, "type": "crit_shot"},
-			{"name": "Золотое благословение", "cd": 36.0, "type": "golden_blessing"},
+			{"name": "Оглушающий выстрел", "cd": 12.0, "type": "stun_shot", "effect": "урон 80"},
+			{"name": "100% Крит", "cd": 15.0, "type": "crit_shot", "effect": "урон 360"},
+			{"name": "Золотое благословение", "cd": 36.0, "type": "golden_blessing", "effect": "урон 150"},
 		],
 	},
 }
@@ -3869,6 +3869,28 @@ func _outgoing_damage(amount: float) -> float:
 
 func ability_data(index: int) -> Dictionary:
 	return CLASS_DATA[hero_class]["abilities"][index]
+
+
+# One line per ability for the inventory skill list: `name · cooldown · effect`.
+#
+# `effect` is what the player actually sees happen, in HP:
+#   * damage is the nominal hit: cast_ability() rolls the base value and
+#     take_damage() doubles it for every HeroUnit source
+#     (HERO_OUTGOING_DAMAGE_MULTIPLIER), so Лозы (20 base) reads «урон 40»;
+#   * the storm hits once a second for MAGE_STORM_DURATION 5 s, each tick
+#     MAGE_STORM_DAMAGE 70 × 2 = 140 HP;
+#   * heal is the randi_range(100, 300) roll of the mage heal;
+#   * Жажда крови deals no damage itself, it doubles the next hit.
+static func skill_line(hero_class: int, index: int) -> String:
+	var abilities: Array = CLASS_DATA[hero_class]["abilities"]
+	if index < 0 or index >= abilities.size():
+		return ""
+	var data: Dictionary = abilities[index]
+	return "%s · %d с · %s" % [
+		String(data["name"]),
+		int(data["cd"]),
+		String(data.get("effect", "")),
+	]
 
 
 func get_blessing_damage_multiplier() -> float:
