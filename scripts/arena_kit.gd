@@ -864,7 +864,7 @@ static func _rebuild_decor(arena_root: Node3D) -> void:
 	decor.name = "Decor"
 	arena_root.add_child(decor)
 	if not _tutorial_mode_enabled():
-		add_bushes(arena_root, false)
+		add_bushes(arena_root)
 		_add_decor(decor, rock_material())
 
 
@@ -1802,9 +1802,14 @@ static func add_bushes(arena: Node3D, with_visuals := true) -> void:
 		Vector3(21.0, 0.0, -12.0),
 	]
 	for index in spots.size():
+		var spot: Vector3 = spots[index]
+		# Только кусты внутри забора (±ARENA_HALF_X × ±ARENA_HALF_Z): позиция за
+		# периметром не создаётся ни зоной, ни мешем.
+		if absf(spot.x) > ARENA_HALF_X or absf(spot.z) > ARENA_HALF_Z:
+			continue
 		var zone := Area3D.new()
 		zone.name = "BushZone_%02d" % (index + 1)
-		zone.position = spots[index]
+		zone.position = spot
 		_occupy(zone.position, BUSH_SHELTER_RADIUS)
 		zone.collision_layer = 0
 		zone.collision_mask = 1
