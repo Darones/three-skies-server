@@ -4,25 +4,49 @@ extends Node3D
 ##
 ## Scenario wrapper: tools/ProfileCardProbe.tscn
 ##
-## Run:
-##   godot_console --headless --path . res://tools/ProfileCardProbe.tscn
+## The card is checked in the order the owner asked for, top to bottom:
+##   1. nick            (ProfileName inside ProfileNameHolder, not cut)
+##   2. "Воин · Уровень N"
+##   3. XP bar
+##   4. "До уровня: N XP" + shard icon (under the bar, visible on mobile too)
 ##
-## Instantiates the real lobby (res://scenes/Lobby.tscn) once, then measures
-## the profile card at 844x390, 1170x540 and 1920x920:
-##   1. profile_name_label rect is inside profile_name_holder rect (+-2 px);
-##   2. profile_name_holder height >= theme font line height of the nickname;
-##   3. experience_bar is the last visible ProfileInfo child, sits below the
-##      XP caption (xp_row) and xp_row is visible;
-##   4. every visible ProfileInfo child is inside the profile card (+-2 px);
-##   5. the XP bar has a positive max_value.
+## Run (assertions, headless):
+##   godot_console --path . --headless res://tools/ProfileCardProbe.tscn
 ##
-## Prints one SIZE line per window and PROFILE_CARD_FAILURES=N at the end.
+## Run (frames, real window):
+##   godot_console --path . res://tools/ProfileCardProbe.tscn -- --shots
+##
+## Phone mode uses the real game canvas (DeviceProfile.MOBILE_CONTENT_SCALE
+## 960x540 with an 844x390 window), which is the true 1168x540 logical
+## viewport of the owner's Chrome landscape phone. Desktop runs the baked
+## 360x116 card from lobby.gd.
+##
+## Checks per size:
+##   1. the nick label sits inside its holder (+-2 px) and the holder is
+##      exactly font.get_height(size) + 2 tall;
+##   2. the whole nick fits the holder width (no ellipsis for a real nick);
+##   3. holder -> level -> bar -> xp_row stack in this order, no overlaps,
+##      and the level line box is tall enough for its font;
+##   4. every visible ProfileInfo child is inside the card (+-2 px);
+##   5. xp_row is visible, carries "До уровня: N XP" and is the last child;
+##   6. the XP bar has a positive max_value and is at least 6 px tall;
+##   7. the level-up banner scales from its own centre.
+##
+## Prints one SIZE line per window, a LOGO_OVERLAP line per size and
+## PROFILE_CARD_FAILURES=N at the end.
 
 const SIZES := [
-	Vector2i(844, 390),
-	Vector2i(1170, 540),
-	Vector2i(1920, 920),
+	{"window": Vector2i(1170, 540), "mobile": false},
+	{"window": Vector2i(1920, 920), "mobile": false},
+	{"window": Vector2i(844, 390), "mobile": true},
 ]
+
+const SHOTS := [
+	{"window": Vector2i(1168, 540), "mobile": true},
+	{"window": Vector2i(1440, 734), "mobile": false},
+]
+
+const SHOT_DIR := "user://ui_shots"
 
 var failures := 0
 var lobby: Control
@@ -31,49 +55,105 @@ var lobby: Control
 func _ready() -> void:
 	NetworkClient.api_base_url = "http://127.0.0.1:9"
 	_seed_player()
-	DisplayServer.window_set_size(SIZES[0])
-	DeviceProfile.mobile_ui = true
-	DeviceProfile.touch_controls = true
-	get_tree().root.content_scale_size = SIZES[0]
+	DeviceProfile.mobile_ui = false
+	DeviceProfile.touch_controls = false
+	get_tree().root.content_scale_size = Vector2i(1170, 540)
+	DisplayServer.window_set_size(Vector2i(1170, 540))
 	for i in 3:
 		await get_tree().process_frame
 
+	if OS.get_cmdline_user_args().has("--shots"):
+		await _run_shots()
+	else:
+		await _run_assertions()
+
+	print("PROFILE_CARD_FAILURES=%d" % failures)
+	print("PROFILE_CARD_DIR=", ProjectSettings.globalize_path(SHOT_DIR))
+	get_tree().quit(1 if failures > 0 else 0)
+
+
+func _run_assertions() -> void:
+	for entry in SIZES:
+		var window: Vector2i = entry["window"]
+		var mobile: bool = entry["mobile"]
+		_setup_mode(mobile, window)
+		for i in 6:
+			await get_tree().process_frame
+		if not await _build_lobby():
+			return
+		_report(window, mobile)
+		_check_level_up_banner()
+
+
+func _run_shots() -> void:
+	for entry in SHOTS:
+		var window: Vector2i = entry["window"]
+		var mobile: bool = entry["mobile"]
+		_setup_mode(mobile, window)
+		for i in 6:
+			await get_tree().process_frame
+		if not await _build_lobby():
+			return
+		await _shot("%s/profile_after_%dx%d.png" % [SHOT_DIR, window.x, window.y])
+		if mobile:
+			# Requirement 5: the level-up path stays intact (gold line + banner
+			# + "* НОВЫЙ УРОВЕНЬ!" caption under the bar).
+			MetaProgression.just_leveled_up = true
+			MetaProgression.just_leveled_up_character = "warrior"
+			lobby.call("_refresh_player_profile")
+			for i in 4:
+				await get_tree().process_frame
+			await _shot("%s/profile_levelup_%dx%d.png" % [SHOT_DIR, window.x, window.y])
+
+
+## Applies the real mode for a size: mobile uses the phone canvas (960x540
+## content scale) and the baked 844x390 layout, desktop uses lobby.gd's
+## fixed card. UiLayout is re-armed by hand because the autoload already
+## picked its mode when the probe started.
+func _setup_mode(mobile: bool, window: Vector2i) -> void:
+	DeviceProfile.mobile_ui = mobile
+	DeviceProfile.touch_controls = mobile
+	get_tree().root.content_scale_size = (
+		DeviceProfile.MOBILE_CONTENT_SCALE if mobile else window
+	)
+	DisplayServer.window_set_size(window)
+	UiLayout.web_mode = not mobile
+	var overrides: Variant = UiLayout.get("_overrides")
+	if overrides is Dictionary:
+		(overrides as Dictionary).clear()
+	var entries: Variant = UiLayout.get("_entries")
+	if entries is Dictionary:
+		for id in (entries as Dictionary).keys():
+			UiLayout.call("_restore", id)
+	UiLayout.call("_load_baked_layout")
+
+
+func _build_lobby() -> bool:
+	if lobby != null and is_instance_valid(lobby):
+		remove_child(lobby)
+		lobby.queue_free()
+		lobby = null
+		for i in 3:
+			await get_tree().process_frame
 	var packed := load("res://scenes/Lobby.tscn") as PackedScene
 	if packed == null:
+		failures += 1
 		print("PROFILE_CARD lobby scene missing")
-		print("PROFILE_CARD_FAILURES=1")
-		get_tree().quit(1)
-		return
+		return false
 	lobby = packed.instantiate() as Control
 	add_child(lobby)
 	for i in 20:
 		await get_tree().process_frame
 	_hide_welcome()
+	MetaProgression.profile_loaded = true
+	# The card is rebuilt for every mode; refresh it once the layout exists
+	# so the XP caption and the level line are the real strings.
+	lobby.call("_refresh_player_profile")
 	lobby.call("_layout_lobby_layout")
-	for i in 4:
+	UiLayout.call("refresh_geometry")
+	for i in 6:
 		await get_tree().process_frame
-
-	if lobby.get("profile_button") == null:
-		print("PROFILE_CARD profile_button not found")
-		print("PROFILE_CARD_FAILURES=1")
-		get_tree().quit(1)
-		return
-
-	for size in SIZES:
-		DeviceProfile.mobile_ui = size.x < 500
-		DeviceProfile.touch_controls = DeviceProfile.mobile_ui
-		get_tree().root.content_scale_size = size
-		DisplayServer.window_set_size(size)
-		for i in 6:
-			await get_tree().process_frame
-		await get_tree().create_timer(0.15).timeout
-		lobby.call("_layout_lobby_layout")
-		for i in 4:
-			await get_tree().process_frame
-		_report(size)
-
-	print("PROFILE_CARD_FAILURES=%d" % failures)
-	get_tree().quit(1 if failures > 0 else 0)
+	return true
 
 
 func _seed_player() -> void:
@@ -95,52 +175,117 @@ func _hide_welcome() -> void:
 		(welcome as CanvasItem).visible = false
 
 
-func _report(size: Vector2i) -> void:
+func _report(window: Vector2i, mobile: bool) -> void:
 	var card := lobby.get("profile_button") as Control
 	var holder := lobby.get("profile_name_holder") as Control
 	var label := lobby.get("profile_name_label") as Label
+	var level := lobby.get("profile_level_label") as Label
 	var bar := lobby.get("experience_bar") as ProgressBar
 	var xp_row := lobby.get("profile_xp_row") as Control
-	if card == null or holder == null or label == null or bar == null or xp_row == null:
+	var xp_label := lobby.get("profile_xp_label") as Label
+	if (
+		card == null or holder == null or label == null or level == null
+		or bar == null or xp_row == null or xp_label == null
+	):
 		failures += 1
-		print("SIZE %dx%d missing nodes card=%s holder=%s label=%s bar=%s xp_row=%s" % [
-			size.x, size.y, str(card), str(holder), str(label), str(bar), str(xp_row)])
+		print(
+			"SIZE %dx%d missing nodes card=%s holder=%s label=%s level=%s bar=%s xp_row=%s xp=%s"
+			% [window.x, window.y, str(card), str(holder), str(label), str(level),
+				str(bar), str(xp_row), str(xp_label)]
+		)
 		return
-	var info := holder.get_parent()
+	var info := holder.get_parent() as Control
+	var row := info.get_parent() as Control
+	var margin := row.get_parent() as MarginContainer
 
 	var rect_card := card.get_global_rect()
 	var rect_holder := holder.get_global_rect()
 	var rect_label := label.get_global_rect()
+	var rect_level := level.get_global_rect()
 	var rect_bar := bar.get_global_rect()
 	var rect_xp := xp_row.get_global_rect()
+	var rect_info := info.get_global_rect()
 
 	var name_font := label.get_theme_font("font")
 	var name_size := label.get_theme_font_size("font_size")
-	var font_h := name_font.get_height(name_size) if name_font != null else 0.0
+	var name_font_h := name_font.get_height(name_size) if name_font != null else 0.0
+	var name_text_w := (
+		name_font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x
+		if name_font != null else 0.0
+	)
+	var level_font := level.get_theme_font("font")
+	var level_size := level.get_theme_font_size("font_size")
+	var level_font_h := level_font.get_height(level_size) if level_font != null else 0.0
+	var level_text_w := (
+		level_font.get_string_size(level.text, HORIZONTAL_ALIGNMENT_LEFT, -1, level_size).x
+		if level_font != null else 0.0
+	)
 
-	# 1. Label inside holder (+-2 px).
+	var inner_h := rect_card.size.y
+	if margin != null:
+		inner_h -= float(
+			margin.get_theme_constant("margin_top") + margin.get_theme_constant("margin_bottom")
+		)
+	var content_h := rect_xp.end.y - rect_holder.position.y
+	var viewport_size := get_viewport().get_visible_rect().size
+	var design_scale := minf(viewport_size.x / 844.0, viewport_size.y / 390.0)
+	var design_scale_safe := design_scale if design_scale > 0.001 else 1.0
+
+	# 1. Nick inside its holder (+-2 px) and holder = font line box + 2.
 	_check(
 		rect_label.position.x >= rect_holder.position.x - 2.0
 			and rect_label.end.x <= rect_holder.end.x + 2.0
 			and rect_label.position.y >= rect_holder.position.y - 2.0
 			and rect_label.end.y <= rect_holder.end.y + 2.0,
-		"label %s inside holder %s" % [rect_label, rect_holder]
+		"[%s] nick label %s inside holder %s" % [_tag(mobile), rect_label, rect_holder]
 	)
-	# 2. Holder tall enough for the real line box.
 	_check(
-		rect_holder.size.y >= font_h - 0.5,
-		"holder %.1f >= font %.1f" % [rect_holder.size.y, font_h]
+		absf(rect_holder.size.y - (name_font_h + 2.0)) <= 1.5,
+		"[%s] holder %.1f == font %.1f + 2" % [_tag(mobile), rect_holder.size.y, name_font_h]
 	)
-	# 3. Bar is the last visible child and sits under the XP caption.
+	# 2. The full nick fits: no ellipsis on a real nickname.
+	_check(
+		name_text_w <= rect_holder.size.x + 2.0,
+		"[%s] nick '%s' width %.1f <= holder %.1f" % [
+			_tag(mobile), label.text, name_text_w, rect_holder.size.x]
+	)
+	# 3. Level line is not vertically clipped and keeps its own line box.
+	_check(
+		rect_level.size.y >= level_font_h - 0.5,
+		"[%s] level box %.1f >= font %.1f" % [_tag(mobile), rect_level.size.y, level_font_h]
+	)
+	_check(
+		level_text_w <= rect_info.size.x + 2.0,
+		"[%s] level '%s' width %.1f <= info %.1f" % [
+			_tag(mobile), level.text, level_text_w, rect_info.size.x]
+	)
+	# 4. Top-to-bottom order: nick -> level -> bar -> xp, no overlaps.
+	var order_ok := (
+		rect_holder.end.y <= rect_level.position.y + 1.0
+		and rect_level.end.y <= rect_bar.position.y + 1.0
+		and rect_bar.end.y <= rect_xp.position.y + 1.0
+	)
+	_check(
+		order_ok,
+		"[%s] order holder.end %.1f <= level.top %.1f, level.end %.1f <= bar.top %.1f, bar.end %.1f <= xp.top %.1f"
+		% [
+			_tag(mobile), rect_holder.end.y, rect_level.position.y,
+			rect_level.end.y, rect_bar.position.y, rect_bar.end.y, rect_xp.position.y]
+	)
+	# 5. XP row visible, correct caption and the last visible child.
 	var last_visible: Control = null
 	for child in info.get_children():
 		if child is Control and (child as Control).is_visible_in_tree():
 			last_visible = child as Control
-	var xp_above_bar := rect_bar.position.y >= rect_xp.end.y - 1.0
-	_check(last_visible == bar, "experience_bar is the last visible ProfileInfo child")
-	_check(xp_row.visible, "xp_row visible (caption shown above the bar)")
-	_check(xp_above_bar, "bar top %.1f >= xp bottom %.1f - 1" % [rect_bar.position.y, rect_xp.end.y])
-	# 4. All visible ProfileInfo children inside the card (+-2 px).
+	_check(last_visible == xp_row, "[%s] xp row is the last visible child" % _tag(mobile))
+	_check(xp_row.is_visible_in_tree(), "[%s] xp row visible" % _tag(mobile))
+	var xp_text_ok := (
+		xp_label.text.begins_with("До уровня:")
+		or xp_label.text == "Максимальный уровень"
+		or xp_label.text.begins_with("*")
+	)
+	_check(xp_text_ok, "[%s] xp caption '%s'" % [_tag(mobile), xp_label.text])
+	# 6. Every visible ProfileInfo child inside the card (+-2 px).
 	var card_ok := true
 	var card_detail := ""
 	for child in info.get_children():
@@ -149,25 +294,81 @@ func _report(size: Vector2i) -> void:
 		if not rect_card.grow(2.0).encloses((child as Control).get_global_rect()):
 			card_ok = false
 			card_detail += "%s=%s " % [child.name, str((child as Control).get_global_rect())]
-	_check(card_ok, "ProfileInfo children inside card %s %s" % [rect_card, card_detail])
-	# 5. XP bar has progress to show.
-	_check(bar.max_value > 0.0, "experience_bar max_value %.1f > 0" % bar.max_value)
+	_check(card_ok, "[%s] children inside card %s %s" % [_tag(mobile), rect_card, card_detail])
+	# 7. Bar has progress and a readable height.
+	_check(bar.max_value > 0.0, "[%s] bar max_value %.1f > 0" % [_tag(mobile), bar.max_value])
+	_check(
+		rect_bar.size.y >= 6.0,
+		"[%s] bar height %.1f >= 6" % [_tag(mobile), rect_bar.size.y]
+	)
+	# 8. Content fits the card's inner height with a positive slack.
+	_check(
+		content_h <= inner_h + 1.0,
+		"[%s] content %.1f <= inner %.1f" % [_tag(mobile), content_h, inner_h]
+	)
 
+	var overlap := rect_card.intersection(_logo_art_rect())
+	print("LOGO_OVERLAP %s logical=%.1fx%.1f design=%.1fx%.1f" % [
+		_tag(mobile), overlap.size.x, overlap.size.y,
+		overlap.size.x / design_scale_safe, overlap.size.y / design_scale_safe,
+	])
 	print(
-		"SIZE %dx%d name_in_holder=%s holder_h=%d font_h=%d bar_h=%d xp_above_bar=%s children_in_card=%s" % [
-			size.x, size.y,
-			_result(rect_label.position.x >= rect_holder.position.x - 2.0
-				and rect_label.end.x <= rect_holder.end.x + 2.0
-				and rect_label.position.y >= rect_holder.position.y - 2.0
-				and rect_label.end.y <= rect_holder.end.y + 2.0),
-			int(roundf(rect_holder.size.y)), int(roundf(font_h)),
-			int(roundf(rect_bar.size.y)), _result(xp_above_bar), _result(card_ok),
+		"SIZE %dx%d%s card=%.1fx%.1f inner=%.1f content=%.1f slack=%.1f nick_h=%.1f font_h=%.1f level_h=%.1f bar_h=%.1f xp_h=%.1f design_scale=%.4f" % [
+			window.x, window.y, "" if not mobile else "(mobile)",
+			rect_card.size.x, rect_card.size.y, inner_h, content_h, inner_h - content_h,
+			rect_holder.size.y, name_font_h, rect_level.size.y, rect_bar.size.y,
+			rect_xp.size.y, design_scale,
 		]
 	)
 
 
-func _result(ok: bool) -> String:
-	return "PASS" if ok else "FAIL"
+## The level-up banner must grow from its own centre, not to the right.
+func _check_level_up_banner() -> void:
+	var banner := lobby.get("level_up_banner") as Control
+	if banner == null:
+		failures += 1
+		print("FAIL: level-up banner node missing")
+		return
+	lobby.call("_show_level_up_banner", 8)
+	for i in 3:
+		await get_tree().process_frame
+	var pivot_ok := banner.pivot_offset.distance_to(banner.size * 0.5) <= 1.5
+	_check(banner.visible, "level-up banner visible")
+	_check(pivot_ok, "level-up banner pivot %s == centre %s" % [
+		str(banner.pivot_offset), str(banner.size * 0.5)])
+	banner.visible = false
+
+
+func _logo_art_rect() -> Rect2:
+	var logo := lobby.get("lobby_logo") as TextureRect
+	if logo == null or logo.texture == null:
+		return Rect2()
+	var r := logo.get_global_rect()
+	var tex := logo.texture.get_size()
+	var aspect := tex.x / maxf(1.0, tex.y)
+	var art := r
+	if r.size.x / maxf(1.0, r.size.y) > aspect:
+		art.size.x = r.size.y * aspect
+	else:
+		art.size.y = r.size.x / aspect
+	art.position = r.position + (r.size - art.size) * 0.5
+	return art
+
+
+func _shot(path: String) -> void:
+	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute(SHOT_DIR)
+	var image := get_viewport().get_texture().get_image()
+	var error := image.save_png(path)
+	if error != OK:
+		failures += 1
+		print("SHOT_FAIL ", path, " ", error)
+	else:
+		print("SHOT ", image.get_size(), " ", path)
+
+
+func _tag(mobile: bool) -> String:
+	return "mobile" if mobile else "desktop"
 
 
 func _check(condition: bool, label: String) -> void:

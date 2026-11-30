@@ -157,8 +157,10 @@ var card_portrait_materials: Array[ShaderMaterial] = []
 var cards: Array[Control] = []
 var avatar: TextureRect
 var profile_name_label: Label
+var profile_name_holder: Control
 var profile_level_label: Label
 var profile_xp_label: Label
+var profile_xp_row: Control
 var experience_bar: ProgressBar
 var font: FontFile
 var shard_shop_overlay: ColorRect
@@ -180,6 +182,7 @@ var info_ok_button: Button
 var shard_amount_label: Label
 var play_button: Button
 var profile_button: Button
+var _profile_fonts: Dictionary = {}
 var shard_shop_button: Button
 var settings_button: Button
 var settings_panel: Control
@@ -198,8 +201,6 @@ var shop_cards_area: HBoxContainer
 var shop_balance_row: HBoxContainer
 var shop_hint_label: Label
 var nickname_line_edit: LineEdit
-var nickname_status_label: Label
-var nickname_cost_label: Label
 var menu_shard_label: Label
 var rename_confirm_overlay: ColorRect
 var rename_confirm_label: Label
@@ -250,8 +251,6 @@ var default_weapon_icon: TextureRect
 var default_weapon_name_label: Label
 var default_weapon_status: Label
 var default_weapon_button: Button
-var nickname_display_label: Label
-var nickname_change_button: Button
 var vk_auth_overlay: ColorRect
 var vk_auth_status_label: Label
 var vk_auth_retry_button: Button
@@ -263,7 +262,6 @@ var nickname_popup_overlay: ColorRect
 var nickname_popup_status_label: Label
 var nickname_popup_cost_label: Label
 var nickname_popup_cost_icon: TextureRect
-var nickname_cost_icon: TextureRect
 var weapon_buttons: Dictionary = {}
 var weapon_cards: Dictionary = {}
 var weapon_status_labels: Array[Label] = []
@@ -643,15 +641,22 @@ func _layout_lobby_logo() -> void:
 
 
 func _build_player_profile() -> void:
+	# One source of truth for the profile card metrics: the card must fit
+	# nick -> level -> bar -> XP from top to bottom at every scale (30.11.2026).
+	var mobile := DeviceProfile.mobile_ui
+	var nick_font_size := 21 if mobile else 24
+	var level_font_size := 15 if mobile else 16
+	var xp_font_size := 13 if mobile else 11
+	var bar_height := 7.0 if mobile else 12.0
 	profile_button = Button.new()
 	profile_button.name = "PlayerProfile"
-	if DeviceProfile.mobile_ui:
+	if mobile:
 		profile_button.anchor_left = 0.02
 		profile_button.anchor_top = 0.025
 		profile_button.anchor_right = 0.265
 		profile_button.anchor_bottom = 0.16
 	else:
-		# Desktop layout (approved mock): fixed card under the logo, 360x100.
+		# Desktop layout (approved mock): fixed card under the logo, 360x116.
 		profile_button.anchor_left = 0.0
 		profile_button.anchor_top = 0.0
 		profile_button.anchor_right = 0.0
@@ -659,7 +664,7 @@ func _build_player_profile() -> void:
 		profile_button.offset_left = 28.0
 		profile_button.offset_top = 18.0
 		profile_button.offset_right = 388.0
-		profile_button.offset_bottom = 118.0
+		profile_button.offset_bottom = 134.0
 	profile_button.focus_mode = Control.FOCUS_NONE
 	profile_button.tooltip_text = "Игрок"
 	profile_button.add_theme_stylebox_override("normal", _profile_card_style(false))
@@ -668,18 +673,20 @@ func _build_player_profile() -> void:
 	profile_button.add_theme_stylebox_override("disabled", _profile_card_style(false))
 	profile_button.pressed.connect(_open_player_menu)
 	add_child(profile_button)
+	# The card resizes on rotate/window resize: refit the nick line box.
+	profile_button.resized.connect(_fit_profile_name_holder)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 12)
-	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_top", 8)
-	margin.add_theme_constant_override("margin_bottom", 8)
+	margin.add_theme_constant_override("margin_left", 8 if mobile else 12)
+	margin.add_theme_constant_override("margin_right", 8 if mobile else 12)
+	margin.add_theme_constant_override("margin_top", 6 if mobile else 8)
+	margin.add_theme_constant_override("margin_bottom", 6 if mobile else 8)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	profile_button.add_child(margin)
 
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 13)
+	row.add_theme_constant_override("separation", 8 if mobile else 13)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(row)
 
@@ -690,7 +697,7 @@ func _build_player_profile() -> void:
 	var avatar_frame := PanelContainer.new()
 	avatar_frame.name = "AvatarFrame"
 	avatar_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	avatar_frame.custom_minimum_size = Vector2(42, 56) if DeviceProfile.mobile_ui else Vector2(62, 82)
+	avatar_frame.custom_minimum_size = Vector2(42, 56) if mobile else Vector2(62, 82)
 	avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var avatar_frame_style := _panel_style_borderless(Color(0.08, 0.1, 0.15))
 	# A thin mat around the art, not a frame: 3 px keeps the plate visible
@@ -715,37 +722,45 @@ func _build_player_profile() -> void:
 
 	var info := VBoxContainer.new()
 	info.name = "ProfileInfo"
-	info.add_theme_constant_override("separation", 1)
+	info.add_theme_constant_override("separation", 2 if mobile else 1)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# The four rows sit centred against the portrait: the card is taller than the
+	# text stack, and top-packing left a visible empty band at the bottom.
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(info)
 	# A 32-character platform nick used to widen the label and push the card
 	# layout. The label lives in a clipping holder, so its minimum size cannot
 	# grow the profile card; it trims with an ellipsis and keeps the full nick
 	# in the tooltip.
-	var name_holder := Control.new()
-	name_holder.name = "ProfileNameHolder"
-	name_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_holder.custom_minimum_size = Vector2(0, _fs(24) + 4)
-	name_holder.clip_contents = true
-	name_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	info.add_child(name_holder)
-	profile_name_label = _make_label("Игрок", 24, PALE)
+	# Holder height is derived from the real font line box (+2 px), never from
+	# a hardcoded number, so the nick cannot be cut at the top or bottom.
+	profile_name_holder = Control.new()
+	profile_name_holder.name = "ProfileNameHolder"
+	profile_name_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	profile_name_holder.clip_contents = true
+	profile_name_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(profile_name_holder)
+	profile_name_label = _profile_label("Игрок", nick_font_size, PALE)
 	profile_name_label.name = "ProfileName"
+	profile_name_label.add_theme_font_size_override("font_size", nick_font_size)
 	profile_name_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	profile_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	profile_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	profile_name_label.clip_text = true
 	profile_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	profile_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	name_holder.add_child(profile_name_label)
-	profile_level_label = _make_label("Уровень 1", 16, Color(0.7, 0.75, 0.84))
+	profile_name_holder.add_child(profile_name_label)
+	_fit_profile_name_holder()
+	profile_name_holder.resized.connect(_fit_profile_name_holder)
+	profile_level_label = _profile_label("Уровень 1", level_font_size, Color(0.7, 0.75, 0.84))
 	profile_level_label.name = "ProfileLevel"
-	profile_level_label.add_theme_font_size_override("font_size", _fs(16))
+	profile_level_label.add_theme_font_size_override("font_size", level_font_size)
 	profile_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	info.add_child(profile_level_label)
 	experience_bar = ProgressBar.new()
 	experience_bar.name = "ExperienceBar"
-	experience_bar.custom_minimum_size = Vector2(0, 14)
+	experience_bar.custom_minimum_size = Vector2(0, bar_height)
 	experience_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	experience_bar.min_value = 0
 	experience_bar.max_value = 1000
@@ -753,31 +768,88 @@ func _build_player_profile() -> void:
 	experience_bar.show_percentage = false
 	var experience_bg := StyleBoxFlat.new()
 	experience_bg.bg_color = Color(0.08, 0.09, 0.13)
-	experience_bg.set_corner_radius_all(6)
+	experience_bg.set_corner_radius_all(int(bar_height * 0.45))
 	experience_bg.set_border_width_all(1)
 	experience_bg.border_color = Color(0.62, 0.72, 0.9, 0.85)
 	var experience_fill := StyleBoxFlat.new()
 	experience_fill.bg_color = Color(0.46, 0.74, 1.0)
-	experience_fill.set_corner_radius_all(5)
+	experience_fill.set_corner_radius_all(maxi(2, int(bar_height * 0.45) - 1))
 	experience_bar.add_theme_stylebox_override("background", experience_bg)
 	experience_bar.add_theme_stylebox_override("fill", experience_fill)
 	info.add_child(experience_bar)
 
-	var xp_row := HBoxContainer.new()
-	xp_row.name = "ProfileXpRow"
-	xp_row.add_theme_constant_override("separation", 4)
-	xp_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	xp_row.visible = not DeviceProfile.mobile_ui
-	xp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	info.add_child(xp_row)
-	profile_xp_label = _make_label("", 11, Color(0.62, 0.7, 0.82))
+	# XP caption lives UNDER the bar on every platform: "До уровня: N XP".
+	profile_xp_row = HBoxContainer.new()
+	profile_xp_row.name = "ProfileXpRow"
+	profile_xp_row.add_theme_constant_override("separation", 4)
+	profile_xp_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	profile_xp_row.visible = true
+	profile_xp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(profile_xp_row)
+	profile_xp_label = _profile_label("", xp_font_size, Color(0.62, 0.7, 0.82))
 	profile_xp_label.name = "ProfileXp"
 	profile_xp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	profile_xp_label.add_theme_font_size_override("font_size", _fs(11))
+	profile_xp_label.add_theme_font_size_override("font_size", xp_font_size)
 	profile_xp_label.clip_text = false
 	profile_xp_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	xp_row.add_child(profile_xp_label)
-	xp_row.add_child(_shard_icon(14))
+	profile_xp_row.add_child(profile_xp_label)
+	profile_xp_row.add_child(_shard_icon(12 if mobile else 14))
+
+
+## A profile-card label: Philosopher at an exact px size, with the line box
+## pinned back to Philosopher's own metrics (see _profile_font).
+func _profile_label(text: String, font_size: int, color: Color) -> Label:
+	var label := _make_label(text, font_size, color)
+	label.add_theme_font_override("font", _profile_font(font_size))
+	label.add_theme_font_size_override("font_size", font_size)
+	return label
+
+
+## Philosopher carries a symbol fallback chain (UiFonts) whose line box is much
+## taller than Philosopher's own: NotoSansSymbols2 reports 1.75x at the same
+## size, so a 21 px nick got a 37 px line box and the card rows did not fit.
+## This keeps the fallbacks for glyph coverage but pins ascent/descent to the
+## plain Philosopher file, so the card rows are exactly as tall as the text.
+func _profile_font(font_size: int) -> Font:
+	if _profile_fonts.has(font_size):
+		return _profile_fonts[font_size]
+	if font == null:
+		return null
+	var variation := FontVariation.new()
+	variation.base_font = font
+	var plain := ResourceLoader.load(
+		"res://assets/fonts/Philosopher-Regular.ttf", "FontFile",
+		ResourceLoader.CACHE_MODE_IGNORE
+	) as FontFile
+	if plain != null:
+		variation.spacing_top = -maxi(
+			0, int(roundf(font.get_ascent(font_size) - plain.get_ascent(font_size)))
+		)
+		variation.spacing_bottom = -maxi(
+			0, int(roundf(font.get_descent(font_size) - plain.get_descent(font_size)))
+		)
+	_profile_fonts[font_size] = variation
+	return variation
+
+
+## Keeps the nick line box exactly as tall as the rendered font line (+2 px).## Called after the label exists and on every card resize (rotate, window
+## resize), so a mobile 21 px nick is never cut top or bottom.
+func _fit_profile_name_holder() -> void:
+	if profile_name_holder == null or profile_name_label == null:
+		return
+	if not is_instance_valid(profile_name_holder) or not is_instance_valid(profile_name_label):
+		return
+	var name_font := profile_name_label.get_theme_font("font")
+	if name_font == null:
+		name_font = font
+	if name_font == null:
+		return
+	var name_size := profile_name_label.get_theme_font_size("font_size")
+	var target := name_font.get_height(name_size) + 2.0
+	if absf(profile_name_holder.custom_minimum_size.y - target) > 0.5:
+		profile_name_holder.custom_minimum_size = Vector2(
+			profile_name_holder.custom_minimum_size.x, target
+		)
 
 
 # ---------------------------------------------------------------------------
@@ -1247,6 +1319,131 @@ func _build_shard_shop_button() -> void:
 	content.add_child(_make_label("Магазин", 17 if DeviceProfile.mobile_ui else 16, Color(0.72, 0.77, 0.86)))
 
 
+## One metrics table drives the panel chrome and every shop card. Keeping the
+## numbers in a single place is what stops the row from changing height between
+## pages (a skin card used to reserve 132 px of art, a weapon card only 96 px,
+## so the whole panel jumped 36 px on page 3 and hung 42 px below a 540 px
+## phone screen).
+func _shop_metrics() -> Dictionary:
+	var mobile := DeviceProfile.mobile_ui
+	var view := get_viewport_rect().size
+	var tiny := view.y < 470.0
+	var compact := not mobile and view.y < 820.0
+	var m := {}
+	if mobile and tiny:
+		# 844x390 class landscape: every pixel is spoken for, art shrinks first.
+		m["img"] = Vector2(104, 84)
+		m["name_fs"] = 17
+		m["rarity_fs"] = 14
+		m["price_fs"] = 16
+		m["price_icon"] = 14
+		m["gem"] = 12.0
+		m["btn_fs"] = 16
+		m["btn_h"] = 34.0
+		m["btn_pad"] = 2.0
+		m["sep"] = 2
+		m["layout_sep"] = 3
+		m["margin_v"] = 3
+		m["title_fs"] = 18
+		m["balance_fs"] = 16
+		m["topup_h"] = 30.0
+		m["topup_fs"] = 12
+		m["close"] = 30.0
+		m["close_fs"] = 14
+		m["tab_h"] = 32.0
+		m["tab_fs"] = 12
+		m["tab_icon"] = 22
+		m["page_fs"] = 12
+		m["hint_fs"] = 13
+	elif mobile:
+		m["img"] = Vector2(120, 132)
+		m["name_fs"] = 17
+		m["rarity_fs"] = 14
+		m["price_fs"] = 16
+		m["price_icon"] = 16
+		m["gem"] = 12.0
+		m["btn_fs"] = 16
+		m["btn_h"] = 38.0
+		m["btn_pad"] = 3.0
+		m["sep"] = 3
+		m["layout_sep"] = 4
+		m["margin_v"] = 4
+		m["title_fs"] = 20
+		m["balance_fs"] = 18
+		m["topup_h"] = 32.0
+		m["topup_fs"] = 13
+		m["close"] = 36.0
+		m["close_fs"] = 16
+		m["tab_h"] = 40.0
+		m["tab_fs"] = 14
+		m["tab_icon"] = 26
+		m["page_fs"] = 12
+		m["hint_fs"] = 13
+	else:
+		m["img"] = Vector2(190, 118 if compact else 150)
+		m["name_fs"] = 19
+		m["rarity_fs"] = 12 if compact else 13
+		m["price_fs"] = 16
+		m["price_icon"] = 18
+		m["gem"] = 11.0
+		m["btn_fs"] = 16
+		m["btn_h"] = 38.0 if compact else 40.0
+		m["btn_pad"] = 5.0
+		m["sep"] = 4 if compact else 6
+		m["layout_sep"] = 8 if compact else 10
+		m["margin_v"] = 8 if compact else 12
+		m["title_fs"] = 28
+		m["balance_fs"] = 24
+		m["topup_h"] = 46.0
+		m["topup_fs"] = 16
+		m["close"] = 46.0
+		m["close_fs"] = 24
+		m["tab_h"] = 52.0 if compact else 58.0
+		m["tab_fs"] = 16 if compact else 18
+		m["tab_icon"] = 40 if compact else 44
+		m["page_fs"] = 14
+		m["hint_fs"] = 15
+	m["mobile"] = mobile
+	m["tiny"] = tiny
+	m["compact"] = compact
+	return m
+
+
+## Exact card frame: art + three text lines + button + separations + the card
+## plate's own 10 px top/bottom padding. The 3-card row is pinned to this value
+## so every page is pixel-identical.
+func _shop_card_height(m: Dictionary) -> float:
+	var text_h := float(font.get_height(int(m["name_fs"]))
+		+ font.get_height(int(m["rarity_fs"]))
+		+ font.get_height(int(m["price_fs"])))
+	return (float(m["img"].y) + text_h + float(m["btn_h"])
+		+ float(int(m["sep"])) * 4.0 + 20.0)
+
+
+## Shop-local label: _make_label floors every mobile font at 18 px through
+## _fs(), which blew the three text lines up to 32 px each and pushed the panel
+## off a 540 px screen. The shop sets the exact size it asks for.
+func _make_shop_label(text: String, size: int, color: Color) -> Label:
+	var label := _make_label(text, size, color)
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_constant_override("shadow_offset_y", 1)
+	return label
+
+
+## Action-button plate with explicit vertical content padding, so a button's
+## height comes from custom_minimum_size and not from font + 8 px margins.
+func _style_shop_action(button: Button, primary: bool, pad_y: float) -> void:
+	for state in ["normal", "hover", "pressed"]:
+		var style := _action_style(primary, state != "normal")
+		style.content_margin_top = pad_y
+		style.content_margin_bottom = pad_y
+		style.content_margin_left = 8.0
+		style.content_margin_right = 8.0
+		button.add_theme_stylebox_override(state, style)
+	button.add_theme_color_override("font_color", GOLD if primary else PALE)
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+
+
 func _build_shard_shop() -> void:
 	shard_shop_overlay = ColorRect.new()
 	shard_shop_overlay.name = "ShardShopOverlay"
@@ -1257,7 +1454,8 @@ func _build_shard_shop() -> void:
 	shard_shop_overlay.z_index = 20
 	add_child(shard_shop_overlay)
 
-	var mobile := DeviceProfile.mobile_ui
+	var m := _shop_metrics()
+	var mobile := bool(m["mobile"])
 	shop_panel = PanelContainer.new()
 	shop_panel.name = "ShardShopPanel"
 	if mobile:
@@ -1271,44 +1469,47 @@ func _build_shard_shop() -> void:
 		shop_panel.anchor_right = 0.89
 		shop_panel.anchor_bottom = 0.91
 	shop_panel.add_theme_stylebox_override("panel", _panel_style_borderless(Color(0.035, 0.045, 0.07, 0.98)))
+	shop_panel.clip_contents = true
 	shard_shop_overlay.add_child(shop_panel)
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 8 if mobile else 14)
 	margin.add_theme_constant_override("margin_right", 8 if mobile else 14)
-	margin.add_theme_constant_override("margin_top", 6 if mobile else 12)
-	margin.add_theme_constant_override("margin_bottom", 6 if mobile else 12)
+	margin.add_theme_constant_override("margin_top", int(m["margin_v"]))
+	margin.add_theme_constant_override("margin_bottom", int(m["margin_v"]))
 	shop_panel.add_child(margin)
 
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 6 if mobile else 10)
+	layout.add_theme_constant_override("separation", int(m["layout_sep"]))
 	margin.add_child(layout)
 
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 12)
+	header.add_theme_constant_override("separation", 8 if mobile else 12)
 	layout.add_child(header)
-	var title := _make_label("МАГАЗИН", 22 if mobile else 28, GOLD)
+	var title := _make_shop_label("МАГАЗИН", int(m["title_fs"]), GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	header.add_child(title)
 	var balance_row := HBoxContainer.new()
 	balance_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	balance_row.add_theme_constant_override("separation", 6)
-	shop_balance_label = _make_label(str(MetaProgression.sky_shards), 20 if mobile else 24, Color(0.43, 0.84, 1.0))
+	shop_balance_label = _make_shop_label(str(MetaProgression.sky_shards), int(m["balance_fs"]), Color(0.43, 0.84, 1.0))
 	balance_row.add_child(shop_balance_label)
 	balance_row.add_child(_shard_icon(20 if mobile else 26))
 	header.add_child(balance_row)
 	shop_balance_row = balance_row
 	var topup_button := _make_action_button("КУПИТЬ ОСКОЛКИ", true)
 	topup_button.name = "TopupButton"
-	topup_button.custom_minimum_size = Vector2(170, 38) if mobile else Vector2(230, 46)
-	topup_button.add_theme_font_size_override("font_size", _fs(13) if mobile else _fs(16))
+	topup_button.custom_minimum_size = Vector2(150 if mobile else 230, float(m["topup_h"]))
+	topup_button.add_theme_font_size_override("font_size", int(m["topup_fs"]))
+	_style_shop_action(topup_button, true, 3.0 if mobile else 8.0)
 	topup_button.pressed.connect(_open_topup_panel)
 	header.add_child(topup_button)
 	shop_topup_button = topup_button
 	var close_button := _make_action_button("×", false)
-	close_button.custom_minimum_size = Vector2(38, 38) if mobile else Vector2(46, 46)
-	close_button.add_theme_font_size_override("font_size", _fs(20) if mobile else _fs(24))
+	close_button.custom_minimum_size = Vector2(float(m["close"]), float(m["close"]))
+	close_button.add_theme_font_size_override("font_size", int(m["close_fs"]))
+	_style_shop_action(close_button, false, 2.0 if mobile else 6.0)
 	close_button.pressed.connect(_close_shard_shop)
 	header.add_child(close_button)
 	shop_close_button = close_button
@@ -1316,7 +1517,7 @@ func _build_shard_shop() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.name = "ShopHeroTabs"
 	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
-	tabs.add_theme_constant_override("separation", 10)
+	tabs.add_theme_constant_override("separation", 8 if mobile else 10)
 	layout.add_child(tabs)
 	shop_tabs = tabs
 	shop_hero_buttons.clear()
@@ -1327,11 +1528,11 @@ func _build_shard_shop() -> void:
 		tab_button.text = String(tab["name"])
 		tab_button.icon = load(String(tab["portrait"])) as Texture2D
 		tab_button.expand_icon = true
-		tab_button.custom_minimum_size = Vector2(150, 46) if mobile else Vector2(210, 58)
+		tab_button.custom_minimum_size = Vector2(140 if mobile else 210, float(m["tab_h"]))
 		tab_button.focus_mode = Control.FOCUS_NONE
 		tab_button.add_theme_font_override("font", font)
-		tab_button.add_theme_font_size_override("font_size", _fs(15) if mobile else _fs(18))
-		tab_button.add_theme_constant_override("icon_max_width", 32 if mobile else 44)
+		tab_button.add_theme_font_size_override("font_size", int(m["tab_fs"]))
+		tab_button.add_theme_constant_override("icon_max_width", int(m["tab_icon"]))
 		tab_button.pressed.connect(_select_shop_hero.bind(i))
 		tabs.add_child(tab_button)
 		shop_hero_buttons.append(tab_button)
@@ -1345,25 +1546,30 @@ func _build_shard_shop() -> void:
 	var left_button := _make_action_button("‹", false)
 	left_button.custom_minimum_size = Vector2(28, 28) if mobile else Vector2(34, 34)
 	left_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	left_button.add_theme_font_size_override("font_size", _fs(18) if mobile else _fs(20))
+	left_button.add_theme_font_size_override("font_size", 16 if mobile else 20)
+	_style_shop_action(left_button, false, 1.0 if mobile else 4.0)
 	left_button.pressed.connect(_change_shop_page.bind(-1))
 	cards_area.add_child(left_button)
 	shop_cards_row = HBoxContainer.new()
 	shop_cards_row.name = "ShopCards"
 	shop_cards_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	shop_cards_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shop_cards_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	shop_cards_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	shop_cards_row.clip_contents = true
+	shop_cards_row.custom_minimum_size = Vector2(0.0, _shop_card_height(m))
 	shop_cards_row.add_theme_constant_override("separation", 6 if mobile else 10)
 	cards_area.add_child(shop_cards_row)
 	var right_button := _make_action_button("›", false)
 	right_button.custom_minimum_size = Vector2(28, 28) if mobile else Vector2(34, 34)
 	right_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	right_button.add_theme_font_size_override("font_size", _fs(18) if mobile else _fs(20))
+	right_button.add_theme_font_size_override("font_size", 16 if mobile else 20)
+	_style_shop_action(right_button, false, 1.0 if mobile else 4.0)
 	right_button.pressed.connect(_change_shop_page.bind(1))
 	cards_area.add_child(right_button)
 
-	shop_page_label = _make_label("1 / 1", 12 if mobile else 14, Color(0.62, 0.68, 0.78))
+	shop_page_label = _make_shop_label("1 / 1", int(m["page_fs"]), Color(0.62, 0.68, 0.78))
 	layout.add_child(shop_page_label)
-	shop_hint_label = _make_label("Оружие и скины надеваются в инвентаре", 11 if mobile else 15, Color(0.6, 0.66, 0.76))
+	shop_hint_label = _make_shop_label("Оружие и скины надеваются в инвентаре", int(m["hint_fs"]), Color(0.6, 0.66, 0.76))
 	layout.add_child(shop_hint_label)
 
 	_build_topup_panel()
@@ -1444,6 +1650,10 @@ func _refresh_shop() -> void:
 		shop_balance_label.text = str(MetaProgression.sky_shards)
 	if shop_cards_row == null or shop_hero_buttons.is_empty():
 		return
+	var m := _shop_metrics()
+	# The row is a fixed frame: it never grows or shrinks between pages, so the
+	# values inside the cards cannot slide down or up while paging.
+	shop_cards_row.custom_minimum_size = Vector2(0.0, _shop_card_height(m))
 	for i in range(shop_hero_buttons.size()):
 		_style_shop_tab(shop_hero_buttons[i], i == shop_selected_hero)
 	for child in shop_cards_row.get_children():
@@ -1457,9 +1667,11 @@ func _refresh_shop() -> void:
 	if items.is_empty():
 		var empty_card := PanelContainer.new()
 		empty_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		empty_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		empty_card.add_theme_stylebox_override("panel", _panel_style(Color(0.3, 0.36, 0.48, 0.6), Color(0.055, 0.07, 0.105, 0.9)))
-		var empty_label := _make_label("Для этого героя товаров пока нет", 16, Color(0.6, 0.66, 0.76))
+		var empty_label := _make_shop_label("Для этого героя товаров пока нет", 14, Color(0.6, 0.66, 0.76))
 		empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty_card.add_child(empty_label)
 		shop_cards_row.add_child(empty_card)
 		for i in range(2):
@@ -1468,7 +1680,11 @@ func _refresh_shop() -> void:
 			shop_cards_row.add_child(spacer)
 	else:
 		for i in range(start, mini(items.size(), start + 3)):
-			shop_cards_row.add_child(_make_shop_card(items[i]))
+			var card := _make_shop_card(items[i])
+			# Fresh nodes start at scale 1; be explicit so a hover that was held
+			# when the page changed cannot leave a card 2% larger.
+			card.scale = Vector2.ONE
+			shop_cards_row.add_child(card)
 			shown += 1
 		for i in range(3 - shown):
 			var spacer := Control.new()
@@ -1479,16 +1695,17 @@ func _refresh_shop() -> void:
 
 
 func _make_shop_card(item: Dictionary) -> Control:
-	var mobile := DeviceProfile.mobile_ui
-	# 1440x734 (logical 1412x720 with the project's canvas_items stretch) leaves
-	# the three-card row only ~367 px: keep a compact image floor and tighter
-	# vertical rhythm so the buy button always sits inside the card. Mobile and
-	# tall desktops keep the original spacing.
-	var compact_desktop := not mobile and get_viewport_rect().size.y < 820.0
+	var m := _shop_metrics()
+	var mobile := bool(m["mobile"])
 	var is_legend_skin := String(item["type"]) == "skin" and not String(item.get("tier", "")).is_empty()
 	var card := PanelContainer.new()
 	card.name = "ShopCard_%s%d" % [String(item["type"]), int(item["id"])]
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_FILL
+	# Same frame height as the row, so a weapon card and a skin card occupy the
+	# exact same box and the panel cannot change size when the page turns.
+	card.custom_minimum_size = Vector2(0.0, _shop_card_height(m))
+	card.clip_contents = true
 	# A 1 px frame in the item's rarity colour plus a rarity gem keeps the plate
 	# from reading as a plain dark rectangle. The art still owns the card.
 	var card_fill := Color(0.075, 0.055, 0.12, 0.98) if is_legend_skin else Color(0.055, 0.07, 0.105, 0.98)
@@ -1496,31 +1713,30 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var rarity_color: Color = RARITY_COLORS.get("Скин" if String(item["type"]) == "skin" else rarity_name, Color(0.62, 0.68, 0.78))
 	var card_style := _panel_style(Color(rarity_color.r, rarity_color.g, rarity_color.b, 0.55), card_fill)
 	card_style.set_corner_radius_all(10)
+	# Narrowest layout: 2 px more of text width so the longest weapon name
+	# ("Клинок Небесного Осколка") still fits without an ellipsis.
+	if bool(m["tiny"]):
+		card_style.content_margin_left = 9.0
+		card_style.content_margin_right = 9.0
 	var card_hover_style := _panel_style(Color(1.0, 0.88, 0.56, 0.92), Color(0.09, 0.115, 0.17, 0.99))
 	card_hover_style.set_corner_radius_all(10)
 	card.add_theme_stylebox_override("panel", card_style)
 	card.set_meta("style_normal", card_style)
 	card.set_meta("style_hover", card_hover_style)
-	_wire_card_hover(card)
+	_wire_shop_card_hover(card)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 4 if mobile else (4 if compact_desktop else 6))
+	content.alignment = BoxContainer.ALIGNMENT_BEGIN
+	content.add_theme_constant_override("separation", int(m["sep"]))
 	card.add_child(content)
 
-	# The image area takes every pixel the card has left after the name, price
-	# and button. A skin card (SkinCatalog.card) is COVERED so the character
-	# fills the whole width instead of sitting in a small letterboxed box; a
-	# weapon icon is CENTERED and keeps its full outline, so it matches the skin
-	# height without cropping or stretching.
+	# The image area is a fixed slab: identical for a skin and for a weapon, so
+	# the name, price and button rows always land on the same baseline.
 	var card_image := String(item.get("card", ""))
 	var preview_stack := Control.new()
 	preview_stack.name = "ShopCardImage"
 	preview_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preview_stack.custom_minimum_size = (
-		Vector2(120, 132 if not card_image.is_empty() else 96)
-		if mobile
-		else Vector2(190, 118 if compact_desktop else 150)
-	)
+	preview_stack.size_flags_vertical = Control.SIZE_FILL
+	preview_stack.custom_minimum_size = m["img"]
 	content.add_child(preview_stack)
 	var preview := TextureRect.new()
 	if not card_image.is_empty():
@@ -1539,7 +1755,8 @@ func _make_shop_card(item: Dictionary) -> Control:
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview_stack.add_child(preview)
 
-	var name_label := _make_label(String(item["name"]), 15 if mobile else 19, PALE)
+	var name_label := _make_shop_label(String(item["name"]), int(m["name_fs"]), PALE)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.clip_text = true
 	content.add_child(name_label)
@@ -1547,17 +1764,28 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var type_name := "Крылья" if String(item["type"]) == "wing" else ("Скин" if String(item["type"]) == "skin" else "Оружие · %s" % rarity)
 	var type_color := GOLD if rarity == "Легендарное" else (Color(0.8, 0.55, 1.0) if String(item["type"]) == "skin" else (Color(1.0, 0.55, 0.4) if rarity == "Редкое" else Color(0.62, 0.68, 0.78)))
 	var type_row := HBoxContainer.new()
-	type_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	type_row.add_theme_constant_override("separation", 4)
-	type_row.add_child(_make_rarity_gem(rarity_color, 10.0 if mobile else 11.0))
-	type_row.add_child(_make_label(type_name, 10 if mobile else 12, type_color))
+	type_row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	type_row.add_theme_constant_override("separation", 5)
+	type_row.add_child(_make_rarity_gem(rarity_color, float(m["gem"])))
+	var type_label := _make_shop_label(type_name, int(m["rarity_fs"]), type_color)
+	type_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	type_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	type_label.clip_text = true
+	type_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	type_row.add_child(type_label)
 	content.add_child(type_row)
 
+	# Price right-aligned against a fixed shard icon: the icon sits at the same
+	# x on every card and the digits never drift from card to card.
 	var price_row := HBoxContainer.new()
-	price_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	price_row.add_theme_constant_override("separation", 6)
-	price_row.add_child(_make_label(str(int(item["price"])), 13 if mobile else 16, Color(0.78, 0.84, 0.94)))
-	price_row.add_child(_shard_icon(14 if mobile else 18))
+	price_row.alignment = BoxContainer.ALIGNMENT_END
+	price_row.add_theme_constant_override("separation", 5)
+	var price_label := _make_shop_label(str(int(item["price"])), int(m["price_fs"]), Color(0.78, 0.84, 0.94))
+	price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	price_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	price_label.clip_text = true
+	price_row.add_child(price_label)
+	price_row.add_child(_shard_icon(int(m["price_icon"])))
 	content.add_child(price_row)
 
 	var owned := _shop_item_owned(item)
@@ -1568,20 +1796,29 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var button_text := "Куплено" if owned else ("Покупка..." if pending else ("Загрузка..." if not profile_ready else "Купить"))
 	var buy_button := _make_action_button(button_text, not owned and affordable and profile_ready)
 	buy_button.name = "ShopBuy_%s%d" % [String(item["type"]), int(item["id"])]
-	buy_button.custom_minimum_size = Vector2(0, 32) if mobile else Vector2(0, 38 if compact_desktop else 40)
-	buy_button.add_theme_font_size_override("font_size", _fs(13) if mobile else _fs(16))
+	buy_button.custom_minimum_size = Vector2(0.0, float(m["btn_h"]))
+	buy_button.add_theme_font_size_override("font_size", int(m["btn_fs"]))
+	_style_shop_action(buy_button, not owned and affordable and profile_ready, float(m["btn_pad"]))
 	buy_button.disabled = owned or pending or not profile_ready
 	buy_button.pressed.connect(_on_shop_item_pressed.bind(item))
 	content.add_child(buy_button)
-	if compact_desktop:
-		# A few pixels of air below the button so the rounded card edge never
-		# reads as a cropped button on short desktop windows.
-		var bottom_pad := Control.new()
-		bottom_pad.name = "ShopCardBottomPad"
-		bottom_pad.custom_minimum_size = Vector2(0, 4)
-		bottom_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(bottom_pad)
 	return card
+
+
+## Border-only hover for shop cards: no transform, so a re-entry during a page
+## rebuild cannot leave a card scaled 1.02 and looking "danced" out of the grid.
+func _wire_shop_card_hover(card: Control) -> void:
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	card.mouse_entered.connect(_shop_card_hover.bind(card, true))
+	card.mouse_exited.connect(_shop_card_hover.bind(card, false))
+
+
+func _shop_card_hover(card: Control, hovered: bool) -> void:
+	if not is_instance_valid(card):
+		return
+	var key := "style_hover" if hovered else "style_normal"
+	if card.has_meta(key):
+		card.add_theme_stylebox_override("panel", card.get_meta(key))
 
 
 func _on_shop_item_pressed(item: Dictionary) -> void:
@@ -2491,9 +2728,11 @@ func _wing_card_style(is_owned: bool) -> StyleBoxFlat:
 
 
 # --- Inventory cards -------------------------------------------------------
-# One row of the wardrobe: a 3:4 art thumb on the left, the name and rarity on
-# the right, and exactly one action at the bottom (a gold «Надето» ribbon when
-# equipped, a single «Надеть» button otherwise).
+# One row of the wardrobe: a 3:4 art thumb on the left, the name and rarity in
+# the middle, and exactly one compact action on the right (a gold «Надето»
+# ribbon when equipped, a «Надеть» button otherwise). One card per line: the
+# wardrobe column is narrow on a phone (1168x540), two per line squeezed the
+# name into ellipsis and stretched the button into a full-width bar.
 
 func _make_inventory_section(parent: VBoxContainer, title: String) -> GridContainer:
 	var header := HBoxContainer.new()
@@ -2520,7 +2759,9 @@ func _make_inventory_section(parent: VBoxContainer, title: String) -> GridContai
 	parent.add_child(header)
 	var grid := GridContainer.new()
 	grid.name = "Grid_%s" % title
-	grid.columns = 2
+	# Exactly one item per row: a card is a full-width row (thumb + text +
+	# action), not a tile.
+	grid.columns = 1
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
@@ -2533,21 +2774,24 @@ func _make_inventory_card(
 ) -> Dictionary:
 	var mobile := DeviceProfile.mobile_ui
 	var art_size := Vector2(48, 64) if mobile else Vector2(72, 86)
+	var action_size := Vector2(80, 30) if mobile else Vector2(96, 32)
 	var card := PanelContainer.new()
 	card.name = node_name
-	card.custom_minimum_size = Vector2(96, int(art_size.y) + 12)
+	# Fixed row height: the thumb plus the 6+6 px card margins. Every card in the
+	# wardrobe is the same height, so the column reads as a list, not a mosaic.
+	card.custom_minimum_size = Vector2(200 if mobile else 240, int(art_size.y) + 12)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.clip_contents = false
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.add_theme_stylebox_override("panel", _inventory_card_style(false, false))
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 7)
-	margin.add_theme_constant_override("margin_right", 8)
+	margin.add_theme_constant_override("margin_left", 6)
+	margin.add_theme_constant_override("margin_right", 6)
 	margin.add_theme_constant_override("margin_top", 6)
 	margin.add_theme_constant_override("margin_bottom", 6)
 	card.add_child(margin)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 6)
 	margin.add_child(row)
 
 	var art_frame := PanelContainer.new()
@@ -2567,9 +2811,10 @@ func _make_inventory_card(
 
 	var text_col := VBoxContainer.new()
 	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	text_col.add_theme_constant_override("separation", 1)
 	row.add_child(text_col)
-	var name_label := _make_label(title, 16 if mobile else 14, PALE)
+	var name_label := _make_label(title, 18 if mobile else 14, PALE)
 	name_label.name = "Name"
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_label.clip_text = true
@@ -2577,39 +2822,42 @@ func _make_inventory_card(
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_col.add_child(name_label)
 	var meta_row := HBoxContainer.new()
-	meta_row.add_theme_constant_override("separation", 4)
+	meta_row.add_theme_constant_override("separation", 3)
 	meta_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_col.add_child(meta_row)
-	var gem := _make_rarity_gem(rarity_color, 12.0 if mobile else 10.0)
+	var gem := _make_rarity_gem(rarity_color, 10.0)
 	meta_row.add_child(gem)
-	var meta_label := _make_label(meta, 14 if mobile else 10, Color(rarity_color.r, rarity_color.g, rarity_color.b, 0.92))
+	var meta_label := _make_label(meta, 16 if mobile else 12, Color(rarity_color.r, rarity_color.g, rarity_color.b, 0.92))
 	meta_label.name = "Meta"
 	meta_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	meta_label.clip_text = true
 	meta_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	meta_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	meta_row.add_child(meta_label)
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text_col.add_child(spacer)
 
+	# The action lives on the row, not under the text: a compact pill on the
+	# right edge, vertically centred against the thumb.
 	var ribbon := PanelContainer.new()
 	ribbon.name = "EquippedRibbon"
 	ribbon.visible = false
+	ribbon.custom_minimum_size = action_size
+	ribbon.size_flags_horizontal = Control.SIZE_SHRINK_END
+	ribbon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ribbon.add_theme_stylebox_override("panel", _inventory_ribbon_style())
-	text_col.add_child(ribbon)
+	row.add_child(ribbon)
 	var status := _make_label("Надето", 15 if mobile else 11, GOLD)
 	status.name = "Status"
 	ribbon.add_child(status)
 
 	var button := _make_action_button("Надеть", false)
 	button.name = "Action"
-	button.custom_minimum_size = Vector2(0, 26)
+	button.custom_minimum_size = action_size
+	button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.add_theme_font_size_override("font_size", 16 if mobile else 12)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_col.add_child(button)
+	_apply_compact_action_style(button, action_size)
+	row.add_child(button)
 
 	_wire_card_hover(card)
 	card.set_meta("inventory_action", button)
@@ -2625,6 +2873,19 @@ func _make_inventory_card(
 		"status": status,
 		"ribbon": ribbon,
 	}
+
+
+## The wardrobe action keeps the secondary plate but trims the 8 px vertical
+## content margins: an 18 px line (the mobile floor) fits a 30 px pill without
+## the button growing taller than the thumbnail beside it.
+func _apply_compact_action_style(button: Button, _action_size: Vector2) -> void:
+	for state in ["normal", "hover", "pressed"]:
+		var style := _action_style(false, state != "normal")
+		style.content_margin_left = 8.0
+		style.content_margin_right = 8.0
+		style.content_margin_top = 3.0
+		style.content_margin_bottom = 3.0
+		button.add_theme_stylebox_override(state, style)
 
 
 func _inventory_card_style(equipped: bool, hovered: bool) -> StyleBoxFlat:
@@ -2916,8 +3177,8 @@ func _build_player_menu() -> void:
 
 	var profile_panel := PanelContainer.new()
 	profile_panel.name = "PlayerMenuProfile"
-	_place_inventory_column(profile_panel, 0.0, 0.295 if DeviceProfile.mobile_ui else 0.31)
-	profile_panel.custom_minimum_size = Vector2(250 if DeviceProfile.mobile_ui else 260, 0)
+	_place_inventory_column(profile_panel, 0.0, 0.40 if DeviceProfile.mobile_ui else 0.375)
+	profile_panel.custom_minimum_size = Vector2(300 if DeviceProfile.mobile_ui else 320, 0)
 	profile_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.4, 0.48, 0.63, 0.8), Color(0.045, 0.055, 0.085, 0.97)))
 	columns.add_child(profile_panel)
 	player_menu_profile = profile_panel
@@ -2932,53 +3193,20 @@ func _build_player_menu() -> void:
 	var profile_title := _make_label("ПРОФИЛЬ", 19, GOLD)
 	profile_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	profile_content.add_child(profile_title)
-	var nickname_row := HBoxContainer.new()
-	nickname_row.add_theme_constant_override("separation", 6)
-	profile_content.add_child(nickname_row)
-	# The holder caps the label width: a long nick is ellipsized inside it and
-	# the «Сменить ник» button keeps its fixed width on the right.
-	var nickname_holder := Control.new()
-	nickname_holder.name = "NicknameHolder"
-	nickname_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nickname_holder.clip_contents = true
-	nickname_holder.mouse_filter = Control.MOUSE_FILTER_PASS
-	nickname_row.add_child(nickname_holder)
-	nickname_display_label = _make_label(MetaProgression.player_nickname, 18, PALE)
-	nickname_display_label.name = "NicknameDisplay"
-	nickname_display_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	nickname_display_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	nickname_display_label.clip_text = true
-	nickname_display_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	nickname_display_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	nickname_display_label.tooltip_text = MetaProgression.player_nickname
-	nickname_holder.add_child(nickname_display_label)
-	nickname_change_button = _make_action_button("Сменить ник", false)
-	nickname_change_button.name = "NicknameChangeButton"
-	nickname_change_button.custom_minimum_size = Vector2(110, 40) if DeviceProfile.mobile_ui else Vector2(140, 42)
-	nickname_change_button.add_theme_font_size_override("font_size", _fs(14))
-	nickname_change_button.pressed.connect(_open_nickname_popup)
-	nickname_change_button.visible = not _is_platform_auth()
-	nickname_row.add_child(nickname_change_button)
-	nickname_status_label = _make_label("", 15, Color(0.58, 0.9, 0.64))
-	nickname_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	profile_content.add_child(nickname_status_label)
-	var nickname_cost_row := HBoxContainer.new()
-	nickname_cost_row.add_theme_constant_override("separation", 4)
-	profile_content.add_child(nickname_cost_row)
-	nickname_cost_label = _make_label("Ник: бесплатно", 18, Color(0.76, 0.8, 0.89))
-	nickname_cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	nickname_cost_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	nickname_cost_row.add_child(nickname_cost_label)
-	nickname_cost_icon = _shard_icon(20)
-	nickname_cost_icon.visible = false
-	nickname_cost_row.add_child(nickname_cost_icon)
-	menu_shard_label = _make_label("Баланс: 0", 18, Color(0.43, 0.84, 1.0))
+	# Balance: one quiet line right under the title. The nickname lives in the
+	# lobby header now, so the inventory only shows the shards the player owns.
+	var balance_row := HBoxContainer.new()
+	balance_row.name = "MenuBalanceRow"
+	balance_row.alignment = BoxContainer.ALIGNMENT_END
+	balance_row.add_theme_constant_override("separation", 6)
+	profile_content.add_child(balance_row)
+	var balance_icon := _shard_icon(22 if DeviceProfile.mobile_ui else 20)
+	balance_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	balance_row.add_child(balance_icon)
+	menu_shard_label = _make_label("Баланс: 0", 22 if DeviceProfile.mobile_ui else 20, Color(0.43, 0.84, 1.0))
+	menu_shard_label.name = "MenuShardLabel"
 	menu_shard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var cost_spacer := Control.new()
-	cost_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nickname_cost_row.add_child(cost_spacer)
-	nickname_cost_row.add_child(menu_shard_label)
-	nickname_cost_row.add_child(_shard_icon(20))
+	balance_row.add_child(menu_shard_label)
 	var profile_divider := ColorRect.new()
 	profile_divider.custom_minimum_size = Vector2(0, 1)
 	profile_divider.color = Color(GOLD.r, GOLD.g, GOLD.b, 0.32)
@@ -3045,13 +3273,13 @@ func _build_player_menu() -> void:
 
 	var hero_panel := PanelContainer.new()
 	hero_panel.name = "PlayerMenuHero"
-	_place_inventory_column(hero_panel, 0.31 if DeviceProfile.mobile_ui else 0.325, 0.575 if DeviceProfile.mobile_ui else 0.615)
-	hero_panel.custom_minimum_size = Vector2(240 if DeviceProfile.mobile_ui else 280, 0)
+	_place_inventory_column(hero_panel, 0.415 if DeviceProfile.mobile_ui else 0.39, 0.66 if DeviceProfile.mobile_ui else 0.655)
+	hero_panel.custom_minimum_size = Vector2(260 if DeviceProfile.mobile_ui else 280, 0)
 	hero_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.57, 0.48, 0.31, 0.8), Color(0.025, 0.032, 0.05, 0.98)))
 	columns.add_child(hero_panel)
 	player_menu_hero = hero_panel
 	var hero_content := VBoxContainer.new()
-	hero_content.add_theme_constant_override("separation", 8)
+	hero_content.add_theme_constant_override("separation", 6)
 	hero_panel.add_child(hero_content)
 	var hero_selector := HBoxContainer.new()
 	hero_selector.name = "HeroSelector"
@@ -3060,8 +3288,9 @@ func _build_player_menu() -> void:
 	hero_content.add_child(hero_selector)
 	var previous_hero_button := _make_action_button("<", false)
 	previous_hero_button.name = "PreviousHeroButton"
-	previous_hero_button.custom_minimum_size = Vector2(36, 40) if DeviceProfile.mobile_ui else Vector2(46, 40)
+	previous_hero_button.custom_minimum_size = Vector2(36, 36) if DeviceProfile.mobile_ui else Vector2(46, 40)
 	previous_hero_button.add_theme_font_size_override("font_size", _fs(18) if DeviceProfile.mobile_ui else _fs(22))
+	_apply_compact_action_style(previous_hero_button, previous_hero_button.custom_minimum_size)
 	previous_hero_button.pressed.connect(_cycle_selected_hero.bind(-1))
 	hero_selector.add_child(previous_hero_button)
 	menu_hero_name_label = _make_label("Воин", 20, PALE)
@@ -3069,8 +3298,9 @@ func _build_player_menu() -> void:
 	hero_selector.add_child(menu_hero_name_label)
 	var next_hero_button := _make_action_button(">", false)
 	next_hero_button.name = "NextHeroButton"
-	next_hero_button.custom_minimum_size = Vector2(36, 40) if DeviceProfile.mobile_ui else Vector2(46, 40)
+	next_hero_button.custom_minimum_size = Vector2(36, 36) if DeviceProfile.mobile_ui else Vector2(46, 40)
 	next_hero_button.add_theme_font_size_override("font_size", _fs(18) if DeviceProfile.mobile_ui else _fs(22))
+	_apply_compact_action_style(next_hero_button, next_hero_button.custom_minimum_size)
 	next_hero_button.pressed.connect(_cycle_selected_hero.bind(1))
 	hero_selector.add_child(next_hero_button)
 	var portrait_frame := PanelContainer.new()
@@ -3078,7 +3308,7 @@ func _build_player_menu() -> void:
 	portrait_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var portrait_style := _panel_style(Color(0.95, 0.76, 0.38, 0.42), Color(0.02, 0.03, 0.05, 1.0))
 	portrait_style.set_corner_radius_all(12)
-	portrait_style.set_content_margin_all(3)
+	portrait_style.set_content_margin_all(2)
 	portrait_frame.add_theme_stylebox_override("panel", portrait_style)
 	hero_content.add_child(portrait_frame)
 	var portrait_content := VBoxContainer.new()
@@ -3090,7 +3320,7 @@ func _build_player_menu() -> void:
 	# the 3D window never shows square corners inside the gold frame.
 	preview_stage = Control.new()
 	preview_stage.name = "HeroPreviewStage"
-	preview_stage.custom_minimum_size = Vector2(0, 190 if DeviceProfile.mobile_ui else 290)
+	preview_stage.custom_minimum_size = Vector2(0, 210 if DeviceProfile.mobile_ui else 300)
 	preview_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	preview_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait_content.add_child(preview_stage)
@@ -3147,8 +3377,8 @@ func _build_player_menu() -> void:
 	var caption_margin := MarginContainer.new()
 	caption_margin.add_theme_constant_override("margin_left", 6)
 	caption_margin.add_theme_constant_override("margin_right", 6)
-	caption_margin.add_theme_constant_override("margin_top", 4)
-	caption_margin.add_theme_constant_override("margin_bottom", 3)
+	caption_margin.add_theme_constant_override("margin_top", 3)
+	caption_margin.add_theme_constant_override("margin_bottom", 2)
 	caption_margin.add_child(caption)
 	portrait_content.add_child(caption_margin)
 	preview_name_label = _make_label("Воин", 15, PALE)
@@ -3174,8 +3404,8 @@ func _build_player_menu() -> void:
 
 	var wardrobe_panel := PanelContainer.new()
 	wardrobe_panel.name = "PlayerMenuWardrobe"
-	_place_inventory_column(wardrobe_panel, 0.59 if DeviceProfile.mobile_ui else 0.63, 1.0)
-	wardrobe_panel.custom_minimum_size = Vector2(260 if DeviceProfile.mobile_ui else 280, 0)
+	_place_inventory_column(wardrobe_panel, 0.675 if DeviceProfile.mobile_ui else 0.67, 1.0)
+	wardrobe_panel.custom_minimum_size = Vector2(270 if DeviceProfile.mobile_ui else 280, 0)
 	wardrobe_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.4, 0.48, 0.63, 0.8), Color(0.045, 0.055, 0.085, 0.97)))
 	columns.add_child(wardrobe_panel)
 	player_menu_wardrobe = wardrobe_panel
@@ -3250,7 +3480,7 @@ func _build_player_menu() -> void:
 		skin_card.tooltip_text = String(skin_item["name"])
 	# Оружие: стандартное + купленные классовые предметы.
 	var default_weapon_entry := _make_inventory_card(
-		"DefaultWeaponCard", GEAR_1H_SWORD_ICON, "Стандартное", "Базовое", Color(0.62, 0.68, 0.78)
+		"DefaultWeaponCard", GEAR_1H_SWORD_ICON, "Стандарт", "Базовое", Color(0.62, 0.68, 0.78)
 	)
 	weapons_grid.add_child(default_weapon_entry["card"])
 	default_weapon_card = default_weapon_entry["card"]
@@ -4125,9 +4355,6 @@ func _on_nickname_submitted(_text: String) -> void:
 
 
 func _set_nickname_status(message: String, color: Color) -> void:
-	if nickname_status_label != null:
-		nickname_status_label.text = message
-		nickname_status_label.add_theme_color_override("font_color", color)
 	if nickname_popup_status_label != null:
 		nickname_popup_status_label.text = message
 		nickname_popup_status_label.add_theme_color_override("font_color", color)
@@ -4351,7 +4578,7 @@ func _on_registration_completed(success: bool, registered_player_id: int) -> voi
 		_close_nickname_popup()
 		_refresh_player_menu()
 		return
-	if nickname_status_label == null:
+	if nickname_popup_status_label == null:
 		return
 	if pending_nickname.is_empty() and MetaProgression.player_nickname.begins_with("Игрок ") and guest_attempts < 3:
 		guest_attempts += 1
@@ -4616,27 +4843,6 @@ func _hero_display_name() -> String:
 func _refresh_player_menu() -> void:
 	if preview_root == null:
 		return
-	if nickname_display_label != null:
-		nickname_display_label.text = MetaProgression.player_nickname
-		nickname_display_label.tooltip_text = MetaProgression.player_nickname
-	if nickname_line_edit != null and nickname_popup_overlay != null and nickname_popup_overlay.visible and not nickname_line_edit.has_focus():
-		nickname_line_edit.text = MetaProgression.player_nickname
-	if nickname_cost_label != null:
-		if _is_platform_auth():
-			nickname_cost_label.text = "Ник из профиля платформы"
-			nickname_cost_label.add_theme_color_override("font_color", Color(0.62, 0.7, 0.82))
-			if nickname_cost_icon != null:
-				nickname_cost_icon.visible = false
-		elif MetaProgression.nickname_custom:
-			nickname_cost_label.text = "Смена: %d" % NICKNAME_CHANGE_COST
-			nickname_cost_label.add_theme_color_override("font_color", Color(0.95, 0.76, 0.38))
-			if nickname_cost_icon != null:
-				nickname_cost_icon.visible = true
-		else:
-			nickname_cost_label.text = "Ник: бесплатно"
-			nickname_cost_label.add_theme_color_override("font_color", Color(0.58, 0.9, 0.64))
-			if nickname_cost_icon != null:
-				nickname_cost_icon.visible = false
 	if menu_shard_label != null:
 		menu_shard_label.text = "Баланс: %d" % MetaProgression.sky_shards
 	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
@@ -4670,21 +4876,33 @@ func _refresh_skill_info() -> void:
 	for index in range(abilities.size()):
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var icon := TextureRect.new()
 		icon.texture = SKILL_ICONS[selected_class][index]
 		icon.custom_minimum_size = Vector2(28, 28)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(icon)
 		var text_box := VBoxContainer.new()
 		text_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text_box.add_theme_constant_override("separation", 0)
-		var title := _make_label("%s · %d с" % [String(abilities[index]["name"]), int(abilities[index]["cd"])], 15, PALE)
+		# «Название · N с · урон X» — one line, wrapped instead of clipped when the
+		# profile column is narrow.
+		var line_text := HeroUnit.skill_line(selected_class, index)
+		var title := _make_label(line_text, 16, PALE)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		title.clip_text = true
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		text_box.add_child(title)
-		row.tooltip_text = String(descriptions[index])
+		var effect := String(abilities[index].get("effect", "")).strip_edges()
+		var tooltip := String(descriptions[index])
+		if not effect.is_empty():
+			tooltip += "\n" + effect
+		row.tooltip_text = tooltip
+		title.tooltip_text = tooltip
 		row.add_child(text_box)
 		skills_info_box.add_child(row)
 
@@ -4715,11 +4933,11 @@ func _refresh_stats() -> void:
 	grid.add_theme_constant_override("v_separation", 6)
 	for row in rows:
 		var key_label := _make_label(String(row[0]), 16, Color(0.7, 0.75, 0.84))
-		key_label.custom_minimum_size = Vector2(150, 24)
+		key_label.custom_minimum_size = Vector2(120, 24)
 		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		grid.add_child(key_label)
 		var value_label := _make_label(String(row[1]), 16, PALE)
-		value_label.custom_minimum_size = Vector2(80, 24)
+		value_label.custom_minimum_size = Vector2(64, 24)
 		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		grid.add_child(value_label)
 	stats_box.add_child(grid)
@@ -5118,9 +5336,10 @@ func _refresh_player_profile() -> void:
 	# Тултип живёт на всей кнопке профиля: дети кликов не принимают.
 	profile_button.tooltip_text = nickname
 	profile_name_label.tooltip_text = ""
-	var name_holder := profile_name_label.get_parent()
-	if name_holder is Control:
-		(name_holder as Control).tooltip_text = ""
+	if profile_name_holder != null and is_instance_valid(profile_name_holder):
+		profile_name_holder.tooltip_text = ""
+	# The nick may have been renamed: re-derive the line box so nothing clips.
+	_fit_profile_name_holder()
 	profile_level_label.text = '%s · Уровень %d' % [_hero_display_name(), character_level]
 	profile_name_label.add_theme_color_override('font_color', PALE)
 	profile_level_label.add_theme_color_override('font_color', Color(0.7, 0.75, 0.84))
@@ -5139,6 +5358,8 @@ func _refresh_player_profile() -> void:
 		bar_tween.tween_property(experience_bar, "value", float(character_xp), 1.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	else:
 		experience_bar.value = character_xp
+	if profile_xp_row != null and is_instance_valid(profile_xp_row):
+		profile_xp_row.visible = true
 	if profile_xp_label != null:
 		if character_level >= MetaProgression.MAX_CHARACTER_LEVEL:
 			profile_xp_label.text = "Максимальный уровень"
@@ -5146,15 +5367,16 @@ func _refresh_player_profile() -> void:
 			var next_level_xp := MetaProgression.get_xp_for_next_level(character_key)
 			var remaining := maxi(0, next_level_xp - character_xp)
 			var reward := MetaProgression.get_shard_reward_for_level(character_level + 1)
-			if DeviceProfile.mobile_ui:
-				profile_xp_label.text = "%d XP · %d" % [remaining, reward]
-			else:
-				profile_xp_label.text = "До уровня: %d XP · %d" % [remaining, reward]
+			# Same caption on phone and desktop: "До уровня: N XP" + shard icon.
+			profile_xp_label.text = "До уровня: %d XP" % remaining
+			profile_xp_label.tooltip_text = "Награда за уровень: %d осколков" % reward
 	if MetaProgression.consume_level_up_for(character_key):
 		profile_level_label.add_theme_color_override('font_color', GOLD)
 		profile_level_label.add_theme_color_override('font_shadow_color', Color(1.0, 0.68, 0.12, 0.95))
 		profile_level_label.add_theme_constant_override('shadow_offset_x', 0)
 		profile_level_label.add_theme_constant_override('shadow_offset_y', 0)
+		# Scale from the centre, otherwise the gold line grows right/down.
+		profile_level_label.pivot_offset = profile_level_label.size * 0.5
 		var level_up_tween := create_tween()
 		level_up_tween.tween_property(profile_level_label, 'scale', Vector2(1.16, 1.16), 0.16)
 		level_up_tween.tween_property(profile_level_label, 'scale', Vector2.ONE, 0.3)
@@ -5213,7 +5435,7 @@ func _show_level_up_banner(character_level: int) -> void:
 	level_up_banner.visible = true
 	level_up_banner.modulate.a = 0.0
 	level_up_banner.scale = Vector2(0.78, 0.78)
-	level_up_banner.pivot_offset = Vector2(340.0, 49.0)
+	level_up_banner.pivot_offset = level_up_banner.size * 0.5
 	level_up_banner_tween = create_tween()
 	level_up_banner_tween.tween_property(level_up_banner, "modulate:a", 1.0, 0.18)
 	level_up_banner_tween.parallel().tween_property(level_up_banner, "scale", Vector2.ONE, 0.38).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

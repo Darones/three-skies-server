@@ -49,9 +49,9 @@
     },
     "lobby.profile": {
       "x": 88,
-      "y": 6,
+      "y": 4,
       "w": 207,
-      "h": 53
+      "h": 76
     },
     "lobby.shard_shop": {
       "x": 607,

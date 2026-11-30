@@ -80,6 +80,8 @@ func _ready() -> void:
 		await get_tree().process_frame
 
 	_check_showcase()
+	_check_columns()
+	_check_skills()
 	await _check_cards()
 	await _shot("qa_inventory_preview_%s" % tag)
 
@@ -156,6 +158,79 @@ func _check_showcase() -> void:
 		"showcase caption has a name and a rarity line")
 
 
+## The three lobby columns must sit side by side inside PlayerMenuColumns:
+## profile (wide), 3D showcase, wardrobe (one card per row).
+func _check_columns() -> void:
+	var columns := lobby.find_child("PlayerMenuColumns", true, false) as Control
+	var profile := lobby.get("player_menu_profile") as Control
+	var hero := lobby.get("player_menu_hero") as Control
+	var wardrobe := lobby.get("player_menu_wardrobe") as Control
+	_check(columns != null and profile != null and hero != null and wardrobe != null,
+		"player menu columns exist")
+	if columns == null or profile == null or hero == null or wardrobe == null:
+		return
+	var columns_rect := columns.get_global_rect()
+	var profile_rect := profile.get_global_rect()
+	var hero_rect := hero.get_global_rect()
+	var wardrobe_rect := wardrobe.get_global_rect()
+	print("COLUMNS rect=", columns_rect)
+	print("COLUMN profile=", profile_rect)
+	print("COLUMN hero=", hero_rect)
+	print("COLUMN wardrobe=", wardrobe_rect)
+	var pairs := [
+		[profile_rect, "profile", hero_rect, "hero"],
+		[profile_rect, "profile", wardrobe_rect, "wardrobe"],
+		[hero_rect, "hero", wardrobe_rect, "wardrobe"],
+	]
+	for pair in pairs:
+		var a: Rect2 = pair[0]
+		var b: Rect2 = pair[2]
+		# Shrink 1 px so a shared edge is not counted as an overlap.
+		_check(not a.grow(-1.0).intersects(b.grow(-1.0)),
+			"%s and %s columns do not overlap" % [pair[1], pair[3]])
+	for pair in pairs:
+		var a: Rect2 = pair[0]
+		_check(columns_rect.grow(1.0).encloses(a),
+			"%s column stays inside PlayerMenuColumns" % pair[1])
+	_check(profile_rect.size.x > hero_rect.size.x,
+		"profile column is wider than the showcase (%.1f vs %.1f)"
+		% [profile_rect.size.x, hero_rect.size.x])
+	_check(profile_rect.size.x > wardrobe_rect.size.x,
+		"profile column is wider than the wardrobe (%.1f vs %.1f)"
+		% [profile_rect.size.x, wardrobe_rect.size.x])
+
+
+## Skill rows carry the damage line («Название · N с · урон X») and never spill
+## past the profile column: a clipped title hides exactly what the row is for.
+func _check_skills() -> void:
+	var box := lobby.find_child("SkillInfoBox", true, false) as VBoxContainer
+	var profile := lobby.get("player_menu_profile") as Control
+	_check(box != null and profile != null, "skill list exists")
+	if box == null or profile == null:
+		return
+	var profile_rect := profile.get_global_rect()
+	var rows := 0
+	var with_damage := 0
+	for row in box.get_children():
+		rows += 1
+		for node in row.find_children("*", "Label", true, false):
+			var label := node as Label
+			print("SKILL ", label.text, " size=", label.size,
+				" min=", label.get_combined_minimum_size(),
+				" autowrap=", label.autowrap_mode, " tooltip=", label.tooltip_text.replace("\n", " | "))
+			var fits := label.autowrap_mode != TextServer.AUTOWRAP_OFF \
+				or label.get_combined_minimum_size().x <= label.size.x + 1.0
+			_check(fits, "skill line fits its column (%s)" % label.text)
+			_check(label.get_global_rect().end.x <= profile_rect.end.x + 1.0,
+				"skill line stays inside the profile column (%s)" % label.text)
+			_check(label.text.count("·") >= 2,
+				"skill line names the effect (%s)" % label.text)
+			if label.text.contains("урон"):
+				with_damage += 1
+	_check(rows >= 3, "skill list has three rows (got %d)" % rows)
+	_check(with_damage >= 1, "a skill line shows its damage (got %d)" % with_damage)
+
+
 func _check_cards() -> void:
 	var wardrobe := lobby.get("player_menu_wardrobe") as Control
 	var skins_grid := wardrobe.find_child("Grid_СКИНЫ", true, false) as GridContainer
@@ -214,6 +289,24 @@ func _check_cards() -> void:
 		if name_label != null and not name_label.text.strip_edges().is_empty():
 			_check(name_label.text.ends_with("…") == false,
 				"card %s name is not ellipsized" % card.name)
+		for text_name in ["Name", "Meta"]:
+			var text_label := card.find_child(text_name, true, false) as Label
+			if text_label == null:
+				continue
+			# clip_text zeroes the label's own minimum, so measure the glyph run.
+			var text_font := text_label.get_theme_font("font")
+			var text_size := text_label.get_theme_font_size("font_size")
+			var text_width := text_font.get_string_size(text_label.text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
+			print("CARD_TEXT ", card.name, " ", text_name, " text=", text_label.text,
+				" width=", text_width, " box=", text_label.size.x,
+				" font=", text_size)
+			# The rarity line must stay whole; a long item name is allowed to
+			# ellipsize (that is what the 18 px mobile floor buys at this width).
+			if text_name == "Meta":
+				_check(text_width <= text_label.size.x + 1.0,
+					"card %s %s fits its row without clipping (%.1f of %.1f)"
+					% [card.name, text_name, text_width, text_label.size.x])
 	_check(cards >= 4, "the wardrobe shows at least four cards (got %d)" % cards)
 	var equipped_cards := 0
 	for card in _visible_cards():
