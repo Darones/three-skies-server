@@ -156,6 +156,7 @@ var card_footers: Array[Panel] = []
 var card_portrait_materials: Array[ShaderMaterial] = []
 var cards: Array[Control] = []
 var avatar: TextureRect
+var profile_avatar_frame: PanelContainer
 var profile_name_label: Label
 var profile_name_holder: Control
 var profile_level_label: Label
@@ -645,11 +646,12 @@ func _build_player_profile() -> void:
 	# nick -> level -> bar -> XP from top to bottom at every scale (30.11.2026).
 	var mobile := DeviceProfile.mobile_ui
 	# Phone text was one step small on the owner's 1168x540 canvas: the nick,
-	# the class/level line and the XP caption go up a point each, and the card
-	# keeps 78 design px (ui_layout.json) so all four rows still fit with slack.
+	# the class/level line and the XP caption go up (task 18), and the card
+	# keeps 78 design px (ui_layout.json) because the four rows still fit with
+	# slack once _profile_font() pins the line boxes to Philosopher.
 	var nick_font_size := 22 if mobile else 24
-	var level_font_size := 16
-	var xp_font_size := 13 if mobile else 11
+	var level_font_size := 18 if mobile else 17
+	var xp_font_size := 15
 	var bar_height := 7.0 if mobile else 12.0
 	profile_button = Button.new()
 	profile_button.name = "PlayerProfile"
@@ -697,30 +699,45 @@ func _build_player_profile() -> void:
 	# art, so the frame keeps the card ratio instead of cropping it into a
 	# square. The frame keeps the plate and rounded corners but no outline
 	# (26.11.2026 request).
-	var avatar_frame := PanelContainer.new()
-	avatar_frame.name = "AvatarFrame"
-	avatar_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	avatar_frame.custom_minimum_size = Vector2(42, 56) if mobile else Vector2(62, 82)
-	avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	profile_avatar_frame = PanelContainer.new()
+	profile_avatar_frame.name = "AvatarFrame"
+	profile_avatar_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Portrait ratio (384x512 = 3:4) at a size the row can afford: the frame
+	# stays shorter than the text stack, so it never grows the card.
+	profile_avatar_frame.custom_minimum_size = (
+		Vector2(48, 64) if mobile else Vector2(66, 88)
+	)
+	profile_avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var avatar_frame_style := _panel_style_borderless(Color(0.08, 0.1, 0.15))
-	# A thin mat around the art, not a frame: 3 px keeps the plate visible
-	# behind the rounded corners without shrinking the portrait.
-	avatar_frame_style.content_margin_left = 3.0
-	avatar_frame_style.content_margin_right = 3.0
-	avatar_frame_style.content_margin_top = 3.0
-	avatar_frame_style.content_margin_bottom = 3.0
-	avatar_frame.add_theme_stylebox_override("panel", avatar_frame_style)
-	row.add_child(avatar_frame)
+	# Task 19: the portrait fills the frame edge to edge, no mat, no letterbox.
+	# The rounded corners come from the mask shader on the image itself
+	# (card_portrait.gdshader discards outside the corner radius), so the art
+	# is clipped to the frame's rounded shape instead of being inset by it.
+	avatar_frame_style.set_corner_radius_all(10)
+	avatar_frame_style.content_margin_left = 0.0
+	avatar_frame_style.content_margin_right = 0.0
+	avatar_frame_style.content_margin_top = 0.0
+	avatar_frame_style.content_margin_bottom = 0.0
+	profile_avatar_frame.add_theme_stylebox_override("panel", avatar_frame_style)
+	row.add_child(profile_avatar_frame)
 	var avatar_stack := Control.new()
 	avatar_stack.name = "AvatarStack"
 	avatar_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	avatar_frame.add_child(avatar_stack)
+	profile_avatar_frame.add_child(avatar_stack)
 	avatar = TextureRect.new()
 	avatar.name = "PlayerAvatar"
 	avatar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var avatar_mask := ShaderMaterial.new()
+	avatar_mask.shader = load("res://shaders/card_portrait.gdshader") as Shader
+	avatar_mask.set_shader_parameter(
+		"rect_size", profile_avatar_frame.custom_minimum_size
+	)
+	avatar_mask.set_shader_parameter("corner_px", 10.0)
+	avatar.material = avatar_mask
+	avatar.resized.connect(_update_profile_avatar_mask)
 	avatar_stack.add_child(avatar)
 
 	var info := VBoxContainer.new()
@@ -853,6 +870,21 @@ func _fit_profile_name_holder() -> void:
 		profile_name_holder.custom_minimum_size = Vector2(
 			profile_name_holder.custom_minimum_size.x, target
 		)
+
+
+## Keeps the avatar's rounded-corner mask in sync with the real frame size:
+## the shader clips in pixel space, so a stale rect_size showed square corners
+## (or ate the art) after a rotate or a resize.
+func _update_profile_avatar_mask() -> void:
+	if avatar == null or not is_instance_valid(avatar):
+		return
+	var material := avatar.material as ShaderMaterial
+	if material == null:
+		return
+	var avatar_size := avatar.get_rect().size
+	if avatar_size.x < 1.0 or avatar_size.y < 1.0:
+		return
+	material.set_shader_parameter("rect_size", avatar_size)
 
 
 # ---------------------------------------------------------------------------
@@ -5143,12 +5175,10 @@ func _refresh_avatar() -> void:
 	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
 	var skin := SkinCatalog.get_item(MetaProgression.get_equipped_skin(character_key))
 	var source: Texture2D = null
-	var is_card_art := false
 	if not skin.is_empty():
 		var card_path := String(skin.get("card", ""))
 		if not card_path.is_empty():
 			source = load(card_path) as Texture2D
-			is_card_art = source != null
 		if source == null:
 			var icon_path := String(skin.get("icon", ""))
 			if not icon_path.is_empty():
@@ -5157,12 +5187,9 @@ func _refresh_avatar() -> void:
 		source = load(HERO_FACE[selected_class]) as Texture2D
 	if source != null:
 		avatar.texture = source
-	# The portrait card fills the frame; the square default face stays whole and
-	# is letterboxed instead of being cropped left and right.
-	avatar.stretch_mode = (
-		TextureRect.STRETCH_KEEP_ASPECT_COVERED if is_card_art
-		else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	)
+	# Task 19: every portrait covers the frame edge to edge (centre crop, no
+	# letterbox), whatever its aspect; the shader rounds the corners.
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 
 
 func _refresh_player_profile() -> void:

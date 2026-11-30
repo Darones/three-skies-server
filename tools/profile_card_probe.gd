@@ -101,6 +101,7 @@ func _run_shots() -> void:
 		_report(window, mobile)
 		await _shot("%s/lobby16_%dx%d.png" % [SHOT_DIR, window.x, window.y])
 		await _shot("%s/profile_after_%dx%d.png" % [SHOT_DIR, window.x, window.y])
+		await _shot("%s/profile1819_%dx%d.png" % [SHOT_DIR, window.x, window.y])
 		if mobile:
 			# Requirement 5: the level-up path stays intact (gold line + banner
 			# + "* НОВЫЙ УРОВЕНЬ!" caption under the bar).
@@ -315,6 +316,57 @@ func _report(window: Vector2i, mobile: bool) -> void:
 		content_h <= inner_h + 1.0,
 		"[%s] content %.1f <= inner %.1f" % [_tag(mobile), content_h, inner_h]
 	)
+	# 9. Task 19: the portrait covers the avatar frame edge to edge - its rect
+	# equals the frame's inner rect (+-1 px), the frame has no mat, and the
+	# texture is centre-cropped (KEEP_ASPECT_COVERED), so no empty fields.
+	var frame := lobby.get("profile_avatar_frame") as Control
+	var avatar := lobby.get("avatar") as TextureRect
+	if frame == null or avatar == null:
+		failures += 1
+		print("[%s] FAIL: avatar frame/avatar missing" % _tag(mobile))
+	else:
+		var rect_frame := frame.get_global_rect()
+		var rect_avatar := avatar.get_global_rect()
+		var inner := rect_frame
+		var panel_style := frame.get_theme_stylebox("panel") as StyleBox
+		if panel_style != null:
+			inner.position += Vector2(
+				panel_style.get_margin(SIDE_LEFT), panel_style.get_margin(SIDE_TOP)
+			)
+			inner.size -= Vector2(
+				panel_style.get_margin(SIDE_LEFT) + panel_style.get_margin(SIDE_RIGHT),
+				panel_style.get_margin(SIDE_TOP) + panel_style.get_margin(SIDE_BOTTOM)
+			)
+		_check(
+			rect_avatar.position.distance_to(inner.position) <= 1.0
+				and rect_avatar.size.distance_to(inner.size) <= 1.0,
+			"[%s] avatar %s == frame inner %s (no mat)" % [
+				_tag(mobile), rect_avatar, inner]
+		)
+		# Task 19: no mat at all - the inner rect IS the frame rect, so the
+		# picture reaches the frame's own rounded edge.
+		_check(
+			inner.size.distance_to(rect_frame.size) <= 1.0,
+			"[%s] frame inner %s == frame %s (content margins 0)" % [
+				_tag(mobile), inner.size, rect_frame.size]
+		)
+		_check(
+			avatar.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED,
+			"[%s] avatar stretch_mode %d == KEEP_ASPECT_COVERED" % [
+				_tag(mobile), avatar.stretch_mode]
+		)
+		_check(avatar.texture != null, "[%s] avatar has a texture" % _tag(mobile))
+		_check(
+			rect_avatar.size.x >= 44.0 and rect_avatar.size.y >= 58.0,
+			"[%s] avatar %.0fx%.0f big enough" % [
+				_tag(mobile), rect_avatar.size.x, rect_avatar.size.y]
+		)
+		print("AVATAR %s frame=%s inner=%s avatar=%s tex=%s covered=%s gap_top=%.1f" % [
+			_tag(mobile), rect_frame, inner, rect_avatar,
+			str(avatar.texture.get_size()) if avatar.texture != null else "none",
+			str(avatar.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED),
+			inner.position.y - rect_avatar.position.y,
+		])
 
 	var logo := lobby.get("lobby_logo") as Control
 	if logo == null:

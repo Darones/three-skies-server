@@ -261,20 +261,21 @@ static func stone_trim_material() -> StandardMaterial3D:
 	return mat
 
 
-## The tutorial runs on phones first and must hold 60 FPS even on a weak GPU:
-## flat background, no decor, two lights, no particles. Every branch below is
-## gated by the same tree meta the rest of the tutorial uses, so the match is
-## untouched.
+## True only for the lesson. The tutorial skips the altar pedestal and its own
+## gameplay branches; the arena look itself is shared with the battle now.
 static func _tutorial_mode_enabled() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	return tree != null and bool(tree.get_meta("tutorial_mode", false))
 
 
-## Flat, cheap look for the tutorial: solid dark-blue background instead of the
-## sky (no radiance cubemap, no fog, no glow) and only AltarGlow + WarmRim left
-## as omni lights. Applied to the WorldEnvironment that is actually rendered,
+## Flat, cheap look shared by the tutorial and the main battle: solid dark-blue
+## background instead of the sky (no radiance cubemap, no fog, no glow), the sun
+## without shadows and at most four omni lights (AltarGlow, WarmRim and the two
+## team base lights). The arena is small and the camera looks at the island, so
+## the sky is never in frame; losing it costs nothing visually and drops the
+## reflection probe. Applied to the WorldEnvironment that is actually rendered,
 ## after _ensure_forest_lighting()/apply_quality() may have rewritten it.
-static func apply_tutorial_look(root: Node) -> void:
+static func apply_perf_look(root: Node) -> void:
 	if root == null:
 		return
 	for node in root.find_children("*", "WorldEnvironment", true, false):
@@ -298,10 +299,23 @@ static func apply_tutorial_look(root: Node) -> void:
 	for node in root.find_children("*", "OmniLight3D", true, false):
 		var light := node as OmniLight3D
 		var light_name := String(light.name)
-		light.visible = light_name == "AltarGlow" or light_name == "WarmRim"
+		var parent_name := String(light.get_parent().name) if light.get_parent() != null else ""
+		# The two base lights are the only team markers on the floor, so they
+		# stay; the half glows, the shop and the fountain lights go.
+		light.visible = (
+			light_name == "AltarGlow"
+			or light_name == "WarmRim"
+			or parent_name == "LightBase"
+			or parent_name == "DarkBase"
+		)
 		light.shadow_enabled = false
 	for node in root.find_children("*", "DirectionalLight3D", true, false):
 		(node as DirectionalLight3D).shadow_enabled = false
+
+
+## Tutorial alias: both modes use the same perf look now.
+static func apply_tutorial_look(root: Node) -> void:
+	apply_perf_look(root)
 
 
 ## One source of truth for the low/medium look. Both the warmup flow and the
@@ -311,8 +325,10 @@ static func apply_tutorial_look(root: Node) -> void:
 static func apply_quality(root: Node, quality: String) -> void:
 	if root == null:
 		return
-	if _tutorial_mode_enabled():
-		apply_tutorial_look(root)
+	# One flat look for every mode and every quality: the arena lighting is not
+	# what the player is looking at, and the sky/glow/fog variants were the
+	# expensive part of the first frames.
+	apply_perf_look(root)
 	if quality == "high":
 		return
 	for node in root.find_children("*", "WorldEnvironment", true, false):
@@ -462,26 +478,20 @@ static func _add_ground_overlay(arena_root: Node3D) -> void:
 	ground_body.add_child(ground_shape)
 	overlay.add_child(ground_body)
 
-	# Tutorial: the grass sheet spans 100x80 m beyond the fence; it is never in
-	# frame and is one of the biggest vertex loads of the arena. A single flat
-	# quad under the fence keeps the floor solid inside the arena.
-	if not _tutorial_mode_enabled():
-		var grass := MeshInstance3D.new()
-		grass.name = "Grass"
-		grass.mesh = _build_grass_mesh()
-		grass.material_override = grass_material()
-		grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		overlay.add_child(grass)
-	else:
-		var floor_plane := MeshInstance3D.new()
-		floor_plane.name = "TutorialFloor"
-		var plane := PlaneMesh.new()
-		plane.size = Vector2(ARENA_HALF_X * 2.0, ARENA_HALF_Z * 2.0)
-		floor_plane.mesh = plane
-		floor_plane.material_override = plaza_mat
-		floor_plane.position.y = 0.14
-		floor_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		overlay.add_child(floor_plane)
+	# One flat quad under the fence instead of the 100x80 m grass sheet: the
+	# grass lived entirely beyond the arena, was never in frame and was one of
+	# the biggest vertex loads of the scene. The island floor is hidden as a
+	# legacy visual, so this plane is what keeps the ground solid out to the
+	# walls in both the tutorial and the battle.
+	var floor_plane := MeshInstance3D.new()
+	floor_plane.name = "ArenaFloor"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(ARENA_HALF_X * 2.0, ARENA_HALF_Z * 2.0)
+	floor_plane.mesh = plane
+	floor_plane.material_override = plaza_mat
+	floor_plane.position.y = 0.14
+	floor_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	overlay.add_child(floor_plane)
 	var plaza := MeshInstance3D.new()
 	plaza.name = "Plaza"
 	plaza.mesh = _build_circle_mesh(PLAZA_RADIUS, 64)
@@ -608,19 +618,9 @@ static func _ensure_boundary_wall_style(arena_root: Node3D) -> void:
 				"rot_y": pilaster_rot,
 			})
 		side.add_child(_merged_box_mesh("Pilasters", pilasters, pilaster_mat))
-	var torch_positions := [
-		Vector3(-ARENA_HALF_X + 2.0, 0.0, ARENA_HALF_Z - 2.0),
-		Vector3(ARENA_HALF_X - 2.0, 0.0, ARENA_HALF_Z - 2.0),
-		Vector3(-ARENA_HALF_X + 2.0, 0.0, -ARENA_HALF_Z + 2.0),
-		Vector3(ARENA_HALF_X - 2.0, 0.0, -ARENA_HALF_Z + 2.0),
-	]
-	# Четыре факела по углам вместо восьми по всему периметру и без OmniLight:
-	# периметр за стеной не должен добавлять свет в кадр боя (было 4 огня).
-	# В обучении факелы не нужны: вне кадра урока, а это 4 модели с огнём.
-	if not _tutorial_mode_enabled():
-		for i in torch_positions.size():
-			_add_kaykit_torch(walls, torch_positions[i], 1.8, false)
-	# Стена и её факелы за периметром: тени не попадают в игровую зону.
+	# По углам стены стояли четыре факела; их убрали вместе с остальным декором
+	# за забором — с камеры боя они читались как лишние пятна огня.
+	# Стена за периметром: тени не попадают в игровую зону.
 	_disable_shadows(walls)
 
 
@@ -788,15 +788,10 @@ static func build(root: Node3D) -> void:
 	var decor := Node3D.new()
 	decor.name = "Decor"
 	root.add_child(decor)
-	# Обучение: за забором ничего не строим (лес, кусты, камни, кристаллы,
-	# жаровни). Остаются пол арены, четыре стены-забора, алтарь и бойцы.
-	if _tutorial_mode_enabled():
-		ensure_arena_features(root)
-		return
-	_add_braziers(decor, mat_gold, mat_rock)
-	add_crystal_scatter(decor)
-	add_bushes(root)
-	ensure_perimeter_ridge(root)
+	# Only what the camera sees is built now, in every mode: the floor and its
+	# markings, the four fence walls, the altar, the two bases and the pillar
+	# rings. The decorative map beyond the fence (forest belts, bushes, rocks,
+	# crystals, braziers, the void backdrop) is not created at all.
 	ensure_arena_features(root)
 
 
@@ -821,8 +816,7 @@ static func ensure_arena_features(arena_root: Node3D) -> void:
 	_ensure_decor_collisions(arena_root)
 	_ensure_navigation_region(arena_root)
 	_hide_legacy_island_visuals(arena_root)
-	if _tutorial_mode_enabled():
-		apply_tutorial_look(arena_root)
+	apply_perf_look(arena_root)
 
 
 static var _occupied: Array = []
@@ -854,28 +848,24 @@ static func _hide_legacy_island_visuals(arena_root: Node3D) -> void:
 
 
 static func _rebuild_decor(arena_root: Node3D) -> void:
-	# Р—Р°РїРµС‡С‘РЅРЅС‹Р№ РІ СЃС†РµРЅСѓ РґРµРєРѕСЂ Р±РѕР»СЊС€Рµ РЅРµ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ: Р°СЂРµРЅР° С†РµР»РёРєРѕРј
-	# СЃС‚СЂРѕРёС‚СЃСЏ РёР· РєРѕРґР°, РёРЅР°С‡Рµ РїСЂР°РІРєРё РІ СЂР°СЃРєР»Р°РґРєРµ РЅРµ РґРѕРµР·Р¶Р°СЋС‚ РґРѕ РёРіСЂС‹.
+	# Сцена больше не хранит декор: арена целиком строится из кода, иначе правки
+	# раскладки не доезжают до игры.
 	_occupied.clear()
 	for node_name in ["Decor", "Bushes"]:
 		var old := arena_root.get_node_or_null(node_name)
 		if old != null:
 			arena_root.remove_child(old)
 			old.queue_free()
-	# В обучении декор за забором не создаётся: ни кустов, ни леса, ни камней.
-	# Пустой Decor нужен как родитель для лавки/колодца из game.gd.
-	if _tutorial_mode_enabled():
-		var decor_empty := Node3D.new()
-		decor_empty.name = "Decor"
-		arena_root.add_child(decor_empty)
-		return
-	# РєСѓСЃС‚С‹ РїРµСЂРІС‹РјРё: РѕСЃС‚Р°Р»СЊРЅРѕР№ РґРµРєРѕСЂ РїРѕС‚РѕРј РѕР±С…РѕРґРёС‚ РёС… СЃС‚РѕСЂРѕРЅРѕР№
-	add_bushes(arena_root)
+	# Decor остаётся родителем лавки и колодца из game.gd. Внутри забора — только
+	# два кольца колонн; в обучении центр пустой, там стоит манекен. Лес, кусты,
+	# камни и кристаллы за забором не строятся. Кусты (механика укрытия) остаются
+	# зонами стелса без мешей — их координаты внутри арены.
 	var decor := Node3D.new()
 	decor.name = "Decor"
 	arena_root.add_child(decor)
-	_add_decor(decor, rock_material())
-	add_bushes(arena_root)
+	if not _tutorial_mode_enabled():
+		add_bushes(arena_root, false)
+		_add_decor(decor, rock_material())
 
 
 static func _ensure_light_floor(island: Node3D) -> void:
@@ -1560,19 +1550,19 @@ static func _perimeter_point(ang: float, margin_x: float, margin_z: float) -> Ve
 static func _add_kaykit_structures(decor: Node3D) -> void:
 	if decor == null:
 		return
-	# Алтарь: только кольцо резных колонн. Свечи убраны с площадки совсем —
-	# и в бою, и в обучении они мешали читать центр арены.
-	for i in 8:
-		var ang := TAU * float(i) / 8.0 + PI / 8.0
+	# Алтарь: кольцо резных колонн через одну (было 8, стало 4). Углы кратны 90°
+	# с тем же смещением PI/8, поэтому кольцо остаётся симметричным.
+	for i in 4:
+		var ang := TAU * float(i) / 4.0 + PI / 8.0
 		var pos := Vector3(cos(ang) * 7.4, 0.0, sin(ang) * 7.4)
 		var pillar := _kaykit_scene(decor, KAYKIT_PILLAR_DECORATED_SCENE, pos, rad_to_deg(-ang) + 90.0, 0.95, "AltarPillar_%02d" % i)
 		_add_pillar_collision(pillar, 1.0, 4.0)
-	# Базы: колонны в цветах команды. Факелы и знамёна убраны: огонь и
-	# висящие полотнища читались как баги, а не как декор.
+	# Базы: колонны в цветах команды через одну (было 6 на базу, стало 3).
+	# Шаг 120° сохраняет симметрию и ориентиры сторон. Факелы и знамёна убраны.
 	for team in [0, 1]:
 		var base_z := 28.0 if team == 0 else -28.0
-		for i in 6:
-			var ang := TAU * float(i) / 6.0
+		for i in 3:
+			var ang := TAU * float(i) / 3.0
 			var pos := Vector3(cos(ang) * 7.2, 0.0, base_z + sin(ang) * 7.2)
 			var pillar := _kaykit_scene(decor, KAYKIT_PILLAR_SCENE, pos, rad_to_deg(-ang) + 90.0, 0.8, "BasePillar_%d_%02d" % [team, i])
 			_add_pillar_collision(pillar, 1.0, 4.0)
@@ -1580,11 +1570,8 @@ static func _add_kaykit_structures(decor: Node3D) -> void:
 
 
 static func _add_decor(decor: Node3D, _mat_rock: StandardMaterial3D) -> void:
-	# Один двухрядный пояс леса сразу за стеной. Внешние кольца (9–22 м от
-	# стены) убраны 28.11.2026: бой видит только 10 м вокруг героя, дальше
-	# чёрный туман, поэтому 50 деревьев и валунов давали draw calls и ноль
-	# картинки. Ближний пояс по-прежнему закрывает горизонт у стены.
-	_add_forest_ring(decor)
+	# Лесной пояс за стеной убран целиком (29.11.2026: внешние кольца, 30.11:
+	# ближний пояс и кусты). Камера боя видит арену, а не лес за забором.
 	_add_kaykit_structures(decor)
 
 
@@ -1801,7 +1788,7 @@ static func add_crystal_scatter(parent: Node3D) -> void:
 		_add_crystal_cluster(parent, _place_inside(spot[0]), spot[1], spot[2], "CrystalCluster_%02d" % (index + 1))
 
 
-static func add_bushes(arena: Node3D) -> void:
+static func add_bushes(arena: Node3D, with_visuals := true) -> void:
 	if arena == null or arena.get_node_or_null("Bushes") != null:
 		return
 	var bushes := Node3D.new()
@@ -1829,7 +1816,10 @@ static func add_bushes(arena: Node3D) -> void:
 		shape.radius = BUSH_SHELTER_RADIUS
 		detection.shape = shape
 		zone.add_child(detection)
-	rebuild_bush_visuals(bushes)
+	# Без мешей (боевой перф-вид): зоны стелса остаются ровно там же и с тем же
+	# радиусом, кустов-визуала нет.
+	if with_visuals:
+		rebuild_bush_visuals(bushes)
 
 
 static func rebuild_bush_visuals(bushes_root: Node3D) -> void:
@@ -2020,69 +2010,12 @@ static func _add_rim(parent: Node3D, mat_rock: StandardMaterial3D) -> void:
 		parent.add_child(stone)
 
 
-static func ensure_perimeter_ridge(arena: Node3D) -> void:
-	if arena == null or arena.get_node_or_null("PerimeterRidge") != null:
-		return
-	# Обучение: void-задник (128 сегментов до 10 км) и 96 коллайдеров за забором
-	# не видны с камеры урока. Кадр и так обрезан стеной.
-	if _tutorial_mode_enabled():
-		return
-
-	var island := arena.get_node_or_null("Island") as Node3D
-	var island_scale := island.scale if island != null else Vector3.ONE
-	var ridge := Node3D.new()
-	ridge.name = "PerimeterRidge"
-	arena.add_child(ridge)
-
-	var void_surface := SurfaceTool.new()
-	void_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var void_segments := 128
-	var void_outer_scale := 100.0
-	for index in void_segments:
-		var angle0 := TAU * float(index) / float(void_segments)
-		var angle1 := TAU * float(index + 1) / float(void_segments)
-		var inner0 := _shape_point(angle0, 0.985)
-		var inner1 := _shape_point(angle1, 0.985)
-		var outer0 := Vector2(cos(angle0) * HALF_X * void_outer_scale, sin(angle0) * HALF_Z * void_outer_scale)
-		var outer1 := Vector2(cos(angle1) * HALF_X * void_outer_scale, sin(angle1) * HALF_Z * void_outer_scale)
-		_add_quad(void_surface,
-			Vector3(inner0.x * island_scale.x, 0.0, inner0.y * island_scale.z),
-			Vector3(outer0.x * island_scale.x, 0.0, outer0.y * island_scale.z),
-			Vector3(outer1.x * island_scale.x, 0.0, outer1.y * island_scale.z),
-			Vector3(inner1.x * island_scale.x, 0.0, inner1.y * island_scale.z))
-	void_surface.generate_normals()
-	var void_mesh := ArrayMesh.new()
-	void_surface.commit(void_mesh)
-	var void_backdrop := MeshInstance3D.new()
-	void_backdrop.name = "VoidBlackout"
-	void_backdrop.mesh = void_mesh
-	void_backdrop.position.y = -0.18
-	void_backdrop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var void_material := StandardMaterial3D.new()
-	void_material.albedo_color = Color.BLACK
-	void_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	void_material.cull_mode = BaseMaterial3D.CULL_BACK
-	void_material.disable_fog = true
-	void_backdrop.material_override = void_material
-	ridge.add_child(void_backdrop)
-
-	var barrier := StaticBody3D.new()
-	barrier.name = "CollisionBarrier"
-	barrier.collision_layer = 0
-	barrier.collision_mask = 0
-	ridge.add_child(barrier)
-
-	for index in PERIMETER_RIDGE_SEGMENTS:
-		var angle := TAU * float(index) / float(PERIMETER_RIDGE_SEGMENTS)
-		var point := _shape_point(angle, 0.955)
-		var position := Vector3(point.x * island_scale.x, 0.52, point.y * island_scale.z)
-		var collider := CollisionShape3D.new()
-		var shape := CylinderShape3D.new()
-		shape.radius = 1.9
-		shape.height = 1.6
-		collider.shape = shape
-		collider.position = position + Vector3.UP * 0.25
-		barrier.add_child(collider)
+## Kept as a no-op call site (game.gd and build() still call it): the void
+## backdrop (a 128-segment disc out to 10 km) and its 96 colliders behind the
+## fence are gone for every mode. Beyond the fence the Environment colour is
+## the backdrop now, which is what the camera sees anyway.
+static func ensure_perimeter_ridge(_arena: Node3D) -> void:
+	return
 
 
 

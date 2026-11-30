@@ -160,11 +160,10 @@ func _build_panel() -> void:
 		quality_row.add_child(quality_button)
 		quality_buttons[String(entry[0])] = quality_button
 
-	fps_toggle = _make_toggle_row("Показывать FPS", "FpsToggle")
-	fps_toggle.toggled.connect(_on_fps_toggled)
-	layout.add_child(fps_toggle)
-	_refresh_toggle_visual(fps_toggle, DeviceProfile.show_fps)
-
+	# The "Показывать FPS" row is no longer shown: testing is over and the
+	# switch was only ever used by the owner. The FPS counter itself stays
+	# wired to DeviceProfile.show_fps (and the saved value is still loaded),
+	# only the control is not created for either layout.
 	var show_haptics := mobile_layout and not OS.has_feature("web")
 	if show_haptics:
 		vibration_toggle = _make_toggle_row("Вибрация", "VibrationToggle")
