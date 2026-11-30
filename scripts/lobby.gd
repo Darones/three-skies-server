@@ -730,7 +730,10 @@ func _build_player_profile() -> void:
 	var name_holder := Control.new()
 	name_holder.name = "ProfileNameHolder"
 	name_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_holder.custom_minimum_size = Vector2(0, _fs(24) + 4)
+	# Height comes from the real Philosopher line box: _fs(24) (24 px) is a
+	# ~43 px line in the game, so a fixed 28 px holder clipped the nick top
+	# and bottom. _layout_player_profile() recomputes this on every resize.
+	name_holder.custom_minimum_size = Vector2(0, font.get_height(_fs(24)) + 2.0)
 	name_holder.clip_contents = true
 	name_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.add_child(name_holder)
@@ -771,13 +774,17 @@ func _build_player_profile() -> void:
 	experience_fill.set_corner_radius_all(5)
 	experience_bar.add_theme_stylebox_override("background", experience_bg)
 	experience_bar.add_theme_stylebox_override("fill", experience_fill)
-	info.add_child(experience_bar)
+	# The bar is added LAST (after the XP row) so it sits at the bottom of the
+	# profile card, under the "До уровня…" caption, instead of on top of the
+	# "Воин · Уровень N" line.
 
 	var xp_row := HBoxContainer.new()
 	xp_row.name = "ProfileXpRow"
 	xp_row.add_theme_constant_override("separation", 4)
 	xp_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	xp_row.visible = not DeviceProfile.mobile_ui
+	# Always visible: the caption must read above the bar on every size,
+	# including 844x390 (s=0.72); the font shrinks instead of hiding.
+	xp_row.visible = true
 	xp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.add_child(xp_row)
 	profile_xp_row = xp_row
@@ -789,6 +796,7 @@ func _build_player_profile() -> void:
 	profile_xp_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	xp_row.add_child(profile_xp_label)
 	xp_row.add_child(_shard_icon(14))
+	info.add_child(experience_bar)
 
 
 # ---------------------------------------------------------------------------
@@ -1110,11 +1118,19 @@ func _layout_player_profile() -> void:
 	var level_size := maxi(14, int(roundf(16.0 * s)))
 	profile_name_label.add_theme_font_size_override("font_size", name_size)
 	profile_level_label.add_theme_font_size_override("font_size", level_size)
+	# Caption is shown on every size (phone included). 11*s with a 10 px floor
+	# stays legible and usually one line; the bar below keeps its own room.
 	profile_xp_label.add_theme_font_size_override(
-		"font_size", maxi(10, int(roundf(11.0 * s))))
-	profile_name_holder.custom_minimum_size = Vector2(0, roundf(28.0 * s))
-	experience_bar.custom_minimum_size = Vector2(0, maxf(4.0, roundf(14.0 * s)))
-	profile_xp_row.visible = s >= 0.9
+		"font_size", maxi(9, int(roundf(11.0 * s))))
+	# Holder height from the real line box of the theme font at the current
+	# size (+2 px), so the nick is never clipped by the holder.
+	var name_font := profile_name_label.get_theme_font("font")
+	var name_line := name_font.get_height(name_size) if name_font != null else 0.0
+	profile_name_holder.custom_minimum_size = Vector2(0, name_line + 2.0)
+	# ≈7 px at s=0.72 (phone) and 14 px at s=1.0 (desktop); never under 6.
+	experience_bar.custom_minimum_size = Vector2(
+		0, clampf(roundf(14.0 * s * s), 6.0, 20.0))
+	profile_xp_row.visible = true
 
 	var avatar_w := maxf(32.0, roundf(62.0 * s))
 	var avatar_h := maxf(42.0, roundf(82.0 * s))
