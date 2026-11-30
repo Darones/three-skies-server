@@ -1,7 +1,16 @@
 extends Node3D
 
-## Layout check for the tutorial top strip and the (removed) side plaque.
-## Run: --layout=844x390 --mobile, --layout=960x540 --mobile, --layout=1440x734.
+## Layout check for the tutorial top strip. The left stage card is gone
+## (owner: the strip is the only place for "what to do now"), so every stage
+## must show its goal in the strip and no card at all.
+## Run: --layout=844x390 --mobile, --layout=1440x734.
+
+var failures := 0
+var game: Node
+var hud: Node
+var tutorial: Node
+var tag := ""
+
 
 func _ready() -> void:
 	var target := Vector2i(1440, 734)
@@ -26,7 +35,7 @@ func _ready() -> void:
 	get_tree().set_meta("tutorial_mode", true)
 	get_tree().set_meta("selected_class", HeroUnit.Cls.WARRIOR)
 	get_tree().set_meta("selected_team", 0)
-	var game := (load("res://scenes/Main.tscn") as PackedScene).instantiate()
+	game = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
 	add_child(game)
 	for i in 12:
 		await get_tree().process_frame
@@ -35,100 +44,133 @@ func _ready() -> void:
 		await get_tree().process_frame
 		if game.get("tutorial_controller") != null:
 			break
-	var tutorial: Node = game.get("tutorial_controller")
-	if tutorial == null:
+	tutorial = game.get("tutorial_controller")
+	hud = game.get("hud")
+	if tutorial == null or hud == null:
 		print("LAYOUT_NO_TUTORIAL")
 		get_tree().quit(1)
 		return
-	var size := get_viewport().get_visible_rect().size
-	var tag := "%dx%d" % [int(size.x), int(size.y)]
+	# Name the files by the saved image size (the real window), not by the
+	# logical canvas that is larger under content scaling.
+	tag = "%dx%d" % [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y]
 	DirAccess.make_dir_recursive_absolute("user://ui_shots")
+
+	# Welcome / run to the arena center: no card, the strip carries the goal.
 	await get_tree().create_timer(0.4).timeout
-	_save("tutorial_layout_%s_welcome.png" % tag)
-	var welcome_card: Control = game.hud.get("tutorial_card_panel")
-	var welcome_rect: Rect2 = welcome_card.get_global_rect()
-	var screen := Rect2(Vector2.ZERO, size)
-	print("LAYOUT_WELCOME card=", game.hud.get("tutorial_overlay").visible,
-		" avatar=", game.hud.get("player_panel").visible,
-		" skip=", game.hud.get("tutorial_skip_button").visible)
-	print("LAYOUT_WELCOME_RECT rect=", welcome_rect,
-		" inside_screen=", screen.encloses(welcome_rect),
-		" title=", game.hud.get("tutorial_title").text,
-		" stage=", tutorial.get("stage"),
-		" pass_input=", welcome_card.mouse_filter == Control.MOUSE_FILTER_IGNORE
-			and game.hud.get("tutorial_overlay").mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	await _shot("welcome")
+	_check_stage("reach_center", "Беги вперёд — к центру арены", "welcome")
+	_check_no_card("welcome")
 
-	# The always-visible strip: top edge, between the avatar card and the
-	# skip button, never covering either corner. The welcome plate is still
-	# on screen here, exactly as during the duel.
-	game.hud.call("show_tutorial_hint", "Этап 1/3 · Дуэль: победи тренировочного бота")
-	await get_tree().create_timer(0.5).timeout
-	_save("tutorial_layout_%s_duel.png" % tag)
-	var hint_rect: Rect2 = game.hud.get("tutorial_hint").get_global_rect()
-	var card_rect: Rect2 = game.hud.get("player_panel").get_global_rect()
-	var skip_rect: Rect2 = game.hud.get("tutorial_skip_button").get_global_rect()
-	var plate_rect: Rect2 = game.hud.get("tutorial_card_panel").get_global_rect()
-	var joystick: Control = game.hud.get("touch_joystick")
-	var joystick_rect: Rect2 = joystick.get_global_rect() if joystick != null and joystick.visible else Rect2()
-	print("LAYOUT_STRIP hint=", hint_rect, " card=", card_rect, " skip=", skip_rect,
-		" no_card_overlap=", hint_rect.position.x >= card_rect.end.x,
-		" no_skip_overlap=", hint_rect.end.x <= skip_rect.position.x,
-		" same_top=", absf(hint_rect.position.y - skip_rect.position.y) <= 2.0,
-		" above_dialog=", hint_rect.end.y <= 102.0)
-	print("LAYOUT_PLATE_VS_HINT overlap=", plate_rect.intersects(hint_rect),
-		" plate=", plate_rect, " hint=", hint_rect,
-		" plate_vs_joystick=", plate_rect.intersects(joystick_rect))
-
-	# The same slot after the duel: "Этап 1/3 пройден" replaces the plate and
-	# the duel hint is cleared, so the two texts never argue.
-	game.hud.call("show_tutorial_hint", "")
-	game.hud.call(
-		"show_tutorial_card",
-		"Этап 1/3 пройден",
-		"Дуэль пройдена. Дальше — фонтан и лавка: собери золото и купи улучшение.",
-		"",
-		Callable()
-	)
+	# Stage 1/3: the real duel starts when the player reaches the center.
+	tutorial.set("stage", "reach_center")
+	game.player.global_position = Vector3(0.0, 0.76, 0.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
 	await get_tree().create_timer(0.4).timeout
-	_save("tutorial_layout_%s_stage1.png" % tag)
-	print("LAYOUT_STAGE1 title=", game.hud.get("tutorial_title").text,
-		" card=", game.hud.get("tutorial_overlay").visible,
-		" hint=", game.hud.get("tutorial_hint").visible,
-		" rect=", game.hud.get("tutorial_card_panel").get_global_rect())
-	print("LAYOUT_PAUSED=", get_tree().paused,
-		" hint_buttons=", game.hud.get("tutorial_hint").get_child_count(),
-		" side_buttons=", game.hud.get("tutorial_side_hint").get_child_count())
+	await _shot("stage1")
+	_check_stage("duel", "Этап 1/3 · Дуэль", "stage1")
+	_check_no_card("stage1")
+	_check_strip_geometry("stage1")
 
+	# Fountain: the progress line lives in the same strip.
 	tutorial.set("stage", "go_fountain")
-	game.hud.call("hide_tutorial_card")
 	game.player.global_position = Vector3(37.0, 0.76, 0.0)
 	await get_tree().process_frame
 	tutorial.call("_start_coin_collection")
 	await get_tree().create_timer(0.4).timeout
-	_save("tutorial_layout_%s_fountain.png" % tag)
-	var side: Control = game.hud.get("tutorial_side_hint")
-	var top_hint: Control = game.hud.get("tutorial_hint")
-	print("LAYOUT_FOUNTAIN side=", side.visible,
-		" hint=", top_hint.visible,
-		" text=", top_hint.get("text"))
-	print("LAYOUT_SIDE_HIDDEN side=", side.visible,
-		" top_hint=", top_hint.visible,
-		" no_side_buttons=", side.get_child_count() == 0)
+	await _shot("fountain")
+	_check_stage("collect_coins", "Собери 15 монет", "fountain")
+	_check_no_card("fountain")
 
+	# Shop: one line, the card cannot cover the shop anymore.
 	tutorial.set("stage", "go_shop")
 	game.player.global_position = game.SHOP_INTERACTION_POINT + Vector3(3.5, 0.0, 0.0)
 	game.player.seconds_since_damage = 0.0
 	await get_tree().process_frame
 	tutorial.call("_show_shop_hint")
 	await get_tree().create_timer(0.4).timeout
-	_save("tutorial_layout_%s_shop.png" % tag)
-	print("LAYOUT_SHOP side=", game.hud.get("tutorial_side_hint").visible,
-		" hint=", game.hud.get("tutorial_hint").visible,
-		" text=", game.hud.get("tutorial_hint").get("text"))
+	await _shot("shop")
+	_check_stage("buy_item", "Купи «Сапоги Ветра»", "shop")
+	_check_no_card("shop")
+
+	# Stage 2/3: pair with an allied bot.
+	tutorial.set("stage", "buy_item")
+	tutorial.call("_start_team_fight_intro")
+	await get_tree().process_frame
+	tutorial.call("_start_team_fight")
+	await get_tree().create_timer(0.4).timeout
+	await _shot("stage2")
+	_check_stage("team_fight", "Этап 2/3 ·", "stage2")
+	_check_no_card("stage2")
+	_check_strip_geometry("stage2")
+
+	# Stage 3/3: 3v3, enemies leaving their base.
+	tutorial.set("stage", "team_fight_done")
+	tutorial.call("_start_team_fight_final")
+	await get_tree().process_frame
+	await get_tree().create_timer(0.4).timeout
+	await _shot("stage3")
+	_check_stage("team_fight_final_wait", "Этап 3/3 · Враги выходят с базы", "stage3")
+	_check_no_card("stage3")
+	_check_strip_geometry("stage3")
+
+	print("LAYOUT_FAILURES=%d" % failures)
 	print("LAYOUT_DIR=", ProjectSettings.globalize_path("user://ui_shots"))
-	get_tree().quit()
+	get_tree().quit(1 if failures > 0 else 0)
 
 
-func _save(file_name: String) -> void:
+func _check_stage(expected_stage: String, expected_text: String, screen: String) -> void:
+	var stage := String(tutorial.get("stage"))
+	_check(stage == expected_stage, "%s stage is %s (got %s)" % [screen, expected_stage, stage])
+	var strip: Label = hud.get("tutorial_hint")
+	_check(
+		strip != null and strip.visible and String(strip.text).begins_with(expected_text),
+		"%s strip shows '%s' (got '%s')" % [
+			screen, expected_text, strip.text if strip != null else "<null>"]
+	)
+
+
+func _check_no_card(screen: String) -> void:
+	var overlay: Control = hud.get("tutorial_overlay")
+	var panel: Control = hud.get("tutorial_card_panel")
+	_check(
+		not overlay.visible and not panel.is_visible_in_tree(),
+		"%s has no left stage card" % screen
+	)
+
+
+func _check_strip_geometry(screen: String) -> void:
+	var strip: Rect2 = hud.get("tutorial_hint").get_global_rect()
+	var card: Rect2 = hud.get("player_panel").get_global_rect()
+	var skip: Rect2 = hud.get("tutorial_skip_button").get_global_rect()
+	var size := get_viewport().get_visible_rect().size
+	print("LAYOUT_STRIP %s hint=%s card=%s skip=%s" % [screen, strip, card, skip])
+	_check(
+		strip.position.x >= card.end.x and strip.end.x <= skip.position.x,
+		"%s strip sits between the avatar card and the skip button" % screen
+	)
+	_check(
+		strip.position.y >= 0.0 and strip.end.y <= size.y and strip.position.x >= 0.0
+			and strip.end.x <= size.x,
+		"%s strip stays on screen" % screen
+	)
+
+
+func _shot(step: String) -> void:
+	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
-	image.save_png("user://ui_shots/" + file_name)
+	var path := "user://ui_shots/tutorial_layout_%s_%s.png" % [tag, step]
+	var error := image.save_png(path)
+	if error != OK:
+		failures += 1
+		print("SHOT_FAIL ", step, " ", error)
+	else:
+		print("SHOT ", step, " ", image.get_size(), " ", path)
+
+
+func _check(condition: bool, label: String) -> void:
+	if condition:
+		print("PASS: ", label)
+	else:
+		failures += 1
+		print("FAIL: ", label)

@@ -2927,6 +2927,17 @@ func _build_player_menu() -> void:
 	profile_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	profile_panel.add_child(profile_scroll)
 	profile_scroll.add_child(profile_content)
+	if DeviceProfile.mobile_ui:
+		# The profile column is taller than the panel on a phone. Fade its bottom
+		# edge like the wardrobe does, so the cut line reads as "scroll for more"
+		# instead of a sliced «СКИЛЛЫ» heading.
+		var profile_fade := TextureRect.new()
+		profile_fade.name = "ProfileBottomFade"
+		profile_fade.texture = _vertical_fade_texture(Color(0.045, 0.055, 0.085, 1.0))
+		profile_fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		profile_fade.stretch_mode = TextureRect.STRETCH_SCALE
+		profile_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		profile_panel.add_child(profile_fade)
 	var profile_title := _make_label("ПРОФИЛЬ", 19, GOLD)
 	profile_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	profile_content.add_child(profile_title)
@@ -3009,6 +3020,11 @@ func _build_player_menu() -> void:
 	profile_content.add_child(menu_xp_bar)
 	menu_xp_remaining_label = _make_label("До следующего уровня: 1000 XP", 16, Color(0.76, 0.8, 0.89))
 	menu_xp_remaining_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if DeviceProfile.mobile_ui:
+		# The longest line of the column: let it wrap instead of pushing the
+		# panel's minimum width past its column (it still fits on one line at
+		# 844x390 and only wraps when the real value gets longer).
+		menu_xp_remaining_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	profile_content.add_child(menu_xp_remaining_label)
 	var reward_row := HBoxContainer.new()
 	reward_row.add_theme_constant_override("separation", 5)
@@ -3037,7 +3053,17 @@ func _build_player_menu() -> void:
 		var tab_button := _make_action_button(String(tab_def[1]), false)
 		tab_button.custom_minimum_size = Vector2(0, 28)
 		tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab_button.add_theme_font_size_override("font_size", _fs(12) if DeviceProfile.mobile_ui else _fs(13))
+		if DeviceProfile.mobile_ui:
+			# Three tabs share one narrow row: the phone font clamp (_fs keeps
+			# every label >= 18 px) made the row ~50 px wider than the column and
+			# the last tab was cut to "Сесс…". Tabs keep their own smaller size
+			# and 6 px padding so all three fit whole.
+			tab_button.add_theme_font_size_override("font_size", 14)
+			tab_button.add_theme_stylebox_override("normal", _tab_style(false))
+			tab_button.add_theme_stylebox_override("hover", _tab_style(true))
+			tab_button.add_theme_stylebox_override("pressed", _tab_style(true))
+		else:
+			tab_button.add_theme_font_size_override("font_size", _fs(13))
 		tab_button.pressed.connect(_set_stats_tab.bind(String(tab_def[0])))
 		stats_tabs.add_child(tab_button)
 		stats_tab_buttons[String(tab_def[0])] = tab_button
@@ -3045,6 +3071,14 @@ func _build_player_menu() -> void:
 	stats_box.name = "PlayerStats"
 	stats_box.add_theme_constant_override("separation", 2)
 	profile_content.add_child(stats_box)
+	if DeviceProfile.mobile_ui:
+		# Breathing room under the last stat row: at the end of the scroll it sits
+		# above the bottom fade instead of inside it.
+		var profile_bottom_pad := Control.new()
+		profile_bottom_pad.name = "ProfileBottomPad"
+		profile_bottom_pad.custom_minimum_size = Vector2(0, 24)
+		profile_bottom_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		profile_content.add_child(profile_bottom_pad)
 
 	var hero_panel := PanelContainer.new()
 	hero_panel.name = "PlayerMenuHero"
@@ -4712,20 +4746,43 @@ func _refresh_stats() -> void:
 		["Убийства", str(int(stats.get("kills", 0)))],
 		["Опыт", str(int(stats.get("xp", 0)))],
 	]
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 6)
+	# One "label — value" line per stat on a phone: the old 2-column grid
+	# carried 150 + 80 px of fixed minimums and made the whole column wider
+	# than its panel, so the tabs and the last digits were clipped. Desktop
+	# keeps the original grid.
+	if not DeviceProfile.mobile_ui:
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 6)
+		for row in rows:
+			var key_label := _make_label(String(row[0]), 16, Color(0.7, 0.75, 0.84))
+			key_label.custom_minimum_size = Vector2(150, 24)
+			key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			grid.add_child(key_label)
+			var value_label := _make_label(String(row[1]), 16, PALE)
+			value_label.custom_minimum_size = Vector2(80, 24)
+			value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			grid.add_child(value_label)
+		stats_box.add_child(grid)
+		return
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 4)
 	for row in rows:
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 8)
 		var key_label := _make_label(String(row[0]), 16, Color(0.7, 0.75, 0.84))
-		key_label.custom_minimum_size = Vector2(150, 24)
+		key_label.custom_minimum_size = Vector2(0, 24)
 		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		grid.add_child(key_label)
+		key_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(key_label)
 		var value_label := _make_label(String(row[1]), 16, PALE)
-		value_label.custom_minimum_size = Vector2(80, 24)
+		value_label.custom_minimum_size = Vector2(0, 24)
 		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		grid.add_child(value_label)
-	stats_box.add_child(grid)
+		value_label.size_flags_horizontal = Control.SIZE_SHRINK_END
+		line.add_child(value_label)
+		lines.add_child(line)
+	stats_box.add_child(lines)
 
 
 func _cycle_selected_hero(direction: int) -> void:
@@ -5412,6 +5469,17 @@ func _action_style(primary: bool, hovered: bool) -> StyleBoxFlat:
 	style.content_margin_right = 12.0
 	style.content_margin_top = 8.0
 	style.content_margin_bottom = 8.0
+	return style
+
+
+## Компактная плашка табов статистики: 6 px полей вместо 12, чтобы три
+## подписи влезали в одну строку узкой мобильной колонки.
+func _tab_style(hovered: bool) -> StyleBoxFlat:
+	var style := _action_style(false, hovered)
+	style.content_margin_left = 6.0
+	style.content_margin_right = 6.0
+	style.content_margin_top = 4.0
+	style.content_margin_bottom = 4.0
 	return style
 
 

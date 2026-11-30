@@ -383,6 +383,9 @@ func _build_tutorial_ui(root: Control) -> void:
 
 	# Stage cards are notifications in the left column, under the player card.
 	# The panel never blocks input: the match keeps running behind it.
+	# NOTE: the tutorial controller no longer opens this card for its stages
+	# (the top strip is the only tutorial message). The component is kept for
+	# the skip/victory dialogs (modal) and for older probes.
 	var panel := PanelContainer.new()
 	panel.name = "TutorialDialog"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -550,6 +553,9 @@ func _layout_tutorial_skip_button() -> void:
 
 
 func show_tutorial_card(title_text: String, body_text: String, button_text: String, action: Callable) -> void:
+	# Legacy notice card. tutorial_controller no longer shows stage cards:
+	# every "what to do now" line lives in the top strip (show_tutorial_hint).
+	# Kept because probes and the skip/victory dialogs still use this panel.
 	_set_tutorial_card_content(title_text, body_text, button_text, action)
 	# Notice card: left column, no action button, input passes through.
 	_layout_tutorial_card(false)
@@ -622,7 +628,8 @@ func _layout_tutorial_card(modal: bool) -> void:
 		tutorial_card_panel.offset_bottom = height * 0.5
 		return
 	# Notice card: left edge under the player card (owner: "сюда перенеси"),
-	# never over the avatar card or the left thumb joystick.
+	# never over the avatar card or the left thumb joystick. Currently unused
+	# by the tutorial (stage cards were removed); kept for older probes.
 	tutorial_overlay.color = Color(0.015, 0.02, 0.04, 0.0)
 	tutorial_card_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tutorial_card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2877,7 +2884,12 @@ func show_announcement(text: String, color: Color, duration: float) -> void:
 		# so a message that is also the strip hint is never drawn twice.
 		if _tutorial_announcement_duplicates_hint(text):
 			return
+		# The strip carries the current goal. A short announcement (a kill, a
+		# shop error) may borrow it, but the goal must come back afterwards:
+		# with no stage card there is no other place that keeps it.
+		var goal := tutorial_hint.text if tutorial_hint != null else ""
 		show_tutorial_hint(text)
+		_restore_tutorial_goal(text, goal, duration)
 		return
 	announce_label.text = text
 	announce_label.add_theme_color_override("font_color", color)
@@ -2888,6 +2900,18 @@ func show_announcement(text: String, color: Color, duration: float) -> void:
 	announce_tween.tween_property(announce_label, "modulate:a", 1.0, 0.2)
 	announce_tween.tween_interval(duration)
 	announce_tween.tween_property(announce_label, "modulate:a", 0.0, 0.7)
+
+
+func _restore_tutorial_goal(announcement: String, goal: String, duration: float) -> void:
+	if goal.is_empty():
+		return
+	await get_tree().create_timer(maxf(duration, 0.4)).timeout
+	if not is_inside_tree() or tutorial_hint == null or not is_instance_valid(tutorial_hint):
+		return
+	# Only put the goal back if the strip still shows this announcement; the
+	# controller may have moved the tutorial on (or cleared the strip) already.
+	if tutorial_hint.visible and tutorial_hint.text == announcement:
+		show_tutorial_hint(goal)
 
 
 func _tutorial_announcement_duplicates_hint(text: String) -> bool:

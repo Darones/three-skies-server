@@ -25,7 +25,13 @@ func _ready() -> void:
 	game.player.global_position = Vector3(0.0, 0.76, 0.0)
 	tutorial.set("stage", "team_fight_final_done")
 	tutorial.call("_start_shell_lesson")
-	_check(String(tutorial.get("stage")) == "shell_intro", "finale card shown")
+	_check(String(tutorial.get("stage")) == "shell_intro", "finale starts the Shell intro")
+	_check(
+		game.hud.get("tutorial_hint").visible
+		and String(game.hud.get("tutorial_hint").text).begins_with("Финал · Оболочка"),
+		"finale goal is in the top strip"
+	)
+	_check(not game.hud.get("tutorial_overlay").visible, "finale shows no stage card")
 	tutorial.call("_begin_shell_prepare")
 	_check(String(tutorial.get("stage")) == "shell_telegraph", "shell telegraph starts immediately")
 	_check(game.shell == null, "no shell during the telegraph")

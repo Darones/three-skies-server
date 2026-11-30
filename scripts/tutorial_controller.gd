@@ -10,13 +10,10 @@ const OBJECTIVE_SHELL := Color(0.85, 0.6, 1.0)
 const OBJECTIVE_CRYSTAL := Color(0.45, 0.92, 1.0)
 const TEAM_FIGHT_TIME := 60.0
 const FINAL_WAVE_RELEASE := 1.5
-# Stage cards are notifications, not dialogs: the match keeps running and the
-# next stage starts on its own after this delay (owner: no "К фонтану"/"В бой").
-const CARD_ADVANCE_DELAY := 2.2
-# The welcome plate is not a timed splash: it stays until stage 1/3 is done,
-# while the run to the arena center and the duel go on behind it. No
-# "Продолжить" button.
-const WELCOME_CARD_TITLE := "Добро пожаловать!"
+# A short beat between stages so the new goal in the top strip can be read.
+# The match keeps running and the next stage starts by itself (owner: no
+# stage cards, no "К фонтану"/"В бой", no button to press).
+const STAGE_ADVANCE_DELAY := 2.2
 const SHELL_TELEGRAPH_TIME := 2.0
 const SHELL_SOFT_CAP_TIME := 25.0
 
@@ -54,17 +51,8 @@ func begin() -> void:
 	started_msec = Time.get_ticks_msec()
 	Stats.track("tutorial_start", {"class": int(game.player.hero_class) if game.player != null else 0})
 	_point_to(Vector3.ZERO, OBJECTIVE_GOLD)
-	var controls_hint := "Двигайся джойстиком слева, навыки — кнопки справа." if _uses_touch_controls() else "Двигайся клавишами WASD, навыки — 1, 2 и 3."
-	# The welcome plate is a notice, not a dialog: no button and no timed
-	# splash. It stays on screen while the player runs to the arena center
-	# and fights the duel, and the "Этап 1/3 пройден" card replaces it.
-	game.hud.call(
-		"show_tutorial_card",
-		WELCOME_CARD_TITLE,
-		"Разбей Оболочку, забери Осколок и донеси его на базу. В обучении три боя и финал, погибнуть нельзя.\n\n%s" % controls_hint,
-		"",
-		Callable()
-	)
+	# No welcome card any more (owner: the top strip is the only place for the
+	# goal). The run-to-center hint also carries the control reminder.
 	_continue_intro()
 
 
@@ -238,10 +226,8 @@ func on_delivery() -> void:
 func _continue_intro() -> void:
 	if stage != "welcome":
 		return
-	# The welcome plate stays visible on purpose: the run-to-center hint and
-	# the duel start under it, and _finish_duel replaces the plate. There is
-	# no UI tour any more (P1): after the welcome card the tutorial goes
-	# straight to the "run to the arena center" hint.
+	# The tutorial goes straight from the start to the "run to the arena
+	# center" goal in the top strip; there is no welcome plate and no UI tour.
 	_clear_target()
 	_begin_run_to_center()
 
@@ -249,13 +235,19 @@ func _continue_intro() -> void:
 func _begin_run_to_center() -> void:
 	stage = "reach_center"
 	_point_to(Vector3.ZERO, OBJECTIVE_GOLD)
-	game.hud.call("show_tutorial_hint", "Беги вперёд — к центру арены")
+	game.hud.call("show_tutorial_hint", "Беги вперёд — к центру арены · %s" % _controls_hint())
 
 
-func _auto_advance(expected_stage: String, action: Callable, delay := CARD_ADVANCE_DELAY) -> void:
-	# Stage cards are notifications, not dialogs: the match keeps running and
-	# the next stage starts by itself. Probes and skips may already have moved
-	# the tutorial on, so only advance while the expected stage is current.
+func _controls_hint() -> String:
+	if _uses_touch_controls():
+		return "джойстик слева"
+	return "WASD, навыки 1·2·3"
+
+
+func _auto_advance(expected_stage: String, action: Callable, delay := STAGE_ADVANCE_DELAY) -> void:
+	# A stage change is only a short beat in the strip: the match keeps running
+	# and the next stage starts by itself. Probes and skips may already have
+	# moved the tutorial on, so only advance while the expected stage is current.
 	if delay > 0.0:
 		await get_tree().create_timer(delay).timeout
 	if not is_inside_tree() or completed or skipped:
@@ -364,16 +356,13 @@ func _finish_duel(_timed_out := false) -> void:
 	game.player.reset_for_tutorial_stage()
 	game.hud.call("set_tutorial_ability", -1)
 	_clear_target()
-	# The "Этап 1/3 пройден" card replaces the welcome plate; the duel hint on
-	# the top strip must go with it, or both messages contradict each other.
-	game.hud.call("show_tutorial_hint", "")
-	var body := "Дуэль пройдена. Дальше — Золотой колодец и лавка: собери золото и купи улучшение."
-	game.hud.call("show_tutorial_card", "Этап 1/3 пройден", body, "", Callable())
+	# Short pass line in the strip; the fountain goal replaces it after the
+	# beat. No left card.
+	game.hud.call("show_tutorial_hint", "Этап 1/3 пройден · Дальше колодец и лавка")
 	_auto_advance("duel_done", Callable(self, "_begin_fountain"))
 
 
 func _begin_fountain() -> void:
-	game.hud.call("hide_tutorial_card")
 	stage = "go_fountain"
 	_point_to(_fountain_position(), OBJECTIVE_GOLD)
 	game.hud.call("show_tutorial_hint", "Сходи к Золотому колодцу и собери %d монет" % COINS_TO_COLLECT)
@@ -384,20 +373,15 @@ func _start_team_fight_intro() -> void:
 		return
 	stage = "team_fight_intro"
 	game.hud.call("hide_ui_highlight")
-	game.hud.call(
-		"show_tutorial_card",
-		"Этап 2/3 · Пара",
-		"Теперь с тобой союзный бот. Примени второй навык и победи двух врагов — так ты научишься менять цель и отходить на базу.",
-		"",
-		Callable()
-	)
+	# One line instead of the old stage card: introduces the ally, then the
+	# strip switches to the stage goal itself.
+	game.hud.call("show_tutorial_hint", "Этап 2/3 · Пара: с тобой союзный бот")
 	_auto_advance("team_fight_intro", Callable(self, "_start_team_fight"))
 
 
 func _start_team_fight() -> void:
 	if stage != "team_fight_intro":
 		return
-	game.hud.call("hide_tutorial_card")
 	stage = "team_fight"
 	team_kills = 0
 	team_ability_used = false
@@ -436,15 +420,13 @@ func _finish_team_fight(_timed_out := false) -> void:
 	game.player.reset_for_tutorial_stage()
 	game.hud.call("set_tutorial_ability", -1)
 	_clear_target()
-	var body := "Пара пройдена. Сейчас 3 на 3, без Оболочки. Оболочка будет в финале."
-	game.hud.call("show_tutorial_card", "Этап 2/3 пройден", body, "", Callable())
+	game.hud.call("show_tutorial_hint", "Этап 2/3 пройден · Дальше 3 на 3")
 	_auto_advance("team_fight_done", Callable(self, "_start_team_fight_final"))
 
 
 func _start_team_fight_final() -> void:
 	if stage != "team_fight_done":
 		return
-	game.hud.call("hide_tutorial_card")
 	game.hud.call("hide_ui_highlight")
 	stage = "team_fight_final"
 	stage_timer = TEAM_FIGHT_TIME
@@ -500,9 +482,11 @@ func _release_final_wave() -> void:
 	for bot in game.tutorial_bots:
 		if bot != null and is_instance_valid(bot):
 			bot.release_tutorial_hold()
-	game.hud.call("show_tutorial_hint", "Враги вышли с базы")
-	game.hud.call("minimap_ping", Vector3.ZERO, OBJECTIVE_SHELL, 2.5)
 	game.call("announce", "Враги вышли с базы", Color(1.0, 0.72, 0.42), 2.5)
+	# Set after the announcement: in the tutorial announcements borrow the
+	# strip for a moment, and the goal must win the same frame.
+	game.hud.call("show_tutorial_hint", "Этап 3/3 · Враги вышли с базы — победи их")
+	game.hud.call("minimap_ping", Vector3.ZERO, OBJECTIVE_SHELL, 2.5)
 	Stats.track("tutorial_stage", {"stage": "team_fight_final_start", "index": 3})
 
 
@@ -515,8 +499,7 @@ func _finish_team_fight_final(_timed_out := false) -> void:
 	game.player.reset_for_tutorial_stage()
 	game.hud.call("set_tutorial_ability", -1)
 	_clear_target()
-	var body := "Команда прошла. Теперь финал: Оболочка, осколок и база. В обучении она не атакует."
-	game.hud.call("show_tutorial_card", "Этап 3/3 пройден", body, "", Callable())
+	game.hud.call("show_tutorial_hint", "Этап 3/3 пройден · Дальше финал с Оболочкой")
 	_auto_advance("team_fight_final_done", Callable(self, "_start_shell_lesson"))
 
 
@@ -527,13 +510,7 @@ func _start_shell_lesson() -> void:
 	game.hud.call("hide_ui_highlight")
 	game.clear_tutorial_bots()
 	game.player.reset_for_tutorial_stage()
-	game.hud.call(
-		"show_tutorial_card",
-		"Финал · Оболочка",
-		"Разбей Оболочку, забери Осколок и донеси его на базу. В обучении она не атакует.",
-		"",
-		Callable()
-	)
+	game.hud.call("show_tutorial_hint", "Финал · Оболочка: разбей её и забери Осколок")
 	_auto_advance("shell_intro", Callable(self, "_begin_shell_prepare"))
 	Stats.track("tutorial_stage", {"stage": "shell", "index": 4})
 
@@ -541,7 +518,6 @@ func _start_shell_lesson() -> void:
 func _begin_shell_prepare() -> void:
 	if stage != "shell_intro":
 		return
-	game.hud.call("hide_tutorial_card")
 	stage = "shell_prepare"
 	shell_telegraph_timer = 0.0
 	shell_fight_timer = 0.0
@@ -614,6 +590,8 @@ func _cancel_skip() -> void:
 
 func _stage_hint() -> String:
 	match stage:
+		"reach_center":
+			return "Беги вперёд — к центру арены"
 		"collect_coins":
 			return "Собрано %d/%d монет" % [coins_collected, COINS_TO_COLLECT]
 		"go_shop":
@@ -621,13 +599,23 @@ func _stage_hint() -> String:
 		"buy_item":
 			return "Купи «Сапоги Ветра» (+15% скорости бега)"
 		"duel":
-			return "Этап 1/3 · Победи тренировочного бота"
+			return "Этап 1/3 · Дуэль: победи тренировочного бота"
+		"duel_done":
+			return "Этап 1/3 пройден · Дальше колодец и лавка"
+		"team_fight_intro":
+			return "Этап 2/3 · Пара: с тобой союзный бот"
 		"team_fight":
 			return "Этап 2/3 · Примени второй навык и победи двух врагов"
+		"team_fight_done":
+			return "Этап 2/3 пройден · Дальше 3 на 3"
 		"team_fight_final_wait":
 			return "Этап 3/3 · Враги выходят с базы"
 		"team_fight_final":
-			return "Этап 3/3 · Враги вышли с базы"
+			return "Этап 3/3 · Враги вышли с базы — победи их"
+		"team_fight_final_done":
+			return "Этап 3/3 пройден · Дальше финал с Оболочкой"
+		"shell_intro":
+			return "Финал · Оболочка: разбей её и забери Осколок"
 		"shell_prepare":
 			return "Финал · Оболочка"
 		"shell_telegraph":

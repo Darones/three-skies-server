@@ -22,40 +22,30 @@ func _ready() -> void:
 	if tutorial == null:
 		_finish()
 		return
-	# Welcome plate: no splash timer, no "Продолжить", no UI tour. The run to
-	# the arena center starts at once and the plate stays until the duel is won.
+	# No welcome plate at all (owner: the top strip is the only place for the
+	# goal). The run to the arena center starts at once and the strip keeps
+	# the current goal for every stage.
 	var welcome_msec := Time.get_ticks_msec()
 	var card_overlay: Control = game.hud.get("tutorial_overlay")
 	var card_panel: Control = game.hud.get("tutorial_card_panel")
-	var card_title: Label = game.hud.get("tutorial_title")
-	var card_button: Control = game.hud.get("tutorial_primary_button")
+	var strip: Label = game.hud.get("tutorial_hint")
 	_check(String(tutorial.get("stage")) == "reach_center", "welcome starts the run-to-center stage immediately")
 	_check(
-		game.hud.get("tutorial_hint").text == "Беги вперёд — к центру арены"
-		and game.hud.get("tutorial_hint").visible,
-		"welcome card is followed by the run-to-center hint"
+		strip.visible and String(strip.text).begins_with("Беги вперёд — к центру арены"),
+		"run-to-center goal is in the top strip"
 	)
-	_check(card_overlay.visible, "welcome plate is visible")
-	_check(card_title.text == "Добро пожаловать!", "welcome plate keeps its title")
-	_check(not card_button.visible, "welcome plate has no continue button")
-	_check(
-		card_overlay.mouse_filter == Control.MOUSE_FILTER_IGNORE
-		and card_panel.mouse_filter == Control.MOUSE_FILTER_IGNORE,
-		"welcome plate does not block input"
-	)
+	_check(not card_overlay.visible, "no welcome card is shown")
+	_check(not card_panel.is_visible_in_tree(), "left stage card stays hidden")
 	_check(game.hud.get("tutorial_skip_button") != null and game.hud.get("tutorial_skip_button").visible, "skip button visible")
 	_check(game.hud.find_child("MobilePauseButton", true, false) == null, "old HUD pause button is gone")
 
-	# Longer than the old 2.2 s auto-hide: the plate stays while the player
-	# has not reached the center yet; there is no UI tour and no highlight.
+	# The strip does not auto-hide: it stays while the player has not reached
+	# the center yet, and there is no UI tour and no highlight.
 	await get_tree().create_timer(2.6).timeout
 	_check(String(tutorial.get("stage")) == "reach_center", "run-to-center stage waits for the player")
-	_check(card_overlay.visible and card_title.text == "Добро пожаловать!", "welcome plate is still there after 2.6s")
-	_check(not game.hud.get("focus_panel").visible, "no UI tour highlight under the welcome plate")
-	_check(
-		game.hud.get("tutorial_hint").text == "Беги вперёд — к центру арены",
-		"run-to-center hint stays under the welcome plate"
-	)
+	_check(strip.visible and String(strip.text).begins_with("Беги вперёд — к центру арены"), "run-to-center goal stays in the strip")
+	_check(not card_overlay.visible, "no card appears after 2.6s")
+	_check(not game.hud.get("focus_panel").visible, "no UI tour highlight")
 
 	tutorial.set("stage", "reach_center")
 	game.player.global_position = Vector3(0.0, 0.76, 0.0)
@@ -64,9 +54,10 @@ func _ready() -> void:
 	_check(String(tutorial.get("stage")) == "duel", "1v1 stage starts")
 	_check(game.tutorial_bots.size() == 1, "duel has one enemy")
 	_check(
-		card_overlay.visible and card_title.text == "Добро пожаловать!",
-		"welcome plate stays during the duel"
+		strip.visible and String(strip.text).begins_with("Этап 1/3 · Дуэль"),
+		"stage 1 goal is in the top strip"
 	)
+	_check(not card_overlay.visible, "duel shows no stage card")
 	if game.tutorial_bots.size() == 1:
 		var duel_bot: HeroUnit = game.tutorial_bots[0]
 		_check(duel_bot.bot_difficulty == "easy", "duel bot is easy")
@@ -76,13 +67,17 @@ func _ready() -> void:
 	_check(game.tutorial_bots.is_empty(), "duel bots are cleared")
 	print("WELCOME_VISIBLE_MS=", Time.get_ticks_msec() - welcome_msec)
 	_check(
-		card_overlay.visible and card_title.text == "Этап 1/3 пройден",
-		"stage 1 card replaces the welcome plate"
+		strip.visible and String(strip.text) == "Этап 1/3 пройден · Дальше колодец и лавка",
+		"stage 1 pass line replaces the duel goal in the strip"
 	)
-	_check(not game.hud.get("tutorial_hint").visible, "duel hint is cleared under the stage 1 card")
+	_check(not card_overlay.visible, "stage 1 pass line shows no card")
 	await get_tree().create_timer(2.5).timeout
-	_check(String(tutorial.get("stage")) == "go_fountain", "fountain stage follows the stage 1 card")
-	_check(not card_overlay.visible, "stage 1 card closes by itself")
+	_check(String(tutorial.get("stage")) == "go_fountain", "fountain stage follows the stage 1 pass line")
+	_check(not card_overlay.visible, "no card appears at the fountain stage")
+	_check(
+		strip.visible and String(strip.text).begins_with("Сходи к Золотому колодцу"),
+		"fountain goal is in the top strip"
+	)
 
 	# Fountain: coins must spawn in a ring around the fountain, not at the feet.
 	game.player.global_position = Vector3(37.0, 0.76, 0.0)
@@ -121,9 +116,14 @@ func _ready() -> void:
 		game.player.ability_cds[index] = 9.0
 	game.player.health = 100.0
 	tutorial.call("on_shop_item_bought", "wind_boots")
-	tutorial.call("_start_team_fight")
-	await get_tree().process_frame
-	_check(String(tutorial.get("stage")) == "team_fight", "2v2 stage starts")
+	_check(String(tutorial.get("stage")) == "team_fight_intro", "pair intro starts without a card")
+	_check(not game.hud.get("tutorial_overlay").visible, "pair intro shows no card")
+	_check(
+		String(game.hud.get("tutorial_hint").text).begins_with("Этап 2/3 · Пара"),
+		"pair intro is in the top strip"
+	)
+	await get_tree().create_timer(2.4).timeout
+	_check(String(tutorial.get("stage")) == "team_fight", "2v2 starts by itself after the intro beat")
 	_check(game.tutorial_bots.size() == 3, "2v2 has one ally and two enemies")
 	_check(
 		game.player.ability_cds[0] == 0.0
@@ -144,16 +144,35 @@ func _ready() -> void:
 	for bot in game.tutorial_bots:
 		if bot.team != game.player.team:
 			pair_enemies.append(bot)
+	var first_pair_kill := true
 	for bot in pair_enemies:
 		bot.take_damage(99999.0, game.player)
 		await get_tree().process_frame
+		if first_pair_kill:
+			first_pair_kill = false
+			# A kill announcement may borrow the strip, but the stage goal
+			# must come back on its own (the card that used to hold it is gone).
+			await get_tree().create_timer(2.1).timeout
+			_check(
+				String(game.hud.get("tutorial_hint").text).begins_with("Этап 2/3 ·"),
+				"kill announcement returns the stage goal to the strip"
+			)
 	_check(String(tutorial.get("stage")) == "team_fight_done", "2v2 completes after two enemy deaths")
+	_check(
+		String(game.hud.get("tutorial_hint").text) == "Этап 2/3 пройден · Дальше 3 на 3",
+		"stage 2 pass line is in the top strip"
+	)
+	_check(not game.hud.get("tutorial_overlay").visible, "stage 2 pass line shows no card")
 
-	# 3v3: enemies hold at their base, no Shell yet.
+	# 3v3: the stage starts by itself after the pass-line beat, no card.
 	game.player.global_position = Vector3(37.0, 0.76, 0.0)
-	tutorial.call("_start_team_fight_final")
-	await get_tree().process_frame
-	_check(String(tutorial.get("stage")) == "team_fight_final_wait", "3v3 spawns immediately")
+	await get_tree().create_timer(2.5).timeout
+	_check(String(tutorial.get("stage")) == "team_fight_final_wait", "3v3 starts by itself after the beat")
+	_check(
+		String(game.hud.get("tutorial_hint").text).begins_with("Этап 3/3"),
+		"stage 3 goal is in the top strip"
+	)
+	_check(not game.hud.get("tutorial_overlay").visible, "stage 3 shows no card")
 	_check(game.tutorial_bots.size() == 5, "3v3 has two allies and three enemies")
 	_check(game.shell == null, "3v3 does not spawn the Shell")
 	var held_enemies := 0
@@ -190,15 +209,22 @@ func _ready() -> void:
 
 	# Finale: no enemies, Shell appears 2s after the wake-up message.
 	tutorial.call("_start_shell_lesson")
-	_check(String(tutorial.get("stage")) == "shell_intro", "Shell lesson shows the final card")
+	_check(String(tutorial.get("stage")) == "shell_intro", "Shell lesson starts the finale")
+	_check(not game.hud.get("tutorial_overlay").visible, "Shell intro shows no card")
+	_check(
+		String(game.hud.get("tutorial_hint").text).begins_with("Финал · Оболочка"),
+		"Shell intro goal is in the top strip"
+	)
 	_check(
 		game.player.ability_cds[0] == 0.0
 		and game.player.ability_cds[1] == 0.0
 		and game.player.ability_cds[2] == 0.0,
 		"ability cooldowns reset before the Shell finale"
 	)
+	await get_tree().create_timer(2.4).timeout
+	_check(String(tutorial.get("stage")) == "shell_telegraph", "Shell telegraph starts by itself")
 	tutorial.call("_begin_shell_prepare")
-	_check(String(tutorial.get("stage")) == "shell_telegraph", "Shell telegraph starts immediately")
+	_check(String(tutorial.get("stage")) == "shell_telegraph", "Shell telegraph is running")
 	_check(game.tutorial_bots.is_empty(), "Shell finale has no enemies")
 	_check(game.shell == null, "Shell is still absent during the telegraph")
 	await get_tree().create_timer(2.3).timeout
