@@ -1872,5 +1872,42 @@ PCK 50 399 388. Боевая таблица: `0686a19`; deploy `c0a3eea`, PCK 50
   (`NotoSansSymbols2` + `UiFonts`, у другого агента в работе) — `◆`/эмодзи
   в нике игрока и чате всё ещё могут дать тофу.
 
+## 30.11: обучение без левой карточки (цель только в верхней плашке) + левая колонка инвентаря вписана в панель — ЗАДЕПЛОЕНО
+
+- **Обучение:** `scripts/tutorial_controller.gd` больше не вызывает
+  `show_tutorial_card` ни на одном этапе — цель каждого этапа живёт только в
+  верхней плашке (`show_tutorial_hint`). Этапы идут сами: 1/3 дуэль → 2/3 пара
+  (intro 2,4 с) → 3/3 3-на-3 → финал «Оболочка» (telegraph через 2,4 с).
+  `scripts/hud.gd`: `show_tutorial_card` / `_layout_tutorial_card` оставлены
+  как legacy-комментарий для модальных skip/victory-диалогов и старых проб,
+  поведение не менялось; `show_announcement` запоминает цель плашки и
+  возвращает её после короткого объявления (убийство, ошибка магазина) через
+  `_restore_tutorial_goal`.
+- **Инвентарь (только мобильная ветка `scripts/lobby.gd`):** статистика одной
+  строкой «подпись → значение», табы со шрифтом 14 и компактной плашкой,
+  `menu_xp_remaining_label` с переносом, fade внизу колонки — левая колонка
+  больше не срезается панелью. Десктоп не менялся.
+- **Пробы 1440×734:** `TutorialStagesProbe` 0 fail, `TutorialLayoutProbe`
+  0 fail (`LAYOUT_FAILURES=0`, 6 кадров), `NonCombatUiProbe` 0 fail,
+  `InventoryPreviewProbe` 0 fail; `TutorialLayoutProbe` 844×390 (`--mobile`) —
+  0 fail. `python tools/glyph_guard.py` → `GLYPH_GUARD_OK`;
+  `godot_console --headless --path . --quit` exit 0. Закоммичены и сами пробы:
+  `tools/tutorial_stages_probe.gd`, `tools/tutorial_layout_probe.gd`,
+  `tools/tutorial_final_probe.gd` (проверяют «цель в плашке, карточки нет»).
+- **Сборка:** `EXPORT_EXIT 0`, PCK **32 654 440** (31,14 МиБ), SHA256
+  `F42B5071F222FE09A4DB10AD71C00C90CB7B73B39E489E8EADB963FBB6249DA8`;
+  в PCK есть `scripts/tutorial_controller.gdc`, `scripts/hud.gdc`,
+  `scripts/lobby.gdc` (всего 779 файлов).
+- **Коммиты:** исходники `mobile-ui` **`89178ef`**, deploy `main` **`a291cfe`**
+  (`three-skies-ads-deploy`); в деплое менялись только `server/web/index.html`
+  и `index.pck`, `.go` не трогались.
+- **Прод:** `/health` ok, `database=ok`, uptime 74 с (сброшен), `live=0`;
+  `Content-Length /game/index.pck` = 32 654 440 = `fileSizes` в HTML,
+  скачанный PCK SHA256 совпал; `/game/` 200.
+- **Известный хвост:** в тестовом локальном профиле ник показывает кракозябры
+  (`РђР›РµРєСЃ…`) — это double-encoded данные в локальном профиле, не прод;
+  6 fail мобильной карточки инвентаря (art съедает высоту: карточка 184×124
+  при art 48×64) остаются и на HEAD без патча — чинить отдельным патчем.
+
 
 
