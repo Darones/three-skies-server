@@ -195,7 +195,15 @@ The `publish-your-game` skill has the steps; `summer ops search "publish my game
     `InventoryPreviewProbe`/`NonCombatUiProbe` 0 fail на 1440×734 и 844×390,
     затем `python tools/web_export.py`, потом push + деплой + проверка
     `/health`, размера `index.pck`, дашборда.
-15. **Не смешивать патчи.** Инвентарь, фикс обучения, глифы — отдельными
+15. **HTML и PCK — из одного экспорта.** `web_export.py` переименовывает пак в
+    `index.pck` и патчит `server/web/index.html`. В deploy-репозиторий копировать
+    **именно `server/web/index.html` после экспорта**, а не `build/web/index.html`
+    (там остаётся версионированное `index_<дата>.pck`). Признак ошибки:
+    в `/game/` `mainPack` = `index_2026....pck`, а файл на сервере `index.pck` →
+    у игрока «404 range» на загрузке. Проверка после деплоя:
+    `curl -H "Range: bytes=0-1023" .../game/index.pck` → **206**, и
+    `fileSizes` в HTML = реальному размеру PCK.
+16. **Не смешивать патчи.** Инвентарь, фикс обучения, глифы — отдельными
     деплоями, чтобы по PCK было видно ровно одну изменённую запись.
 
 ## ОПТИМИЗАЦИЯ: что уже сделано и что НЕ повторять (26–29.11)
