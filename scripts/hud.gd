@@ -89,6 +89,9 @@ var player_name_label: Label
 var player_team_icon: TextureRect
 var player_hp_bar: ProgressBar
 var player_hp_label: Label
+## Row that carries the green HP bar and its label: both are PRESET_FULL_RECT
+## children, so the row is the single source of the bar height.
+var player_hp_row: Control
 var player_panel_class := -1
 var player_panel_skin := -1
 var player_panel_team := -1
@@ -2136,11 +2139,15 @@ func _build_player_panel(root: Control) -> void:
 	player_team_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_row.add_child(player_team_label)
 
-	var hp_container := Control.new()
-	hp_container.custom_minimum_size = Vector2(0.0, 20.0)
-	hp_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hp_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	details.add_child(hp_container)
+	player_hp_row = Control.new()
+	player_hp_row.name = "PlayerHpRow"
+	# 20 is only the floor: the real height comes from the label's line box in
+	# _apply_player_card_metrics(), because the theme font at the mobile size
+	# is taller than 20 and the text used to spill out of the green bar.
+	player_hp_row.custom_minimum_size = Vector2(0.0, 20.0)
+	player_hp_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	player_hp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	details.add_child(player_hp_row)
 
 	player_hp_bar = ProgressBar.new()
 	player_hp_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2159,13 +2166,43 @@ func _build_player_panel(root: Control) -> void:
 	hp_fill.set_corner_radius_all(6)
 	player_hp_bar.add_theme_stylebox_override("background", hp_background)
 	player_hp_bar.add_theme_stylebox_override("fill", hp_fill)
-	hp_container.add_child(player_hp_bar)
+	player_hp_row.add_child(player_hp_bar)
 
 	player_hp_label = _make_label("1050 / 1050", 12, Color.WHITE)
 	player_hp_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	player_hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	player_hp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hp_container.add_child(player_hp_label)
+	player_hp_row.add_child(player_hp_label)
+	_apply_player_card_metrics()
+	if not get_viewport().size_changed.is_connected(_apply_player_card_metrics):
+		get_viewport().size_changed.connect(_apply_player_card_metrics)
 	player_panel.visible = false
+
+
+## Sizes the green HP bar from the label's own line box. The bar used to be a
+## fixed 20 px tall while the theme font at the mobile size (_fs(12) = 18)
+## has a 32 px line box: the label is clamped to its minimum height, so its
+## rect grew past the bar, the text drifted off the bar's centre and the
+## digits were cut by the player card frame. Keeping the row at
+## line_height + 4 makes the label and the bar the exact same rect at every
+## window size, with the text centred on the green strip.
+func _apply_player_card_metrics() -> void:
+	if player_hp_row == null or player_hp_label == null or player_hp_bar == null:
+		return
+	if not is_instance_valid(player_hp_row) or not is_instance_valid(player_hp_label) \
+		or not is_instance_valid(player_hp_bar):
+		return
+	var line_font := player_hp_label.get_theme_font("font")
+	var line_height := 0.0
+	if line_font != null:
+		line_height = line_font.get_height(player_hp_label.get_theme_font_size("font_size"))
+	var bar_height := maxf(20.0, line_height + 4.0)
+	if not is_equal_approx(player_hp_row.custom_minimum_size.y, bar_height):
+		player_hp_row.custom_minimum_size = Vector2(0.0, bar_height)
+	# No size hint may pull the bar or the label off the row rect: they must
+	# stay identical so the text is always centred on the green strip.
+	player_hp_bar.custom_minimum_size = Vector2.ZERO
+	player_hp_label.custom_minimum_size = Vector2.ZERO
 
 
 func _build_abilities(root: Control) -> void:

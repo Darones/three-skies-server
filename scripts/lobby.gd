@@ -1,4 +1,4 @@
-extends Control
+﻿extends Control
 
 const HERO_FACE := [
 	"res://assets/ui/heroes/warrior_face.webp",
@@ -91,6 +91,13 @@ const SHORT_ITEM_NAMES := {
 	"Кристальный посох": "Кристалл",
 }
 const UI_FONT := preload("res://assets/fonts/Philosopher-Regular.ttf")
+# One adaptive scale for the whole lobby. The desktop mock (1440x734) is the
+# reference, so its look stays untouched while phones and short browsers get
+# smaller plates, fonts and cards instead of a separate "mobile" layout.
+const UI_BASE_SIZE := Vector2(1440.0, 734.0)
+const UI_SCALE_MIN := 0.72
+const UI_SCALE_MAX := 1.35
+const HERO_CARD_ASPECT := 1.45
 const PORTRAIT_SHADER_CODE := """
 shader_type canvas_item;
 
@@ -154,12 +161,21 @@ var card_images: Array[TextureRect] = []
 var card_names: Array[Label] = []
 var card_footers: Array[Panel] = []
 var card_portrait_materials: Array[ShaderMaterial] = []
+var card_portrait_frames: Array[Control] = []
 var cards: Array[Control] = []
 var avatar: TextureRect
 var profile_name_label: Label
 var profile_level_label: Label
 var profile_xp_label: Label
 var experience_bar: ProgressBar
+var profile_margin: MarginContainer
+var profile_avatar_frame: PanelContainer
+var profile_name_holder: Control
+var profile_xp_row: HBoxContainer
+var shard_shop_content: VBoxContainer
+var shard_shop_label: Label
+var shard_shop_icon: TextureRect
+var shard_balance_row: HBoxContainer
 var font: FontFile
 var shard_shop_overlay: ColorRect
 var shop_panel: PanelContainer
@@ -421,15 +437,9 @@ func _ready() -> void:
 
 
 func _register_ui_layout() -> void:
-	UiLayout.register("lobby.logo", lobby_logo, "Логотип", "lobby")
-	UiLayout.register("lobby.profile", profile_button, "Профиль игрока", "lobby")
-	UiLayout.register("lobby.shard_shop", shard_shop_button, "Магазин осколков", "lobby")
-	for slot in cards.size():
-		UiLayout.register("lobby.hero_%d" % (slot + 1), cards[slot], "Карта героя %d" % (slot + 1), "lobby")
-	UiLayout.register("lobby.play", play_button, "Кнопка «Играть»", "lobby")
-	UiLayout.register("lobby.tutorial", tutorial_button, "Кнопка «Обучение»", "lobby")
-	UiLayout.register("lobby.settings", settings_button, "Настройки", "lobby")
-	UiLayout.register("lobby.rules", rules_button, "Кнопка «Правила»", "lobby")
+	# The lobby is laid out by _layout_lobby_layout with one adaptive scale for
+	# every landscape size, so it does not read the old 844x390 baked rects.
+	# Inventory and shop keep the editor layout registry untouched.
 	if player_menu_panel != null:
 		UiLayout.register("inventory.panel", player_menu_panel, "Окно инвентаря", "inventory")
 		UiLayout.register("inventory.profile", player_menu_profile, "Профиль", "inventory")
@@ -611,26 +621,16 @@ func _build_header() -> void:
 func _layout_lobby_logo() -> void:
 	if lobby_logo == null or lobby_logo.texture == null:
 		return
-	if UiLayout.has_override("lobby.logo"):
-		return
 	var viewport_size := get_viewport_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
+	var scale := _ui_scale()
 	var aspect_ratio := lobby_logo.texture.get_size().x / maxf(1.0, lobby_logo.texture.get_size().y)
-	var display_width := 0.0
-	var top := 10.0
-	if DeviceProfile.mobile_ui:
-		# The mobile logo keeps the baked rect / old formula: the phone layout
-		# has no room for the desktop hero area.
-		var card_top := viewport_size.y * 0.5 - 173.0
-		var available_height := maxf(0.0, card_top - 16.0)
-		var display_height := minf(available_height, minf(200.0, viewport_size.y * 0.44))
-		display_width = minf(500.0, minf(viewport_size.x * 0.9, display_height * aspect_ratio))
-		top = 8.0
-	else:
-		# Approved desktop layout: min(320, W*0.22), centre X, top 10.
-		display_width = minf(320.0, viewport_size.x * 0.22)
+	# Centred like the approved desktop mock; capped by the width so a short
+	# browser window cannot grow the logo over the hero cards.
+	var display_width := minf(320.0 * scale, viewport_size.x * 0.24)
 	var display_height := display_width / aspect_ratio
+	var top := roundf(10.0 * scale)
 	lobby_logo.anchor_left = 0.0
 	lobby_logo.anchor_right = 0.0
 	lobby_logo.anchor_top = 0.0
@@ -669,19 +669,22 @@ func _build_player_profile() -> void:
 	profile_button.pressed.connect(_open_player_menu)
 	add_child(profile_button)
 
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 12)
-	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_top", 8)
-	margin.add_theme_constant_override("margin_bottom", 8)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	profile_button.add_child(margin)
+	profile_margin = MarginContainer.new()
+	profile_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# The mobile card is only 53 design px tall (73 logical): an 8 px inset
+	# pushed the name/level/XP block 18 px past the plate. 4 px keeps the
+	# three rows inside with the same padding above and below.
+	profile_margin.add_theme_constant_override("margin_left", 12)
+	profile_margin.add_theme_constant_override("margin_right", 12)
+	profile_margin.add_theme_constant_override("margin_top", 4 if DeviceProfile.mobile_ui else 8)
+	profile_margin.add_theme_constant_override("margin_bottom", 4 if DeviceProfile.mobile_ui else 8)
+	profile_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	profile_button.add_child(profile_margin)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 13)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_child(row)
+	profile_margin.add_child(row)
 
 	# Portrait frame: the 2D skin card (SkinCatalog.card) is 384x512 portrait
 	# art, so the frame keeps the card ratio instead of cropping it into a
@@ -692,6 +695,7 @@ func _build_player_profile() -> void:
 	avatar_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	avatar_frame.custom_minimum_size = Vector2(42, 56) if DeviceProfile.mobile_ui else Vector2(62, 82)
 	avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	profile_avatar_frame = avatar_frame
 	var avatar_frame_style := _panel_style_borderless(Color(0.08, 0.1, 0.15))
 	# A thin mat around the art, not a frame: 3 px keeps the plate visible
 	# behind the rounded corners without shrinking the portrait.
@@ -730,6 +734,7 @@ func _build_player_profile() -> void:
 	name_holder.clip_contents = true
 	name_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.add_child(name_holder)
+	profile_name_holder = name_holder
 	profile_name_label = _make_label("Игрок", 24, PALE)
 	profile_name_label.name = "ProfileName"
 	profile_name_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -740,12 +745,17 @@ func _build_player_profile() -> void:
 	name_holder.add_child(profile_name_label)
 	profile_level_label = _make_label("Уровень 1", 16, Color(0.7, 0.75, 0.84))
 	profile_level_label.name = "ProfileLevel"
-	profile_level_label.add_theme_font_size_override("font_size", _fs(16))
+	# Mobile: _fs() raises 16 to 18, which is a 32 px line in Philosopher and
+	# no longer fits the 53 px phone card. The desktop value is already 16.
+	profile_level_label.add_theme_font_size_override(
+		"font_size", 16 if DeviceProfile.mobile_ui else _fs(16))
 	profile_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	info.add_child(profile_level_label)
 	experience_bar = ProgressBar.new()
 	experience_bar.name = "ExperienceBar"
-	experience_bar.custom_minimum_size = Vector2(0, 14)
+	# 7 px on the phone: the desktop 14 px bar was the last row that overflowed
+	# the 53 px card (28 name + 28 level + 14 bar + 2 separators = 72 > 65).
+	experience_bar.custom_minimum_size = Vector2(0, 7 if DeviceProfile.mobile_ui else 14)
 	experience_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	experience_bar.min_value = 0
 	experience_bar.max_value = 1000
@@ -770,6 +780,7 @@ func _build_player_profile() -> void:
 	xp_row.visible = not DeviceProfile.mobile_ui
 	xp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.add_child(xp_row)
+	profile_xp_row = xp_row
 	profile_xp_label = _make_label("", 11, Color(0.62, 0.7, 0.82))
 	profile_xp_label.name = "ProfileXp"
 	profile_xp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -1041,167 +1052,326 @@ func _layout_daily_quests_table() -> void:
 	daily_quests_panel.custom_minimum_size = Vector2(width, table_height)
 
 
-## Общий layout одобренного макета 28.11.2026: логотип -> таблица ->
-## кнопки -> карточки (карточки читают уже посчитанные rect'ы).
+## Единый адаптивный layout лобби. s = clamp(min(vw/1440, vh/734), 0.72, 1.35):
+## 1440x734 даёт ровно 1.0 (одобренный десктопный макет), телефоны и низкие
+## окна плавно уменьшают шрифты, отступы и панели вместо отдельной раскладки.
+func _ui_scale() -> float:
+	var viewport := get_viewport_rect().size
+	if viewport.x <= 0.0 or viewport.y <= 0.0:
+		return 1.0
+	return clampf(
+		minf(viewport.x / UI_BASE_SIZE.x, viewport.y / UI_BASE_SIZE.y),
+		UI_SCALE_MIN,
+		UI_SCALE_MAX
+	)
+
+
+func _place_button(button: Control, rect: Rect2) -> void:
+	button.anchor_left = 0.0
+	button.anchor_top = 0.0
+	button.anchor_right = 0.0
+	button.anchor_bottom = 0.0
+	button.offset_left = rect.position.x
+	button.offset_top = rect.position.y
+	button.offset_right = rect.end.x
+	button.offset_bottom = rect.end.y
+	button.custom_minimum_size = rect.size
+
+
 func _layout_lobby_layout() -> void:
 	_layout_lobby_logo()
-	_layout_daily_quests_table()
+	_layout_player_profile()
+	_layout_shard_shop()
+	_layout_settings_button()
 	_layout_action_buttons()
 	_layout_hero_cards()
+	_layout_daily_quests_table()
 
 
-## Вариант 1: левая колонка, левый край 28, блок 300.
-## PLAY 300x56, ОБУЧЕНИЕ 300x44 (зазор 10), ниже шестерёнка 44x44 +
-## ПРАВИЛА 246x44. Низ шестерёнки = H-24, блок прижат к нижнему краю.
-func _layout_action_buttons() -> void:
-	if DeviceProfile.mobile_ui:
-		# The phone buttons come from the baked mobile layout (ui_layout.json).
+## Профиль: ширина и шрифты от s, высота = контент + одинаковые поля сверху
+## и снизу. Ник и уровень больше не вылезают за плашку на низких экранах.
+func _layout_player_profile() -> void:
+	if profile_button == null or profile_margin == null:
 		return
+	var viewport := get_viewport_rect().size
+	if viewport.x <= 0.0 or viewport.y <= 0.0:
+		return
+	var s := _ui_scale()
+	var side := roundf(28.0 * s)
+	var top_y := roundf(18.0 * s)
+	var pad_x := int(maxf(6.0, roundf(12.0 * s)))
+	var pad_y := int(maxf(4.0, roundf(8.0 * s)))
+	profile_margin.add_theme_constant_override("margin_left", pad_x)
+	profile_margin.add_theme_constant_override("margin_right", pad_x)
+	profile_margin.add_theme_constant_override("margin_top", pad_y)
+	profile_margin.add_theme_constant_override("margin_bottom", pad_y)
+
+	var name_size := maxi(18, int(roundf(24.0 * s)))
+	var level_size := maxi(14, int(roundf(16.0 * s)))
+	profile_name_label.add_theme_font_size_override("font_size", name_size)
+	profile_level_label.add_theme_font_size_override("font_size", level_size)
+	profile_xp_label.add_theme_font_size_override(
+		"font_size", maxi(10, int(roundf(11.0 * s))))
+	profile_name_holder.custom_minimum_size = Vector2(0, roundf(28.0 * s))
+	experience_bar.custom_minimum_size = Vector2(0, maxf(4.0, roundf(14.0 * s)))
+	profile_xp_row.visible = s >= 0.9
+
+	var avatar_w := maxf(32.0, roundf(62.0 * s))
+	var avatar_h := maxf(42.0, roundf(82.0 * s))
+	profile_avatar_frame.custom_minimum_size = Vector2(avatar_w, avatar_h)
+
+	var width := minf(roundf(360.0 * s), viewport.x * 0.5)
+	profile_button.custom_minimum_size = Vector2.ZERO
+	_place_button(profile_button, Rect2(Vector2(side, top_y), Vector2(width, 0.0)))
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var style := profile_button.get_theme_stylebox(state)
+		if style is StyleBoxFlat:
+			var flat := style as StyleBoxFlat
+			flat.content_margin_left = pad_x
+			flat.content_margin_right = pad_x
+			flat.content_margin_top = pad_y
+			flat.content_margin_bottom = pad_y
+
+	var height := profile_margin.get_combined_minimum_size().y
+	_place_button(profile_button, Rect2(Vector2(side, top_y), Vector2(width, height)))
+
+
+## Баланс/«Магазин»: правый край, две строки внутри, высота = строки + 2*pad.
+## Геометрия не зависит от mobile_ui: на 844x390 шрифты и поля просто меньше.
+func _layout_shard_shop() -> void:
+	if shard_shop_button == null or shard_shop_content == null:
+		return
+	var viewport := get_viewport_rect().size
+	if viewport.x <= 0.0 or viewport.y <= 0.0:
+		return
+	var s := _ui_scale()
+	var side := roundf(28.0 * s)
+	var top_y := roundf(18.0 * s)
+	var pad_x := int(maxf(6.0, roundf(12.0 * s)))
+	var pad_y := int(maxf(4.0, roundf(8.0 * s)))
+	shard_amount_label.add_theme_font_size_override(
+		"font_size", maxi(20, int(roundf(27.0 * s))))
+	shard_shop_label.add_theme_font_size_override(
+		"font_size", maxi(14, int(roundf(16.0 * s))))
+	shard_balance_row.add_theme_constant_override(
+		"separation", maxi(2, int(roundf(6.0 * s))))
+	var icon_size := maxi(16, int(roundf(30.0 * s)))
+	shard_shop_icon.custom_minimum_size = Vector2(icon_size * 0.7, icon_size)
+
+	var width := minf(roundf(302.0 * s), viewport.x * 0.4)
+	shard_shop_button.custom_minimum_size = Vector2.ZERO
+	_place_button(
+		shard_shop_button,
+		Rect2(Vector2(viewport.x - side - width, top_y), Vector2(width, 0.0))
+	)
+	for state in ["normal", "hover", "pressed"]:
+		var style := shard_shop_button.get_theme_stylebox(state)
+		if style is StyleBoxFlat:
+			var flat := style as StyleBoxFlat
+			flat.content_margin_left = pad_x
+			flat.content_margin_right = pad_x
+			flat.content_margin_top = pad_y
+			flat.content_margin_bottom = pad_y
+
+	var content_height := shard_shop_content.get_combined_minimum_size().y
+	var height := maxf(roundf(45.0 * s), content_height + 2.0 * pad_y)
+	_place_button(
+		shard_shop_button,
+		Rect2(Vector2(viewport.x - side - width, top_y), Vector2(width, height))
+	)
+
+
+## Шестерёнка: правый край, сразу под балансом. Иконка масштабируется вместе
+## с кнопкой, поля вокруг неё одинаковые.
+func _layout_settings_button() -> void:
+	if settings_button == null:
+		return
+	var viewport := get_viewport_rect().size
+	if viewport.x <= 0.0 or viewport.y <= 0.0:
+		return
+	var s := _ui_scale()
+	var side := roundf(28.0 * s)
+	var gap := maxf(4.0, roundf(8.0 * s))
+	var size := maxf(30.0, roundf(46.0 * s))
+	var shop_bottom := roundf(18.0 * s)
+	if shard_shop_button != null and is_instance_valid(shard_shop_button):
+		shop_bottom = shard_shop_button.get_rect().end.y
+	var rect := Rect2(
+		Vector2(viewport.x - side - size, shop_bottom + gap),
+		Vector2(size, size)
+	)
+	_place_button(settings_button, rect)
+	var gear_icon := settings_button.get_node_or_null("GearIcon") as Control
+	if gear_icon != null:
+		var inset := maxf(6.0, roundf(10.0 * s))
+		gear_icon.offset_left = inset
+		gear_icon.offset_top = inset
+		gear_icon.offset_right = -inset
+		gear_icon.offset_bottom = -inset
+		for state in ["normal", "hover", "pressed"]:
+			var style := settings_button.get_theme_stylebox(state)
+			if style is StyleBoxFlat:
+				var flat := style as StyleBoxFlat
+				flat.content_margin_left = inset
+				flat.content_margin_top = inset
+				flat.content_margin_right = inset
+				flat.content_margin_bottom = inset
+
+
+## Нижняя левая колонка: ИГРАТЬ -> ОБУЧЕНИЕ -> ПРАВИЛА. Высота каждой кнопки
+## не меньше её шрифта + полей, поэтому текст не может вылезти за плашку.
+func _layout_action_buttons() -> void:
 	if play_button == null or tutorial_button == null:
 		return
-	var viewport_height := get_viewport_rect().size.y
-	if viewport_height <= 0.0:
+	var viewport := get_viewport_rect().size
+	if viewport.x <= 0.0 or viewport.y <= 0.0:
 		return
-	var left := 28.0
-	var block_w := 300.0
-	var play_h := 56.0
-	var tutorial_h := 44.0
-	var side_h := 44.0
-	var gap := 10.0
-	var gear_bottom := viewport_height - 24.0
-	var gear_top := gear_bottom - side_h
-	var tutorial_bottom := gear_top - gap
-	var tutorial_top := tutorial_bottom - tutorial_h
-	var play_bottom := tutorial_top - gap
-	var play_top := play_bottom - play_h
-	for button in [play_button, tutorial_button]:
-		button.anchor_left = 0.0
-		button.anchor_right = 0.0
-		button.anchor_top = 0.0
-		button.anchor_bottom = 0.0
-	play_button.offset_left = left
-	play_button.offset_right = left + block_w
-	play_button.offset_top = play_top
-	play_button.offset_bottom = play_bottom
-	play_button.custom_minimum_size = Vector2(block_w, play_h)
-	tutorial_button.offset_left = left
-	tutorial_button.offset_right = left + block_w
-	tutorial_button.offset_top = tutorial_top
-	tutorial_button.offset_bottom = tutorial_bottom
-	tutorial_button.custom_minimum_size = Vector2(block_w, tutorial_h)
+	var s := _ui_scale()
+	var left := roundf(28.0 * s)
+	var gap := maxf(5.0, roundf(10.0 * s))
+	var block_w := roundf(300.0 * s)
 
-	var side_top := tutorial_button.offset_bottom + gap
-	if settings_button != null and is_instance_valid(settings_button):
-		settings_button.anchor_left = 0.0
-		settings_button.anchor_right = 0.0
-		settings_button.anchor_top = 0.0
-		settings_button.anchor_bottom = 0.0
-		settings_button.offset_left = left
-		settings_button.offset_right = left + side_h
-		settings_button.offset_top = side_top
-		settings_button.offset_bottom = side_top + side_h
-		settings_button.custom_minimum_size = Vector2(side_h, side_h)
-		var gear_icon := settings_button.get_node_or_null("GearIcon") as Control
-		if gear_icon != null:
-			gear_icon.offset_left = 10.0
-			gear_icon.offset_top = 10.0
-			gear_icon.offset_right = -10.0
-			gear_icon.offset_bottom = -10.0
-	if rules_button != null and is_instance_valid(rules_button):
-		rules_button.anchor_left = 0.0
-		rules_button.anchor_right = 0.0
-		rules_button.anchor_top = 0.0
-		rules_button.anchor_bottom = 0.0
-		rules_button.offset_left = left + side_h + gap
-		rules_button.offset_right = left + block_w
-		rules_button.offset_top = side_top
-		rules_button.offset_bottom = side_top + side_h
-		rules_button.custom_minimum_size = Vector2(block_w - side_h - gap, side_h)
+	play_button.add_theme_font_size_override(
+		"font_size", maxi(14, int(roundf(24.0 * s))))
+	tutorial_button.add_theme_font_size_override(
+		"font_size", maxi(12, int(roundf(20.0 * s))))
+	if rules_button != null:
+		rules_button.add_theme_font_size_override(
+			"font_size", maxi(11, int(roundf(16.0 * s))))
+	play_button.custom_minimum_size = Vector2.ZERO
+	tutorial_button.custom_minimum_size = Vector2.ZERO
+	if rules_button != null:
+		rules_button.custom_minimum_size = Vector2.ZERO
+
+	var play_h := maxf(roundf(56.0 * s), play_button.get_minimum_size().y)
+	var tutorial_h := maxf(roundf(44.0 * s), tutorial_button.get_minimum_size().y)
+	var rules_h := maxf(roundf(44.0 * s),
+		rules_button.get_minimum_size().y if rules_button != null else 0.0)
+	var rules_w := maxf(roundf(246.0 * s),
+		rules_button.get_minimum_size().x if rules_button != null else 0.0)
+	var bottom := viewport.y - roundf(24.0 * s)
+
+	var rules_rect := Rect2(
+		Vector2(left, bottom - rules_h), Vector2(rules_w, rules_h))
+	var tutorial_rect := Rect2(
+		Vector2(left, rules_rect.position.y - gap - tutorial_h),
+		Vector2(block_w, tutorial_h)
+	)
+	var play_rect := Rect2(
+		Vector2(left, tutorial_rect.position.y - gap - play_h),
+		Vector2(block_w, play_h)
+	)
+	_place_button(play_button, play_rect)
+	_place_button(tutorial_button, tutorial_rect)
+	if rules_button != null:
+		_place_button(rules_button, rules_rect)
 
 
-## Карточки героев.
-##
-## Крупный ряд: left = 352 (правее колонки профиля и кнопок 28..328),
-## right = W - 28, top = логотип.bottom + 18 (и не выше магазина),
-## bottom = H - 24. Ширины заполняют область
-## (side + 1.15*side + side = area_w - 2*gap), центр = вся высота, бока = 75 %
-## высоты центра. Группа начинается от левого края области, без центрирования.
-##
-## С включёнными ежедневками стол стоит в левой колонке, поэтому left
-## сдвигается за него: max(table.right + 24, 352). Без стола остаётся 352 —
-## карточки по-прежнему крупные и занимают всю ширину справа от кнопок;
-## левая колонка (профиль сверху, кнопки снизу) не сдвигается.
+## Три карточки всегда влезают в ряд. Ряд забирает ширину `vw - margins`
+## справа от нижней левой колонки; ширина слота = (available - 2*gap)/3,
+## центральная карточка = 1.0 слота, боковые = 0.88 слота. Высота ограничена
+## `card_w * 1.45` и свободной высотой, поэтому правая карточка не уходит
+## за `vw`, а центральная остаётся крупнее боковых без наложения.
 func _layout_hero_cards() -> void:
-	if DeviceProfile.mobile_ui:
-		return
 	if cards.size() < 3 or lobby_logo == null:
 		return
 	var viewport := get_viewport_rect().size
 	if viewport.x <= 0.0 or viewport.y <= 0.0:
 		return
-	var area_left := 352.0
+	var s := _ui_scale()
+	var side := roundf(28.0 * s)
+	var gap := maxf(8.0, roundf(16.0 * s))
+	var area_left := side + roundf(300.0 * s) + gap
 	if FEATURE_FLAGS.DAILY_QUESTS_UI_ENABLED \
 			and daily_quests_panel != null and is_instance_valid(daily_quests_panel):
-		area_left = maxf(daily_quests_panel.get_rect().end.x + 24.0, 352.0)
-	var logo_bottom := lobby_logo.get_rect().end.y
-	var shop_bottom := 0.0
-	if shard_shop_button != null and is_instance_valid(shard_shop_button):
-		shop_bottom = shard_shop_button.get_rect().end.y
-	var area_right := viewport.x - 28.0
-	var area_top := maxf(logo_bottom + 18.0, shop_bottom + 12.0)
-	var area_bottom := viewport.y - 24.0
-	var area_w := area_right - area_left
+		area_left = maxf(daily_quests_panel.get_rect().end.x + gap, area_left)
+	var area_right := viewport.x - side
+	var area_bottom := viewport.y - roundf(24.0 * s)
+
+	# Панели сверху задают верхнюю границу: карточки не заходят ни на профиль,
+	# ни на баланс/шестерёнку, ни на логотип.
+	var top_limit := lobby_logo.get_rect().end.y
+	for panel in [profile_button, shard_shop_button, settings_button]:
+		if panel != null and is_instance_valid(panel):
+			top_limit = maxf(top_limit, (panel as Control).get_rect().end.y)
+	var area_top := top_limit + gap
 	var area_h := area_bottom - area_top
-	if area_w <= 120.0 or area_h <= 120.0:
+	var available := area_right - area_left - 2.0 * gap
+	if available <= 90.0 or area_h <= 60.0:
 		return
 
-	var center_h := area_h
-	var side_h := center_h * 0.75
-	var gap := maxf(12.0, viewport.x * 0.012)
-	var available := area_w - 2.0 * gap
-	if available <= 60.0:
-		return
-	# Ширины заполняют область: side + 1.15*side + side.
-	var side_w := available / 3.15
-	var center_w := side_w * 1.15
-
-	var group_center_y := area_top + (area_h - center_h) * 0.5
+	var slot_w := available / 3.0
+	var center_w := slot_w
+	var side_w := slot_w * 0.88
+	var center_h := minf(center_w * HERO_CARD_ASPECT, area_h)
+	var side_max_h := area_h * 0.9
+	var side_h := minf(side_w * HERO_CARD_ASPECT, side_max_h)
+	var center_y := area_top + (area_h - center_h) * 0.5
 	var side_y := area_top + (area_h - side_h) * 0.5
-	var left_x := area_left
-	var center_x := left_x + side_w + gap
-	var right_x := center_x + center_w + gap
+	var slot0_x := area_left
+	var slot1_x := slot0_x + slot_w + gap
+	var slot2_x := slot1_x + slot_w + gap
 	var rects := [
-		Rect2(Vector2(left_x, side_y), Vector2(side_w, side_h)),
-		Rect2(Vector2(center_x, group_center_y), Vector2(center_w, center_h)),
-		Rect2(Vector2(right_x, side_y), Vector2(side_w, side_h)),
+		Rect2(
+			Vector2(slot0_x + (slot_w - side_w) * 0.5, side_y),
+			Vector2(side_w, side_h)
+		),
+		Rect2(
+			Vector2(slot1_x + (slot_w - center_w) * 0.5, center_y),
+			Vector2(center_w, center_h)
+		),
+		Rect2(
+			Vector2(slot2_x + (slot_w - side_w) * 0.5, side_y),
+			Vector2(side_w, side_h)
+		),
 	]
+
+	var inset := maxf(4.0, roundf(8.0 * s))
+	var side_dim_visible := s >= 0.9
 	for index in mini(cards.size(), 3):
 		var card := cards[index] as Control
 		if card == null or not is_instance_valid(card):
 			continue
 		var card_rect: Rect2 = rects[index]
-		card.anchor_left = 0.0
-		card.anchor_top = 0.0
-		card.anchor_right = 0.0
-		card.anchor_bottom = 0.0
-		card.offset_left = card_rect.position.x
-		card.offset_top = card_rect.position.y
-		card.offset_right = card_rect.end.x
-		card.offset_bottom = card_rect.end.y
-		card.custom_minimum_size = Vector2.ZERO
+		var is_center := index == 1
+		_place_button(card, card_rect)
 		card.modulate = Color.WHITE
+		var footer_h := (46.0 if is_center else 38.0) * clampf(s, 0.8, 1.35)
 		if index < card_images.size():
 			# Fill the wider cards: the portrait shader rounds the corners, so
 			# covering (instead of letterboxing) keeps the art edge to edge.
 			card_images[index].stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		if index < card_portrait_frames.size():
+			var portrait := card_portrait_frames[index]
+			portrait.offset_left = inset * 0.4
+			portrait.offset_top = inset * 0.4
+			portrait.offset_right = -inset * 0.4
+			portrait.offset_bottom = -(footer_h + inset)
+		if index < card_footers.size():
+			var footer := card_footers[index]
+			footer.offset_left = inset
+			footer.offset_top = -(inset + footer_h)
+			footer.offset_right = -inset
+			footer.offset_bottom = -inset
+		if index < card_names.size():
+			card_names[index].add_theme_font_size_override(
+				"font_size",
+				maxi(14, int(roundf(22.0 * s))) if is_center
+					else maxi(12, int(roundf(15.0 * s)))
+			)
 		if index < card_portrait_materials.size():
 			var material := card_portrait_materials[index]
 			if material != null:
-				var footer_h := 46.0 if index == 1 else 38.0
 				material.set_shader_parameter(
 					"rect_size",
-					Vector2(card_rect.size.x - 6.0, card_rect.size.y - footer_h - 8.0 - 3.0)
+					Vector2(card_rect.size.x - 6.0, card_rect.size.y - footer_h - inset - 3.0)
 				)
+				material.set_shader_parameter(
+					"corner_px", (16.0 if is_center else 12.0) * clampf(s, 0.8, 1.2))
+		if index < card_portrait_frames.size():
+			var dim := card_portrait_frames[index].get_node_or_null("SideDim") as Control
+			if dim != null:
+				dim.visible = not is_center and side_dim_visible
 	# Меню ежедневок над карточками: панель встаёт по центру группы карточек,
 	# а не по центру экрана. Иначе её левый край уходил на левую карточку, а
 	# правая оставалась снаружи — карточки выглядели по-разному.
@@ -1223,9 +1393,14 @@ func _build_shard_shop_button() -> void:
 	button.anchor_right = 0.98
 	button.anchor_bottom = 0.14
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_stylebox_override("normal", _action_style(false, false))
-	button.add_theme_stylebox_override("hover", _action_style(false, true))
-	button.add_theme_stylebox_override("pressed", _action_style(false, true))
+	# The adaptive layout sets these margins to the real padding of the plate
+	# (the Button text itself is empty; the balance row is a child).
+	var normal_style := _action_style(false, false)
+	var hover_style := _action_style(false, true)
+	var pressed_style := _action_style(false, true)
+	button.add_theme_stylebox_override("normal", normal_style)
+	button.add_theme_stylebox_override("hover", hover_style)
+	button.add_theme_stylebox_override("pressed", pressed_style)
 	button.pressed.connect(_open_shard_shop)
 	add_child(button)
 
@@ -1235,14 +1410,19 @@ func _build_shard_shop_button() -> void:
 	content.add_theme_constant_override("separation", 0)
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(content)
+	shard_shop_content = content
 	var balance_row := HBoxContainer.new()
 	balance_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	balance_row.add_theme_constant_override("separation", 6)
+	balance_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shard_balance_row = balance_row
 	shard_amount_label = _make_label(str(MetaProgression.sky_shards), 27, Color(0.43, 0.84, 1.0))
 	balance_row.add_child(shard_amount_label)
-	balance_row.add_child(_shard_icon(30))
+	shard_shop_icon = _shard_icon(30)
+	balance_row.add_child(shard_shop_icon)
 	content.add_child(balance_row)
-	content.add_child(_make_label("Магазин", 20 if DeviceProfile.mobile_ui else 16, Color(0.72, 0.77, 0.86)))
+	shard_shop_label = _make_label("Магазин", 16, Color(0.72, 0.77, 0.86))
+	content.add_child(shard_shop_label)
 
 
 func _build_shard_shop() -> void:
@@ -4850,6 +5030,7 @@ func _build_hero_card(slot: int, is_center: bool) -> void:
 	portrait_frame.clip_contents = true
 	portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(portrait_frame)
+	card_portrait_frames.append(portrait_frame)
 
 	var image := TextureRect.new()
 	image.name = "HeroPortrait%d" % slot
@@ -5620,8 +5801,8 @@ func _profile_card_style(hovered: bool) -> StyleBoxFlat:
 	style.set_corner_radius_all(12)
 	style.content_margin_left = 12.0
 	style.content_margin_right = 12.0
-	style.content_margin_top = 8.0
-	style.content_margin_bottom = 8.0
+	style.content_margin_top = 4.0 if DeviceProfile.mobile_ui else 8.0
+	style.content_margin_bottom = 4.0 if DeviceProfile.mobile_ui else 8.0
 	return style
 
 
