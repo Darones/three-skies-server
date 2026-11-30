@@ -35,6 +35,19 @@ const BATTLE_AUDIO := preload('res://scripts/audio_preloader.gd')
 ## that the match scene holds its own references and the extra ones only cost
 ## RAM. The keeper drops them on its own, so a cancelled match cannot leak.
 const BATTLE_ASSET_KEEP_SECONDS := 8.0
+## The tutorial loading card draws the Welcome key art: the three heroes on the
+## podium start at ~42% of that 1376x768 image. With KEEP_ASPECT_COVERED on both
+## supported canvases the band lands at ~0.41 of the screen, so the logo has to
+## end above this line (the owner saw it sitting on the characters' heads).
+const HERO_BAND_TOP_RATIO := 0.405
+const HERO_BAND_ART_TOP := 322.0 / 768.0
+const KEYART_SIZE := Vector2(1376.0, 768.0)
+## Tutorial logo: 25% smaller than the old 2.4/2.0 and never taller than the free
+## band under the top edge (0.381 of the canvas), so it keeps the same relation
+## to the key art on every canvas: phone 960x540/1168x540, 1440x734, 1920x1080.
+const TUTORIAL_LOGO_TOP_RATIO := 0.018
+const TUTORIAL_LOGO_AIR_RATIO := 0.006
+const LOGO_ASPECT := 1024.0 / 576.0
 var team_slots: Array = [[], []]
 class SpinnerRing extends Control:
 	func _ready() -> void:
@@ -58,6 +71,9 @@ var connection_hint: Label
 var tip_label: Label
 var tip_caption_label: Label
 var found_count_label: Label
+## Top of the bottom progress block in screen pixels; the tip and the failure
+## back button are stacked above it.
+var progress_block_top := 0.0
 var elapsed := 0.0
 var next_player_time := 1.2
 var simulated_players_added := 0
@@ -330,10 +346,16 @@ func _start_tutorial_warmup() -> void:
 func _show_tutorial_card() -> void:
 	welcome_card = WelcomeOverlay.new()
 	welcome_card.name = 'TutorialWelcomeCard'
-	# Bigger logo for the lesson only: the Welcome card keeps its own size.
-	# The height cap keeps it above the title on short phone canvases.
-	welcome_card.logo_scale = 2.4 if DeviceProfile.mobile_ui else 2.0
-	welcome_card.logo_max_height_ratio = 0.60
+	# The card logo sits above the three heroes on the key art: it is 25%
+	# smaller than before and the height cap is the free band under the top
+	# edge, so it can never drop onto the characters (owner's screenshot).
+	var view := get_viewport_rect().size
+	var ratio := HERO_BAND_TOP_RATIO - TUTORIAL_LOGO_TOP_RATIO - TUTORIAL_LOGO_AIR_RATIO
+	var band_height := maxf(1.0, view.y) * ratio
+	var base_width := maxf(1.0, clampf(view.x * 0.22, 150.0, 300.0))
+	# The cap decides the drawn size; the scale only has to reach it.
+	welcome_card.logo_scale = band_height * LOGO_ASPECT / base_width
+	welcome_card.logo_max_height_ratio = ratio
 	add_child(welcome_card)
 	welcome_card.show_warming()
 	# The search-screen bar is the progress line; the card's own block would
@@ -368,6 +390,9 @@ func _show_tutorial_card() -> void:
 	found_count_label.visible = false
 	connection_hint.text = '0% · Загрузка арены · 0.0 с'
 	progress_bar.value = 0.0
+	# The "found" row is gone here, so the group closes up: heading, scale and
+	# the percent line stay one block at the bottom edge.
+	_layout_bottom_block()
 
 
 func _on_tutorial_warmup_progress(percent: float, elapsed: float, stage: String) -> void:
@@ -576,13 +601,18 @@ func _on_network_failed(reason: String) -> void:
 	for spinner in searching_spinners:
 		if is_instance_valid(spinner):
 			spinner.visible = false
-	# The back button occupies the bottom tip area; the tip would otherwise
-	# be drawn underneath it. Hide the optional tip rows on the failure state.
+	# The back button occupies the tip slot; the tip would otherwise be drawn
+	# underneath it. Hide the optional tip rows on the failure state.
 	if tip_caption_label != null:
 		tip_caption_label.visible = false
 	if tip_label != null:
 		tip_label.visible = false
+	# "Игроки найдены: 0 / 6" is meaningless here and the failure reason needs
+	# the whole footer width: the stage line becomes one centred row.
+	if found_count_label != null:
+		found_count_label.visible = false
 	_add_back_button()
+	_layout_bottom_block()
 
 
 func _add_back_button() -> void:
@@ -590,20 +620,14 @@ func _add_back_button() -> void:
 		return
 	back_button = Button.new()
 	back_button.text = '\u0412 \u041b\u041e\u0411\u0411\u0418'
-	back_button.custom_minimum_size = Vector2(220, 56)
-	back_button.anchor_left = 0.5
-	back_button.anchor_right = 0.5
-	var back_anchor_y := 0.91 if DeviceProfile.mobile_ui else 0.94
-	back_button.anchor_top = back_anchor_y
-	back_button.anchor_bottom = back_anchor_y
-	back_button.offset_left = -110.0
-	back_button.offset_right = 110.0
-	back_button.offset_top = -28.0
-	back_button.offset_bottom = 28.0
+	back_button.custom_minimum_size = Vector2(200, 46)
 	back_button.add_theme_font_override('font', FONT)
 	back_button.add_theme_font_size_override('font_size', _fs(20))
 	back_button.pressed.connect(func() -> void: get_tree().change_scene_to_file('res://scenes/Lobby.tscn'))
 	add_child(back_button)
+	# Sits in the tip slot above the bottom progress group (see
+	# _layout_back_button): the old 0.91/0.94 anchors landed on the scale now.
+	_layout_back_button(maxf(1.0, get_viewport_rect().size.y))
 
 func _process(delta: float) -> void:
 	if transition_started:
@@ -864,25 +888,25 @@ func _build_screen() -> void:
 	search_label = _make_label('\u041f\u043e\u0438\u0441\u043a \u0438\u0433\u0440\u043e\u043a\u043e\u0432...', 22 if mobile else 26, Color(1.0, 0.9, 0.7))
 	search_label.anchor_left = 0.12
 	search_label.anchor_right = 0.88
-	# On the phone the old 13-15 px bands were shorter than the clamped
-	# 18 px font: "Игроки найдены" was drawn on top of the progress bar and
-	# the tip was pinned to the screen edge. Keep every row taller than its
-	# line height and leave a real gutter before the bottom edge.
-	search_label.anchor_top = 0.655 if mobile else 0.76
-	search_label.anchor_bottom = 0.704 if mobile else 0.80
+	# The whole progress group (heading, "found" line, scale and the
+	# percent/stage line) is pinned to the bottom edge as one unit by
+	# _layout_bottom_block(): the owner saw it hanging in the middle of the
+	# phone screen. The values below are only the pre-layout fallback.
+	search_label.anchor_top = 0.80
+	search_label.anchor_bottom = 0.85
 	add_child(search_label)
 	found_count_label = _make_label('', 13 if mobile else 15, Color(0.88, 0.9, 0.98))
 	found_count_label.anchor_left = 0.12
 	found_count_label.anchor_right = 0.88
-	found_count_label.anchor_top = 0.708 if mobile else 0.80
-	found_count_label.anchor_bottom = 0.752 if mobile else 0.835
+	found_count_label.anchor_top = 0.85
+	found_count_label.anchor_bottom = 0.88
 	add_child(found_count_label)
 	progress_bar = ProgressBar.new()
 	progress_bar.name = 'MatchProgress'
 	progress_bar.anchor_left = 0.12
 	progress_bar.anchor_right = 0.88
-	progress_bar.anchor_top = 0.76 if mobile else 0.835
-	progress_bar.anchor_bottom = 0.788 if mobile else 0.87
+	progress_bar.anchor_top = 0.88
+	progress_bar.anchor_bottom = 0.91
 	progress_bar.max_value = 100.0
 	progress_bar.show_percentage = false
 	progress_bar.add_theme_stylebox_override('background', _progress_style(Color(0.025, 0.04, 0.075, 0.92), Color(0.72, 0.79, 0.9)))
@@ -891,27 +915,30 @@ func _build_screen() -> void:
 	connection_hint = _make_label('\u041e\u0436\u0438\u0434\u0430\u043d\u0438\u0435 \u0438\u0433\u0440\u043e\u043a\u043e\u0432', 13 if mobile else 14, Color(0.78, 0.83, 0.93))
 	connection_hint.anchor_left = 0.12
 	connection_hint.anchor_right = 0.88
-	connection_hint.anchor_top = 0.795 if mobile else 0.87
-	connection_hint.anchor_bottom = 0.836 if mobile else 0.90
+	connection_hint.anchor_top = 0.91
+	connection_hint.anchor_bottom = 0.94
 	add_child(connection_hint)
+	# The useful tip sits above the progress group, so the scale can never
+	# cover it: that is why the group could move all the way down.
 	var caption := _make_label('\u041f\u041e\u041b\u0415\u0417\u041d\u042b\u0419 \u0421\u041e\u0412\u0415\u0422', 13 if mobile else 14, Color(1.0, 0.8, 0.42))
 	caption.anchor_left = 0.12
 	caption.anchor_right = 0.88
-	caption.anchor_top = 0.842 if mobile else 0.903
-	caption.anchor_bottom = 0.881 if mobile else 0.925
+	caption.anchor_top = 0.72
+	caption.anchor_bottom = 0.75
 	add_child(caption)
 	tip_caption_label = caption
 	tip_label = _make_label(TIPS[0], 13 if mobile else 15, Color(0.96, 0.97, 1.0))
 	tip_label.anchor_left = 0.08
 	tip_label.anchor_right = 0.92
-	tip_label.anchor_top = 0.888 if mobile else 0.925
-	tip_label.anchor_bottom = 0.988 if mobile else 0.962
+	tip_label.anchor_top = 0.75
+	tip_label.anchor_bottom = 0.79
 	tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(tip_label)
 	for team_index in range(2):
 		for slot_index in range(SLOTS_PER_TEAM):
 			_apply_slot_visual(team_index, slot_index)
 	_update_search_progress()
+	_layout_bottom_block()
 
 func _build_team_panel(team_index: int) -> void:
 	var panel := PanelContainer.new()
@@ -1146,10 +1173,157 @@ func _local_class_level(class_index: int) -> int:
 	return int(MetaProgression.char_levels.get(keys[class_index], 0))
 
 
+## Screen-space band of the three heroes on the tutorial key art (KEEP_ASPECT_
+## COVERED, same maths as TextureRect). The logo layout keeps its bottom above
+## this line and tools/loading_ui_probe.gd checks it.
+func hero_band_rect() -> Rect2:
+	var view := get_viewport_rect().size
+	var art_scale := maxf(view.x / KEYART_SIZE.x, view.y / KEYART_SIZE.y)
+	var drawn := KEYART_SIZE * art_scale
+	var origin := (view - drawn) * 0.5
+	var top := origin.y + HERO_BAND_ART_TOP * drawn.y
+	# The podium and the three characters span ~0.30..0.86 of the art width.
+	var left := origin.x + 0.28 * drawn.x
+	var width := 0.56 * drawn.x
+	return Rect2(left, top, width, maxf(0.0, view.y - top))
+
+
+## The progress group is one unit pinned to the bottom edge: heading, "found"
+## line, scale and the percent/stage line. Every row is taller than its real
+## line height (the bundled font is taller than the design size, and the phone
+## clamps labels to 18 px), so nothing is clipped and the tip stays above the
+## group instead of being covered by it.
+func _layout_bottom_block() -> void:
+	if progress_bar == null or search_label == null:
+		return
+	var view := get_viewport_rect().size
+	if view.x <= 0.0 or view.y <= 0.0:
+		return
+	var h := view.y
+	var mobile := DeviceProfile.mobile_ui
+	var margin := clampf(h * 0.02, 8.0, 16.0)
+	var gap := clampf(h * 0.009, 3.0, 6.0)
+	var bar_h := clampf(h * (0.030 if mobile else 0.035), 12.0, 28.0)
+	var bottom := h - margin
+	# Footer row: "Игроки найдены: N / 6" on the left and the stage line on
+	# the right in the match search; in the lesson the found row is gone and
+	# the percent/stage line is centred under the scale.
+	var show_found := found_count_label != null and found_count_label.visible
+	var footer_h := _label_line_height(connection_hint, 18.0)
+	if show_found:
+		footer_h = maxf(footer_h, _label_line_height(found_count_label, 17.0))
+	var footer_top := bottom - footer_h
+	_apply_footer_alignment(show_found)
+	_set_vertical_band(connection_hint, footer_top, bottom, h)
+	if show_found:
+		_set_vertical_band(found_count_label, footer_top, bottom, h)
+	# Scale.
+	var bar_top := footer_top - gap - bar_h
+	_set_vertical_band(progress_bar, bar_top, bar_top + bar_h, h)
+	# Heading: "Поиск игроков..." / "ЗАГРУЗКА ОБУЧЕНИЯ" / "Матч найден!".
+	var cursor := bar_top - gap
+	var head_h := _label_line_height(search_label, 24.0)
+	_set_vertical_band(search_label, cursor - head_h, cursor, h)
+	progress_block_top = cursor - head_h
+	_layout_tip_block(gap, h)
+	_layout_back_button(h)
+
+
+## The footer row holds two labels or one: with the found count present it is
+## left/right aligned, otherwise the stage line is centred under the scale.
+func _apply_footer_alignment(show_found: bool) -> void:
+	if found_count_label != null:
+		found_count_label.anchor_left = 0.12
+		found_count_label.anchor_right = 0.46
+		found_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if connection_hint == null:
+		return
+	if show_found:
+		connection_hint.anchor_left = 0.48
+		connection_hint.anchor_right = 0.88
+		connection_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	else:
+		connection_hint.anchor_left = 0.12
+		connection_hint.anchor_right = 0.88
+		connection_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## Tip above the progress group: caption, then the wrapped tip text. The block
+## height is reserved for the longest tip at this width, so a tip change never
+## makes the scale jump.
+func _layout_tip_block(gap: float, h: float) -> void:
+	if tip_label == null:
+		return
+	var tip_bottom := progress_block_top - gap
+	var tip_h := _tip_block_height()
+	_set_vertical_band(tip_label, tip_bottom - tip_h, tip_bottom, h)
+	if tip_caption_label == null:
+		return
+	var cap_h := _label_line_height(tip_caption_label, 17.0)
+	var cap_bottom := tip_bottom - tip_h - gap * 0.5
+	_set_vertical_band(tip_caption_label, cap_bottom - cap_h, cap_bottom, h)
+
+
+## Height of the tip label reserved for the widest TIPS entry (max two lines).
+func _tip_block_height() -> float:
+	var line_h := _label_line_height(tip_label, 18.0)
+	var font := tip_label.get_theme_font('font')
+	var font_size := tip_label.get_theme_font_size('font_size')
+	var avail := maxf(
+		1.0,
+		(tip_label.anchor_right - tip_label.anchor_left) * get_viewport_rect().size.x - 8.0
+	)
+	var widest := 0.0
+	for tip in TIPS:
+		widest = maxf(widest, font.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	var lines := clampi(int(ceil(widest / avail)), 1, 2)
+	return line_h * float(lines) + 2.0
+
+
+## Real line height of a label: its font metrics, never below the design floor.
+func _label_line_height(control: Control, floor_h: float) -> float:
+	if control == null:
+		return floor_h
+	var measured := control.get_combined_minimum_size().y
+	if control is Label:
+		var font_size := (control as Label).get_theme_font_size('font_size')
+		measured = maxf(measured, float(font_size) * 1.2)
+	return maxf(measured, floor_h)
+
+
+func _set_vertical_band(control: Control, top: float, bottom: float, h: float) -> void:
+	if control == null:
+		return
+	control.anchor_top = top / h
+	control.anchor_bottom = bottom / h
+	control.offset_top = 0.0
+	control.offset_bottom = 0.0
+
+
+## Failure state: "В ЛОББИ" takes the tip slot above the progress group, centred
+## in the gap between the two team columns.
+func _layout_back_button(h: float) -> void:
+	if back_button == null or not is_instance_valid(back_button):
+		return
+	var mobile := DeviceProfile.mobile_ui
+	var width := 200.0 if mobile else 220.0
+	var height := 46.0 if mobile else 56.0
+	var bottom := maxf(height + 4.0, progress_block_top - 8.0)
+	back_button.anchor_left = 0.5
+	back_button.anchor_right = 0.5
+	back_button.anchor_top = 0.0
+	back_button.anchor_bottom = 0.0
+	back_button.offset_left = -width * 0.5
+	back_button.offset_right = width * 0.5
+	back_button.offset_top = clampf(bottom - height, 0.0, h)
+	back_button.offset_bottom = clampf(bottom, height, h)
+
+
 ## Cards are sized from the real panel height, so the 390 px phone and the
 ## 734 px canvas get the same composition with different numbers.
 func _on_screen_resized() -> void:
 	_layout_roster.call_deferred()
+	_layout_bottom_block.call_deferred()
 
 
 func _layout_roster() -> void:

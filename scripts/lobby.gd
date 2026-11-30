@@ -644,8 +644,11 @@ func _build_player_profile() -> void:
 	# One source of truth for the profile card metrics: the card must fit
 	# nick -> level -> bar -> XP from top to bottom at every scale (30.11.2026).
 	var mobile := DeviceProfile.mobile_ui
-	var nick_font_size := 21 if mobile else 24
-	var level_font_size := 15 if mobile else 16
+	# Phone text was one step small on the owner's 1168x540 canvas: the nick,
+	# the class/level line and the XP caption go up a point each, and the card
+	# keeps 78 design px (ui_layout.json) so all four rows still fit with slack.
+	var nick_font_size := 22 if mobile else 24
+	var level_font_size := 16
 	var xp_font_size := 13 if mobile else 11
 	var bar_height := 7.0 if mobile else 12.0
 	profile_button = Button.new()
@@ -1303,145 +1306,25 @@ func _build_shard_shop_button() -> void:
 	button.pressed.connect(_open_shard_shop)
 	add_child(button)
 
+	# Two centred lines inside a 57 px plate (lobby.shard_shop in
+	# ui_layout.json). Philosopher's symbol fallback chain reports a 1.75x line
+	# box (22 px -> 38 px), so a plain _make_label would need 65 px for the pair
+	# and clip «Магазин»; _profile_label keeps the same glyphs but pins the line
+	# box to Philosopher's own metrics.
 	var content := VBoxContainer.new()
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 0)
+	content.add_theme_constant_override("separation", 1)
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(content)
 	var balance_row := HBoxContainer.new()
 	balance_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	balance_row.add_theme_constant_override("separation", 6)
-	shard_amount_label = _make_label(str(MetaProgression.sky_shards), 24 if DeviceProfile.mobile_ui else 27, Color(0.43, 0.84, 1.0))
+	shard_amount_label = _profile_label(str(MetaProgression.sky_shards), 22, Color(0.43, 0.84, 1.0))
 	balance_row.add_child(shard_amount_label)
-	balance_row.add_child(_shard_icon(26 if DeviceProfile.mobile_ui else 30))
+	balance_row.add_child(_shard_icon(22 if DeviceProfile.mobile_ui else 24))
 	content.add_child(balance_row)
-	content.add_child(_make_label("Магазин", 17 if DeviceProfile.mobile_ui else 16, Color(0.72, 0.77, 0.86)))
-
-
-## One metrics table drives the panel chrome and every shop card. Keeping the
-## numbers in a single place is what stops the row from changing height between
-## pages (a skin card used to reserve 132 px of art, a weapon card only 96 px,
-## so the whole panel jumped 36 px on page 3 and hung 42 px below a 540 px
-## phone screen).
-func _shop_metrics() -> Dictionary:
-	var mobile := DeviceProfile.mobile_ui
-	var view := get_viewport_rect().size
-	var tiny := view.y < 470.0
-	var compact := not mobile and view.y < 820.0
-	var m := {}
-	if mobile and tiny:
-		# 844x390 class landscape: every pixel is spoken for, art shrinks first.
-		m["img"] = Vector2(104, 84)
-		m["name_fs"] = 17
-		m["rarity_fs"] = 14
-		m["price_fs"] = 16
-		m["price_icon"] = 14
-		m["gem"] = 12.0
-		m["btn_fs"] = 16
-		m["btn_h"] = 34.0
-		m["btn_pad"] = 2.0
-		m["sep"] = 2
-		m["layout_sep"] = 3
-		m["margin_v"] = 3
-		m["title_fs"] = 18
-		m["balance_fs"] = 16
-		m["topup_h"] = 30.0
-		m["topup_fs"] = 12
-		m["close"] = 30.0
-		m["close_fs"] = 14
-		m["tab_h"] = 32.0
-		m["tab_fs"] = 12
-		m["tab_icon"] = 22
-		m["page_fs"] = 12
-		m["hint_fs"] = 13
-	elif mobile:
-		m["img"] = Vector2(120, 132)
-		m["name_fs"] = 17
-		m["rarity_fs"] = 14
-		m["price_fs"] = 16
-		m["price_icon"] = 16
-		m["gem"] = 12.0
-		m["btn_fs"] = 16
-		m["btn_h"] = 38.0
-		m["btn_pad"] = 3.0
-		m["sep"] = 3
-		m["layout_sep"] = 4
-		m["margin_v"] = 4
-		m["title_fs"] = 20
-		m["balance_fs"] = 18
-		m["topup_h"] = 32.0
-		m["topup_fs"] = 13
-		m["close"] = 36.0
-		m["close_fs"] = 16
-		m["tab_h"] = 40.0
-		m["tab_fs"] = 14
-		m["tab_icon"] = 26
-		m["page_fs"] = 12
-		m["hint_fs"] = 13
-	else:
-		m["img"] = Vector2(190, 118 if compact else 150)
-		m["name_fs"] = 19
-		m["rarity_fs"] = 12 if compact else 13
-		m["price_fs"] = 16
-		m["price_icon"] = 18
-		m["gem"] = 11.0
-		m["btn_fs"] = 16
-		m["btn_h"] = 38.0 if compact else 40.0
-		m["btn_pad"] = 5.0
-		m["sep"] = 4 if compact else 6
-		m["layout_sep"] = 8 if compact else 10
-		m["margin_v"] = 8 if compact else 12
-		m["title_fs"] = 28
-		m["balance_fs"] = 24
-		m["topup_h"] = 46.0
-		m["topup_fs"] = 16
-		m["close"] = 46.0
-		m["close_fs"] = 24
-		m["tab_h"] = 52.0 if compact else 58.0
-		m["tab_fs"] = 16 if compact else 18
-		m["tab_icon"] = 40 if compact else 44
-		m["page_fs"] = 14
-		m["hint_fs"] = 15
-	m["mobile"] = mobile
-	m["tiny"] = tiny
-	m["compact"] = compact
-	return m
-
-
-## Exact card frame: art + three text lines + button + separations + the card
-## plate's own 10 px top/bottom padding. The 3-card row is pinned to this value
-## so every page is pixel-identical.
-func _shop_card_height(m: Dictionary) -> float:
-	var text_h := float(font.get_height(int(m["name_fs"]))
-		+ font.get_height(int(m["rarity_fs"]))
-		+ font.get_height(int(m["price_fs"])))
-	return (float(m["img"].y) + text_h + float(m["btn_h"])
-		+ float(int(m["sep"])) * 4.0 + 20.0)
-
-
-## Shop-local label: _make_label floors every mobile font at 18 px through
-## _fs(), which blew the three text lines up to 32 px each and pushed the panel
-## off a 540 px screen. The shop sets the exact size it asks for.
-func _make_shop_label(text: String, size: int, color: Color) -> Label:
-	var label := _make_label(text, size, color)
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_constant_override("shadow_offset_y", 1)
-	return label
-
-
-## Action-button plate with explicit vertical content padding, so a button's
-## height comes from custom_minimum_size and not from font + 8 px margins.
-func _style_shop_action(button: Button, primary: bool, pad_y: float) -> void:
-	for state in ["normal", "hover", "pressed"]:
-		var style := _action_style(primary, state != "normal")
-		style.content_margin_top = pad_y
-		style.content_margin_bottom = pad_y
-		style.content_margin_left = 8.0
-		style.content_margin_right = 8.0
-		button.add_theme_stylebox_override(state, style)
-	button.add_theme_color_override("font_color", GOLD if primary else PALE)
-	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	content.add_child(_profile_label("Магазин", 15, Color(0.72, 0.77, 0.86)))
 
 
 func _build_shard_shop() -> void:
@@ -1454,8 +1337,7 @@ func _build_shard_shop() -> void:
 	shard_shop_overlay.z_index = 20
 	add_child(shard_shop_overlay)
 
-	var m := _shop_metrics()
-	var mobile := bool(m["mobile"])
+	var mobile := DeviceProfile.mobile_ui
 	shop_panel = PanelContainer.new()
 	shop_panel.name = "ShardShopPanel"
 	if mobile:
@@ -1469,47 +1351,44 @@ func _build_shard_shop() -> void:
 		shop_panel.anchor_right = 0.89
 		shop_panel.anchor_bottom = 0.91
 	shop_panel.add_theme_stylebox_override("panel", _panel_style_borderless(Color(0.035, 0.045, 0.07, 0.98)))
-	shop_panel.clip_contents = true
 	shard_shop_overlay.add_child(shop_panel)
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 8 if mobile else 14)
 	margin.add_theme_constant_override("margin_right", 8 if mobile else 14)
-	margin.add_theme_constant_override("margin_top", int(m["margin_v"]))
-	margin.add_theme_constant_override("margin_bottom", int(m["margin_v"]))
+	margin.add_theme_constant_override("margin_top", 6 if mobile else 12)
+	margin.add_theme_constant_override("margin_bottom", 6 if mobile else 12)
 	shop_panel.add_child(margin)
 
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", int(m["layout_sep"]))
+	layout.add_theme_constant_override("separation", 6 if mobile else 10)
 	margin.add_child(layout)
 
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 8 if mobile else 12)
+	header.add_theme_constant_override("separation", 12)
 	layout.add_child(header)
-	var title := _make_shop_label("МАГАЗИН", int(m["title_fs"]), GOLD)
+	var title := _make_label("МАГАЗИН", 22 if mobile else 28, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	header.add_child(title)
 	var balance_row := HBoxContainer.new()
 	balance_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	balance_row.add_theme_constant_override("separation", 6)
-	shop_balance_label = _make_shop_label(str(MetaProgression.sky_shards), int(m["balance_fs"]), Color(0.43, 0.84, 1.0))
+	shop_balance_label = _make_label(str(MetaProgression.sky_shards), 20 if mobile else 24, Color(0.43, 0.84, 1.0))
 	balance_row.add_child(shop_balance_label)
 	balance_row.add_child(_shard_icon(20 if mobile else 26))
 	header.add_child(balance_row)
 	shop_balance_row = balance_row
 	var topup_button := _make_action_button("КУПИТЬ ОСКОЛКИ", true)
 	topup_button.name = "TopupButton"
-	topup_button.custom_minimum_size = Vector2(150 if mobile else 230, float(m["topup_h"]))
-	topup_button.add_theme_font_size_override("font_size", int(m["topup_fs"]))
-	_style_shop_action(topup_button, true, 3.0 if mobile else 8.0)
+	topup_button.custom_minimum_size = Vector2(170, 38) if mobile else Vector2(230, 46)
+	topup_button.add_theme_font_size_override("font_size", _fs(13) if mobile else _fs(16))
 	topup_button.pressed.connect(_open_topup_panel)
 	header.add_child(topup_button)
 	shop_topup_button = topup_button
 	var close_button := _make_action_button("×", false)
-	close_button.custom_minimum_size = Vector2(float(m["close"]), float(m["close"]))
-	close_button.add_theme_font_size_override("font_size", int(m["close_fs"]))
-	_style_shop_action(close_button, false, 2.0 if mobile else 6.0)
+	close_button.custom_minimum_size = Vector2(38, 38) if mobile else Vector2(46, 46)
+	close_button.add_theme_font_size_override("font_size", _fs(20) if mobile else _fs(24))
 	close_button.pressed.connect(_close_shard_shop)
 	header.add_child(close_button)
 	shop_close_button = close_button
@@ -1517,7 +1396,7 @@ func _build_shard_shop() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.name = "ShopHeroTabs"
 	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
-	tabs.add_theme_constant_override("separation", 8 if mobile else 10)
+	tabs.add_theme_constant_override("separation", 10)
 	layout.add_child(tabs)
 	shop_tabs = tabs
 	shop_hero_buttons.clear()
@@ -1528,11 +1407,11 @@ func _build_shard_shop() -> void:
 		tab_button.text = String(tab["name"])
 		tab_button.icon = load(String(tab["portrait"])) as Texture2D
 		tab_button.expand_icon = true
-		tab_button.custom_minimum_size = Vector2(140 if mobile else 210, float(m["tab_h"]))
+		tab_button.custom_minimum_size = Vector2(150, 46) if mobile else Vector2(210, 58)
 		tab_button.focus_mode = Control.FOCUS_NONE
 		tab_button.add_theme_font_override("font", font)
-		tab_button.add_theme_font_size_override("font_size", int(m["tab_fs"]))
-		tab_button.add_theme_constant_override("icon_max_width", int(m["tab_icon"]))
+		tab_button.add_theme_font_size_override("font_size", _fs(15) if mobile else _fs(18))
+		tab_button.add_theme_constant_override("icon_max_width", 32 if mobile else 44)
 		tab_button.pressed.connect(_select_shop_hero.bind(i))
 		tabs.add_child(tab_button)
 		shop_hero_buttons.append(tab_button)
@@ -1546,30 +1425,25 @@ func _build_shard_shop() -> void:
 	var left_button := _make_action_button("‹", false)
 	left_button.custom_minimum_size = Vector2(28, 28) if mobile else Vector2(34, 34)
 	left_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	left_button.add_theme_font_size_override("font_size", 16 if mobile else 20)
-	_style_shop_action(left_button, false, 1.0 if mobile else 4.0)
+	left_button.add_theme_font_size_override("font_size", _fs(18) if mobile else _fs(20))
 	left_button.pressed.connect(_change_shop_page.bind(-1))
 	cards_area.add_child(left_button)
 	shop_cards_row = HBoxContainer.new()
 	shop_cards_row.name = "ShopCards"
 	shop_cards_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	shop_cards_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	shop_cards_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	shop_cards_row.clip_contents = true
-	shop_cards_row.custom_minimum_size = Vector2(0.0, _shop_card_height(m))
+	shop_cards_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shop_cards_row.add_theme_constant_override("separation", 6 if mobile else 10)
 	cards_area.add_child(shop_cards_row)
 	var right_button := _make_action_button("›", false)
 	right_button.custom_minimum_size = Vector2(28, 28) if mobile else Vector2(34, 34)
 	right_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	right_button.add_theme_font_size_override("font_size", 16 if mobile else 20)
-	_style_shop_action(right_button, false, 1.0 if mobile else 4.0)
+	right_button.add_theme_font_size_override("font_size", _fs(18) if mobile else _fs(20))
 	right_button.pressed.connect(_change_shop_page.bind(1))
 	cards_area.add_child(right_button)
 
-	shop_page_label = _make_shop_label("1 / 1", int(m["page_fs"]), Color(0.62, 0.68, 0.78))
+	shop_page_label = _make_label("1 / 1", 12 if mobile else 14, Color(0.62, 0.68, 0.78))
 	layout.add_child(shop_page_label)
-	shop_hint_label = _make_shop_label("Оружие и скины надеваются в инвентаре", int(m["hint_fs"]), Color(0.6, 0.66, 0.76))
+	shop_hint_label = _make_label("Оружие и скины надеваются в инвентаре", 11 if mobile else 15, Color(0.6, 0.66, 0.76))
 	layout.add_child(shop_hint_label)
 
 	_build_topup_panel()
@@ -1650,10 +1524,6 @@ func _refresh_shop() -> void:
 		shop_balance_label.text = str(MetaProgression.sky_shards)
 	if shop_cards_row == null or shop_hero_buttons.is_empty():
 		return
-	var m := _shop_metrics()
-	# The row is a fixed frame: it never grows or shrinks between pages, so the
-	# values inside the cards cannot slide down or up while paging.
-	shop_cards_row.custom_minimum_size = Vector2(0.0, _shop_card_height(m))
 	for i in range(shop_hero_buttons.size()):
 		_style_shop_tab(shop_hero_buttons[i], i == shop_selected_hero)
 	for child in shop_cards_row.get_children():
@@ -1667,11 +1537,9 @@ func _refresh_shop() -> void:
 	if items.is_empty():
 		var empty_card := PanelContainer.new()
 		empty_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		empty_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		empty_card.add_theme_stylebox_override("panel", _panel_style(Color(0.3, 0.36, 0.48, 0.6), Color(0.055, 0.07, 0.105, 0.9)))
-		var empty_label := _make_shop_label("Для этого героя товаров пока нет", 14, Color(0.6, 0.66, 0.76))
+		var empty_label := _make_label("Для этого героя товаров пока нет", 16, Color(0.6, 0.66, 0.76))
 		empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty_card.add_child(empty_label)
 		shop_cards_row.add_child(empty_card)
 		for i in range(2):
@@ -1680,11 +1548,7 @@ func _refresh_shop() -> void:
 			shop_cards_row.add_child(spacer)
 	else:
 		for i in range(start, mini(items.size(), start + 3)):
-			var card := _make_shop_card(items[i])
-			# Fresh nodes start at scale 1; be explicit so a hover that was held
-			# when the page changed cannot leave a card 2% larger.
-			card.scale = Vector2.ONE
-			shop_cards_row.add_child(card)
+			shop_cards_row.add_child(_make_shop_card(items[i]))
 			shown += 1
 		for i in range(3 - shown):
 			var spacer := Control.new()
@@ -1695,17 +1559,16 @@ func _refresh_shop() -> void:
 
 
 func _make_shop_card(item: Dictionary) -> Control:
-	var m := _shop_metrics()
-	var mobile := bool(m["mobile"])
+	var mobile := DeviceProfile.mobile_ui
+	# 1440x734 (logical 1412x720 with the project's canvas_items stretch) leaves
+	# the three-card row only ~367 px: keep a compact image floor and tighter
+	# vertical rhythm so the buy button always sits inside the card. Mobile and
+	# tall desktops keep the original spacing.
+	var compact_desktop := not mobile and get_viewport_rect().size.y < 820.0
 	var is_legend_skin := String(item["type"]) == "skin" and not String(item.get("tier", "")).is_empty()
 	var card := PanelContainer.new()
 	card.name = "ShopCard_%s%d" % [String(item["type"]), int(item["id"])]
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.size_flags_vertical = Control.SIZE_FILL
-	# Same frame height as the row, so a weapon card and a skin card occupy the
-	# exact same box and the panel cannot change size when the page turns.
-	card.custom_minimum_size = Vector2(0.0, _shop_card_height(m))
-	card.clip_contents = true
 	# A 1 px frame in the item's rarity colour plus a rarity gem keeps the plate
 	# from reading as a plain dark rectangle. The art still owns the card.
 	var card_fill := Color(0.075, 0.055, 0.12, 0.98) if is_legend_skin else Color(0.055, 0.07, 0.105, 0.98)
@@ -1713,30 +1576,31 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var rarity_color: Color = RARITY_COLORS.get("Скин" if String(item["type"]) == "skin" else rarity_name, Color(0.62, 0.68, 0.78))
 	var card_style := _panel_style(Color(rarity_color.r, rarity_color.g, rarity_color.b, 0.55), card_fill)
 	card_style.set_corner_radius_all(10)
-	# Narrowest layout: 2 px more of text width so the longest weapon name
-	# ("Клинок Небесного Осколка") still fits without an ellipsis.
-	if bool(m["tiny"]):
-		card_style.content_margin_left = 9.0
-		card_style.content_margin_right = 9.0
 	var card_hover_style := _panel_style(Color(1.0, 0.88, 0.56, 0.92), Color(0.09, 0.115, 0.17, 0.99))
 	card_hover_style.set_corner_radius_all(10)
 	card.add_theme_stylebox_override("panel", card_style)
 	card.set_meta("style_normal", card_style)
 	card.set_meta("style_hover", card_hover_style)
-	_wire_shop_card_hover(card)
+	_wire_card_hover(card)
 	var content := VBoxContainer.new()
-	content.alignment = BoxContainer.ALIGNMENT_BEGIN
-	content.add_theme_constant_override("separation", int(m["sep"]))
+	content.add_theme_constant_override("separation", 4 if mobile else (4 if compact_desktop else 6))
 	card.add_child(content)
 
-	# The image area is a fixed slab: identical for a skin and for a weapon, so
-	# the name, price and button rows always land on the same baseline.
+	# The image area takes every pixel the card has left after the name, price
+	# and button. A skin card (SkinCatalog.card) is COVERED so the character
+	# fills the whole width instead of sitting in a small letterboxed box; a
+	# weapon icon is CENTERED and keeps its full outline, so it matches the skin
+	# height without cropping or stretching.
 	var card_image := String(item.get("card", ""))
 	var preview_stack := Control.new()
 	preview_stack.name = "ShopCardImage"
 	preview_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview_stack.size_flags_vertical = Control.SIZE_FILL
-	preview_stack.custom_minimum_size = m["img"]
+	preview_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preview_stack.custom_minimum_size = (
+		Vector2(120, 132 if not card_image.is_empty() else 96)
+		if mobile
+		else Vector2(190, 118 if compact_desktop else 150)
+	)
 	content.add_child(preview_stack)
 	var preview := TextureRect.new()
 	if not card_image.is_empty():
@@ -1755,8 +1619,7 @@ func _make_shop_card(item: Dictionary) -> Control:
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview_stack.add_child(preview)
 
-	var name_label := _make_shop_label(String(item["name"]), int(m["name_fs"]), PALE)
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var name_label := _make_label(String(item["name"]), 15 if mobile else 19, PALE)
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.clip_text = true
 	content.add_child(name_label)
@@ -1764,28 +1627,17 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var type_name := "Крылья" if String(item["type"]) == "wing" else ("Скин" if String(item["type"]) == "skin" else "Оружие · %s" % rarity)
 	var type_color := GOLD if rarity == "Легендарное" else (Color(0.8, 0.55, 1.0) if String(item["type"]) == "skin" else (Color(1.0, 0.55, 0.4) if rarity == "Редкое" else Color(0.62, 0.68, 0.78)))
 	var type_row := HBoxContainer.new()
-	type_row.alignment = BoxContainer.ALIGNMENT_BEGIN
-	type_row.add_theme_constant_override("separation", 5)
-	type_row.add_child(_make_rarity_gem(rarity_color, float(m["gem"])))
-	var type_label := _make_shop_label(type_name, int(m["rarity_fs"]), type_color)
-	type_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	type_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	type_label.clip_text = true
-	type_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	type_row.add_child(type_label)
+	type_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	type_row.add_theme_constant_override("separation", 4)
+	type_row.add_child(_make_rarity_gem(rarity_color, 10.0 if mobile else 11.0))
+	type_row.add_child(_make_label(type_name, 10 if mobile else 12, type_color))
 	content.add_child(type_row)
 
-	# Price right-aligned against a fixed shard icon: the icon sits at the same
-	# x on every card and the digits never drift from card to card.
 	var price_row := HBoxContainer.new()
-	price_row.alignment = BoxContainer.ALIGNMENT_END
-	price_row.add_theme_constant_override("separation", 5)
-	var price_label := _make_shop_label(str(int(item["price"])), int(m["price_fs"]), Color(0.78, 0.84, 0.94))
-	price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	price_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	price_label.clip_text = true
-	price_row.add_child(price_label)
-	price_row.add_child(_shard_icon(int(m["price_icon"])))
+	price_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	price_row.add_theme_constant_override("separation", 6)
+	price_row.add_child(_make_label(str(int(item["price"])), 13 if mobile else 16, Color(0.78, 0.84, 0.94)))
+	price_row.add_child(_shard_icon(14 if mobile else 18))
 	content.add_child(price_row)
 
 	var owned := _shop_item_owned(item)
@@ -1796,29 +1648,20 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var button_text := "Куплено" if owned else ("Покупка..." if pending else ("Загрузка..." if not profile_ready else "Купить"))
 	var buy_button := _make_action_button(button_text, not owned and affordable and profile_ready)
 	buy_button.name = "ShopBuy_%s%d" % [String(item["type"]), int(item["id"])]
-	buy_button.custom_minimum_size = Vector2(0.0, float(m["btn_h"]))
-	buy_button.add_theme_font_size_override("font_size", int(m["btn_fs"]))
-	_style_shop_action(buy_button, not owned and affordable and profile_ready, float(m["btn_pad"]))
+	buy_button.custom_minimum_size = Vector2(0, 32) if mobile else Vector2(0, 38 if compact_desktop else 40)
+	buy_button.add_theme_font_size_override("font_size", _fs(13) if mobile else _fs(16))
 	buy_button.disabled = owned or pending or not profile_ready
 	buy_button.pressed.connect(_on_shop_item_pressed.bind(item))
 	content.add_child(buy_button)
+	if compact_desktop:
+		# A few pixels of air below the button so the rounded card edge never
+		# reads as a cropped button on short desktop windows.
+		var bottom_pad := Control.new()
+		bottom_pad.name = "ShopCardBottomPad"
+		bottom_pad.custom_minimum_size = Vector2(0, 4)
+		bottom_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(bottom_pad)
 	return card
-
-
-## Border-only hover for shop cards: no transform, so a re-entry during a page
-## rebuild cannot leave a card scaled 1.02 and looking "danced" out of the grid.
-func _wire_shop_card_hover(card: Control) -> void:
-	card.mouse_filter = Control.MOUSE_FILTER_PASS
-	card.mouse_entered.connect(_shop_card_hover.bind(card, true))
-	card.mouse_exited.connect(_shop_card_hover.bind(card, false))
-
-
-func _shop_card_hover(card: Control, hovered: bool) -> void:
-	if not is_instance_valid(card):
-		return
-	var key := "style_hover" if hovered else "style_normal"
-	if card.has_meta(key):
-		card.add_theme_stylebox_override("panel", card.get_meta(key))
 
 
 func _on_shop_item_pressed(item: Dictionary) -> void:

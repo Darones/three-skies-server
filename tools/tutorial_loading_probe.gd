@@ -77,6 +77,8 @@ class Watcher extends Node:
 	var logo_bottom := 0.0
 	var title_top := 0.0
 	var bar_rect_top := 0.0
+	var logo_rect := Rect2()
+	var hero_rect := Rect2()
 	var viewport_width := 0.0
 	var layout_seen := false
 	var mobile := false
@@ -188,8 +190,10 @@ class Watcher extends Node:
 				var card_for_layout := loading.get("welcome_card") as Control
 				var logo := card_for_layout.get("welcome_logo") as TextureRect
 				if logo != null:
-					logo_width = logo.get_global_rect().size.x
-					logo_bottom = logo.get_global_rect().end.y
+					logo_rect = logo.get_global_rect()
+					logo_width = logo_rect.size.x
+					logo_bottom = logo_rect.end.y
+				hero_rect = loading.call("hero_band_rect")
 				var title_control := loading.get("search_label") as Control
 				if title_control != null:
 					title_top = title_control.get_global_rect().position.y
@@ -270,10 +274,15 @@ class Watcher extends Node:
 			progress_line_ok,
 			"под полоской «N%% · stage · X с» (%s)" % (stage_samples[0] if not stage_samples.is_empty() else "")
 		)
-		var min_logo_fraction := 0.45 if mobile else 0.35
+		# 30.11 (owner): the card logo used to be 2.4x and sat on the heroes'
+		# heads. It stays readable but ends above the key-art hero band.
 		_check(
-			viewport_width > 0.0 and logo_width >= viewport_width * min_logo_fraction,
-			"логотип крупный (%.0f px = %.0f%% экрана)" % [logo_width, 100.0 * logo_width / maxf(1.0, viewport_width)]
+			viewport_width > 0.0 and logo_width >= viewport_width * 0.28,
+			"логотип заметный (%.0f px = %.0f%% экрана)" % [logo_width, 100.0 * logo_width / maxf(1.0, viewport_width)]
+		)
+		_check(
+			not logo_rect.intersects(hero_rect),
+			"логотип не перекрывает героев на подиуме (низ %.0f, герои с %.0f)" % [logo_rect.end.y, hero_rect.position.y]
 		)
 		_check(logo_bottom <= title_top - 1.0, "логотип не налезает на заголовок (%.0f <= %.0f)" % [logo_bottom, title_top])
 		_check(logo_bottom <= bar_rect_top - 1.0, "логотип не налезает на полоску (%.0f <= %.0f)" % [logo_bottom, bar_rect_top])
@@ -281,11 +290,11 @@ class Watcher extends Node:
 			is_equal_approx(bar_left, 0.12) and is_equal_approx(bar_right, 0.88),
 			"полоска по ширине как у поиска матча (%.2f..%.2f)" % [bar_left, bar_right]
 		)
-		var expected_top := 0.76 if mobile else 0.835
-		var expected_bottom := 0.788 if mobile else 0.87
+		# 30.11 (owner): the bar and its labels moved to the bottom edge as one
+		# block, so only the band is checked, not the old 0.76/0.835 anchors.
 		_check(
-			is_equal_approx(bar_top, expected_top) and is_equal_approx(bar_bottom, expected_bottom),
-			"полоска на месте поиска матча (%.3f..%.3f)" % [bar_top, bar_bottom]
+			bar_top >= 0.85 and bar_bottom <= 0.95,
+			"полоска опущена к низу экрана (%.3f..%.3f)" % [bar_top, bar_bottom]
 		)
 		var stage_display_ok := false
 		for sample in stage_samples:

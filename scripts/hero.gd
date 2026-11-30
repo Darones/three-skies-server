@@ -542,7 +542,8 @@ func _build_body() -> void:
 	_build_stun_indicator()
 
 	carry_light = null
-	if not DeviceProfile.mobile_ui:
+	# Обучение: без третьего omni-света (Task 8, бюджет 2 света).
+	if not DeviceProfile.mobile_ui and not _tutorial_effects_off():
 		carry_light = OmniLight3D.new()
 		carry_light.light_color = Color(0.7, 0.9, 1.0)
 		carry_light.light_energy = 0.0
@@ -640,7 +641,13 @@ func _vfx_palette() -> Dictionary:
 			}
 
 
+func _tutorial_effects_off() -> bool:
+	return game != null and is_instance_valid(game) and bool(game.get("tutorial_mode"))
+
+
 func spawn_attack_impact_vfx(pos: Vector3, effect_type: String = "") -> void:
+	if _tutorial_effects_off():
+		return
 	if effect_type == "root" or effect_type == "stun":
 		spawn_ability_vfx(0, pos)
 		return
@@ -656,6 +663,8 @@ func spawn_attack_impact_vfx(pos: Vector3, effect_type: String = "") -> void:
 
 
 func spawn_ability_vfx(index: int, pos: Vector3) -> void:
+	if _tutorial_effects_off():
+		return
 	var scene: PackedScene = VFX_HIT_SCENE
 	var effect_scale := 1.15
 	var effect_emission := 1.4
@@ -796,6 +805,9 @@ func spawn_vfx(
 	play_vfx_audio: bool = true
 ) -> void:
 	if vfx_scene == null:
+		return
+	if _tutorial_effects_off():
+		# Обучение: не спавним ни искры удара, ни вспышки, ни следы оружия.
 		return
 	var profiler_start := Time.get_ticks_usec() if CombatProfiler.enabled else 0
 	var key := _vfx_key(vfx_scene)
@@ -1626,7 +1638,7 @@ func _add_weapon_sparks(parent: Node3D, node_name: String, at: Vector3, amount: 
 func _add_weapon_light(parent: Node3D, at: Vector3, color: Color, energy: float, light_range: float) -> void:
 	# Decorative weapon lights are the most expensive per-hero addition on
 	# mobile WebGL; the glow meshes already sell the effect.
-	if DeviceProfile.mobile_ui:
+	if DeviceProfile.mobile_ui or _tutorial_effects_off():
 		return
 	var light := OmniLight3D.new()
 	light.name = "WeaponLight"
@@ -3572,6 +3584,10 @@ func _set_lightning_storm_ring(active: bool) -> void:
 
 
 func _set_crit_buff_ring(active: bool) -> void:
+	if _tutorial_effects_off():
+		if crit_buff_ring != null and is_instance_valid(crit_buff_ring):
+			crit_buff_ring.visible = false
+		return
 	if crit_buff_ring == null:
 		var ring_color := Color(1.0, 0.28, 0.2) if hero_class == Cls.WARRIOR else Color(0.72, 1.0, 0.35)
 		crit_buff_ring = FxUtils.soft_ground_glow(1.9, Color(ring_color.r, ring_color.g, ring_color.b, 0.9), 0.0, 0.5)
@@ -3749,6 +3765,8 @@ func _build_crit_cast_particles() -> void:
 
 
 func _set_crit_cast_visuals_active(active: bool) -> void:
+	if active and _tutorial_effects_off():
+		return
 	for entry in crit_cast_material_restores:
 		var mesh_node := entry["node"] as MeshInstance3D
 		if mesh_node == null or not is_instance_valid(mesh_node):
@@ -3903,6 +3921,9 @@ func apply_blessing(duration: float, source_team: int = -1) -> void:
 	if source_team >= 0 and team != source_team:
 		return
 	blessing_timer = maxf(blessing_timer, duration)
+	if _tutorial_effects_off():
+		# Бафф работает как в бою, но розово-белый ореол/руна в обучении не нужны.
+		return
 	if blessing_ring != null and is_instance_valid(blessing_ring):
 		return
 	var root := Node3D.new()

@@ -1330,6 +1330,10 @@ func _add_kaykit_prop(parent: Node3D, scene: PackedScene, pos: Vector3, scale_fa
 
 
 func _create_ambient_decor(arena_root: Node3D) -> void:
+	if tutorial_mode:
+		# Обучение: ambient-моты (6 систем GPUParticles3D) висят вокруг героя
+		# розово-белыми пузырями и стоят дороже всего остального декора.
+		return
 	if arena_root.get_node_or_null("AmbientDecor") != null:
 		return
 	var decor := Node3D.new()
@@ -1424,10 +1428,11 @@ func _create_gold_fountain() -> void:
 	fountain_light.omni_range = 8.0
 	fountain_light.position = Vector3(0.0, 1.6, 0.0)
 	gold_fountain.add_child(fountain_light)
-	var fountain_glow := FxUtils.soft_ground_glow(6.0, Color(1.0, 0.82, 0.35, 0.35), 0.0, 0.2)
-	fountain_glow.name = "FountainGlow"
-	fountain_glow.position = Vector3(0.0, 0.2, 0.0)
-	gold_fountain.add_child(fountain_glow)
+	if not tutorial_mode:
+		var fountain_glow := FxUtils.soft_ground_glow(6.0, Color(1.0, 0.82, 0.35, 0.35), 0.0, 0.2)
+		fountain_glow.name = "FountainGlow"
+		fountain_glow.position = Vector3(0.0, 0.2, 0.0)
+		gold_fountain.add_child(fountain_glow)
 
 	var title := Label3D.new()
 	title.name = "FountainTitle"
@@ -2088,6 +2093,10 @@ func _build_crystal_node() -> Node3D:
 	crystal_visual.position.y = CRYSTAL_MODEL_Y
 	_apply_crystal_emission(crystal_visual)
 	c.add_child(crystal_visual)
+	# Обучение: ни света, ни ореола, ни кольца — сам меш осколка остаётся
+	# видимым (эмиссия материала), чтобы его можно было взять.
+	if tutorial_mode:
+		return c
 	var light := OmniLight3D.new()
 	light.light_color = Color(0.6, 0.9, 1.0)
 	light.light_energy = 3.0
@@ -4812,6 +4821,9 @@ func telegraph(pos: Vector3, radius: float, duration: float, color := Color(1.0,
 
 
 func burst(pos: Vector3, color: Color, count := 16) -> void:
+	if tutorial_mode:
+		# Обучение: искры удара, вспышки и следы не спавним (Task 8).
+		return
 	var entry := _acquire_burst(count)
 	if entry.is_empty():
 		return
@@ -4827,10 +4839,14 @@ func burst(pos: Vector3, color: Color, count := 16) -> void:
 
 
 func ring_fx(pos: Vector3, color: Color, radius: float) -> void:
+	if tutorial_mode:
+		return
 	_activate_ring(Vector3(pos.x, 0.35, pos.z), color, 0.4, Vector3.ONE, Vector3(radius, 1.0, radius), true, 0.8)
 
 
 func dash_fx(start_pos: Vector3, end_pos: Vector3, color: Color) -> void:
+	if tutorial_mode:
+		return
 	burst(start_pos + Vector3(0.0, 0.9, 0.0), color, 20)
 	burst(start_pos.lerp(end_pos, 0.5) + Vector3(0.0, 0.8, 0.0), color, 14)
 	burst(end_pos + Vector3(0.0, 0.9, 0.0), color, 28)
@@ -4838,6 +4854,8 @@ func dash_fx(start_pos: Vector3, end_pos: Vector3, color: Color) -> void:
 
 
 func earthquake_fx(center: Vector3, radius: float, duration: float) -> void:
+	if tutorial_mode:
+		return
 	earthquake_timer = maxf(earthquake_timer, duration)
 	earthquake_intensity = maxf(earthquake_intensity, 0.28)
 	if player != null and is_instance_valid(player) and player.global_position.distance_to(center) <= radius + 5.0:
@@ -4871,6 +4889,8 @@ func _acquire_earthquake_set() -> Dictionary:
 
 
 func golden_blessing_fx(center: Vector3, team: int, caster: HeroUnit) -> void:
+	if tutorial_mode:
+		return
 	var gold := Color(1.0, 0.78, 0.22)
 	burst(center + Vector3(0.0, 1.0, 0.0), gold, 28)
 	_activate_ring(Vector3(center.x, 0.22, center.z), gold, 0.85, Vector3.ONE * 0.35, Vector3(4.5, 1.0, 4.5), true, 0.9)
@@ -4899,6 +4919,8 @@ func golden_blessing_fx(center: Vector3, team: int, caster: HeroUnit) -> void:
 
 
 func fairy_ult_burst_fx(center: Vector3, radius: float, color: Color) -> void:
+	if tutorial_mode:
+		return
 	var gold := Color(1.0, 0.82, 0.32)
 	burst(center + Vector3(0.0, 1.0, 0.0), gold, 36)
 	_activate_ring(Vector3(center.x, 0.22, center.z), color, 0.7, Vector3.ONE * 0.4, Vector3(radius * 0.9, 1.0, radius * 0.9), true, 0.95)
@@ -4907,18 +4929,24 @@ func fairy_ult_burst_fx(center: Vector3, radius: float, color: Color) -> void:
 
 
 func fear_pulse_fx(center: Vector3, radius: float, color: Color) -> void:
+	if tutorial_mode:
+		return
 	burst(center + Vector3(0.0, 0.7, 0.0), color, 40)
 	_activate_ring(Vector3(center.x, 0.28, center.z), color, 0.62, Vector3.ONE * 0.4, Vector3(radius, 1.0, radius), true, 0.9)
 	_activate_ring(Vector3(center.x, 0.32, center.z), Color(1.0, 0.82, 0.55), 0.48, Vector3.ONE * 0.3, Vector3(radius * 0.72, 1.0, radius * 0.72), true, 0.75)
 
 
 func stun_impact_fx(pos: Vector3, color: Color) -> void:
+	if tutorial_mode:
+		return
 	burst(pos + Vector3(0.0, 0.9, 0.0), color, 20)
 	_activate_ring(Vector3(pos.x, 0.3, pos.z), color, 0.36, Vector3.ONE * 0.45, Vector3.ONE * 2.0, true, 0.9)
 	_activate_ring(Vector3(pos.x, 0.34, pos.z), Color(0.85, 1.0, 0.72), 0.3, Vector3.ONE * 0.25, Vector3.ONE * 1.3, true, 0.9)
 
 
 func root_snare_fx(pos: Vector3, color: Color) -> void:
+	if tutorial_mode:
+		return
 	burst(pos + Vector3(0.0, 0.35, 0.0), color, 28)
 	_activate_ring(Vector3(pos.x, 0.28, pos.z), color, 0.65, Vector3.ONE * 0.35, Vector3(2.8, 1.0, 2.8), true, 0.85)
 	var activated := 0

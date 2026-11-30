@@ -30,15 +30,19 @@ extends Node3D
 ##   4. every visible ProfileInfo child is inside the card (+-2 px);
 ##   5. xp_row is visible, carries "До уровня: N XP" and is the last child;
 ##   6. the XP bar has a positive max_value and is at least 6 px tall;
-##   7. the level-up banner scales from its own centre.
+##   7. the level-up banner scales from its own centre;
+##   8. the card does not intersect the lobby logo (16: the card used to cover
+##      the top of the ice star) - the mobile 1168x540 canvas is the real one.
 ##
-## Prints one SIZE line per window, a LOGO_OVERLAP line per size and
-## PROFILE_CARD_FAILURES=N at the end.
+## Prints one SIZE line per window, a LOGO line per size (card vs logo,
+## no intersection allowed) and PROFILE_CARD_FAILURES=N at the end.
 
 const SIZES := [
 	{"window": Vector2i(1170, 540), "mobile": false},
 	{"window": Vector2i(1920, 920), "mobile": false},
 	{"window": Vector2i(844, 390), "mobile": true},
+	{"window": Vector2i(1168, 540), "mobile": true},
+	{"window": Vector2i(1440, 734), "mobile": false},
 ]
 
 const SHOTS := [
@@ -58,7 +62,7 @@ func _ready() -> void:
 	DeviceProfile.mobile_ui = false
 	DeviceProfile.touch_controls = false
 	get_tree().root.content_scale_size = Vector2i(1170, 540)
-	DisplayServer.window_set_size(Vector2i(1170, 540))
+	get_window().size = Vector2i(1170, 540)
 	for i in 3:
 		await get_tree().process_frame
 
@@ -94,6 +98,8 @@ func _run_shots() -> void:
 			await get_tree().process_frame
 		if not await _build_lobby():
 			return
+		_report(window, mobile)
+		await _shot("%s/lobby16_%dx%d.png" % [SHOT_DIR, window.x, window.y])
 		await _shot("%s/profile_after_%dx%d.png" % [SHOT_DIR, window.x, window.y])
 		if mobile:
 			# Requirement 5: the level-up path stays intact (gold line + banner
@@ -116,7 +122,11 @@ func _setup_mode(mobile: bool, window: Vector2i) -> void:
 	get_tree().root.content_scale_size = (
 		DeviceProfile.MOBILE_CONTENT_SCALE if mobile else window
 	)
-	DisplayServer.window_set_size(window)
+	# DisplayServer.window_set_size is a no-op in the headless driver: the
+	# window stayed square, so every middle-anchored control (the logo) was
+	# measured on the wrong row. Setting the root window size makes the headless
+	# viewport match the real one (960x540 content scale -> 1168x540 on phone).
+	get_window().size = window
 	UiLayout.web_mode = not mobile
 	var overrides: Variant = UiLayout.get("_overrides")
 	if overrides is Dictionary:
@@ -229,7 +239,6 @@ func _report(window: Vector2i, mobile: bool) -> void:
 	var content_h := rect_xp.end.y - rect_holder.position.y
 	var viewport_size := get_viewport().get_visible_rect().size
 	var design_scale := minf(viewport_size.x / 844.0, viewport_size.y / 390.0)
-	var design_scale_safe := design_scale if design_scale > 0.001 else 1.0
 
 	# 1. Nick inside its holder (+-2 px) and holder = font line box + 2.
 	_check(
@@ -307,10 +316,26 @@ func _report(window: Vector2i, mobile: bool) -> void:
 		"[%s] content %.1f <= inner %.1f" % [_tag(mobile), content_h, inner_h]
 	)
 
-	var overlap := rect_card.intersection(_logo_art_rect())
-	print("LOGO_OVERLAP %s logical=%.1fx%.1f design=%.1fx%.1f" % [
-		_tag(mobile), overlap.size.x, overlap.size.y,
-		overlap.size.x / design_scale_safe, overlap.size.y / design_scale_safe,
+	var logo := lobby.get("lobby_logo") as Control
+	if logo == null:
+		failures += 1
+		print("[%s] FAIL: lobby logo node missing" % _tag(mobile))
+		return
+	var rect_logo := logo.get_global_rect()
+	var overlap := rect_card.intersection(rect_logo)
+	# 8. Task 16: the card must not lie on the logo at any size (the mobile
+	# 1168x540 canvas used to cut ~20 px off the top of the ice star).
+	_check(
+		not rect_card.intersects(rect_logo),
+		"[%s] card %s does not intersect logo %s (overlap %.1fx%.1f)" % [
+			_tag(mobile), rect_card, rect_logo, overlap.size.x, overlap.size.y]
+	)
+	print("LOGO %s card=%s logo=%s gap_y=%.1f overlap=%.1fx%.1f art_overlap=%.1fx%.1f vp=%s" % [
+		_tag(mobile), rect_card, rect_logo, rect_logo.position.y - rect_card.end.y,
+		overlap.size.x, overlap.size.y,
+		rect_card.intersection(_logo_art_rect()).size.x,
+		rect_card.intersection(_logo_art_rect()).size.y,
+		get_viewport().get_visible_rect().size,
 	])
 	print(
 		"SIZE %dx%d%s card=%.1fx%.1f inner=%.1f content=%.1f slack=%.1f nick_h=%.1f font_h=%.1f level_h=%.1f bar_h=%.1f xp_h=%.1f design_scale=%.4f" % [
