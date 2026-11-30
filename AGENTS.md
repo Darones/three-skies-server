@@ -2036,5 +2036,27 @@ PCK 50 399 388. Боевая таблица: `0686a19`; deploy `c0a3eea`, PCK 50
 - **Хвост:** на 1560×720 строка «До уровня: … XP» мелкая — читается, но стоит
   проверить на реальном телефоне; при желании поднять её минимум в `_fs()`.
 
+## 30.11 (день): шестерёнка у «ПРАВИЛ» + ник не обрезан, полоса опыта внизу карточки — ЗАДЕПЛОЕНО
+
+- **1. Шестерёнка.** `scripts/lobby.gd` (коммит `967f3e2`): настройки снова
+  справа от «ПРАВИЛА» через `rules_rect`. Деплой: PCK **32 660 072**,
+  deploy `main` **`be5447f`**. Проверено прод-кадром и пробой.
+- **2. Ник в профиле.** `_build_player_profile` (~733) и
+  `_layout_player_profile` (~1118): высота `ProfileNameHolder` теперь
+  `theme_font.get_height(name_size) + 2` (пересчёт на каждый resize), а не
+  фиксированные 28 px. Label не обрезается.
+- **3. Полоса опыта.** Порядок `ProfileInfo`: имя → «Воин · Уровень N» →
+  подпись «До уровня: … XP · N» → полоса последней (внизу карточки).
+  Подпись видна на всех размерах (`maxi(9, roundf(11*s))`), высота полосы
+  `clampf(roundf(14*s*s), 6, 20)` → 7 px при s≈0.72, 14 px при s=1.0.
+- **Проба:** `tools/profile_card_probe.gd` / `ProfileCardProbe.tscn`
+  844×390 / 1170×540 / 1920×920: `name_in_holder`, `holder_h>=font_h`,
+  `xp_above_bar`, `children_in_card` — **PROFILE_CARD_FAILURES=0**.
+  `NonCombatUiProbe` 1440×734 и 844×390 — 0 fail; `glyph_guard` OK;
+  headless `--quit` exit 0 (только старые UID-warnings hit_fx).
+  Кадры: `ui_shots/polish_lobby_{desktop,mobile}.png` (30.11 13:10–13:11).
+- **Исходники `mobile-ui` — `8039cf1`**, деплой `main` **`d01c777`**;
+  PCK **32 660 728**, `fileSizes` в HTML совпал, `/health` ok (`live=0`).
+
 
 
