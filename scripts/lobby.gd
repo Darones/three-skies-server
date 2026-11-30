@@ -1221,7 +1221,9 @@ func _build_shard_shop_button() -> void:
 	button.anchor_left = 0.77
 	button.anchor_top = 0.025
 	button.anchor_right = 0.98
-	button.anchor_bottom = 0.14
+	# The panel must fit two lines of text: the fallback font chain makes each
+	# line ~1.5x its font size, so 0.14 of a 540 px canvas clipped «Магазин».
+	button.anchor_bottom = 0.175 if DeviceProfile.mobile_ui else 0.14
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_stylebox_override("normal", _action_style(false, false))
 	button.add_theme_stylebox_override("hover", _action_style(false, true))
@@ -1238,11 +1240,11 @@ func _build_shard_shop_button() -> void:
 	var balance_row := HBoxContainer.new()
 	balance_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	balance_row.add_theme_constant_override("separation", 6)
-	shard_amount_label = _make_label(str(MetaProgression.sky_shards), 27, Color(0.43, 0.84, 1.0))
+	shard_amount_label = _make_label(str(MetaProgression.sky_shards), 24 if DeviceProfile.mobile_ui else 27, Color(0.43, 0.84, 1.0))
 	balance_row.add_child(shard_amount_label)
-	balance_row.add_child(_shard_icon(30))
+	balance_row.add_child(_shard_icon(26 if DeviceProfile.mobile_ui else 30))
 	content.add_child(balance_row)
-	content.add_child(_make_label("Магазин", 20 if DeviceProfile.mobile_ui else 16, Color(0.72, 0.77, 0.86)))
+	content.add_child(_make_label("Магазин", 17 if DeviceProfile.mobile_ui else 16, Color(0.72, 0.77, 0.86)))
 
 
 func _build_shard_shop() -> void:

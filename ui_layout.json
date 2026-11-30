@@ -55,9 +55,9 @@
     },
     "lobby.shard_shop": {
       "x": 607,
-      "y": 7,
+      "y": 5,
       "w": 178,
-      "h": 45
+      "h": 72
     },
     "hud.match_info": {
       "x": 620,
