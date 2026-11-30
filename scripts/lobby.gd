@@ -1181,8 +1181,8 @@ func _layout_shard_shop() -> void:
 	)
 
 
-## Шестерёнка: правый край, сразу под балансом. Иконка масштабируется вместе
-## с кнопкой, поля вокруг неё одинаковые.
+## Шестерёнка: рядом с «ПРАВИЛА» в нижнем левом блоке (как было раньше).
+## Если кнопка правил ещё не размещена — запасной вариант: левый нижний угол.
 func _layout_settings_button() -> void:
 	if settings_button == null:
 		return
@@ -1190,16 +1190,20 @@ func _layout_settings_button() -> void:
 	if viewport.x <= 0.0 or viewport.y <= 0.0:
 		return
 	var s := _ui_scale()
-	var side := roundf(28.0 * s)
 	var gap := maxf(4.0, roundf(8.0 * s))
 	var size := maxf(30.0, roundf(46.0 * s))
-	var shop_bottom := roundf(18.0 * s)
-	if shard_shop_button != null and is_instance_valid(shard_shop_button):
-		shop_bottom = shard_shop_button.get_rect().end.y
 	var rect := Rect2(
-		Vector2(viewport.x - side - size, shop_bottom + gap),
+		Vector2(roundf(28.0 * s), viewport.y - size - roundf(24.0 * s)),
 		Vector2(size, size)
 	)
+	if rules_button != null and is_instance_valid(rules_button):
+		var rules_rect := rules_button.get_rect()
+		if rules_rect.size.x > 0.0:
+			rect = Rect2(
+				Vector2(rules_rect.end.x + gap, rules_rect.position.y
+					+ (rules_rect.size.y - size) * 0.5),
+				Vector2(size, size)
+			)
 	_place_button(settings_button, rect)
 	var gear_icon := settings_button.get_node_or_null("GearIcon") as Control
 	if gear_icon != null:
@@ -1265,6 +1269,8 @@ func _layout_action_buttons() -> void:
 	_place_button(tutorial_button, tutorial_rect)
 	if rules_button != null:
 		_place_button(rules_button, rules_rect)
+	# Шестерёнка встаёт справа от «ПРАВИЛА» — считаем после размещения правил.
+	_layout_settings_button()
 
 
 ## Три карточки всегда влезают в ряд. Ряд забирает ширину `vw - margins`
