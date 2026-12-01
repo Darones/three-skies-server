@@ -171,9 +171,14 @@ body {
 			'use strict';
 
 			var SDK_URL = 'https://games.pikabu.ru/sdk/sdk.js';
-			// PkbSDK.init() can never settle when the page is opened outside the
-			// platform, so every method falls back to a stub after this timeout.
+			// PkbSDK.init() waits for the platform handshake (postMessage from the
+			// parent frame); it never settles on a page opened outside the platform,
+			// so every method falls back to an empty answer after this timeout.
 			var SDK_TIMEOUT_MS = 15000;
+			// The shop must not sit on a blank price row: getProducts waits this
+			// long for the handshake and then answers "not ready", which
+			// bridge_pikabu.gd retries once before it falls back to its own prices.
+			var PRODUCTS_WAIT_MS = 8000;
 			// A hung ad promise must not leave the game paused forever. The
 			// fullscreen screen enforces a 120 s cooldown on its own, so the
 			// watchdog sits above it and only covers a promise that never
@@ -270,7 +275,12 @@ body {
 			} catch (e) {}
 
 			var sdk = null;
-			var sdkAttempt = null;
+			var sdkInit = null;
+			var sdkWait = null;
+			// Why the last init round did not finish: shown in the console and
+			// read by bridge_pikabu.gd when the catalog comes back empty.
+			var sdkError = '';
+			var lastProductsError = '';
 			var player = { id: '', name: '', avatar: '', isAuthorized: false };
 			// purchaseId is never passed to GDScript: __pkbPurchase carries the
 			// productId, so consume(id) accepts either id and maps it here.
@@ -327,37 +337,72 @@ body {
 				}
 			}
 
-			function startSdk() {
-				if (sdkAttempt) return sdkAttempt;
-				var init = loadSdkScript().then(function () {
+			// The one real init chain: the SDK script, then PkbSDK.init() exactly
+			// once per page (calling it twice throws "already initialized"). It is
+			// cached for the whole page life, so a late handshake still lands.
+			function beginSdk() {
+				if (sdkInit) return sdkInit;
+				sdkInit = loadSdkScript().then(function () {
 					if (!window.PkbSDK || typeof window.PkbSDK.init !== 'function') {
 						throw new Error('pkb_sdk_missing');
 					}
-					// PkbSDK.init() must run exactly once per page.
 					return window.PkbSDK.init();
 				}).then(function (instance) {
 					sdk = instance;
 					window.__pkbSdk = sdk;
+					sdkError = '';
 					syncPlayer();
 					subscribe();
-					runner.is_ready = true;
 					report('__pkbReady');
 					return instance;
 				}).catch(function (error) {
-					warn('SDK init failed', error && error.message ? error.message : error);
+					sdkError = error && error.message ? String(error.message) : String(error);
+					warn('SDK init failed', sdkError);
 					return null;
 				});
-				var guard = new Promise(function (resolve) {
-					setTimeout(function () { resolve(null); }, SDK_TIMEOUT_MS);
-				});
-				sdkAttempt = Promise.race([init, guard]);
-				return sdkAttempt;
+				return sdkInit;
 			}
 
-			function whenReady() {
+			// Waits for the handshake with a timeout that is not permanent: a page
+			// opened outside the platform answers "not ready" in SDK_TIMEOUT_MS, the
+			// next call starts a fresh wait on the same init promise, so readiness
+			// recovers the moment PkbSDK.init() resolves instead of freezing false.
+			function startSdk() {
+				if (sdk) return Promise.resolve(sdk);
+				// A script that never loaded is worth one more fetch; an init that
+				// is still pending is only ever awaited, never called again.
+				if (sdkError === 'pkb_sdk_load_failed' || sdkError === 'pkb_sdk_missing') {
+					sdkInit = null;
+				}
+				if (sdkWait) return sdkWait;
+				var init = beginSdk();
+				var guard = new Promise(function (resolve) {
+					setTimeout(function () {
+						if (!sdk) sdkError = 'sdk_timeout';
+						resolve(null);
+					}, SDK_TIMEOUT_MS);
+				});
+				var wait = Promise.race([init, guard]);
+				sdkWait = wait;
+				wait.then(function (value) {
+					if (value === null && !sdk && sdkWait === wait) sdkWait = null;
+				});
+				return wait;
+			}
+
+			// Optional budget: the shop asks with PRODUCTS_WAIT_MS so a missing
+			// handshake is reported in seconds instead of after the full timeout.
+			function whenReady(budgetMs) {
 				if (PLATFORM !== 'pikabu') return Promise.resolve(null);
 				if (sdk) return Promise.resolve(sdk);
-				return startSdk().then(function (ready) { return ready || sdk; });
+				var ready = startSdk();
+				if (!budgetMs) return ready.then(function (value) { return value || sdk; });
+				var budget = new Promise(function (resolve) {
+					setTimeout(function () { resolve(null); }, budgetMs);
+				});
+				return Promise.race([ready, budget]).then(function (value) {
+					return value || sdk;
+				});
 			}
 
 			// The SDK promise and the watchdog race for the same answer, so the
@@ -378,10 +423,69 @@ body {
 				};
 			}
 
+			// The SDK documents `{id, name, price, currencyCode, formattedPrice}`,
+			// price in kopecks, and getProducts needs no authorization: a guest
+			// profile gets the catalog too. The names are still normalised, because
+			// one renamed field used to empty the whole shop row silently.
+			function firstString(source, keys) {
+				for (var i = 0; i < keys.length; i++) {
+					var value = source[keys[i]];
+					if (value !== undefined && value !== null && String(value) !== '') {
+						return String(value);
+					}
+				}
+				return '';
+			}
+
+			function firstNumber(source, keys) {
+				for (var i = 0; i < keys.length; i++) {
+					var raw = source[keys[i]];
+					var value = typeof raw === 'number' ? raw : parseInt(String(raw), 10);
+					if (isFinite(value) && value > 0) return value;
+				}
+				return 0;
+			}
+
+			function normaliseProducts(source) {
+				var list = [];
+				for (var i = 0; i < source.length; i++) {
+					var raw = source[i];
+					if (!raw || typeof raw !== 'object') continue;
+					list.push({
+						id: firstString(raw, ['id', 'productId', 'product_id', 'sku']),
+						name: firstString(raw, ['name', 'title', 'productName']),
+						price: firstNumber(raw, ['price', 'priceKopecks', 'amount']),
+						currencyCode: firstString(raw, ['currencyCode', 'currency']) || 'RUB',
+						formattedPrice: firstString(raw, [
+							'formattedPrice', 'priceFormatted', 'formatted', 'displayPrice'
+						]),
+						type: firstString(raw, ['type', 'productType'])
+					});
+				}
+				return list;
+			}
+
 			var runner = {
-				is_ready: false,
+				// `is_ready` is a live getter (defined below the object): true only
+				// after PkbSDK.init() resolved, and it changes on its own when the
+				// handshake lands late. A static false was read once and cached by
+				// every caller.
 				platform: PLATFORM,
 				sdk_url: SDK_URL,
+
+				// Re-probes readiness and starts another wait for the handshake, so a
+				// late init is picked up without a page reload.
+				isReady: function () {
+					if (sdk) return true;
+					if (PLATFORM === 'pikabu' && !sdk) startSdk();
+					return !!sdk;
+				},
+
+				// Why the last catalog request was empty: no SDK, an SDK error or a
+				// catalog that really has no products. GDScript prints it.
+				lastProductsError: function () {
+					return String(lastProductsError || sdkError || '');
+				},
 
 				// Synchronous by design: GDScript polls it right after
 				// __pkbAuthorized, and JavaScriptBridge cannot await cheaply there.
@@ -539,16 +643,40 @@ body {
 					}
 				},
 
+				// Answers one JSON string: an array of {id, name, price, currencyCode,
+				// formattedPrice, type}, or "[]" with `lastProductsError` set. The
+				// callback is invoked on every path (ready, empty, rejected, hung),
+				// so the bridge and the shop panel never wait forever.
 				products: function (cbName) {
-					return whenReady().then(function (ready) {
-						if (!ready || !ready.store || typeof ready.store.getProducts !== 'function') {
+					lastProductsError = '';
+					return whenReady(PRODUCTS_WAIT_MS).then(function (ready) {
+						if (!ready) {
+							lastProductsError = sdkError
+								|| (PLATFORM !== 'pikabu' ? 'not_pikabu' : 'sdk_not_ready');
+							warn('products unavailable', lastProductsError);
 							return '[]';
 						}
-						return ready.store.getProducts().then(function (list) {
-							var items = Array.isArray(list) ? list : [];
+						if (!ready.store || typeof ready.store.getProducts !== 'function') {
+							lastProductsError = 'no_store';
+							warn('products unavailable', lastProductsError);
+							return '[]';
+						}
+						return Promise.resolve(ready.store.getProducts()).then(function (list) {
+							var source = Array.isArray(list)
+								? list
+								: (list && Array.isArray(list.products) ? list.products : []);
+							var items = normaliseProducts(source);
+							if (!items.length) {
+								lastProductsError = source.length ? 'unparsed_catalog' : 'empty_catalog';
+							}
 							return JSON.stringify(items);
+						}, function (error) {
+							lastProductsError = 'sdk_error';
+							warn('products rejected', error);
+							return '[]';
 						});
 					}).catch(function (error) {
+						lastProductsError = 'js_error';
 						warn('products failed', error);
 						return '[]';
 					}).then(function (json) {
@@ -691,6 +819,14 @@ body {
 				}
 			};
 
+			// Live readiness: true only after PkbSDK.init() resolved, and never a
+			// stale value. A page outside the platform keeps it false, which is the
+			// truth, while every retry re-arms the wait instead of freezing.
+			Object.defineProperty(runner, 'is_ready', {
+				enumerable: true,
+				get: function () { return !!sdk; }
+			});
+
 			window.PkbRunner = runner;
 
 			if (PLATFORM === 'pikabu') {
@@ -761,7 +897,7 @@ body {
 		<script src="vk_perf_diag.js"></script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":29310752,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":29333328,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
