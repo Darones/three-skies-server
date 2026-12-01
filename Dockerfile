@@ -1,4 +1,4 @@
-﻿# Fallback build for platforms whose Build Context is the repository root.
+# Fallback build for platforms whose Build Context is the repository root.
 # The canonical file is server/Dockerfile (Build Context: server).
 # Keep both in sync.
 FROM golang:1.22-alpine AS build
@@ -16,6 +16,7 @@ COPY server/schema.sql /app/schema.sql
 COPY server/web /app/web
 COPY server/web-vk /app/web-vk
 COPY server/web-ok /app/web-ok
+COPY server/web-dev /app/web-dev
 RUN cd /app/web && for f in index.wasm index.js index.html; do \
         [ -f "$f" ] && gzip -9 -c "$f" > "$f.gz"; \
     done; true
@@ -26,7 +27,8 @@ ENV PORT=8080
 ENV WEB_DIR=/app/web
 ENV WEB_VK_DIR=/app/web-vk
 ENV WEB_OK_DIR=/app/web-ok
-RUN chown -R app:app /app/web /app/web-vk /app/web-ok
+ENV WEB_DEV_DIR=/app/web-dev
+RUN chown -R app:app /app/web /app/web-vk /app/web-ok /app/web-dev
 USER app
 EXPOSE 8080
 ENTRYPOINT ["/app/server"]
