@@ -203,6 +203,7 @@ var shop_balance_row: HBoxContainer
 var shop_hint_label: Label
 var nickname_line_edit: LineEdit
 var menu_shard_label: Label
+var menu_balance_gutter: Control
 var rename_confirm_overlay: ColorRect
 var rename_confirm_label: Label
 var pending_rename_nickname := ""
@@ -3072,15 +3073,30 @@ func _build_player_menu() -> void:
 	# lobby header now, so the inventory only shows the shards the player owns.
 	var balance_row := HBoxContainer.new()
 	balance_row.name = "MenuBalanceRow"
-	balance_row.alignment = BoxContainer.ALIGNMENT_END
+	# Centered as one block (icon + text) across the profile column, so the line
+	# reads as a caption and does not shift when the shard count grows.
+	balance_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	balance_row.add_theme_constant_override("separation", 6)
 	profile_content.add_child(balance_row)
+	# The scroll viewport is one scrollbar narrower than the column, so a centred
+	# row would sit half a scrollbar left of the column's centre line. This
+	# invisible leading gutter takes the scrollbar width back.
+	var balance_gutter := Control.new()
+	balance_gutter.name = "MenuBalanceGutter"
+	balance_gutter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	balance_gutter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	balance_row.add_child(balance_gutter)
+	menu_balance_gutter = balance_gutter
+	balance_row.resized.connect(_fit_menu_balance_gutter)
+	profile_scroll.resized.connect(_fit_menu_balance_gutter)
+	profile_scroll.get_v_scroll_bar().visibility_changed.connect(_fit_menu_balance_gutter)
 	var balance_icon := _shard_icon(22 if DeviceProfile.mobile_ui else 20)
 	balance_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	balance_row.add_child(balance_icon)
 	menu_shard_label = _make_label("Баланс: 0", 22 if DeviceProfile.mobile_ui else 20, Color(0.43, 0.84, 1.0))
 	menu_shard_label.name = "MenuShardLabel"
-	menu_shard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	menu_shard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu_shard_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	balance_row.add_child(menu_shard_label)
 	var profile_divider := ColorRect.new()
 	profile_divider.custom_minimum_size = Vector2(0, 1)
@@ -4713,6 +4729,26 @@ func _localize_report_error(error: String) -> String:
 func _hero_display_name() -> String:
 	# A skin is cosmetic; the profile and inventory title show the base class.
 	return HERO_NAMES[selected_class]
+
+
+## Keeps the balance line on the profile column's centre line. The row spans the
+## scroll content, which is narrower than the panel when the scrollbar is out
+## (8 px at 1168x540), so the centred group is pushed half of that to the left.
+## The leading gutter buys the difference back; it is invisible, and it keeps
+## working if the scrollbar hides or the column changes width.
+func _fit_menu_balance_gutter() -> void:
+	if not is_instance_valid(menu_balance_gutter) or player_menu_profile == null:
+		return
+	var row := menu_balance_gutter.get_parent() as HBoxContainer
+	if row == null:
+		return
+	var shift := player_menu_profile.get_global_rect().get_center().x \
+		- row.get_global_rect().get_center().x
+	# A gutter child also carries one row separation in front of it.
+	var width := maxf(0.0, shift * 2.0 - float(row.get_theme_constant("separation")))
+	if is_equal_approx(menu_balance_gutter.custom_minimum_size.x, width):
+		return
+	menu_balance_gutter.custom_minimum_size.x = width
 
 
 func _refresh_player_menu() -> void:

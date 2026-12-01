@@ -29,6 +29,9 @@ const SIMULATED_TARGET := 4
 const GHOST_SLOT_TEXT := 'Поиск...'
 const CARD_IN_SECONDS := 0.22
 const FONT: FontFile = preload('res://assets/fonts/Philosopher-Regular.ttf')
+## Team headings are the only bold text on the screen: on the phone the thin
+## violet "ТЬМА" 15 px label was unreadable on the dark plate (owner's shot).
+const FONT_BOLD: FontFile = preload('res://assets/fonts/Philosopher-Bold.ttf')
 const BATTLE_AUDIO := preload('res://scripts/audio_preloader.gd')
 ## How long the preloaded battle assets stay referenced after the match opens.
 ## Main._ready and start_match spawn the fighters in the first ~1.5 s; after
@@ -169,7 +172,8 @@ func _ready() -> void:
 		_start_network_flow()
 	else:
 		_use_bot_fallback()
-	search_label.text = 'Поиск игроков...'
+	# The title "ПОИСК МАТЧА" already says the search is running; the bottom
+	# line stays empty until there is real state (countdown / match / error).
 	tip_label.text = TIPS[0]
 
 
@@ -231,6 +235,10 @@ func _build_warmup_status() -> void:
 	warmup_stage_label.name = 'WarmupStage'
 	warmup_stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	column.add_child(warmup_stage_label)
+	# The owner does not want the "Прогрев боя: N% / Бойцы и скины" chip on the
+	# search screen. The node stays (hidden) only because probes read its text;
+	# the warmup itself runs exactly as before.
+	warmup_panel.visible = false
 
 
 func _on_battle_warmup_progress(percent: float, _elapsed: float, stage: String) -> void:
@@ -866,26 +874,33 @@ func _build_screen() -> void:
 	logo.texture = LOGO
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.anchor_left = 0.36
-	logo.anchor_right = 0.64
-	# The phone gives the roster columns a taller band, so the logo and the
-	# title move up a little there and nothing is pushed off the canvas.
-	logo.anchor_top = 0.006 if DeviceProfile.mobile_ui else 0.015
-	logo.anchor_bottom = 0.158 if DeviceProfile.mobile_ui else 0.205
+	# The real rect is computed by _layout_header(): the logo takes the whole
+	# free band above the title, which now sits on the column-heading row in
+	# the gap between the two roster columns. These are only fallbacks.
+	logo.anchor_left = 0.40
+	logo.anchor_right = 0.60
+	logo.anchor_top = 0.006
+	logo.anchor_bottom = 0.20
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(logo)
 	var mobile := DeviceProfile.mobile_ui
 	var title := _make_label('\u041f\u041e\u0418\u0421\u041a \u041c\u0410\u0422\u0427\u0410', 22 if mobile else 25, Color(1.0, 0.84, 0.53))
-	title.anchor_left = 0.28
-	title.anchor_right = 0.72
-	title.anchor_top = 0.162 if mobile else 0.205
-	title.anchor_bottom = 0.222 if mobile else 0.26
+	# Between the two column headings, centred in the free gap: the logo owns
+	# the band above them (owner: logo as big as the band allows).
+	title.anchor_left = 0.395
+	title.anchor_right = 0.605
+	title.anchor_top = 0.226 if mobile else 0.29
+	title.anchor_bottom = 0.26 if mobile else 0.33
 	add_child(title)
 	title_label = title
+	_layout_header()
 	_build_team_panel(0)
 	_build_team_panel(1)
 	_build_versus_badge()
-	search_label = _make_label('\u041f\u043e\u0438\u0441\u043a \u0438\u0433\u0440\u043e\u043a\u043e\u0432...', 22 if mobile else 26, Color(1.0, 0.9, 0.7))
+	# The title above already names the screen: the big bottom line is a live
+	# status only (countdown / match found / server error), never a second
+	# "поиск матча" (owner: one source of information).
+	search_label = _make_label('', 22 if mobile else 26, Color(1.0, 0.9, 0.7))
 	search_label.anchor_left = 0.12
 	search_label.anchor_right = 0.88
 	# The whole progress group (heading, "found" line, scale and the
@@ -900,6 +915,9 @@ func _build_screen() -> void:
 	found_count_label.anchor_right = 0.88
 	found_count_label.anchor_top = 0.85
 	found_count_label.anchor_bottom = 0.88
+	# "Игроки найдены: N / 6" repeated the two "N/3" column counters and the
+	# scale: one source is enough (owner: no duplicate text).
+	found_count_label.visible = false
 	add_child(found_count_label)
 	progress_bar = ProgressBar.new()
 	progress_bar.name = 'MatchProgress'
@@ -968,9 +986,12 @@ func _build_team_panel(team_index: int) -> void:
 	var heading := _make_label(
 		'\u0421\u0412\u0415\u0422' if team_index == 0 else '\u0422\u042c\u041c\u0410',
 		15,
-		accent
+		_team_heading_color(team_index)
 	)
 	heading.name = 'TeamTitle'
+	# Bold and bright: the thin violet "ТЬМА" on the dark plate was the worst
+	# text on the screen (owner's shot).
+	heading.add_theme_font_override('font', FONT_BOLD)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	heading_row.add_child(heading)
 	var rule := ColorRect.new()
@@ -1096,6 +1117,14 @@ func _team_accent(team_index: int) -> Color:
 
 func _team_accent_soft(team_index: int) -> Color:
 	return Color(0.74, 0.86, 1.0) if team_index == 0 else Color(0.84, 0.76, 1.0)
+
+
+## Heading text colour: the team accent stays on the dash and the frame, the
+## letters are lifted towards white so they read on the dark plate. Perceived
+## lightness is 0.90 (СВЕТ) / 0.92 (ТЬМА) against a 0.039 plate: 10.7:1. The
+## old violet was 0.63 (7.7:1) and looked dim at 14 px.
+func _team_heading_color(team_index: int) -> Color:
+	return Color(1.0, 0.90, 0.66) if team_index == 0 else Color(0.94, 0.89, 1.0)
 
 
 func _team_card_bg(team_index: int) -> Color:
@@ -1319,9 +1348,55 @@ func _layout_back_button(h: float) -> void:
 	back_button.offset_bottom = clampf(bottom, height, h)
 
 
+## Logo band above the roster. The title moved down onto the column-heading row
+## (centred in the free gap between the panels), so the logo can use the whole
+## top band instead of a thin strip above the title: on 1168x540 it is
+## 220x124 px instead of 146x82 (drawn size), and it never enters the columns,
+## the title or the key-art hero band.
+func _layout_header() -> void:
+	var logo := get_node_or_null('GameLogo') as Control
+	if logo == null or title_label == null:
+		return
+	var view := get_viewport_rect().size
+	if view.x <= 0.0 or view.y <= 0.0:
+		return
+	var pad := float(maxi(6, int(round(12.0 * _ui_scale()))))
+	# Same anchors as _apply_team_panel_anchors() / _build_screen() title.
+	var columns_top := (0.226 if DeviceProfile.mobile_ui else 0.29) * view.y
+	var gap_left := 0.395 * view.x
+	var gap_right := 0.605 * view.x
+	var title_h := _label_line_height(title_label, 22.0)
+	var title_top := columns_top + pad
+	title_label.anchor_left = gap_left / view.x
+	title_label.anchor_right = gap_right / view.x
+	_set_vertical_band(title_label, title_top, title_top + title_h, view.y)
+	var top := clampf(view.y * 0.006, 2.0, 10.0)
+	var air := maxf(3.0, view.y * 0.008)
+	# Two options, the bigger one wins: inside the gap between the columns down
+	# to the title row, or above the panels with the full screen width.
+	var gap_bottom := title_top - air
+	var wide_bottom := columns_top - air
+	var gap_h := minf(gap_bottom - top, (gap_right - gap_left - air * 2.0) / LOGO_ASPECT)
+	var wide_h := wide_bottom - top
+	var logo_h := gap_h
+	var band_bottom := gap_bottom
+	if wide_h > gap_h:
+		logo_h = wide_h
+		band_bottom = wide_bottom
+	if logo_h <= 0.0:
+		return
+	var logo_w := logo_h * LOGO_ASPECT
+	# Centre it in its band (the phone fills it, the desktop keeps it balanced).
+	top += (band_bottom - top - logo_h) * 0.5
+	logo.anchor_left = (view.x - logo_w) * 0.5 / view.x
+	logo.anchor_right = (view.x + logo_w) * 0.5 / view.x
+	_set_vertical_band(logo, top, top + logo_h, view.y)
+
+
 ## Cards are sized from the real panel height, so the 390 px phone and the
 ## 734 px canvas get the same composition with different numbers.
 func _on_screen_resized() -> void:
+	_layout_header.call_deferred()
 	_layout_roster.call_deferred()
 	_layout_bottom_block.call_deferred()
 
@@ -1345,7 +1420,8 @@ func _layout_roster() -> void:
 		var heading_row := layout.get_node_or_null('TeamHeading') as HBoxContainer
 		var heading_h := maxi(20, int(round(22.0 * s)))
 		if team_index < team_heading_labels.size():
-			team_heading_labels[team_index].add_theme_font_size_override('font_size', maxi(14, int(round(15.0 * s))))
+			# 16 px floor: "ТЬМА" at 14 px bold was still tight on the phone.
+			team_heading_labels[team_index].add_theme_font_size_override('font_size', maxi(16, int(round(17.0 * s))))
 		if team_index < team_count_labels.size():
 			team_count_labels[team_index].add_theme_font_size_override('font_size', maxi(14, int(round(14.0 * s))))
 		if heading_row != null:
@@ -1371,6 +1447,15 @@ func _layout_roster() -> void:
 			28,
 			maxi(40, int(round(64.0 * s)))
 		)
+		# Cards no longer stretch over the whole column: a plate of ~60% of the
+		# inner width (280 px floor on the wide phone), centred, so the empty
+		# right half under the nickname is gone (owner: "бесполезно длинные").
+		var panel_w := (panel.anchor_right - panel.anchor_left) * get_viewport_rect().size.x
+		var inner_w := panel_w - float(panel_pad) * 2.0
+		var card_w := inner_w * 0.60
+		if get_viewport_rect().size.x >= 1000.0:
+			card_w = maxf(card_w, minf(280.0, inner_w * 0.70))
+		card_w = clampf(card_w, 120.0, inner_w * 0.70)
 		var ghost_font := maxi(14, int(round(15.0 * s)))
 		# The fallback-augmented label is ~1.5x its design height, so the two text
 		# lines are pulled together on the phone to keep the card compact.
@@ -1378,7 +1463,8 @@ func _layout_roster() -> void:
 		for slot_index in range(SLOTS_PER_TEAM):
 			var slot: Dictionary = team_slots[team_index][slot_index]
 			var card := slot['panel'] as PanelContainer
-			card.custom_minimum_size.y = float(card_h)
+			card.custom_minimum_size = Vector2(card_w, float(card_h))
+			card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			(slot['avatar'] as PanelContainer).custom_minimum_size = Vector2(float(avatar), float(avatar))
 			var searching := String(slot['state']) == 'searching'
 			(slot['name'] as Label).add_theme_font_size_override('font_size', ghost_font if searching else name_font)

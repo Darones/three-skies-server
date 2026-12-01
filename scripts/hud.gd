@@ -74,6 +74,17 @@ const ABILITY_SHORT_LABELS := {
 # Временный отладочный оверлей производительности. Выключить после тестов.
 const PERF_MONITOR_ENABLED := false
 
+# In-battle shop card geometry. The first card line is 32 px tall in the font
+# box but only ~21 px of it is drawn, so SHOP_LABEL_PULL (11) is removed from
+# every gap: inside a wrapped label and between the labels of one card. The
+# tile height itself is measured from the labels in _fit_shop_cards().
+const SHOP_LABEL_PULL := -11
+const SHOP_CARD_PAD_X := 8.0
+const SHOP_CARD_PAD_Y := 4.0
+const SHOP_CARD_GAP := 6
+const SHOP_ROW_GAP := 4
+const SHOP_PANEL_HALF_WIDTH := 430.0
+
 
 
 var font: FontFile
@@ -123,6 +134,8 @@ var focus_use_manual := false
 var minimap_control: Control
 var shop_dim: ColorRect
 var shop_buttons: Dictionary = {}
+var shop_grid: GridContainer
+var shop_card_details: Array[VBoxContainer] = []
 var ability_row: Control
 var ability_slots: Array[Control] = []
 var match_info_box: Control = null
@@ -2553,12 +2566,19 @@ func _build_shop(root: Control) -> void:
 	shop_panel.add_child(layout)
 
 	var header := Control.new()
-	header.custom_minimum_size = Vector2(0.0, 30.0)
+	header.name = "ShopHeader"
 	layout.add_child(header)
 	var title := _make_label("МАГАЗИН", 28, GOLD)
+	title.name = "ShopTitle"
 	title.set_anchors_preset(Control.PRESET_FULL_RECT)
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(title)
+	# A Label cannot be shorter than its font's ascent+descent, and the only
+	# font that carries Cyrillic here reports 48 px for the 28 px title. The
+	# 30 px strip let that box spill 18 px over the caption underneath, so the
+	# header is measured from the title instead of guessed.
+	var title_height := maxf(30.0, ceilf(font.get_height(_fs(28)) if font != null else 48.0))
+	header.custom_minimum_size = Vector2(0.0, title_height)
 	var close_button := Button.new()
 	close_button.text = "×"
 	close_button.tooltip_text = "Закрыть магазин"
@@ -2566,9 +2586,9 @@ func _build_shop(root: Control) -> void:
 	close_button.anchor_left = 1.0
 	close_button.anchor_right = 1.0
 	close_button.offset_left = -32.0
-	close_button.offset_top = 0.0
+	close_button.offset_top = roundf((title_height - 30.0) * 0.5)
 	close_button.offset_right = 0.0
-	close_button.offset_bottom = 30.0
+	close_button.offset_bottom = close_button.offset_top + 30.0
 	close_button.add_theme_font_size_override("font_size", _fs(24))
 	close_button.add_theme_color_override("font_color", PALE)
 	close_button.add_theme_color_override("font_hover_color", Color.WHITE)
@@ -2579,6 +2599,11 @@ func _build_shop(root: Control) -> void:
 	header.add_child(close_button)
 
 	var subtitle := _make_label("Улучшения до конца боя · по одной покупке каждого предмета", 14, PALE)
+	subtitle.name = "ShopSubtitle"
+	# _fs() raises every phone caption to 18 px, which is one 32 px row of a
+	# 540 px screen for a secondary line; the shop needs that row for the
+	# third card and 14 px still reads on a phone.
+	subtitle.add_theme_font_size_override("font_size", 14)
 	layout.add_child(subtitle)
 	shop_hint_label = _make_label("", 16, GOLD)
 	shop_hint_label.name = "ShopTutorialHint"
@@ -2597,24 +2622,27 @@ func _build_shop(root: Control) -> void:
 	layout.add_child(scroll)
 	shop_scroll = scroll
 
-	var grid_center := CenterContainer.new()
-	grid_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.add_child(grid_center)
-
+	# The grid is a direct child of the scroll: with the grid centred inside a
+	# CenterContainer it only ever got its minimum width, and a minimum of zero
+	# left 28 px columns. Filling the scroll keeps three equal columns and lets
+	# the cards grow taller when a row does not fit.
 	var grid := GridContainer.new()
+	grid.name = "ShopGrid"
 	grid.columns = 3
-	grid.custom_minimum_size = Vector2(760.0, 0.0)
-	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 4)
-	grid_center.add_child(grid)
+	grid.add_theme_constant_override("h_separation", SHOP_CARD_GAP)
+	grid.add_theme_constant_override("v_separation", SHOP_ROW_GAP)
+	shop_grid = grid
+	scroll.add_child(grid)
+	grid.resized.connect(_fit_shop_cards)
 
 	for item in game.get_shop_items():
 		var item_id := String(item["id"])
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(0.0, 120.0)
+		button.name = "ShopItem_" + item_id
+		# Replaced by _fit_shop_cards() from the measured label stack.
+		button.custom_minimum_size = Vector2(0.0, 96.0)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		button.clip_contents = true
@@ -2627,16 +2655,16 @@ func _build_shop(root: Control) -> void:
 
 		var content := HBoxContainer.new()
 		content.set_anchors_preset(Control.PRESET_FULL_RECT)
-		content.offset_left = 10.0
-		content.offset_top = 5.0
-		content.offset_right = -10.0
-		content.offset_bottom = -5.0
+		content.offset_left = SHOP_CARD_PAD_X
+		content.offset_top = SHOP_CARD_PAD_Y
+		content.offset_right = -SHOP_CARD_PAD_X
+		content.offset_bottom = -SHOP_CARD_PAD_Y
 		content.add_theme_constant_override("separation", 6)
 		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(content)
 
 		var icon_slot := CenterContainer.new()
-		icon_slot.custom_minimum_size = Vector2(58.0, 58.0)
+		icon_slot.custom_minimum_size = Vector2(54.0, 50.0)
 		icon_slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		icon_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(icon_slot)
@@ -2653,24 +2681,33 @@ func _build_shop(root: Control) -> void:
 		var details := VBoxContainer.new()
 		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		details.add_theme_constant_override("separation", 0)
+		# The font box for one line is ascent+descent (32 px at the phone's
+		# 18 px size) while the drawn line advance is ~21 px: 11 px of empty
+		# box under every label. Pulling the labels together by that amount
+		# keeps the drawn lines on their natural rhythm and gives the third
+		# line of a wrapped card back the room the old 120 px tile cut off.
+		details.add_theme_constant_override("separation", SHOP_LABEL_PULL)
 		details.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(details)
 		var name_label := _make_label(String(item["name"]), 17, PALE)
+		name_label.name = "ShopItemName"
 		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		name_label.custom_minimum_size = Vector2(0.0, 22.0)
+		name_label.add_theme_constant_override("line_spacing", SHOP_LABEL_PULL)
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		details.add_child(name_label)
 		var effect_label := _make_label(String(item["effect"]), 15, Color(0.78, 0.92, 0.8))
+		effect_label.name = "ShopItemEffect"
 		effect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		effect_label.custom_minimum_size = Vector2(0.0, 20.0)
+		effect_label.add_theme_constant_override("line_spacing", SHOP_LABEL_PULL)
 		effect_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		details.add_child(effect_label)
 		var price_label := _make_label("%d Золота" % int(item["price"]), 15, GOLD)
+		price_label.name = "ShopItemPrice"
 		price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		details.add_child(price_label)
 
 		grid.add_child(button)
+		shop_card_details.append(details)
 		shop_buttons[item_id] = button
 	update_shop()
 
@@ -2776,6 +2813,7 @@ func set_shop_open(open: bool) -> void:
 	_layout_tutorial_hint(open)
 	if open:
 		update_shop()
+		_fit_shop_cards_soon()
 	else:
 		tutorial_shop_item = ""
 		if shop_hint_label != null:
@@ -2801,7 +2839,7 @@ func _layout_shop_panel() -> void:
 	)
 	shop_panel.anchor_left = 0.5
 	shop_panel.anchor_right = 0.5
-	var half_width := minf(400.0, maxf(280.0, (viewport_size.x - 24.0) * 0.5))
+	var half_width := minf(SHOP_PANEL_HALF_WIDTH, maxf(280.0, (viewport_size.x - 24.0) * 0.5))
 	shop_panel.offset_left = -half_width
 	shop_panel.offset_right = half_width
 	if tutorial_bar:
@@ -2819,10 +2857,66 @@ func _layout_shop_panel() -> void:
 		shop_panel.offset_top = top
 		shop_panel.offset_bottom = top + height
 		return
+	if mobile:
+		# "СЧЁТ" and "ПАУЗА" are 64 px tiles on the card row, and the centred
+		# 520 px panel put the "МАГАЗИН" header straight under them: the tiles
+		# covered the first letters. On a phone the panel starts below the
+		# tiles, so the title row is always free, and runs to the bottom edge
+		# to keep the three card rows whole.
+		var band_bottom := 0.0
+		var origin := Vector2.ZERO
+		var hud_root := get_child(0) as Control if get_child_count() > 0 else null
+		if hud_root != null:
+			origin = hud_root.global_position
+		for tile in [scoreboard_button, pause_button]:
+			var control := tile as Control
+			if control != null and is_instance_valid(control) and control.visible:
+				band_bottom = maxf(band_bottom, control.get_global_rect().end.y - origin.y)
+		var top := maxf(8.0, band_bottom + 2.0)
+		shop_panel.anchor_top = 0.0
+		shop_panel.anchor_bottom = 0.0
+		shop_panel.offset_top = top
+		shop_panel.offset_bottom = maxf(top + 300.0, viewport_size.y - 6.0)
+		return
 	shop_panel.anchor_top = 0.5
 	shop_panel.anchor_bottom = 0.5
 	shop_panel.offset_top = -260.0
 	shop_panel.offset_bottom = 260.0
+
+
+## The shop tiles are plain Buttons, so no container derives their height from
+## the text inside: an anchored HBox does not report a minimum size. The card
+## used to be a fixed 120 px, and a card whose name wrapped to two lines pushed
+## the price past that edge and clipped it. The height is measured here from
+## the widest label stack instead, once the columns have their real width.
+func _fit_shop_cards() -> void:
+	if shop_panel == null or not is_instance_valid(shop_panel) or not shop_panel.visible:
+		return
+	var stack := 0.0
+	for details in shop_card_details:
+		var box := details as VBoxContainer
+		# A box that has not been laid out yet reports the text unwrapped.
+		if box == null or not is_instance_valid(box) or box.size.x < 80.0:
+			continue
+		stack = maxf(stack, box.get_combined_minimum_size().y)
+	if stack <= 0.0:
+		return
+	var height := ceilf(stack + SHOP_CARD_PAD_Y * 2.0)
+	for item_id in shop_buttons.keys():
+		var card := shop_buttons[item_id] as Button
+		if card == null or not is_instance_valid(card):
+			continue
+		if absf(card.custom_minimum_size.y - height) > 0.5:
+			card.custom_minimum_size = Vector2(0.0, height)
+
+
+## The first deferred call can still see the pre-layout widths: measure again
+## one frame later, when the grid has handed every column its final width.
+func _fit_shop_cards_soon() -> void:
+	await get_tree().process_frame
+	_fit_shop_cards()
+	await get_tree().process_frame
+	_fit_shop_cards()
 
 
 func update_gold() -> void:
