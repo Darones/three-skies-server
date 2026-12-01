@@ -15,6 +15,9 @@ ALTER TABLE players ADD COLUMN IF NOT EXISTS nickname_custom BOOLEAN DEFAULT FAL
 ALTER TABLE players ADD COLUMN IF NOT EXISTS session_token TEXT;
 ALTER TABLE players ADD COLUMN IF NOT EXISTS matches_played INTEGER DEFAULT 0;
 ALTER TABLE players ADD COLUMN IF NOT EXISTS novice BOOLEAN DEFAULT FALSE;
+-- platform is the storefront a profile belongs to: 'standalone' is the direct
+-- (own-site) build and doubles as 'direct'; 'vk', 'ok' and 'pikabu' are the
+-- platform builds. Identity is unique per (platform, external_id).
 ALTER TABLE players ADD COLUMN IF NOT EXISTS platform TEXT NOT NULL DEFAULT 'standalone';
 ALTER TABLE players ADD COLUMN IF NOT EXISTS external_id TEXT;
 ALTER TABLE players ADD COLUMN IF NOT EXISTS level INTEGER DEFAULT 1;
@@ -91,6 +94,36 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 
 CREATE INDEX IF NOT EXISTS payments_external_id_idx ON payments (platform, external_id);
+
+-- Pikabu (games.pikabu.ru) purchases. The client sends purchase.getSignedData()
+-- as a JWT; the server verifies the HS256 signature and grants shards once per
+-- purchase_id. is_test marks sandbox purchases: they are credited, but revenue
+-- statistics must skip them.
+CREATE TABLE IF NOT EXISTS purchases (
+    purchase_id   TEXT PRIMARY KEY,
+    player_id     BIGINT NOT NULL,
+    product_id    TEXT NOT NULL,
+    is_consumable BOOLEAN NOT NULL DEFAULT FALSE,
+    is_test       BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS purchases_player_id_idx ON purchases (player_id);
+CREATE INDEX IF NOT EXISTS purchases_created_idx ON purchases (created_at);
+
+-- Pikabu Studio product id -> shards. Seeded with the project's own SKUs
+-- (shards_100 … shards_10000, step 100) as placeholders; real Studio ids are
+-- added here or override a seeded row without a server rebuild.
+CREATE TABLE IF NOT EXISTS pikabu_products (
+    product_id TEXT PRIMARY KEY,
+    shards     INTEGER NOT NULL,
+    title      TEXT NOT NULL DEFAULT ''
+);
+
+INSERT INTO pikabu_products (product_id, shards, title)
+SELECT 'shards_' || n, n, n || ' осколков'
+FROM generate_series(100, 10000, 100) AS n
+ON CONFLICT (product_id) DO NOTHING;
 
 -- In-game "Пожаловаться" reports and manual moderation decisions.
 CREATE TABLE IF NOT EXISTS reports (

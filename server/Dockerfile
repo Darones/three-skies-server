@@ -13,6 +13,7 @@ COPY schema.sql /app/schema.sql
 COPY web /app/web
 COPY web-vk /app/web-vk
 COPY web-ok /app/web-ok
+COPY web-dev /app/web-dev
 # Pre-compress the small assets that are present in the build context. The two
 # large files are fetched at runtime when the context drops them.
 RUN cd /app/web && for f in index.wasm index.js index.html; do \
@@ -29,7 +30,11 @@ ENV PORT=8080
 ENV WEB_DIR=/app/web
 ENV WEB_VK_DIR=/app/web-vk
 ENV WEB_OK_DIR=/app/web-ok
-RUN chown -R app:app /app/web /app/web-vk /app/web-ok
+# The Pikabu development channel. The directory ships empty; a build is copied
+# in by hand and is served at /game-dev/. Set DEV_BASIC_AUTH=user:pass to close
+# the channel, or unset WEB_DEV_DIR to disable it entirely.
+ENV WEB_DEV_DIR=/app/web-dev
+RUN chown -R app:app /app/web /app/web-vk /app/web-ok /app/web-dev
 USER app
 EXPOSE 8080
 ENTRYPOINT ["/app/server"]

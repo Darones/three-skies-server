@@ -10,7 +10,8 @@
 RelaxDev currently builds with the **repository root** as build context and uses
 the root `Dockerfile` (paths are `COPY server/...`). Keep it in sync with
 `server/Dockerfile`, which is the canonical file for a `server` build context.
-Both must copy `web` and `web-vk` and set `WEB_VK_DIR`/`WEB_VK_ORIGIN`.
+Both must copy `web`, `web-vk`, `web-ok` and `web-dev` and set
+`WEB_VK_DIR`/`WEB_VK_ORIGIN` (`web-dev` is the `/game-dev/` channel).
 
 Local Docker build check (either context):
 
@@ -104,6 +105,25 @@ Client defaults:
 - Game page: `https://three-skies-server.relaxdev.ru/game/`
 - REST: `https://three-skies-server.relaxdev.ru`
 - WebSocket: `wss://three-skies-server.relaxdev.ru/ws`
+
+## Development channel at /game-dev/
+
+A second, non-release channel for Pikabu work lives in `server/web-dev/`
+(served at `https://three-skies-server.relaxdev.ru/game-dev/`):
+
+- `WEB_DEV_DIR` defaults to `web-dev` (`/app/web-dev` in the image). If the
+  directory is absent the route is not registered at all.
+- Only `server/web-dev/index.html` + `index.pck` are served; nothing is borrowed
+  from `server/web/`, so a missing file is a plain `404`.
+- `X-Robots-Tag: noindex, nofollow` is sent on every `/game-dev/` response,
+  including `404` and `401`. It is never sent on `/game/`.
+- `DEV_BASIC_AUTH=user:pass` closes the channel behind Basic authentication.
+  Unset, the channel is open (fine for a local server). Takes effect on restart.
+- MIME, `Cache-Control`, `ETag` and `Range` behave exactly like `/game/`.
+- The build context drops files above ~20 MB, and this channel has no mirror
+  fetch (`WEB_DEV_ORIGIN` deliberately does not exist): put the PCK on the
+  server by hand or build the image locally.
+- Release `/game/` is untouched by any of this.
 
 ## Auto-deploy
 

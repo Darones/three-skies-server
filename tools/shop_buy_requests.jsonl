@@ -1,0 +1,5 @@
+{"path": "/profile?player_id=173", "method": "GET"}
+{"path": "/progress", "method": "POST", "weapon_id": null}
+{"path": "/buy_weapon", "method": "POST", "weapon_id": 14, "cost": 800, "already_owned": false, "status": 200, "shards_after": 4200}
+{"path": "/buy_weapon", "method": "POST", "weapon_id": 16, "cost": 500, "already_owned": false, "status": 200, "shards_after": 3700}
+{"path": "/buy_weapon", "method": "POST", "weapon_id": 17, "cost": 1500, "already_owned": false, "status": 200, "shards_after": 2200}

@@ -12,6 +12,8 @@ const STATS_PATH := "user://stats.cfg"
 const LOADOUT_PATH := "user://loadout.cfg"
 const META_PATH := "user://meta_save.cfg"
 const LEGACY_TUTORIAL_PATH := "user://tutorial.cfg"
+## One key for the whole progression mirror in the store cloud.
+const CLOUD_PROGRESS_KEY := "progress"
 const LEVEL_UP_SHARD_REWARDS: Dictionary = {
 	1: 50, 2: 75, 3: 100, 4: 125, 5: 150,
 	6: 175, 7: 200, 8: 225, 9: 250, 10: 300,
@@ -111,6 +113,9 @@ func _ready() -> void:
 	# DailyQuests is autoloaded after MetaProgression, so it does not exist yet
 	# during this _ready; connect on the next idle frame instead of at parse time.
 	call_deferred("_connect_daily_quests")
+	# PlatformBridge is autoloaded after this node as well, and its provider may
+	# report the identity later (Pikabu polls the shell wrapper).
+	call_deferred("_connect_platform_bridge")
 
 
 func _load_meta() -> void:
@@ -181,6 +186,43 @@ func _on_session_ready(token: String) -> void:
 
 func persist_local() -> void:
 	_save_meta()
+
+
+func _connect_platform_bridge() -> void:
+	if PlatformBridge == null:
+		return
+	if not PlatformBridge.player_ready.is_connected(_on_bridge_player_ready):
+		PlatformBridge.player_ready.connect(_on_bridge_player_ready)
+	# A device with no local save may still find its progress in the store
+	# cloud: the local file is missing, so this is the only candidate.
+	_restore_cloud_progress()
+
+
+## Pikabu has no separate sign-in: the shell wrapper reports the player and the
+## bridge forwards it. VK/OK keep their own auth flow in the entry screen, so
+## their ids are never taken from here.
+func _on_bridge_player_ready(bridge_id: String, bridge_name: String, bridge_authorized: bool) -> void:
+	if PlatformBridge.platform != PlatformBridge.Platform.PIKABU:
+		return
+	if not bridge_authorized or player_id > 0:
+		return
+	var clean_id := bridge_id.strip_edges()
+	if clean_id.is_empty() or not clean_id.is_valid_int():
+		return
+	var bridge_numeric_id := int(clean_id)
+	if bridge_numeric_id <= 0:
+		return
+	player_id = bridge_numeric_id
+	if player_nickname.strip_edges().is_empty():
+		var clean_name := bridge_name.strip_edges()
+		if not clean_name.is_empty():
+			player_nickname = clean_name
+	_save_meta()
+	# Same continuation the entry screen uses after a manual sign-in: the server
+	# profile is the source of truth from here on.
+	if not profile_loaded:
+		load_profile(player_id)
+	print("[Meta] bridge identity -> player_id=%d" % player_id)
 
 
 func mark_welcome_seen() -> void:
@@ -291,6 +333,77 @@ func _save_meta() -> void:
 		config.set_value("progression", "char_levels", char_levels)
 		config.set_value("progression", "char_xps", char_xps)
 	config.save(META_PATH)
+	_mirror_cloud_progress()
+
+
+## A copy of what the local save holds, minus the session token: the cloud
+## entry is a progress mirror, never a credential store.
+func _cloud_progress_payload() -> Dictionary:
+	return {
+		"version": 1,
+		"player_id": player_id,
+		"player_nickname": player_nickname,
+		"sky_shards": sky_shards,
+		"matches_played": matches_played,
+		"novice": novice,
+		"account_level": account_level,
+		"char_levels": char_levels.duplicate(true),
+		"char_xps": char_xps.duplicate(true),
+		"tutorial_completed": tutorial_completed,
+		"tutorial_skipped": tutorial_skipped,
+		"tutorial_battles_used": tutorial_battles_used,
+		"progress_initialized": progress_initialized,
+		"last_interstitial_at": last_interstitial_at,
+		"updated_at": int(Time.get_unix_time_from_system()),
+	}
+
+
+## Writes the mirror after every local save. The server stays the source of
+## truth: this only lets a reinstall on the same store account recover the
+## identity and the last known numbers.
+func _mirror_cloud_progress() -> void:
+	PlatformBridge.save_cloud(CLOUD_PROGRESS_KEY, _cloud_progress_payload())
+
+
+func _restore_cloud_progress() -> void:
+	# Never overrides a local or a server value: only a device with no local
+	# meta file asks the cloud, and the answer is ignored once an id exists.
+	if player_id > 0 or progress_initialized:
+		return
+	var local := ConfigFile.new()
+	if local.load(META_PATH) == OK:
+		return
+	PlatformBridge.load_cloud(CLOUD_PROGRESS_KEY, _on_cloud_progress_loaded)
+
+
+func _on_cloud_progress_loaded(data: Dictionary) -> void:
+	if data.is_empty() or player_id > 0:
+		return
+	var restored_id := int(data.get("player_id", 0))
+	if restored_id <= 0:
+		return
+	player_id = restored_id
+	var restored_nick := String(data.get("player_nickname", "")).strip_edges()
+	if not restored_nick.is_empty():
+		player_nickname = restored_nick
+	# These fields are local only until the first server save; the server
+	# profile replaces them as soon as it arrives.
+	sky_shards = maxi(0, int(data.get("sky_shards", sky_shards)))
+	matches_played = maxi(0, int(data.get("matches_played", matches_played)))
+	novice = bool(data.get("novice", novice))
+	account_level = maxi(1, int(data.get("account_level", account_level)))
+	last_interstitial_at = maxi(0, int(data.get("last_interstitial_at", last_interstitial_at)))
+	var levels: Variant = data.get("char_levels", {})
+	if levels is Dictionary:
+		for key in char_levels.keys():
+			char_levels[key] = clampi(int(levels.get(key, char_levels[key])), 1, MAX_CHARACTER_LEVEL)
+	var xps: Variant = data.get("char_xps", {})
+	if xps is Dictionary:
+		for key in char_xps.keys():
+			char_xps[key] = maxi(0, int(xps.get(key, char_xps[key])))
+	_save_meta()
+	load_profile(player_id)
+	print("[Meta] restored progress mirror from platform cloud: player_id=%d" % player_id)
 
 
 func reset_all() -> void:

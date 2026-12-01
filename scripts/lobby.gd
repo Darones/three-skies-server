@@ -1787,10 +1787,19 @@ func _open_topup_panel() -> void:
 	if topup_panel != null:
 		topup_panel.visible = true
 		topup_panel.call("refresh")
+		# Осколки площадки зачисляет сервер: панель перечитывает профиль, а
+		# баланс в шапке магазина обновляем на каждое обновление профиля.
+		if not MetaProgression.profile_updated.is_connected(_refresh_shop_balance):
+			MetaProgression.profile_updated.connect(_refresh_shop_balance)
 		# Standalone hides the slider/price/pay rows; a fixed 500x360 card
 		# then showed a big empty box. Size the card to its visible content
 		# and keep it centred in both the standalone and VK/OK variants.
 		_fit_topup_panel.call_deferred()
+
+
+func _refresh_shop_balance() -> void:
+	if shop_balance_label != null:
+		shop_balance_label.text = str(MetaProgression.sky_shards)
 
 
 func _fit_topup_panel() -> void:

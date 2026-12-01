@@ -33,10 +33,12 @@ UiLayout="*res://scripts/ui_layout.gd"
 NetworkClient="*res://scripts/network_client.gd"
 NetworkManager="*res://scripts/network_manager.gd"
 MetaProgression="*res://scripts/MetaProgression.gd"
+PlatformBridge="*res://scripts/platform_bridge.gd"
 DailyQuests="*res://scripts/daily_quests.gd"
 Stats="*res://scripts/stats.gd"
 Haptics="*res://scripts/Haptics.gd"
 AdManager="*res://scripts/AdManager.gd"
+AppFocus="*res://scripts/app_focus.gd"
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 
 [display]

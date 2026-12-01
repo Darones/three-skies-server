@@ -4,6 +4,7 @@ import (
 	"compress/gzip"
 	"context"
 	"crypto/rand"
+	"crypto/subtle"
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
@@ -425,6 +426,9 @@ func newRouter(service *api, hub *wsHub) http.Handler {
 	mux.HandleFunc("/ws", hub.handleWebSocket)
 	mux.HandleFunc("/auth/vk", service.handleVKAuth)
 	mux.HandleFunc("/auth/ok", service.handleOKAuth)
+	mux.HandleFunc("/api/pikabu/session", service.handlePikabuSession)
+	mux.HandleFunc("/api/pikabu/purchase", service.handlePikabuPurchase)
+	mux.HandleFunc("/api/pikabu/player", service.handlePikabuPlayer)
 	mux.HandleFunc("/vk/pay", service.handleVKPay)
 	mux.HandleFunc("/ok/pay", service.handleOKPay)
 	mux.HandleFunc("/register", service.handleRegister)
@@ -474,6 +478,16 @@ func newRouter(service *api, hub *wsHub) http.Handler {
 		mux.Handle("/game-ok/", service.trackGamePage(http.StripPrefix("/game-ok/", staticGameHandlerWithFallback(okDir, gameDir, gameOKOrigins()))))
 		go prefetchGamePack(okDir, gameOKOrigins())
 	}
+	if devDir := gameDevWebDir(); devDir != "" {
+		// The Pikabu development channel: a second index.html/index.pck under
+		// /game-dev/. It never touches the release build, is kept out of search
+		// engines and can be closed with DEV_BASIC_AUTH. Missing files are a
+		// plain 404: the channel serves only what is copied into web-dev/.
+		devFiles := http.StripPrefix("/game-dev/", newStaticHandler(devDir, "", nil, false))
+		credentials := devBasicAuth()
+		mux.Handle("/game-dev", devChannelHandler(http.RedirectHandler("/game-dev/", http.StatusMovedPermanently), credentials))
+		mux.Handle("/game-dev/", devChannelHandler(devFiles, credentials))
+	}
 	return cors(legalRoutes(databaseGate(service.rateLimitPOST(mux), service)))
 }
 
@@ -512,6 +526,51 @@ func gameOKWebDir() string {
 	return ""
 }
 
+// gameDevWebDir returns the directory of the Pikabu development build, or ""
+// when the channel is not shipped. The directory is expected to exist even
+// before any build is copied there, so /game-dev/ answers 404 until then
+// instead of disappearing from the router.
+func gameDevWebDir() string {
+	dir := strings.TrimSpace(os.Getenv("WEB_DEV_DIR"))
+	if dir == "" {
+		dir = "web-dev"
+	}
+	if info, err := os.Stat(dir); err == nil && info.IsDir() {
+		return dir
+	}
+	return ""
+}
+
+// devBasicAuth reads DEV_BASIC_AUTH as "user:pass". Empty (or malformed)
+// leaves the development channel open, which is what local work needs; the
+// production deploy turns the gate on by setting the variable.
+func devBasicAuth() string {
+	value := strings.TrimSpace(os.Getenv("DEV_BASIC_AUTH"))
+	if !strings.Contains(value, ":") {
+		return ""
+	}
+	return value
+}
+
+// devChannelHandler adds the headers every /game-dev/ response carries: a
+// robots opt-out (the channel must never be indexed like the release) and,
+// when DEV_BASIC_AUTH is set, a Basic authentication gate. The header is set
+// before the gate so even a 401 stays out of the index.
+func devChannelHandler(next http.Handler, credentials string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		if credentials != "" {
+			user, pass, ok := r.BasicAuth()
+			if !ok || subtle.ConstantTimeCompare([]byte(user+":"+pass), []byte(credentials)) != 1 {
+				w.Header().Set("WWW-Authenticate", `Basic realm="three-skies dev", charset="UTF-8"`)
+				http.Error(w, "unauthorized", http.StatusUnauthorized)
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 // staticGameHandler serves the web export with the MIME types, caching rules
 // and optional pre-compressed files Godot needs. The export is copied into the
 // image so players download it from the game server instead of GitHub.
@@ -523,6 +582,14 @@ func staticGameHandler(dir string) http.Handler {
 // common JS/WASM/font assets from fallback. The VK build only ships its HTML
 // and PCK; the rest is identical to the standalone export.
 func staticGameHandlerWithFallback(dir, fallback string, origins []string) http.Handler {
+	return newStaticHandler(dir, fallback, origins, true)
+}
+
+// newStaticHandler builds an export handler. refresh enables the self-healing
+// production path: mismatched PCs are dropped and large files are fetched from
+// a published mirror. The development channel passes false and serves only the
+// files that are on disk, so a missing file is a plain 404.
+func newStaticHandler(dir, fallback string, origins []string, refresh bool) http.Handler {
 	mime.AddExtensionType(".wasm", "application/wasm")
 	mime.AddExtensionType(".pck", "application/octet-stream")
 	mime.AddExtensionType(".js", "text/javascript")
@@ -536,7 +603,7 @@ func staticGameHandlerWithFallback(dir, fallback string, origins []string) http.
 			return
 		}
 		full := filepath.Join(dir, filepath.FromSlash(name))
-		if strings.HasSuffix(name, ".pck") {
+		if refresh && strings.HasSuffix(name, ".pck") {
 			packName, expectedPackSize := mainPackInfo(dir)
 			if name == "/"+packName && expectedPackSize > 0 {
 				if packInfo, statErr := os.Stat(full); statErr == nil && !packInfo.IsDir() && packInfo.Size() != expectedPackSize {
@@ -556,7 +623,7 @@ func staticGameHandlerWithFallback(dir, fallback string, origins []string) http.
 				err = nil
 			}
 		}
-		if (err != nil || info.IsDir()) && fetchableGameAsset(name) {
+		if (err != nil || info.IsDir()) && refresh && fetchableGameAsset(name) {
 			// RelaxDev's build context drops files above ~20 MB. Fetch them
 			// once from the published build and cache them on disk.
 			fetchErr := fetchGameAssetWithOrigins(dir, name, origins)
@@ -882,6 +949,11 @@ var publicOriginAllowlist = []string{
 	"https://m.vk.com",
 	"https://ok.ru",
 	"https://www.ok.ru",
+	// Pikabu hosts the game page on its own domain, so the API and the game
+	// WebSocket are called cross-origin from there.
+	"https://pikabu.ru",
+	"https://www.pikabu.ru",
+	"https://games.pikabu.ru",
 }
 
 // allowedOrigins is the fixed list plus the optional ALLOWED_ORIGINS
@@ -1041,7 +1113,7 @@ func (service *api) rateLimitPOST(next http.Handler) http.Handler {
 // readable 503 instead of the platform reporting a dead backend.
 func databaseGate(next http.Handler, service *api) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/health" || r.URL.Path == "/ws" || strings.HasPrefix(r.URL.Path, "/game/") || strings.HasPrefix(r.URL.Path, "/game-vk/") || strings.HasPrefix(r.URL.Path, "/stats/") || strings.HasPrefix(r.URL.Path, "/admin/moderation") || service.dbReady.Load() {
+		if r.URL.Path == "/health" || r.URL.Path == "/ws" || strings.HasPrefix(r.URL.Path, "/game/") || strings.HasPrefix(r.URL.Path, "/game-vk/") || strings.HasPrefix(r.URL.Path, "/game-dev") || strings.HasPrefix(r.URL.Path, "/stats/") || strings.HasPrefix(r.URL.Path, "/admin/moderation") || service.dbReady.Load() {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -1142,6 +1214,9 @@ func createSchema(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	if err := createPaymentsTable(ctx, db); err != nil {
+		return err
+	}
+	if err := ensurePikabuSchema(ctx, db); err != nil {
 		return err
 	}
 	return backfillPlayerMatches(ctx, db)

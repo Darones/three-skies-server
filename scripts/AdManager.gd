@@ -1,15 +1,23 @@
 extends Node
 
-## Results-screen ad flow. All real ad work goes through Platform; the core
-## never waits on a fake timer and never grants a reward without a completed
-## adapter callback.
+## Results-screen ad flow. All real ad work goes through PlatformBridge (store
+## providers) or the legacy Platform adapter; the core never waits on a fake
+## timer and never grants a reward without a completed adapter callback.
 
 signal rewarded_ad_completed
 
 const MIN_MATCHES_FOR_ADS := 3
 const NOVICE_INTERSTITIAL_COOLDOWN := 30 * 60
+# The bridge answers with a signal. A provider that never settles must not
+# leave the results screen waiting, so the wait is bounded and a timeout reads
+# exactly like a closed adapter.
+const BRIDGE_AD_TIMEOUT_MS := 180000
 
 var ad_showing := false
+# Store counters: `gameStarted` is sent once per launch, from the first idle
+# frame after the entry screen exists.
+var game_started_notified := false
+var game_started_calls := 0
 var rewarded_watched_this_results := false
 # Set as soon as a rewarded ad is requested, before the adapter answers. A
 # failed or timed-out rewarded still means the player already sat through one
@@ -19,6 +27,79 @@ var interstitial_shown_this_results := false
 # The x2 button is an ad offer even when the player never taps it. Tracked once
 # per results screen so the dashboard can show watched / not watched.
 var rewarded_offer_tracked := false
+
+
+func _ready() -> void:
+	# The launcher counts the play only once a screen is actually up, so this
+	# runs deferred (first idle frame) instead of during autoload setup.
+	call_deferred("notify_game_started_once")
+
+
+## Sends `gameStarted` to the store exactly once per launch. Idempotent: an
+## entry scene may call it too, and a second entry splash changes nothing.
+func notify_game_started_once() -> void:
+	if game_started_notified:
+		return
+	game_started_notified = true
+	game_started_calls += 1
+	PlatformBridge.notify_game_started()
+	print("[Ads] game started reported (platform=%s)" % PlatformBridge.platform_name())
+
+
+## True when a real store provider answers through the bridge. Stage 1 runs
+## BridgeNone on every platform, so NONE and the local provider keep the legacy
+## Platform adapter branches: an SDK that exists today keeps working.
+func _bridge_ads_active() -> bool:
+	if PlatformBridge == null:
+		return false
+	if PlatformBridge.platform == PlatformBridge.Platform.NONE:
+		return false
+	return PlatformBridge.provider_name() != "bridge_none"
+
+
+func _interstitial_available() -> bool:
+	if _bridge_ads_active():
+		# The bridge has no availability query: ask it and let a "no" answer
+		# count as a failed ad, the same as a no-fill from a store SDK.
+		return true
+	return Platform.is_interstitial_available()
+
+
+func _rewarded_available() -> bool:
+	if _bridge_ads_active():
+		return true
+	return Platform.is_rewarded_available()
+
+
+## One ad through the bridge: connects `ad_finished`, asks for the ad and waits
+## for that single signal. Never blocks the frame, and a missing answer becomes
+## `false` instead of a stuck results screen.
+func _bridge_show_ad(rewarded: bool) -> bool:
+	if not _bridge_ads_active():
+		return false
+	var answer := {"done": false, "rewarded": false}
+	var on_finished := func(value: bool) -> void:
+		if bool(answer["done"]):
+			return
+		answer["done"] = true
+		answer["rewarded"] = value
+	PlatformBridge.ad_finished.connect(on_finished, CONNECT_ONE_SHOT)
+	PlatformBridge.show_ad(rewarded)
+	var deadline := Time.get_ticks_msec() + BRIDGE_AD_TIMEOUT_MS
+	while not bool(answer["done"]) and is_inside_tree():
+		if Time.get_ticks_msec() >= deadline:
+			break
+		await get_tree().process_frame
+	if PlatformBridge.ad_finished.is_connected(on_finished):
+		PlatformBridge.ad_finished.disconnect(on_finished)
+	if not bool(answer["done"]):
+		Stats.track("ad_result", {
+			"format": "rewarded" if rewarded else "interstitial",
+			"placement": "bridge",
+			"ok": false,
+			"reason": "timeout",
+		})
+	return bool(answer["rewarded"])
 
 
 func begin_results() -> void:
@@ -73,7 +154,7 @@ func can_show_interstitial_after_results() -> bool:
 		var elapsed := int(Time.get_unix_time_from_system()) - MetaProgression.last_interstitial_at
 		if elapsed < NOVICE_INTERSTITIAL_COOLDOWN:
 			return false
-	if not Platform.is_interstitial_available():
+	if not _interstitial_available():
 		return false
 	return true
 
@@ -88,13 +169,18 @@ func maybe_show_interstitial_after_results() -> bool:
 func show_interstitial_ad() -> bool:
 	if ad_showing:
 		return false
-	if not Platform.is_interstitial_available():
+	if not _interstitial_available():
 		return false
 	ad_showing = true
+	var via_bridge := _bridge_ads_active()
 	# One offer per attempted interstitial; a failure still counts in the
 	# dashboard funnel as not watched.
 	Stats.track("ad_offer", {"format": "interstitial", "placement": "results"})
-	var shown: bool = await Platform.show_interstitial("results")
+	var shown: bool
+	if via_bridge:
+		shown = await _bridge_show_ad(false)
+	else:
+		shown = await Platform.show_interstitial("results")
 	ad_showing = false
 	if shown:
 		MetaProgression.last_interstitial_at = int(Time.get_unix_time_from_system())
@@ -107,25 +193,30 @@ func show_interstitial_ad() -> bool:
 			"format": "interstitial",
 			"placement": "results",
 			"ok": false,
-			"reason": _ad_reason(Platform.get_last_ad_error()),
+			"reason": _ad_reason("bridge_unavailable" if via_bridge else Platform.get_last_ad_error()),
 		})
-	print("[Ads] interstitial results shown=%s" % shown)
+	print("[Ads] interstitial results shown=%s bridge=%s" % [shown, via_bridge])
 	return shown
 
 
 func show_rewarded_ad() -> bool:
 	if ad_showing:
 		return false
-	if not Platform.is_rewarded_available():
+	if not _rewarded_available():
 		return false
 	ad_showing = true
-	# Marked before the adapter runs: whether VK filled the ad, timed out or
-	# the player closed it early, the results screen already had its ad.
+	var via_bridge := _bridge_ads_active()
+	# Marked before the adapter runs: whether the store filled the ad, timed out
+	# or the player closed it early, the results screen already had its ad.
 	rewarded_attempted_this_results = true
-	var rewarded: bool = await Platform.show_rewarded_ad("results_double")
+	var rewarded: bool
+	if via_bridge:
+		rewarded = await _bridge_show_ad(true)
+	else:
+		rewarded = await Platform.show_rewarded_ad("results_double")
 	ad_showing = false
-	var ad_error := Platform.get_last_ad_error()
-	var ad_detail := Platform.get_last_ad_detail()
+	var ad_error := "bridge_unavailable" if via_bridge else Platform.get_last_ad_error()
+	var ad_detail := "" if via_bridge else Platform.get_last_ad_detail()
 	Stats.track("ad_reward", {
 		"ok": rewarded,
 		"placement": "results_double",

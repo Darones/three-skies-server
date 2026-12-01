@@ -12,6 +12,31 @@ const SHARD_STEP := 100
 const GRANT_POLL_TIMEOUT := 90.0
 const GRANT_POLL_STEP := 3.0
 
+## Автолоад моста площадки и его stage-1 провайдер. Пока провайдер локальный,
+## покупка идёт прежним путём Platform.purchase, поэтому VK/OK не меняются.
+const BRIDGE_NODE := "/root/PlatformBridge"
+const NONE_PROVIDER := "bridge_none"
+## Идентификаторы паков осколков на площадке; маппинг id -> осколки живёт на
+## сервере (`shards_100` ... `shards_10000`).
+const PRODUCT_PREFIX := "shards_"
+
+## Единая розничная таблица паков (рубли) — как в каталоге Пикабу. Цена пака
+## одинаковая на всех площадках, отличается только валюта витрины (см.
+## `_price_amount`). Ключи — осколки, значения — рубли.
+const PACK_PRICES_RUB := {
+	100: 49,
+	250: 79,
+	500: 149,
+	750: 219,
+	1000: 249,
+	2500: 590,
+	5000: 990,
+	7500: 1390,
+	10000: 1790,
+}
+## 1 голос ВК ≈ 7 ₽: цена в голосах = ceil(рубли / 7), минимум 1 голос.
+const RUB_PER_VOTE := 7.0
+
 var shards_slider: HSlider
 var amount_label: Label
 var price_label: Label
@@ -20,15 +45,35 @@ var hint_label: Label
 var amount_row: HBoxContainer
 var status_label: Label
 
+## Каталог площадки: product_id -> {name, price (копейки), formatted}.
+var _products: Dictionary = {}
+## Осколки доступных паков площадки, по возрастанию; пусто = цены проекта.
+var _pack_shards: Array = []
+var _products_requested := false
+## Витринная валюта для тестов и превью панели: "rub" / "votes" / "oki".
+## Пусто — валюта определяется по мосту площадки и Platform.
+var currency_override := ""
+
+## Текущая покупка через мост (ждём purchase_finished).
+var _pending_product := ""
+var _pending_shards := 0
+var _pending_before_shards := 0
+## Расходуемые покупки, которые уже подтверждены сервером и закрыты на площадке.
+var _consumed_products: Dictionary = {}
+
 
 func _ready() -> void:
 	_build()
+	_connect_bridge()
 	_update_availability()
 	_update_display()
+	# Один запрос каталога за сессию: панель создаётся вместе с лобби.
+	_prefetch_products()
 
 
 func refresh() -> void:
 	# Called when the shop/top-up panel is opened, after VK/OK authentication.
+	_prefetch_products()
 	_update_availability()
 	_update_display()
 
@@ -79,6 +124,7 @@ func _build() -> void:
 
 	hint_label = _make_label("Сколько нужно?", 15, MUTED)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(hint_label)
 
 	amount_label = _make_label("", 24, PALE)
@@ -136,10 +182,14 @@ func _build() -> void:
 	layout.add_child(status_label)
 
 
+func _purchases_available() -> bool:
+	return Platform.is_purchase_available() or _bridge_purchases_enabled()
+
+
 func _update_availability() -> void:
 	if shards_slider == null or pay_button == null:
 		return
-	var available := Platform.is_purchase_available()
+	var available := _purchases_available()
 	hint_label.text = "Сколько нужно?" if available else "Пополнение недоступно в этой версии игры."
 	shards_slider.visible = available
 	amount_row.visible = available
@@ -151,10 +201,13 @@ func _update_availability() -> void:
 func _update_display() -> void:
 	if shards_slider == null or amount_label == null or price_label == null or pay_button == null:
 		return
-	var shards := int(shards_slider.value)
-	var price := int(shards / 100.0)
+	var shards := _current_shards()
 	amount_label.text = str(shards)
-	price_label.text = "Стоимость: " + _price_text(price)
+	price_label.text = "Стоимость: " + _display_price(shards)
+	# Название пака приходит из каталога площадки; пусто — прежняя подсказка.
+	var pack_name := String(_product_for(shards).get("name", "")).strip_edges()
+	if not pack_name.is_empty() and pay_button.visible:
+		hint_label.text = "Набор: %s" % pack_name
 	var payment_currency := _payment_currency_name()
 	if payment_currency.is_empty():
 		pay_button.text = "Оплатить"
@@ -163,15 +216,30 @@ func _update_display() -> void:
 
 
 func _on_shards_changed(_value: float) -> void:
+	# Паки площадки приходят только теми наборами, что есть в каталоге, поэтому
+	# ползунок прилипает к ближайшему доступному паку.
+	if shards_slider != null and not _pack_shards.is_empty():
+		var snapped := _nearest_pack(int(shards_slider.value))
+		if snapped != int(shards_slider.value):
+			shards_slider.set_value_no_signal(float(snapped))
 	_update_display()
 
 
 func _on_pay_pressed() -> void:
+	if _bridge_purchases_enabled():
+		_pay_via_bridge()
+		return
+	_pay_via_platform()
+
+
+## Прежний путь покупки (адаптер площадки Platform + опрос баланса). Не менялся:
+## используется, пока у моста локальный провайдер или платформа NONE.
+func _pay_via_platform() -> void:
 	if not Platform.is_purchase_available():
 		_update_availability()
 		return
 	var shards := int(shards_slider.value)
-	var price := int(shards / 100.0)
+	var price := _price_amount(shards)
 	var sku := "shards_%d" % shards
 	var before_shards := MetaProgression.sky_shards
 	pay_button.disabled = true
@@ -200,6 +268,298 @@ func _on_pay_pressed() -> void:
 		# server profile instead of declaring the purchase failed.
 		_set_status("Платёж обрабатывается. Проверяем зачисление...", PALE)
 	await _wait_for_shards_grant(before_shards, shards)
+
+
+# --- покупка через PlatformBridge -----------------------------------------
+
+
+func _pay_via_bridge() -> void:
+	var bridge := _bridge()
+	if bridge == null or not _pending_product.is_empty():
+		return
+	var shards := _current_shards()
+	var product_id := _bridge_product_id(shards)
+	_pending_product = product_id
+	_pending_shards = shards
+	_pending_before_shards = MetaProgression.sky_shards
+	pay_button.disabled = true
+	pay_button.text = "Оплата..."
+	_set_status("Открываем окно оплаты...", PALE)
+	print("[Topup] bridge buy product=%s shards=%d" % [product_id, shards])
+	bridge.call("buy", product_id, "")
+
+
+func _on_purchase_finished(success: bool, product_id: String, reason: String) -> void:
+	if _pending_product.is_empty() or product_id != _pending_product:
+		return
+	var shards := _pending_shards
+	var before_shards := _pending_before_shards
+	_pending_product = ""
+	_pending_shards = 0
+	_pending_before_shards = 0
+	pay_button.disabled = false
+	_update_display()
+	print("[Topup] bridge result product=%s shards=%d success=%s reason=%s" % [
+		product_id, shards, success, reason,
+	])
+	if success:
+		_set_status("Куплено. Проверяем зачисление...", PALE)
+		await _confirm_bridge_grant(before_shards, shards, product_id)
+		return
+	if reason.to_lower().contains("cancel"):
+		_set_status("Оплата отменена.", Color(1.0, 0.62, 0.4))
+		return
+	if reason == "timeout":
+		# Платёж мог пройти: ответ площадки не дождались, сервер решает сам.
+		_set_status("Платёж обрабатывается. Проверяем зачисление...", PALE)
+		await _confirm_bridge_grant(before_shards, shards, product_id)
+		return
+	_set_status("Ошибка оплаты. Попробуйте ещё раз.", Color(1.0, 0.62, 0.4))
+
+
+## Сервер начисляет осколки сам (для Пикабу — серверная обвязка площадки),
+## поэтому клиент только перечитывает профиль. Расходуемую покупку закрываем
+## на площадке лишь после того, как баланс на сервере вырос.
+func _confirm_bridge_grant(before_shards: int, expected: int, product_id: String) -> void:
+	# Сервер мог ответить раньше, чем сигнал дошёл до панели.
+	if MetaProgression.sky_shards >= before_shards + expected:
+		_consume_bridge_purchase(product_id)
+		_set_status("Куплено: +%d." % expected, PALE)
+		return
+	if MetaProgression.player_id <= 0:
+		_set_status("Куплено: +%d. Баланс обновится после входа в профиль." % expected, PALE)
+		return
+	var deadline := Time.get_ticks_msec() + int(GRANT_POLL_TIMEOUT * 1000.0)
+	while Time.get_ticks_msec() < deadline:
+		await get_tree().create_timer(GRANT_POLL_STEP).timeout
+		if not is_inside_tree():
+			return
+		NetworkClient.load_player_profile(MetaProgression.player_id)
+		await get_tree().create_timer(1.0).timeout
+		if not is_inside_tree():
+			return
+		if MetaProgression.sky_shards >= before_shards + expected:
+			_consume_bridge_purchase(product_id)
+			_set_status("Куплено: +%d." % expected, PALE)
+			return
+	_set_status("Платёж ещё обрабатывается. Баланс обновится после подтверждения сервера.", Color(1.0, 0.8, 0.4))
+
+
+## Осколки на Пикабу — расходуемый товар: после подтверждения сервера покупку
+## нужно закрыть, иначе площадка выдаст её повторно. Повторно не отправляем.
+func _consume_bridge_purchase(product_id: String) -> void:
+	if _consumed_products.has(product_id):
+		return
+	var bridge := _bridge()
+	if bridge == null or String(bridge.call("platform_name")) != "pikabu":
+		return
+	_consumed_products[product_id] = true
+	bridge.call("consume_purchase", product_id)
+	print("[Topup] consumed purchase %s" % product_id)
+
+
+# --- каталог площадки ------------------------------------------------------
+
+
+func _connect_bridge() -> void:
+	var bridge := _bridge()
+	if bridge == null or not bridge.has_signal("purchase_finished"):
+		return
+	if not bridge.purchase_finished.is_connected(_on_purchase_finished):
+		bridge.purchase_finished.connect(_on_purchase_finished)
+
+
+## Один запрос каталога за сессию. Пустой ответ (локальный провайдер, гость)
+## оставляет цены проекта, как было до моста.
+func _prefetch_products() -> void:
+	if _products_requested:
+		return
+	var bridge := _bridge()
+	if bridge == null or not bridge.has_method("get_products"):
+		return
+	if int(bridge.get("platform")) == 0:
+		return
+	_products_requested = true
+	bridge.call("get_products", Callable(self, "_on_products"))
+
+
+func _on_products(list: Array) -> void:
+	var parsed: Dictionary = {}
+	for entry in list:
+		if not entry is Dictionary:
+			continue
+		var item: Dictionary = entry
+		var id := String(item.get("id", "")).strip_edges()
+		if id.is_empty():
+			continue
+		var price := int(item.get("price", 0))
+		var formatted := String(item.get("formattedPrice",
+			item.get("formatted_price", ""))).strip_edges()
+		parsed[id] = {
+			"name": String(item.get("name", "")).strip_edges(),
+			"price": price,
+			"formatted": formatted,
+		}
+	_products = parsed
+	for product_id in _products.keys():
+		var pack := _shards_of_product(String(product_id))
+		if pack > 0 and pack not in _pack_shards:
+			_pack_shards.append(pack)
+	_pack_shards.sort()
+	if _pack_shards.is_empty():
+		shards_slider.min_value = MIN_SHARDS
+		shards_slider.max_value = MAX_SHARDS
+		shards_slider.step = SHARD_STEP
+	else:
+		# Ползунок ходит по реальным пакам каталога.
+		shards_slider.min_value = float(_pack_shards[0])
+		shards_slider.max_value = float(_pack_shards[-1])
+		shards_slider.step = 1.0
+		shards_slider.set_value_no_signal(float(_nearest_pack(_current_shards())))
+	print("[Topup] bridge products=%d ids=%s packs=%s" % [
+		_products.size(), _product_ids_text(), str(_pack_shards),
+	])
+	_update_availability()
+	_update_display()
+
+
+func _product_ids_text() -> String:
+	var ids: Array = []
+	for product_id in _products.keys():
+		ids.append(String(product_id))
+	ids.sort()
+	return ",".join(ids)
+
+
+func _current_shards() -> int:
+	if shards_slider == null:
+		return MIN_SHARDS
+	var shards := int(shards_slider.value)
+	if _pack_shards.is_empty():
+		return shards
+	return _nearest_pack(shards)
+
+
+func _nearest_pack(shards: int) -> int:
+	if _pack_shards.is_empty():
+		return shards
+	var best := int(_pack_shards[0])
+	for pack in _pack_shards:
+		if absi(int(pack) - shards) < absi(best - shards):
+			best = int(pack)
+	return best
+
+
+func _bridge_product_id(shards: int) -> String:
+	var wanted := PRODUCT_PREFIX + str(shards)
+	if _products.is_empty() or _products.has(wanted):
+		return wanted
+	return PRODUCT_PREFIX + str(_nearest_pack(shards))
+
+
+func _shards_of_product(product_id: String) -> int:
+	var text := product_id.strip_edges()
+	if not text.begins_with(PRODUCT_PREFIX):
+		return 0
+	var digits := text.substr(PRODUCT_PREFIX.length())
+	if digits.is_empty() or not digits.is_valid_int():
+		return 0
+	return maxi(0, int(digits))
+
+
+func _product_for(shards: int) -> Dictionary:
+	if _products.is_empty():
+		return {}
+	var id := _bridge_product_id(shards)
+	if _products.has(id):
+		return _products[id]
+	return {}
+
+
+func _display_price(shards: int) -> String:
+	var product := _product_for(shards)
+	if not product.is_empty():
+		# Цена каталога площадки главнее: владелец выставляет её в кабинете.
+		var formatted := String(product.get("formatted", "")).strip_edges()
+		if not formatted.is_empty():
+			return formatted
+		var kopecks := int(product.get("price", 0))
+		if kopecks > 0:
+			return "%d,%02d руб." % [kopecks / 100, kopecks % 100]
+	# Таблица проекта, пока каталог не ответил.
+	return _price_text(_price_amount(shards))
+
+
+## Витринная валюта: "rub" (Пикабу и неизвестная площадка), "votes" (ВК),
+## "oki" (ОК), "yandex".
+func _store_currency() -> String:
+	if not currency_override.is_empty():
+		return currency_override
+	var bridge := _bridge()
+	if bridge != null and bridge.has_method("platform_name"):
+		match String(bridge.call("platform_name")).strip_edges().to_lower():
+			"pikabu":
+				return "rub"
+			"vk":
+				return "votes"
+			"ok":
+				return "oki"
+	match String(Platform.get_currency()).strip_edges().to_lower():
+		"votes":
+			return "votes"
+		"oki":
+			return "oki"
+		"yandex":
+			return "yandex"
+	# Неизвестная площадка (standalone, редактор) — рубли.
+	return "rub"
+
+
+## Цена пака в валюте витрины: рубли по таблице, ВК — в голосах (÷7), ОК и
+## Яндекс — 1:1 с рублём.
+func _price_amount(shards: int) -> int:
+	var rub := _rub_price(shards)
+	match _store_currency():
+		"votes":
+			return maxi(1, int(ceil(float(rub) / RUB_PER_VOTE)))
+		_:
+			return maxi(1, rub)
+
+
+## Рубли за пак из таблицы. Паков вне таблицы нет (слайдер снапает), но для
+## запаса цена оценивается линейно от ближайшего пака.
+func _rub_price(shards: int) -> int:
+	var pack := _nearest_price_pack(shards)
+	var rub := int(PACK_PRICES_RUB.get(pack, 0))
+	if rub <= 0:
+		return 1
+	if pack == shards:
+		return rub
+	return maxi(1, int(round(float(rub) * float(shards) / float(pack))))
+
+
+func _nearest_price_pack(shards: int) -> int:
+	var best := 0
+	for pack in PACK_PRICES_RUB.keys():
+		if best == 0 or absi(int(pack) - shards) < absi(best - shards):
+			best = int(pack)
+	return best
+
+
+func _bridge() -> Node:
+	return get_node_or_null(NodePath(BRIDGE_NODE))
+
+
+## Мост обслуживает покупку только с настоящим провайдером площадки: у stage-1
+## провайдера `bridge_none` денежные вызовы отвечают «недоступно», и покупать
+## нужно прежним путём, иначе VK/OK сломались бы.
+func _bridge_purchases_enabled() -> bool:
+	var bridge := _bridge()
+	if bridge == null or not bridge.has_method("buy"):
+		return false
+	if int(bridge.get("platform")) == 0:
+		return false
+	return String(bridge.call("provider_name")) != NONE_PROVIDER
 
 
 func _set_status(text: String, color: Color) -> void:
@@ -231,15 +591,15 @@ func _on_close_pressed() -> void:
 
 
 func _price_text(price: int) -> String:
-	match Platform.get_currency():
+	match _store_currency():
 		"votes":
 			return "%d %s" % [price, _plural(price, "Голос", "Голоса", "Голосов")]
 		"oki":
-			return "%d %s" % [price, _plural(price, "ОК", "ОКа", "ОКов")]
+			return "%d ОК" % price
 		"yandex":
 			return "%d %s" % [price, _plural(price, "Ян", "Яна", "Янов")]
 		_:
-			return str(price)
+			return "%d ₽" % price
 
 
 func _plural(value: int, one: String, few: String, many: String) -> String:
@@ -256,19 +616,19 @@ func _plural(value: int, one: String, few: String, many: String) -> String:
 
 
 func _price_currency_name() -> String:
-	match Platform.get_currency():
+	match _store_currency():
 		"votes":
 			return "Голосов"
 		"oki":
-			return "ОКов"
+			return "ОК"
 		"yandex":
 			return "Ян"
 		_:
-			return ""
+			return "₽"
 
 
 func _payment_currency_name() -> String:
-	match Platform.get_currency():
+	match _store_currency():
 		"votes":
 			return "Голосами"
 		"oki":

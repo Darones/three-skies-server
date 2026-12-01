@@ -48,8 +48,24 @@ func vibrate(duration_ms: int) -> void:
 	if not enabled:
 		return
 	var duration := clampi(duration_ms, MIN_DURATION_MS, MAX_DURATION_MS)
+	# A wired store provider owns the device motor through its own SDK call.
+	# Until then (and on NONE) the local path below stays in charge, so nothing
+	# that vibrates today goes silent.
+	if _bridge_vibration_active():
+		PlatformBridge.vibrate(duration)
+		return
 	if OS.has_feature("web"):
 		var code := "if(navigator.vibrate) navigator.vibrate(" + str(duration) + ");"
 		JavaScriptBridge.eval(code)
 	elif OS.has_feature("mobile"):
 		Input.vibrate_handheld(duration)
+
+
+## Stage 1 runs BridgeNone on every platform: it has no motor, so the direct
+## web/mobile calls above keep working until a real provider is selected.
+func _bridge_vibration_active() -> bool:
+	if PlatformBridge == null:
+		return false
+	if PlatformBridge.platform == PlatformBridge.Platform.NONE:
+		return false
+	return PlatformBridge.provider_name() != "bridge_none"
