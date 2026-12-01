@@ -2420,7 +2420,9 @@ func _acquire_lightning_set() -> Dictionary:
 	return {}
 
 
-func lightning_strike_fx(target: Vector3, bolt_color := Color(0.55, 0.85, 1.0)) -> void:
+func lightning_strike_fx(target: Vector3, bolt_color := Color(0.55, 0.85, 1.0), source: Variant = null) -> void:
+	if not _tutorial_fx_allowed(source):
+		return
 	var entry := _acquire_lightning_set()
 	if entry.is_empty():
 		return
@@ -2466,7 +2468,7 @@ func lightning_strike_fx(target: Vector3, bolt_color := Color(0.55, 0.85, 1.0)) 
 	root.visible = true
 	entry["remaining"] = 0.45
 	entry["busy"] = true
-	burst(target + Vector3(0.0, 0.5, 0.0), bolt_color, 22)
+	burst(target + Vector3(0.0, 0.5, 0.0), bolt_color, 22, source)
 	_activate_ring(Vector3(target.x, 0.22, target.z), bolt_color, 0.38, Vector3.ONE * 0.35, Vector3.ONE * 3.2, true, 0.85)
 
 
@@ -2495,7 +2497,9 @@ func _place_lightning_segment(segments: Array, slot: int, from: Vector3, to: Vec
 	halo.visible = true
 
 
-func _activate_shell_beam(pos: Vector3, beam_color := Color(0.85, 0.7, 1.0, 0.95)) -> void:
+func _activate_shell_beam(pos: Vector3, beam_color := Color(0.85, 0.7, 1.0, 0.95), source: Variant = null) -> void:
+	if not _tutorial_fx_allowed(source):
+		return
 	for index in shell_beam_pool.size():
 		var entry: Dictionary = shell_beam_pool[index]
 		if bool(entry["busy"]):
@@ -3549,8 +3553,8 @@ func on_shell_died(s: SkyShell, source: Node = null) -> void:
 		vfx_host = player
 	if vfx_host != null and is_instance_valid(vfx_host):
 		vfx_host.spawn_vfx_silent(HeroUnit.VFX_BIG_IMPACT_02_SCENE, pos, 1.8)
-	burst(pos, Color(0.75, 0.9, 1.0), 60)
-	ring_fx(Vector3(pos.x, 0.25, pos.z), Color(0.8, 0.95, 1.0), 9.0)
+	burst(pos, Color(0.75, 0.9, 1.0), 60, vfx_host)
+	ring_fx(Vector3(pos.x, 0.25, pos.z), Color(0.8, 0.95, 1.0), 9.0, vfx_host)
 	play_sfx("shell_destroyed", -3.0)
 	shake(0.8)
 	if network_play and NetworkManager.server_protocol >= 3:
@@ -4613,7 +4617,7 @@ func heal_area(center: Vector3, radius: float, amount: float, team: int, max_tar
 		if count >= max_targets:
 			break
 		h.heal(amount)
-		ring_fx(Vector3(h.global_position.x, 0.3, h.global_position.z), Color(0.58, 1.0, 0.7), 1.25)
+		ring_fx(Vector3(h.global_position.x, 0.3, h.global_position.z), Color(0.58, 1.0, 0.7), 1.25, source)
 		count += 1
 	if source != null and source.is_player:
 		for remote in network_allies_in_radius(center, radius, team):
@@ -4622,7 +4626,7 @@ func heal_area(center: Vector3, radius: float, amount: float, team: int, max_tar
 			if remote.dead or remote.health >= remote.max_health:
 				continue
 			remote.receive_heal(amount, source)
-			ring_fx(Vector3(remote.global_position.x, 0.3, remote.global_position.z), Color(0.58, 1.0, 0.7), 1.25)
+			ring_fx(Vector3(remote.global_position.x, 0.3, remote.global_position.z), Color(0.58, 1.0, 0.7), 1.25, source)
 			count += 1
 
 
@@ -4731,10 +4735,10 @@ func _update_projectiles(delta: float) -> void:
 					(target as HeroUnit).stun(float(p["stun"]))
 			var effect_type := String(p.get("effect_type", ""))
 			if effect_type == "root":
-				root_snare_fx(target.global_position, Color(0.35, 0.92, 0.48))
+				root_snare_fx(target.global_position, Color(0.35, 0.92, 0.48), p.get("source"))
 			elif effect_type == "stun":
-				stun_impact_fx(target.global_position, p["color"])
-			burst(node.global_position, p["color"], 10)
+				stun_impact_fx(target.global_position, p["color"], p.get("source"))
+			burst(node.global_position, p["color"], 10, p.get("source"))
 			if p.get("source") == null:
 				play_sfx("magic", -8.0)
 			_release_projectile(node, bool(p.get("pooled", false)))
@@ -4746,8 +4750,8 @@ func _update_projectiles(delta: float) -> void:
 	projectiles = keep
 
 
-func melee_fx(_from: Vector3, to: Vector3) -> void:
-	burst(to + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.85, 0.5), 10)
+func melee_fx(_from: Vector3, to: Vector3, source: Variant = null) -> void:
+	burst(to + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.85, 0.5), 10, source)
 
 
 func mage_storm_tick(mage: HeroUnit, radius: float, damage: float) -> void:
@@ -4756,26 +4760,26 @@ func mage_storm_tick(mage: HeroUnit, radius: float, damage: float) -> void:
 	play_sfx("thunder", -16.0)
 	var struck := false
 	for enemy in enemies_in_radius(mage.global_position, radius, mage.team, mage):
-		lightning_strike_fx(enemy.global_position)
+		lightning_strike_fx(enemy.global_position, Color(0.55, 0.85, 1.0), mage)
 		struck = true
-		_activate_shell_beam(enemy.global_position, Color(0.38, 0.82, 1.0, 0.95))
+		_activate_shell_beam(enemy.global_position, Color(0.38, 0.82, 1.0, 0.95), mage)
 		mage.spawn_ability_vfx(2, enemy.global_position + Vector3(0.0, 0.1, 0.0))
 		var rolled_damage := mage.roll_ultimate_damage(damage)
 		var rolled_crit := mage.last_ultimate_crit
 		enemy.take_damage(mage._outgoing_damage(rolled_damage) * mage.get_blessing_damage_multiplier(), mage, "magic", "ult_lightning_storm", rolled_crit)
 	if mage.is_player:
 		for remote_enemy in network_enemies_in_radius(mage.global_position, radius, mage.team):
-			lightning_strike_fx(remote_enemy.global_position)
+			lightning_strike_fx(remote_enemy.global_position, Color(0.55, 0.85, 1.0), mage)
 			struck = true
-			_activate_shell_beam(remote_enemy.global_position, Color(0.38, 0.82, 1.0, 0.95))
+			_activate_shell_beam(remote_enemy.global_position, Color(0.38, 0.82, 1.0, 0.95), mage)
 			mage.spawn_ability_vfx(2, remote_enemy.global_position + Vector3(0.0, 0.1, 0.0))
 			var network_damage := mage.roll_ultimate_damage(damage)
 			var network_crit := mage.last_ultimate_crit
 			remote_enemy.take_damage(mage._outgoing_damage(network_damage) * mage.get_blessing_damage_multiplier(), mage, "magic", "ult_lightning_storm", network_crit)
 	if shell != null and is_instance_valid(shell) and shell.alive:
 		if shell.global_position.distance_to(mage.global_position) <= radius:
-			lightning_strike_fx(shell.global_position)
-			_activate_shell_beam(shell.global_position, Color(0.38, 0.82, 1.0, 0.95))
+			lightning_strike_fx(shell.global_position, Color(0.55, 0.85, 1.0), mage)
+			_activate_shell_beam(shell.global_position, Color(0.38, 0.82, 1.0, 0.95), mage)
 			var shell_damage := mage.roll_ultimate_damage(damage)
 			var shell_crit := mage.last_ultimate_crit
 			shell.take_damage(shell_damage * mage.get_blessing_damage_multiplier() * 0.8, mage, "magic", "ult_lightning_storm", shell_crit)
@@ -4783,7 +4787,7 @@ func mage_storm_tick(mage: HeroUnit, radius: float, damage: float) -> void:
 	if not struck:
 		var angle := randf() * TAU
 		var distance := randf_range(2.0, radius * 0.75)
-		lightning_strike_fx(mage.global_position + Vector3(cos(angle) * distance, 0.0, sin(angle) * distance))
+		lightning_strike_fx(mage.global_position + Vector3(cos(angle) * distance, 0.0, sin(angle) * distance), Color(0.55, 0.85, 1.0), mage)
 
 
 func shell_bolt(pos: Vector3, radius: float, damage: float) -> void:
@@ -4820,9 +4824,19 @@ func telegraph(pos: Vector3, radius: float, duration: float, color := Color(1.0,
 	_activate_ring(Vector3(pos.x, 0.25, pos.z), color, duration, start_scale, target_scale, false, 0.9)
 
 
-func burst(pos: Vector3, color: Color, count := 16) -> void:
-	if tutorial_mode:
-		# Обучение: искры удара, вспышки и следы не спавним (Task 8).
+## Tutorial keeps its perf savings for bots, the dummy and the lesson target.
+## Only the local player's own combat VFX run: the owner wants the lesson to
+## read exactly like a real fight on the player's side.
+func _tutorial_fx_allowed(source: Variant) -> bool:
+	if not tutorial_mode:
+		return true
+	if source is HeroUnit:
+		return (source as HeroUnit).is_player
+	return false
+
+
+func burst(pos: Vector3, color: Color, count := 16, source: Variant = null) -> void:
+	if not _tutorial_fx_allowed(source):
 		return
 	var entry := _acquire_burst(count)
 	if entry.is_empty():
@@ -4838,23 +4852,23 @@ func burst(pos: Vector3, color: Color, count := 16) -> void:
 	particles.emitting = true
 
 
-func ring_fx(pos: Vector3, color: Color, radius: float) -> void:
-	if tutorial_mode:
+func ring_fx(pos: Vector3, color: Color, radius: float, source: Variant = null) -> void:
+	if not _tutorial_fx_allowed(source):
 		return
 	_activate_ring(Vector3(pos.x, 0.35, pos.z), color, 0.4, Vector3.ONE, Vector3(radius, 1.0, radius), true, 0.8)
 
 
-func dash_fx(start_pos: Vector3, end_pos: Vector3, color: Color) -> void:
-	if tutorial_mode:
+func dash_fx(start_pos: Vector3, end_pos: Vector3, color: Color, source: Variant = null) -> void:
+	if not _tutorial_fx_allowed(source):
 		return
-	burst(start_pos + Vector3(0.0, 0.9, 0.0), color, 20)
-	burst(start_pos.lerp(end_pos, 0.5) + Vector3(0.0, 0.8, 0.0), color, 14)
-	burst(end_pos + Vector3(0.0, 0.9, 0.0), color, 28)
+	burst(start_pos + Vector3(0.0, 0.9, 0.0), color, 20, source)
+	burst(start_pos.lerp(end_pos, 0.5) + Vector3(0.0, 0.8, 0.0), color, 14, source)
+	burst(end_pos + Vector3(0.0, 0.9, 0.0), color, 28, source)
 	_activate_ring(Vector3(end_pos.x, 0.3, end_pos.z), color, 0.42, Vector3(0.35, 1.0, 0.35), Vector3(2.6, 1.0, 2.6), true, 0.9)
 
 
-func earthquake_fx(center: Vector3, radius: float, duration: float) -> void:
-	if tutorial_mode:
+func earthquake_fx(center: Vector3, radius: float, duration: float, source: Variant = null) -> void:
+	if not _tutorial_fx_allowed(source):
 		return
 	earthquake_timer = maxf(earthquake_timer, duration)
 	earthquake_intensity = maxf(earthquake_intensity, 0.28)
@@ -4889,10 +4903,10 @@ func _acquire_earthquake_set() -> Dictionary:
 
 
 func golden_blessing_fx(center: Vector3, team: int, caster: HeroUnit) -> void:
-	if tutorial_mode:
+	if not _tutorial_fx_allowed(caster):
 		return
 	var gold := Color(1.0, 0.78, 0.22)
-	burst(center + Vector3(0.0, 1.0, 0.0), gold, 28)
+	burst(center + Vector3(0.0, 1.0, 0.0), gold, 28, caster)
 	_activate_ring(Vector3(center.x, 0.22, center.z), gold, 0.85, Vector3.ONE * 0.35, Vector3(4.5, 1.0, 4.5), true, 0.9)
 	if caster != null and is_instance_valid(caster):
 		caster.spawn_ability_vfx(2, center)
@@ -4900,7 +4914,7 @@ func golden_blessing_fx(center: Vector3, team: int, caster: HeroUnit) -> void:
 		if hero.dead or hero.team != team:
 			continue
 		var hero_position: Vector3 = hero.global_position
-		burst(hero_position + Vector3(0.0, 1.25, 0.0), gold, 18)
+		burst(hero_position + Vector3(0.0, 1.25, 0.0), gold, 18, caster)
 		_activate_ring(Vector3(hero_position.x, 0.24, hero_position.z), gold, 0.8, Vector3.ONE * 0.35, Vector3(2.8, 1.0, 2.8), true, 0.85)
 		if caster != null and is_instance_valid(caster):
 			caster.spawn_ability_vfx(2, hero_position)
@@ -4912,42 +4926,42 @@ func golden_blessing_fx(center: Vector3, team: int, caster: HeroUnit) -> void:
 		if int(remote.get("team")) != team:
 			continue
 		var remote_position: Vector3 = (remote as Node3D).global_position
-		burst(remote_position + Vector3(0.0, 1.25, 0.0), gold, 18)
+		burst(remote_position + Vector3(0.0, 1.25, 0.0), gold, 18, caster)
 		_activate_ring(Vector3(remote_position.x, 0.24, remote_position.z), gold, 0.8, Vector3.ONE * 0.35, Vector3(2.8, 1.0, 2.8), true, 0.85)
 		if caster != null and is_instance_valid(caster):
 			caster.spawn_ability_vfx(2, remote_position)
 
 
-func fairy_ult_burst_fx(center: Vector3, radius: float, color: Color) -> void:
-	if tutorial_mode:
+func fairy_ult_burst_fx(center: Vector3, radius: float, color: Color, source: Variant = null) -> void:
+	if not _tutorial_fx_allowed(source):
 		return
 	var gold := Color(1.0, 0.82, 0.32)
-	burst(center + Vector3(0.0, 1.0, 0.0), gold, 36)
+	burst(center + Vector3(0.0, 1.0, 0.0), gold, 36, source)
 	_activate_ring(Vector3(center.x, 0.22, center.z), color, 0.7, Vector3.ONE * 0.4, Vector3(radius * 0.9, 1.0, radius * 0.9), true, 0.95)
 	_activate_ring(Vector3(center.x, 0.28, center.z), gold, 0.55, Vector3.ONE * 0.3, Vector3(radius * 0.6, 1.0, radius * 0.6), true, 0.8)
 	shake(0.35)
 
 
-func fear_pulse_fx(center: Vector3, radius: float, color: Color) -> void:
-	if tutorial_mode:
+func fear_pulse_fx(center: Vector3, radius: float, color: Color, source: Variant = null) -> void:
+	if not _tutorial_fx_allowed(source):
 		return
-	burst(center + Vector3(0.0, 0.7, 0.0), color, 40)
+	burst(center + Vector3(0.0, 0.7, 0.0), color, 40, source)
 	_activate_ring(Vector3(center.x, 0.28, center.z), color, 0.62, Vector3.ONE * 0.4, Vector3(radius, 1.0, radius), true, 0.9)
 	_activate_ring(Vector3(center.x, 0.32, center.z), Color(1.0, 0.82, 0.55), 0.48, Vector3.ONE * 0.3, Vector3(radius * 0.72, 1.0, radius * 0.72), true, 0.75)
 
 
-func stun_impact_fx(pos: Vector3, color: Color) -> void:
-	if tutorial_mode:
+func stun_impact_fx(pos: Vector3, color: Color, source: Variant = null) -> void:
+	if not _tutorial_fx_allowed(source):
 		return
-	burst(pos + Vector3(0.0, 0.9, 0.0), color, 20)
+	burst(pos + Vector3(0.0, 0.9, 0.0), color, 20, source)
 	_activate_ring(Vector3(pos.x, 0.3, pos.z), color, 0.36, Vector3.ONE * 0.45, Vector3.ONE * 2.0, true, 0.9)
 	_activate_ring(Vector3(pos.x, 0.34, pos.z), Color(0.85, 1.0, 0.72), 0.3, Vector3.ONE * 0.25, Vector3.ONE * 1.3, true, 0.9)
 
 
-func root_snare_fx(pos: Vector3, color: Color) -> void:
-	if tutorial_mode:
+func root_snare_fx(pos: Vector3, color: Color, source: Variant = null) -> void:
+	if not _tutorial_fx_allowed(source):
 		return
-	burst(pos + Vector3(0.0, 0.35, 0.0), color, 28)
+	burst(pos + Vector3(0.0, 0.35, 0.0), color, 28, source)
 	_activate_ring(Vector3(pos.x, 0.28, pos.z), color, 0.65, Vector3.ONE * 0.35, Vector3(2.8, 1.0, 2.8), true, 0.85)
 	var activated := 0
 	for index in root_spike_pool.size():

@@ -32,7 +32,10 @@ extends Node3D
 ##   6. the XP bar has a positive max_value and is at least 6 px tall;
 ##   7. the level-up banner scales from its own centre;
 ##   8. the card does not intersect the lobby logo (16: the card used to cover
-##      the top of the ice star) - the mobile 1168x540 canvas is the real one.
+##      the top of the ice star) - the mobile 1168x540 canvas is the real one;
+##   9. the logo is centred over «ИГРАТЬ» on the phone (<= 2 px) and never
+##      touches the profile card, the hero cards, the shard-shop plate or the
+##      play button (task 20, 01.12.2026). Frames: ui_shots/logo_center_*.png.
 ##
 ## Prints one SIZE line per window, a LOGO line per size (card vs logo,
 ## no intersection allowed) and PROFILE_CARD_FAILURES=N at the end.
@@ -99,6 +102,7 @@ func _run_shots() -> void:
 		if not await _build_lobby():
 			return
 		_report(window, mobile)
+		await _shot("%s/logo_center_%dx%d.png" % [SHOT_DIR, window.x, window.y])
 		await _shot("%s/lobby16_%dx%d.png" % [SHOT_DIR, window.x, window.y])
 		await _shot("%s/profile_after_%dx%d.png" % [SHOT_DIR, window.x, window.y])
 		await _shot("%s/profile1819_%dx%d.png" % [SHOT_DIR, window.x, window.y])
@@ -389,6 +393,7 @@ func _report(window: Vector2i, mobile: bool) -> void:
 		rect_card.intersection(_logo_art_rect()).size.y,
 		get_viewport().get_visible_rect().size,
 	])
+	_check_logo_center(mobile, rect_card, rect_logo)
 	print(
 		"SIZE %dx%d%s card=%.1fx%.1f inner=%.1f content=%.1f slack=%.1f nick_h=%.1f font_h=%.1f level_h=%.1f bar_h=%.1f xp_h=%.1f design_scale=%.4f" % [
 			window.x, window.y, "" if not mobile else "(mobile)",
@@ -396,6 +401,60 @@ func _report(window: Vector2i, mobile: bool) -> void:
 			rect_holder.size.y, name_font_h, rect_level.size.y, rect_bar.size.y,
 			rect_xp.size.y, design_scale,
 		]
+	)
+
+
+## 9. Task 20 (01.12.2026): the logo sits exactly over «ИГРАТЬ» on the phone
+## (|logo centre X - play centre X| <= 2 px) and never touches the profile
+## card, the hero cards, the shard-shop plate or the play button itself.
+## Desktop keeps the header logo: the play button there is the bottom-left
+## column, and the profile card owns the whole header row above it, so the
+## deviation is only printed (see the note in the printout).
+func _check_logo_center(mobile: bool, rect_card: Rect2, rect_logo: Rect2) -> void:
+	var play := lobby.get("play_button") as Control
+	if play == null:
+		failures += 1
+		print("[%s] FAIL: play button node missing" % _tag(mobile))
+		return
+	var rect_play := play.get_global_rect()
+	var logo_center := rect_logo.position.x + rect_logo.size.x * 0.5
+	var play_center := rect_play.position.x + rect_play.size.x * 0.5
+	var deviation := absf(logo_center - play_center)
+	if mobile:
+		_check(
+			deviation <= 2.0,
+			"[mobile] logo centre %.1f == play centre %.1f (deviation %.1f <= 2)" % [
+				logo_center, play_center, deviation]
+		)
+	else:
+		print(
+			"LOGO_CENTER desktop logo_centre=%.1f play_centre=%.1f deviation=%.1f"
+			% [logo_center, play_center, deviation]
+		)
+	_check(
+		rect_logo.end.y <= rect_play.position.y + 0.5,
+		"[%s] logo bottom %.1f above play top %.1f" % [
+			_tag(mobile), rect_logo.end.y, rect_play.position.y]
+	)
+	var blockers := {"profile": rect_card, "play": rect_play}
+	var shop := lobby.get("shard_shop_button") as Control
+	if shop != null:
+		blockers["shard_shop"] = shop.get_global_rect()
+	var heroes: Variant = lobby.get("cards")
+	if heroes is Array:
+		for i in mini((heroes as Array).size(), 3):
+			var hero := (heroes as Array)[i] as Control
+			if hero != null:
+				blockers["hero_%d" % (i + 1)] = hero.get_global_rect()
+	var hits := ""
+	for key in blockers:
+		var rect: Rect2 = blockers[key]
+		if rect_logo.intersects(rect):
+			hits += "%s=%s " % [key, str(rect_logo.intersection(rect))]
+	_check(
+		hits.is_empty(),
+		"[%s] logo %s clear of profile/play/heroes/shop %s" % [
+			_tag(mobile), rect_logo, hits]
 	)
 
 

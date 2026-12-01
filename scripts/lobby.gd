@@ -629,6 +629,16 @@ func _layout_lobby_logo() -> void:
 		top = 8.0
 	else:
 		# Approved desktop layout: min(320, W*0.22), centre X, top 10.
+		# Task 20 asked for the logo to sit over «ИГРАТЬ» on the phone as well
+		# as on the desktop. The phone case is the baked 844x390 rect
+		# (ui_layout.json, x 46.5 = the play button's centre) - see there.
+		# On the desktop the button is the bottom-left column (28..328) and the
+		# header row above it belongs to the profile card (28..388, 18..134):
+		# centred on the button (x 178) the 316.8 px wide logo lies on the card
+		# (-308 x -116 px overlap), and moving it down below the card pushes
+		# the hero row (its top is logo.bottom + 18, _layout_hero_cards) from
+		# 504 to 368 px. So the desktop logo stays the centred screen header;
+		# ProfileCardProbe prints the measured deviation as LOGO_CENTER.
 		display_width = minf(320.0, viewport_size.x * 0.22)
 	var display_height := display_width / aspect_ratio
 	lobby_logo.anchor_left = 0.0
@@ -1397,34 +1407,57 @@ func _build_shard_shop() -> void:
 	layout.add_theme_constant_override("separation", 6 if mobile else 10)
 	margin.add_child(layout)
 
+	# Заголовок «МАГАЗИН» стоит ровно по центру панели по горизонтали.
+	# Строка — [пустая ячейка][заголовок][правая группа]. Ячейка слева
+	# повторяет ширину правой группы (баланс + «КУПИТЬ ОСКОЛКИ» + крестик),
+	# а заголовок растягивается между ними, поэтому его центр = центр строки
+	# = центр панели. Ширина ячейки подтягивается по факту, чтобы заголовок
+	# не съезжал при смене числа осколков.
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 12)
+	header.name = "ShopHeader"
+	header.add_theme_constant_override("separation", 8)
 	layout.add_child(header)
+	var header_spacer := Control.new()
+	header_spacer.name = "ShopHeaderSpacer"
+	header_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(header_spacer)
 	var title := _make_label("МАГАЗИН", 22 if mobile else 28, GOLD)
+	title.name = "ShopTitle"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.add_child(title)
+	var header_right := HBoxContainer.new()
+	header_right.name = "ShopHeaderRight"
+	header_right.alignment = BoxContainer.ALIGNMENT_END
+	header_right.add_theme_constant_override("separation", 8)
+	header.add_child(header_right)
 	var balance_row := HBoxContainer.new()
 	balance_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	balance_row.add_theme_constant_override("separation", 6)
 	shop_balance_label = _make_label(str(MetaProgression.sky_shards), 20 if mobile else 24, Color(0.43, 0.84, 1.0))
 	balance_row.add_child(shop_balance_label)
 	balance_row.add_child(_shard_icon(20 if mobile else 26))
-	header.add_child(balance_row)
+	header_right.add_child(balance_row)
 	shop_balance_row = balance_row
 	var topup_button := _make_action_button("КУПИТЬ ОСКОЛКИ", true)
 	topup_button.name = "TopupButton"
-	topup_button.custom_minimum_size = Vector2(170, 38) if mobile else Vector2(230, 46)
+	# 200 px (было 230) — запас по ширине, чтобы центрированный заголовок
+	# помещался в строку на 1168x540 вместе с балансом и крестиком.
+	topup_button.custom_minimum_size = Vector2(170, 38) if mobile else Vector2(200, 46)
 	topup_button.add_theme_font_size_override("font_size", _fs(13) if mobile else _fs(16))
 	topup_button.pressed.connect(_open_topup_panel)
-	header.add_child(topup_button)
+	header_right.add_child(topup_button)
 	shop_topup_button = topup_button
 	var close_button := _make_action_button("×", false)
 	close_button.custom_minimum_size = Vector2(38, 38) if mobile else Vector2(46, 46)
 	close_button.add_theme_font_size_override("font_size", _fs(20) if mobile else _fs(24))
 	close_button.pressed.connect(_close_shard_shop)
-	header.add_child(close_button)
+	header_right.add_child(close_button)
 	shop_close_button = close_button
+	var sync_header_spacer := func() -> void:
+		header_spacer.custom_minimum_size.x = header_right.get_combined_minimum_size().x
+	sync_header_spacer.call()
+	header_right.resized.connect(sync_header_spacer)
 
 	var tabs := HBoxContainer.new()
 	tabs.name = "ShopHeroTabs"

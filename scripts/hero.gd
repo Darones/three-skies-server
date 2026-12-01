@@ -645,8 +645,15 @@ func _tutorial_effects_off() -> bool:
 	return game != null and is_instance_valid(game) and bool(game.get("tutorial_mode"))
 
 
+func _tutorial_fx_suppressed() -> bool:
+	# Tutorial keeps every decorative effect off, except the local player's own
+	# combat VFX: the owner wants the lesson to read exactly like a real fight
+	# on the player's side. Bots, the dummy and the lesson target stay silent.
+	return _tutorial_effects_off() and not is_player
+
+
 func spawn_attack_impact_vfx(pos: Vector3, effect_type: String = "") -> void:
-	if _tutorial_effects_off():
+	if _tutorial_fx_suppressed():
 		return
 	if effect_type == "root" or effect_type == "stun":
 		spawn_ability_vfx(0, pos)
@@ -663,7 +670,7 @@ func spawn_attack_impact_vfx(pos: Vector3, effect_type: String = "") -> void:
 
 
 func spawn_ability_vfx(index: int, pos: Vector3) -> void:
-	if _tutorial_effects_off():
+	if _tutorial_fx_suppressed():
 		return
 	var scene: PackedScene = VFX_HIT_SCENE
 	var effect_scale := 1.15
@@ -806,8 +813,8 @@ func spawn_vfx(
 ) -> void:
 	if vfx_scene == null:
 		return
-	if _tutorial_effects_off():
-		# Обучение: не спавним ни искры удара, ни вспышки, ни следы оружия.
+	if _tutorial_fx_suppressed():
+		# Tutorial: bots, the dummy and the lesson target spawn no VFX at all.
 		return
 	var profiler_start := Time.get_ticks_usec() if CombatProfiler.enabled else 0
 	var key := _vfx_key(vfx_scene)
@@ -1639,6 +1646,8 @@ func _add_weapon_light(parent: Node3D, at: Vector3, color: Color, energy: float,
 	# Decorative weapon lights are the most expensive per-hero addition on
 	# mobile WebGL; the glow meshes already sell the effect.
 	if DeviceProfile.mobile_ui or _tutorial_effects_off():
+		# Постоянный свет оружия — не эффект скилла: в обучении бюджет света
+		# остаётся 2 статических, даже у игрока.
 		return
 	var light := OmniLight3D.new()
 	light.name = "WeaponLight"
@@ -2696,7 +2705,7 @@ func _try_auto_attack(movement_direction: Vector3) -> void:
 		else:
 			target.take_damage(damage, self, "physical", "auto", crit_attack)
 		spawn_attack_impact_vfx(target.global_position + Vector3(0.0, 0.9, 0.0))
-		game.melee_fx(global_position + Vector3(0.0, 1.0, 0.0), target.global_position)
+		game.melee_fx(global_position + Vector3(0.0, 1.0, 0.0), target.global_position, self)
 
 
 func _attack_target() -> Node3D:
@@ -3486,7 +3495,7 @@ func use_ability(index: int, manual := true) -> bool:
 			if target.has_method("stun"):
 				target.stun(1.0)
 			spawn_ability_vfx(0, target.global_position)
-			game.dash_fx(origin, hit_position, color)
+			game.dash_fx(origin, hit_position, color, self)
 			_damage_shell_in_radius(hit_position, 3.0, attack_damage)
 		"crit_shot":
 			var crit_target := _crit_shot_target()
@@ -3498,14 +3507,14 @@ func use_ability(index: int, manual := true) -> bool:
 			velocity.x = 0.0
 			velocity.z = 0.0
 			_begin_crit_cast_visuals()
-			game.burst(origin + Vector3(0.0, 1.2, 0.0), CRIT_CAST_COLOR, 12)
+			game.burst(origin + Vector3(0.0, 1.2, 0.0), CRIT_CAST_COLOR, 12, self)
 		"crit_buff":
 			crit_buff = true
 			crit_buff_timer = 3.0
 			crit_buff_multiplier = 3.0 if hero_class == Cls.FAIRY else 2.0
 			_set_crit_buff_ring(true)
 			spawn_ability_vfx(1, origin + Vector3(0.0, 0.4, 0.0))
-			game.burst(origin, color, 16)
+			game.burst(origin, color, 16, self)
 		"fear_ult":
 			_play_combat_sfx("ultimate", WARRIOR_ULT_SOUND, -7.0)
 			spawn_ability_vfx(2, origin)
@@ -3519,8 +3528,8 @@ func use_ability(index: int, manual := true) -> bool:
 					remote_enemy.take_damage(roll_direct_damage(_outgoing_damage(60.0) * get_blessing_damage_multiplier()), self, "magic", "fear_ult")
 					if remote_enemy.has_method("stun"):
 						remote_enemy.stun(1.5)
-			game.fear_pulse_fx(origin, WARRIOR_ULT_RADIUS, color)
-			game.earthquake_fx(origin, WARRIOR_ULT_RADIUS, 1.5)
+			game.fear_pulse_fx(origin, WARRIOR_ULT_RADIUS, color, self)
+			game.earthquake_fx(origin, WARRIOR_ULT_RADIUS, 1.5, self)
 			_damage_shell_in_radius(origin, WARRIOR_ULT_RADIUS, 60.0)
 		"root":
 			var fwd: Vector3 = _facing_direction()
@@ -3530,24 +3539,24 @@ func use_ability(index: int, manual := true) -> bool:
 				root_target = game.call("network_nearest_enemy", proj_pos, team, 10.0)
 			if root_target != null:
 				game.spawn_projectile(proj_pos, root_target, roll_direct_damage(_outgoing_damage(20.0) * get_blessing_damage_multiplier()), color, self, 2.0, "magic", "root")
-			game.burst(proj_pos, color, 14)
+			game.burst(proj_pos, color, 14, self)
 		"heal":
 			spawn_ability_vfx(1, origin)
 			game.heal_area(origin, 10.0, float(randi_range(100, 300)), team, 6, self)
-			game.burst(origin, Color(0.65, 1.0, 0.75), 18)
+			game.burst(origin, Color(0.65, 1.0, 0.75), 18, self)
 		"ult_lightning_storm":
 			lightning_storm_timer = MAGE_STORM_DURATION
 			lightning_storm_tick_timer = 1.0
 			velocity = Vector3.ZERO
 			_set_lightning_storm_ring(true)
-			game.burst(origin, Color(0.35, 0.78, 1.0), 28)
+			game.burst(origin, Color(0.35, 0.78, 1.0), 28, self)
 		"stun_shot":
 			var target2: Node3D = game.nearest_enemy(origin, team, 14.0, self)
 			if target2 == null and game.has_method("network_nearest_enemy"):
 				target2 = game.call("network_nearest_enemy", origin, team, 14.0)
 			if target2 != null:
 				game.spawn_projectile(origin + Vector3(0.0, 1.3, 0.0), target2, roll_direct_damage(_outgoing_damage(40.0) * get_blessing_damage_multiplier()), color, self, 1.5, "physical", "stun")
-			game.burst(origin, color, 10)
+			game.burst(origin, color, 10, self)
 		"golden_blessing":
 			game.bless_team(team, float(data["cd"]), self)
 			game.golden_blessing_fx(origin, team, self)
@@ -3561,7 +3570,7 @@ func use_ability(index: int, manual := true) -> bool:
 					remote_enemy.take_damage(roll_direct_damage(_outgoing_damage(FAIRY_ULT_DAMAGE) * get_blessing_damage_multiplier()), self, "magic", "fairy_ult")
 					if remote_enemy.has_method("apply_slow"):
 						remote_enemy.apply_slow(FAIRY_ULT_SLOW, FAIRY_ULT_SLOW_DURATION)
-			game.fairy_ult_burst_fx(origin, FAIRY_ULT_RADIUS, color)
+			game.fairy_ult_burst_fx(origin, FAIRY_ULT_RADIUS, color, self)
 			_damage_shell_in_radius(origin, FAIRY_ULT_RADIUS, FAIRY_ULT_DAMAGE)
 	if is_player and manual:
 		_play_ability_sfx(index)
@@ -3575,6 +3584,10 @@ func use_ability(index: int, manual := true) -> bool:
 
 
 func _set_lightning_storm_ring(active: bool) -> void:
+	if active and _tutorial_fx_suppressed():
+		if lightning_storm_ring != null and is_instance_valid(lightning_storm_ring):
+			lightning_storm_ring.visible = false
+		return
 	if lightning_storm_ring == null:
 		lightning_storm_ring = FxUtils.soft_ground_glow(MAGE_STORM_RADIUS * 2.0, Color(0.35, 0.8, 1.0, 0.75), 0.9, 0.55, 0.35)
 		lightning_storm_ring.name = "LightningStormRange"
@@ -3584,7 +3597,7 @@ func _set_lightning_storm_ring(active: bool) -> void:
 
 
 func _set_crit_buff_ring(active: bool) -> void:
-	if _tutorial_effects_off():
+	if _tutorial_fx_suppressed():
 		if crit_buff_ring != null and is_instance_valid(crit_buff_ring):
 			crit_buff_ring.visible = false
 		return
@@ -3765,7 +3778,7 @@ func _build_crit_cast_particles() -> void:
 
 
 func _set_crit_cast_visuals_active(active: bool) -> void:
-	if active and _tutorial_effects_off():
+	if active and _tutorial_fx_suppressed():
 		return
 	for entry in crit_cast_material_restores:
 		var mesh_node := entry["node"] as MeshInstance3D
@@ -3857,7 +3870,7 @@ func _release_crit_shot() -> void:
 		cast_position = weapon_attachment.global_position - Vector3(0.0, 0.6, 0.0)
 	cast_position += _facing_direction() * 0.35
 	spawn_vfx_silent(VFX_HIT_02_SCENE, cast_position, 0.5)
-	game.burst(cast_position, CRIT_CAST_COLOR, 10)
+	game.burst(cast_position, CRIT_CAST_COLOR, 10, self)
 
 
 func roll_direct_damage(amount: float, guaranteed_crit_multiplier: float = 1.0) -> float:
@@ -3921,8 +3934,8 @@ func apply_blessing(duration: float, source_team: int = -1) -> void:
 	if source_team >= 0 and team != source_team:
 		return
 	blessing_timer = maxf(blessing_timer, duration)
-	if _tutorial_effects_off():
-		# Бафф работает как в бою, но розово-белый ореол/руна в обучении не нужны.
+	if _tutorial_fx_suppressed():
+		# Бафф работает как в бою; ореол рисуем только игроку.
 		return
 	if blessing_ring != null and is_instance_valid(blessing_ring):
 		return

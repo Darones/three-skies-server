@@ -15,6 +15,7 @@ var lobby: Control
 var target := Vector2i(1168, 540)
 var force_mobile := false
 var size_explicit := false
+var shards := 5000
 
 
 func _ready() -> void:
@@ -26,6 +27,8 @@ func _ready() -> void:
 				size_explicit = true
 		elif arg == "--mobile":
 			force_mobile = true
+		elif arg.begins_with("--shards="):
+			shards = int(arg.trim_prefix("--shards="))
 	if not size_explicit and force_mobile:
 		target = Vector2i(960, 540)
 	NetworkClient.api_base_url = "http://127.0.0.1:9"
@@ -33,7 +36,7 @@ func _ready() -> void:
 	MetaProgression.player_nickname = "Александр77"
 	MetaProgression.nickname_custom = true
 	MetaProgression.profile_loaded = true
-	MetaProgression.sky_shards = 5000
+	MetaProgression.sky_shards = shards
 	MetaProgression.matches_played = 128
 	MetaProgression.novice = false
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
@@ -55,7 +58,20 @@ func _ready() -> void:
 	await _click_plate()
 	await _shot("shop3_reverted_%s" % tag)
 	_dump_shop()
+	await _shot("shop_title_center_%s" % tag)
+	await _rebalance_shop(shards * 2 + 2000)
 	get_tree().quit()
+
+
+## A purchase or a match changes the balance while the shop is open: the title
+## must stay on the panel's centre, so re-check after a re-render.
+func _rebalance_shop(new_balance: int) -> void:
+	MetaProgression.sky_shards = new_balance
+	lobby.call("_refresh_shop")
+	for i in 6:
+		await get_tree().process_frame
+	print("HDR rebalanced to ", new_balance)
+	_dump_shop_header((lobby.get("shop_panel") as Control).get_global_rect())
 
 
 func _dump_plate() -> void:
@@ -155,6 +171,66 @@ func _dump_shop() -> void:
 		if lb != null:
 			print("SHOP footer ", label_name, " rect=", lb.get_global_rect(),
 				" inside_panel=", panel_rect.encloses(lb.get_global_rect()))
+	_dump_shop_header(panel_rect)
+
+
+## The shop title must sit on the panel's horizontal centre while the balance,
+## «КУПИТЬ ОСКОЛКИ» and the close button stay clear of it.
+func _dump_shop_header(panel_rect: Rect2) -> void:
+	var margin := lobby.get("shop_panel").get_child(0) as Control
+	var layout := margin.get_child(0) as Control
+	var header := layout.get_child(0) as Control
+	print("HDR header rect=", header.get_global_rect(), " min=", header.get_combined_minimum_size())
+	var title := _find_label(header, "МАГАЗИН")
+	if title != null:
+		var t := title.get_global_rect()
+		var text_w := title.get_theme_font("font").get_string_size(
+			title.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			title.get_theme_font_size("font_size")).x
+		# The label is centred inside its rect, so the glyph run starts at
+		# rect.x + (rect.w - text_w) / 2 and its centre is the rect centre.
+		var text_x := t.position.x + (t.size.x - text_w) * 0.5
+		var text_center := text_x + text_w * 0.5
+		var center_delta := text_center - panel_rect.get_center().x
+		print("HDR title rect=", t, " text_w=%.2f" % text_w,
+			" text_x=%.2f text_center_x=%.2f panel_center_x=%.2f delta=%.2f" % [
+				text_x, text_center, panel_rect.get_center().x, center_delta],
+			" align=", title.horizontal_alignment, " fs=", title.get_theme_font_size("font_size"))
+		var inside := panel_rect.encloses(t)
+		print("HDR title_inside_panel=", inside,
+			" text_inside=", text_x >= panel_rect.position.x - 0.5
+				and text_x + text_w <= panel_rect.end.x + 0.5,
+			" pad_left=%.1f pad_right=%.1f" % [
+				text_x - panel_rect.position.x,
+				panel_rect.end.x - (text_x + text_w)])
+	for key in ["shop_balance_row", "shop_topup_button", "shop_close_button"]:
+		var node := lobby.get(key) as Control
+		if node == null:
+			print("HDR ", key, " missing")
+			continue
+		var r := node.get_global_rect()
+		var hit := title != null and r.intersects(title.get_global_rect())
+		print("HDR ", key, " rect=", r, " min=", node.get_combined_minimum_size(),
+			" overlaps_title_box=", hit)
+		if title != null:
+			var tw := title.get_theme_font("font").get_string_size(
+				title.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				title.get_theme_font_size("font_size")).x
+			var tr := title.get_global_rect()
+			var tx := tr.position.x + (tr.size.x - tw) * 0.5
+			var text_rect := Rect2(Vector2(tx, tr.position.y), Vector2(tw, tr.size.y))
+			print("HDR ", key, " overlaps_title_text=", r.intersects(text_rect))
+
+
+func _find_label(node: Node, text: String) -> Label:
+	var label := node as Label
+	if label != null and label.text == text:
+		return label
+	for child in node.get_children():
+		var found := _find_label(child, text)
+		if found != null:
+			return found
+	return null
 
 
 func _shot(shot_name: String) -> void:
