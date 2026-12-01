@@ -1,0 +1,33 @@
+{
+  "audio": {
+    "first_audible_at_ms": -1.0,
+    "first_audible_db": 0.0,
+    "first_sfx_at_ms": -1.0,
+    "music_playing_at_live": false,
+    "music_position_at_live_ms": -1.0,
+    "music_restarts": 0
+  },
+  "events": [
+    {
+      "detail": "search",
+      "kind": "timeout",
+      "t_ms": 0.0
+    }
+  ],
+  "frames": {
+    "all": {},
+    "live_0_3000": {},
+    "prelive": {}
+  },
+  "keeper_held": -1,
+  "keeper_seen": false,
+  "main_to_live_ms": -1.0,
+  "mobile": false,
+  "quality": "high",
+  "screenshot": "",
+  "tag": "e2e-keep",
+  "window": [
+    1440,
+    734
+  ]
+}

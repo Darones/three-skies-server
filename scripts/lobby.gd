@@ -348,6 +348,10 @@ func _ready() -> void:
 		NetworkManager.match_started.connect(_on_network_match_started)
 	if not NetworkManager.disconnected.is_connected(_on_network_disconnected):
 		NetworkManager.disconnected.connect(_on_network_disconnected)
+	if not NetworkManager.match_resume_failed.is_connected(_on_match_resume_failed):
+		NetworkManager.match_resume_failed.connect(_on_match_resume_failed)
+	if not AppFocus.focus_changed.is_connected(_on_app_focus_changed):
+		AppFocus.focus_changed.connect(_on_app_focus_changed)
 	if not NetworkClient.rename_completed.is_connected(_on_rename_completed):
 		NetworkClient.rename_completed.connect(_on_rename_completed)
 	if not NetworkClient.report_completed.is_connected(_on_report_completed):
@@ -1166,12 +1170,14 @@ func _layout_lobby_layout() -> void:
 	_layout_lobby_logo()
 	_layout_daily_quests_table()
 	_layout_action_buttons()
+	_layout_settings_button()
 	_layout_hero_cards()
 
 
 ## Вариант 1: левая колонка, левый край 28, блок 300.
-## PLAY 300x56, ОБУЧЕНИЕ 300x44 (зазор 10), ниже шестерёнка 44x44 +
-## ПРАВИЛА 246x44. Низ шестерёнки = H-24, блок прижат к нижнему краю.
+## PLAY 300x56, ОБУЧЕНИЕ 300x44 (зазор 10), ниже ПРАВИЛА 246x44 (левый
+## край 28 — та же колонка, что ИГРАТЬ/ОБУЧЕНИЕ) + справа от них шестерёнка
+## 44x44 (зазор 10). Низ ряда = H-24, блок прижат к нижнему краю.
 func _layout_action_buttons() -> void:
 	if DeviceProfile.mobile_ui:
 		# The phone buttons come from the baked mobile layout (ui_layout.json).
@@ -1210,13 +1216,25 @@ func _layout_action_buttons() -> void:
 	tutorial_button.custom_minimum_size = Vector2(block_w, tutorial_h)
 
 	var side_top := tutorial_button.offset_bottom + gap
+	var rules_w := block_w - side_h - gap
+	if rules_button != null and is_instance_valid(rules_button):
+		rules_button.anchor_left = 0.0
+		rules_button.anchor_right = 0.0
+		rules_button.anchor_top = 0.0
+		rules_button.anchor_bottom = 0.0
+		rules_button.offset_left = left
+		rules_button.offset_right = left + rules_w
+		rules_button.offset_top = side_top
+		rules_button.offset_bottom = side_top + side_h
+		rules_button.custom_minimum_size = Vector2(rules_w, side_h)
 	if settings_button != null and is_instance_valid(settings_button):
+		# Тот же ряд, что и «ПРАВИЛА»: справа от них, зазор 10, внутри блока 300.
 		settings_button.anchor_left = 0.0
 		settings_button.anchor_right = 0.0
 		settings_button.anchor_top = 0.0
 		settings_button.anchor_bottom = 0.0
-		settings_button.offset_left = left
-		settings_button.offset_right = left + side_h
+		settings_button.offset_left = left + rules_w + gap
+		settings_button.offset_right = left + block_w
 		settings_button.offset_top = side_top
 		settings_button.offset_bottom = side_top + side_h
 		settings_button.custom_minimum_size = Vector2(side_h, side_h)
@@ -1226,16 +1244,63 @@ func _layout_action_buttons() -> void:
 			gear_icon.offset_top = 10.0
 			gear_icon.offset_right = -10.0
 			gear_icon.offset_bottom = -10.0
-	if rules_button != null and is_instance_valid(rules_button):
-		rules_button.anchor_left = 0.0
-		rules_button.anchor_right = 0.0
-		rules_button.anchor_top = 0.0
-		rules_button.anchor_bottom = 0.0
-		rules_button.offset_left = left + side_h + gap
-		rules_button.offset_right = left + block_w
-		rules_button.offset_top = side_top
-		rules_button.offset_bottom = side_top + side_h
-		rules_button.custom_minimum_size = Vector2(block_w - side_h - gap, side_h)
+
+
+## Шестерёнка настроек сидит справа от «ПРАВИЛ»: зазор 10 px, по центру их
+## высоты. Если справа места не хватает — прижимается к правому краю с
+## отступом 8 px и не вылезает за вьюпорт. Место в левой колонке (низ)
+## остаётся только на случай, когда «ПРАВИЛ» нет или они скрыты. Размер
+## кнопки не меняется, мобильный макет из ui_layout.json не переопределяется.
+func _layout_settings_button() -> void:
+	if settings_button == null or not is_instance_valid(settings_button):
+		return
+	if DeviceProfile.mobile_ui:
+		return
+	var viewport := get_viewport_rect().size
+	if viewport.x <= 0.0 or viewport.y <= 0.0:
+		return
+	var gap := 10.0
+	var edge := 8.0
+	var side := settings_button.custom_minimum_size.x
+	if side <= 0.0:
+		side = 44.0
+	var left := 28.0
+	var center_y := viewport.y - 24.0 - side * 0.5
+	var has_rules := rules_button != null and is_instance_valid(rules_button) \
+			and rules_button.is_visible_in_tree()
+	if has_rules:
+		# Anchors/offsets читаем напрямую: после _layout_action_buttons()
+		# get_global_rect() обновится только к следующему кадру.
+		var parent_size := rules_button.get_parent_area_size()
+		var rules_left := rules_button.offset_left \
+				+ rules_button.anchor_left * parent_size.x
+		var rules_right := rules_button.offset_right \
+				+ rules_button.anchor_right * parent_size.x
+		var rules_top := rules_button.offset_top \
+				+ rules_button.anchor_top * parent_size.y
+		var rules_bottom := rules_button.offset_bottom \
+				+ rules_button.anchor_bottom * parent_size.y
+		if rules_right > rules_left:
+			left = rules_right + gap
+			center_y = (rules_top + rules_bottom) * 0.5
+	if left + side > viewport.x - edge:
+		left = viewport.x - edge - side
+	left = maxf(left, edge)
+	center_y = clampf(center_y, edge + side * 0.5, viewport.y - edge - side * 0.5)
+	settings_button.anchor_left = 0.0
+	settings_button.anchor_top = 0.0
+	settings_button.anchor_right = 0.0
+	settings_button.anchor_bottom = 0.0
+	settings_button.offset_left = left
+	settings_button.offset_right = left + side
+	settings_button.offset_top = center_y - side * 0.5
+	settings_button.offset_bottom = center_y + side * 0.5
+	var gear_icon := settings_button.get_node_or_null("GearIcon") as Control
+	if gear_icon != null:
+		gear_icon.offset_left = 10.0
+		gear_icon.offset_top = 10.0
+		gear_icon.offset_right = -10.0
+		gear_icon.offset_bottom = -10.0
 
 
 ## Карточки героев.
@@ -5658,7 +5723,34 @@ func _on_network_failed(reason: String) -> void:
 
 
 func _on_network_disconnected() -> void:
+	if NetworkManager.is_reconnecting() or NetworkManager.has_resume_slot():
+		# Сервер ещё держит слот: возврат в бой ведёт NetworkManager.
+		_set_play_status("ПЕРЕПОДКЛЮЧЕНИЕ...", true)
+		return
 	_reset_network_button()
+
+
+## Возврат из фона. Если сеть восстанавливается — держим кнопку занятой,
+## чтобы игрок не запустил второй поиск поверх переподключения.
+func _on_app_focus_changed(hidden: bool) -> void:
+	if hidden or not is_inside_tree():
+		return
+	if NetworkManager.is_reconnecting():
+		_set_play_status("ПЕРЕПОДКЛЮЧЕНИЕ...", true)
+		return
+	if play_button != null and is_instance_valid(play_button) and play_button.text == "ПЕРЕПОДКЛЮЧЕНИЕ...":
+		if NetworkManager.is_server_connected():
+			_set_play_status("ПОИСК ИГРЫ...", true)
+		else:
+			_set_play_status("ИГРАТЬ", false)
+
+
+## Слот истёк, пока приложение было свёрнуто: бой не возобновится.
+func _on_match_resume_failed(_reason: String) -> void:
+	if not is_inside_tree():
+		return
+	_reset_network_button()
+	_show_info("Матч завершён: соединение с сервером не восстановилось.")
 
 
 func _reset_network_button() -> void:

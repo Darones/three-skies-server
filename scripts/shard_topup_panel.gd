@@ -306,15 +306,27 @@ func _on_purchase_finished(success: bool, product_id: String, reason: String) ->
 		_set_status("Куплено. Проверяем зачисление...", PALE)
 		await _confirm_bridge_grant(before_shards, shards, product_id)
 		return
-	if reason.to_lower().contains("cancel"):
+	var code := reason.strip_edges().to_upper()
+	if code.contains("CANCEL"):
 		_set_status("Оплата отменена.", Color(1.0, 0.62, 0.4))
 		return
-	if reason == "timeout":
+	if code == "TIMEOUT":
 		# Платёж мог пройти: ответ площадки не дождались, сервер решает сам.
 		_set_status("Платёж обрабатывается. Проверяем зачисление...", PALE)
 		await _confirm_bridge_grant(before_shards, shards, product_id)
 		return
-	_set_status("Ошибка оплаты. Попробуйте ещё раз.", Color(1.0, 0.62, 0.4))
+	# Кнопка уже разблокирована выше: любая ошибка оставляет покупателя в панели.
+	match code:
+		"USER_UNAUTHORIZED":
+			# Гость: площадка не даёт купить без входа, сразу открываем её окно.
+			_set_status("Войдите в Пикабу, чтобы купить", Color(1.0, 0.8, 0.4))
+			_request_bridge_auth()
+		"INVALID_PRODUCT_ID":
+			_set_status("Товар недоступен", Color(1.0, 0.62, 0.4))
+		"UI_BUSY", "IN_PROGRESS":
+			_set_status("Дождитесь закрытия другого окна", Color(1.0, 0.8, 0.4))
+		_:
+			_set_status("Ошибка оплаты. Попробуйте ещё раз.", Color(1.0, 0.62, 0.4))
 
 
 ## Сервер начисляет осколки сам (для Пикабу — серверная обвязка площадки),
@@ -548,6 +560,15 @@ func _nearest_price_pack(shards: int) -> int:
 
 func _bridge() -> Node:
 	return get_node_or_null(NodePath(BRIDGE_NODE))
+
+
+## Окно входа площадки: гость без аккаунта не может купить, но и не должен
+## упираться в общую ошибку оплаты. Мост сам решает, что показать (VK/OK/Пикабу).
+func _request_bridge_auth() -> void:
+	var bridge := _bridge()
+	if bridge == null or not bridge.has_method("open_auth"):
+		return
+	bridge.call("open_auth")
 
 
 ## Мост обслуживает покупку только с настоящим провайдером площадки: у stage-1

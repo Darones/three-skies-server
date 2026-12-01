@@ -1,0 +1,1348 @@
+{
+  "adapter": "Radeon RX 570 Series",
+  "audio": {
+    "ambient_started_at_ms": -1.0,
+    "cache_ambient": true,
+    "cache_music": true,
+    "first_audible_at_ms": 1.0,
+    "first_audible_db": -36.2,
+    "first_sfx_at_ms": 1.0,
+    "mix_rate": 48000.0,
+    "music_play_calls": 1,
+    "music_position_at_live_ms": 2.9,
+    "music_started_at_ms": -1.0,
+    "output_latency_ms": 10.0,
+    "sfx_cached": 14,
+    "sfx_total": 14
+  },
+  "audio_cost": {
+    "ambient_cached_ms": 0.01,
+    "ambient_cold_ms": 2.29,
+    "music_cached_ms": 0.02,
+    "music_cold_ms": 5.07,
+    "sfx_cold_ms": 19.73
+  },
+  "cache_before": {
+    "Main.tscn": true,
+    "ambient": true,
+    "assets": "8/8",
+    "character.tscn": true,
+    "detail-crystal.glb": true,
+    "main": true,
+    "music": true,
+    "vfx_hit_01.tscn": true
+  },
+  "events": [
+    {
+      "detail": "select",
+      "kind": "state",
+      "since_live_ms": -1.0,
+      "t_ms": 354.0
+    },
+    {
+      "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+      "kind": "audio_play",
+      "since_live_ms": -1.0,
+      "t_ms": 354.0
+    },
+    {
+      "detail": "ambient arena_wind.mp3",
+      "kind": "audio_play",
+      "since_live_ms": -1.0,
+      "t_ms": 354.0
+    },
+    {
+      "detail": "starting",
+      "kind": "state",
+      "since_live_ms": -1.0,
+      "t_ms": 620.0
+    },
+    {
+      "detail": "2 heroes",
+      "kind": "hero_spawn",
+      "since_live_ms": -1.0,
+      "t_ms": 631.0
+    },
+    {
+      "detail": "3 heroes",
+      "kind": "hero_spawn",
+      "since_live_ms": -1.0,
+      "t_ms": 638.0
+    },
+    {
+      "detail": "4 heroes",
+      "kind": "hero_spawn",
+      "since_live_ms": -1.0,
+      "t_ms": 653.0
+    },
+    {
+      "detail": "5 heroes",
+      "kind": "hero_spawn",
+      "since_live_ms": -1.0,
+      "t_ms": 660.0
+    },
+    {
+      "detail": "6 heroes",
+      "kind": "hero_spawn",
+      "since_live_ms": -1.0,
+      "t_ms": 665.0
+    },
+    {
+      "detail": "state=live",
+      "kind": "live",
+      "since_live_ms": 0.0,
+      "t_ms": 877.0
+    },
+    {
+      "detail": "live",
+      "kind": "state",
+      "since_live_ms": 1.0,
+      "t_ms": 877.0
+    },
+    {
+      "detail": "-36.2 dB",
+      "kind": "audible",
+      "since_live_ms": 1.0,
+      "t_ms": 877.0
+    },
+    {
+      "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+      "kind": "audio_play",
+      "since_live_ms": 1.0,
+      "t_ms": 877.0
+    }
+  ],
+  "first_clash_warm_ms": 520,
+  "frames": {
+    "all": {
+      "avg_ms": 1.88,
+      "fps_avg": 531.1,
+      "frames": 3122,
+      "max_ms": 354.48,
+      "over_16": 9,
+      "over_33": 5,
+      "over_50": 3,
+      "p50_ms": 1.43,
+      "p95_ms": 2.81,
+      "p99_ms": 4.54,
+      "pipeline_compiled": 0,
+      "process_max_ms": 354.32,
+      "render_max_ms": 76.36
+    },
+    "live_0_3000ms": {
+      "avg_ms": 1.65,
+      "fps_avg": 606.8,
+      "frames": 1820,
+      "max_ms": 19.31,
+      "over_16": 1,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 1.43,
+      "p95_ms": 2.79,
+      "p99_ms": 3.29,
+      "pipeline_compiled": 0,
+      "process_max_ms": 2.09,
+      "render_max_ms": 18.86
+    },
+    "live_0_300ms": {
+      "avg_ms": 1.78,
+      "fps_avg": 562.6,
+      "frames": 169,
+      "max_ms": 19.31,
+      "over_16": 1,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 1.46,
+      "p95_ms": 2.81,
+      "p99_ms": 4.55,
+      "pipeline_compiled": 0,
+      "process_max_ms": 2.09,
+      "render_max_ms": 18.86
+    },
+    "live_0_5000ms": {
+      "avg_ms": 1.63,
+      "fps_avg": 614.7,
+      "frames": 3073,
+      "max_ms": 19.31,
+      "over_16": 1,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 1.43,
+      "p95_ms": 2.77,
+      "p99_ms": 3.04,
+      "pipeline_compiled": 0,
+      "process_max_ms": 3.59,
+      "render_max_ms": 18.86
+    },
+    "live_1000_3000ms": {
+      "avg_ms": 1.63,
+      "fps_avg": 615.1,
+      "frames": 1230,
+      "max_ms": 4.43,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 1.43,
+      "p95_ms": 2.8,
+      "p99_ms": 3.04,
+      "pipeline_compiled": 0,
+      "process_max_ms": 2.07,
+      "render_max_ms": 2.91
+    },
+    "live_300_1000ms": {
+      "avg_ms": 1.66,
+      "fps_avg": 602.2,
+      "frames": 421,
+      "max_ms": 6.73,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 1.43,
+      "p95_ms": 2.77,
+      "p99_ms": 3.72,
+      "pipeline_compiled": 0,
+      "process_max_ms": 0.73,
+      "render_max_ms": 6.27
+    },
+    "prelive": {
+      "avg_ms": 18.29,
+      "fps_avg": 54.7,
+      "frames": 48,
+      "max_ms": 354.48,
+      "over_16": 8,
+      "over_33": 5,
+      "over_50": 3,
+      "p50_ms": 4.99,
+      "p95_ms": 74.03,
+      "p99_ms": 354.48,
+      "pipeline_compiled": 0,
+      "process_max_ms": 354.32,
+      "render_max_ms": 76.36
+    }
+  },
+  "instantiate_to_ready_ms": 431.0,
+  "live_t_ms": 877.0,
+  "load_main_ms": 0.0,
+  "mobile": true,
+  "novsync": true,
+  "quality": "low",
+  "renderer": "gl_compatibility",
+  "retain": {
+    "drop": false,
+    "ms": 0.0,
+    "on": false,
+    "paths": 46
+  },
+  "screenshot": "C:/myGames3D/three-skies/docs/qa-battle-start/battle_start_mob-hud.png",
+  "skip_clash_warm": false,
+  "spawn_steps": [],
+  "spikes_16": [
+    {
+      "draws": 0,
+      "frame_ms": 354.483,
+      "master_db": -32.0,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        }
+      ],
+      "perf_process_ms": 40.68,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 354.32,
+      "render_ms": 0.0,
+      "since_live_ms": -522.0,
+      "t_ms": 0.0
+    },
+    {
+      "draws": 74,
+      "frame_ms": 77.496,
+      "master_db": -30.7,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "starting",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 620.0
+        },
+        {
+          "detail": "2 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 631.0
+        },
+        {
+          "detail": "3 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 638.0
+        },
+        {
+          "detail": "4 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 653.0
+        },
+        {
+          "detail": "5 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 660.0
+        },
+        {
+          "detail": "6 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 665.0
+        }
+      ],
+      "perf_process_ms": 40.68,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 354.32,
+      "render_ms": 76.36,
+      "since_live_ms": -522.0,
+      "t_ms": 354.0
+    },
+    {
+      "draws": 47,
+      "frame_ms": 74.032,
+      "master_db": -33.8,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "starting",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 620.0
+        },
+        {
+          "detail": "2 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 631.0
+        },
+        {
+          "detail": "3 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 638.0
+        },
+        {
+          "detail": "4 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 653.0
+        },
+        {
+          "detail": "5 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 660.0
+        },
+        {
+          "detail": "6 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 665.0
+        }
+      ],
+      "perf_process_ms": 429.19,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 0.88,
+      "render_ms": 73.8,
+      "since_live_ms": -437.0,
+      "t_ms": 439.0
+    },
+    {
+      "draws": 53,
+      "frame_ms": 39.019,
+      "master_db": -31.1,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "starting",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 620.0
+        },
+        {
+          "detail": "2 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 631.0
+        },
+        {
+          "detail": "3 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 638.0
+        },
+        {
+          "detail": "4 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 653.0
+        },
+        {
+          "detail": "5 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 660.0
+        },
+        {
+          "detail": "6 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 665.0
+        },
+        {
+          "detail": "state=live",
+          "kind": "live",
+          "since_live_ms": 0.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "live",
+          "kind": "state",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "-36.2 dB",
+          "kind": "audible",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+          "kind": "audio_play",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        }
+      ],
+      "perf_process_ms": 429.19,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 0.94,
+      "render_ms": 38.69,
+      "since_live_ms": -329.0,
+      "t_ms": 548.0
+    },
+    {
+      "draws": 54,
+      "frame_ms": 21.987,
+      "master_db": -32.8,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "starting",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 620.0
+        },
+        {
+          "detail": "2 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 631.0
+        },
+        {
+          "detail": "3 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 638.0
+        },
+        {
+          "detail": "4 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 653.0
+        },
+        {
+          "detail": "5 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 660.0
+        },
+        {
+          "detail": "6 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 665.0
+        },
+        {
+          "detail": "state=live",
+          "kind": "live",
+          "since_live_ms": 0.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "live",
+          "kind": "state",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "-36.2 dB",
+          "kind": "audible",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+          "kind": "audio_play",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        }
+      ],
+      "perf_process_ms": 429.19,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 0.33,
+      "render_ms": 21.66,
+      "since_live_ms": -290.0,
+      "t_ms": 587.0
+    },
+    {
+      "draws": 116,
+      "frame_ms": 22.008,
+      "master_db": -35.6,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "starting",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 620.0
+        },
+        {
+          "detail": "2 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 631.0
+        },
+        {
+          "detail": "3 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 638.0
+        },
+        {
+          "detail": "4 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 653.0
+        },
+        {
+          "detail": "5 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 660.0
+        },
+        {
+          "detail": "6 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 665.0
+        },
+        {
+          "detail": "state=live",
+          "kind": "live",
+          "since_live_ms": 0.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "live",
+          "kind": "state",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "-36.2 dB",
+          "kind": "audible",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+          "kind": "audio_play",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        }
+      ],
+      "perf_process_ms": 429.19,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 0.42,
+      "render_ms": 16.06,
+      "since_live_ms": -163.0,
+      "t_ms": 713.0
+    },
+    {
+      "draws": 123,
+      "frame_ms": 34.367,
+      "master_db": -33.5,
+      "near_events": [
+        {
+          "detail": "starting",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 620.0
+        },
+        {
+          "detail": "2 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 631.0
+        },
+        {
+          "detail": "3 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 638.0
+        },
+        {
+          "detail": "4 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 653.0
+        },
+        {
+          "detail": "5 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 660.0
+        },
+        {
+          "detail": "6 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 665.0
+        },
+        {
+          "detail": "state=live",
+          "kind": "live",
+          "since_live_ms": 0.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "live",
+          "kind": "state",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "-36.2 dB",
+          "kind": "audible",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+          "kind": "audio_play",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        }
+      ],
+      "perf_process_ms": 429.19,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 7.5,
+      "render_ms": 31.78,
+      "since_live_ms": -67.0,
+      "t_ms": 810.0
+    },
+    {
+      "draws": 276,
+      "frame_ms": 29.683,
+      "master_db": -31.8,
+      "near_events": [
+        {
+          "detail": "starting",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 620.0
+        },
+        {
+          "detail": "2 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 631.0
+        },
+        {
+          "detail": "3 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 638.0
+        },
+        {
+          "detail": "4 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 653.0
+        },
+        {
+          "detail": "5 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 660.0
+        },
+        {
+          "detail": "6 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 665.0
+        },
+        {
+          "detail": "state=live",
+          "kind": "live",
+          "since_live_ms": 0.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "live",
+          "kind": "state",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "-36.2 dB",
+          "kind": "audible",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+          "kind": "audio_play",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        }
+      ],
+      "perf_process_ms": 429.19,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 2.59,
+      "render_ms": 25.84,
+      "since_live_ms": -32.0,
+      "t_ms": 844.0
+    },
+    {
+      "draws": 150,
+      "frame_ms": 19.306,
+      "master_db": -18.4,
+      "near_events": [
+        {
+          "detail": "state=live",
+          "kind": "live",
+          "since_live_ms": 0.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "live",
+          "kind": "state",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "-36.2 dB",
+          "kind": "audible",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+          "kind": "audio_play",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        }
+      ],
+      "perf_process_ms": 429.19,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 0.48,
+      "render_ms": 18.86,
+      "since_live_ms": 229.0,
+      "t_ms": 1106.0
+    }
+  ],
+  "spikes_33": [
+    {
+      "draws": 0,
+      "frame_ms": 354.483,
+      "master_db": -32.0,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        }
+      ],
+      "perf_process_ms": 40.68,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 354.32,
+      "render_ms": 0.0,
+      "since_live_ms": -522.0,
+      "t_ms": 0.0
+    },
+    {
+      "draws": 74,
+      "frame_ms": 77.496,
+      "master_db": -30.7,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "starting",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 620.0
+        },
+        {
+          "detail": "2 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 631.0
+        },
+        {
+          "detail": "3 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 638.0
+        },
+        {
+          "detail": "4 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 653.0
+        },
+        {
+          "detail": "5 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 660.0
+        },
+        {
+          "detail": "6 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 665.0
+        }
+      ],
+      "perf_process_ms": 40.68,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 354.32,
+      "render_ms": 76.36,
+      "since_live_ms": -522.0,
+      "t_ms": 354.0
+    },
+    {
+      "draws": 47,
+      "frame_ms": 74.032,
+      "master_db": -33.8,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "starting",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 620.0
+        },
+        {
+          "detail": "2 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 631.0
+        },
+        {
+          "detail": "3 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 638.0
+        },
+        {
+          "detail": "4 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 653.0
+        },
+        {
+          "detail": "5 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 660.0
+        },
+        {
+          "detail": "6 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 665.0
+        }
+      ],
+      "perf_process_ms": 429.19,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 0.88,
+      "render_ms": 73.8,
+      "since_live_ms": -437.0,
+      "t_ms": 439.0
+    },
+    {
+      "draws": 53,
+      "frame_ms": 39.019,
+      "master_db": -31.1,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 354.0
+        },
+        {
+          "detail": "starting",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 620.0
+        },
+        {
+          "detail": "2 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 631.0
+        },
+        {
+          "detail": "3 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 638.0
+        },
+        {
+          "detail": "4 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 653.0
+        },
+        {
+          "detail": "5 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 660.0
+        },
+        {
+          "detail": "6 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 665.0
+        },
+        {
+          "detail": "state=live",
+          "kind": "live",
+          "since_live_ms": 0.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "live",
+          "kind": "state",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "-36.2 dB",
+          "kind": "audible",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+          "kind": "audio_play",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        }
+      ],
+      "perf_process_ms": 429.19,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 0.94,
+      "render_ms": 38.69,
+      "since_live_ms": -329.0,
+      "t_ms": 548.0
+    },
+    {
+      "draws": 123,
+      "frame_ms": 34.367,
+      "master_db": -33.5,
+      "near_events": [
+        {
+          "detail": "starting",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 620.0
+        },
+        {
+          "detail": "2 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 631.0
+        },
+        {
+          "detail": "3 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 638.0
+        },
+        {
+          "detail": "4 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 653.0
+        },
+        {
+          "detail": "5 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 660.0
+        },
+        {
+          "detail": "6 heroes",
+          "kind": "hero_spawn",
+          "since_live_ms": -1.0,
+          "t_ms": 665.0
+        },
+        {
+          "detail": "state=live",
+          "kind": "live",
+          "since_live_ms": 0.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "live",
+          "kind": "state",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "-36.2 dB",
+          "kind": "audible",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        },
+        {
+          "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+          "kind": "audio_play",
+          "since_live_ms": 1.0,
+          "t_ms": 877.0
+        }
+      ],
+      "perf_process_ms": 429.19,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 7.5,
+      "render_ms": 31.78,
+      "since_live_ms": -67.0,
+      "t_ms": 810.0
+    }
+  ],
+  "start_match_to_live_ms": 266.0,
+  "tag": "mob-hud",
+  "warm_seconds": 8.0,
+  "warmup": true,
+  "warmup_report": {
+    "arena_children": 12,
+    "audio_preloaded": 16,
+    "deadline_hit": false,
+    "elapsed": 8.166,
+    "error": "",
+    "failed": false,
+    "first2s_max_at_s": 0.0,
+    "first2s_max_frame_ms": 141.9,
+    "first2s_settled_max_frame_ms": 1.3,
+    "frame_ms_avg": 0.3,
+    "frame_ms_max": 141.9,
+    "frame_ms_p95": 0.3,
+    "frames_rendered": 135,
+    "frames_sampled": 8192,
+    "heroes_warmed": 5,
+    "main_cached": true,
+    "main_freed": true,
+    "main_load_ms": 1414,
+    "main_scene_loaded": true,
+    "main_script_stripped": true,
+    "mobile": true,
+    "paced": true,
+    "pacing_target_s": 8.0,
+    "pass1_video_mb": 182.8,
+    "pass2_video_mb": 0.0,
+    "pauses_s": 3.32,
+    "peak_static_mb": 85.7,
+    "peak_video_mb": 182.8,
+    "props_warmed": 18,
+    "quality": "low",
+    "reload_ms": 0,
+    "retained_resources": 46,
+    "shaders_warmed": 9,
+    "sounds_warmed": 38,
+    "stage_times": {
+      "HUD и канвас": 0.057,
+      "Бойцы и скины": 1.14,
+      "Готово": 0.008,
+      "Загрузка арены": 4.173,
+      "Звук боя": 0.006,
+      "Инстанс арены": 0.371,
+      "Материалы арены": 0.65,
+      "Оружие и предметы": 0.529,
+      "Финальный рендер": 0.008,
+      "Шейдеры": 0.05,
+      "Эффекты боя": 0.002,
+      "Эффекты и шейдеры": 1.182
+    },
+    "stats_tracked": true,
+    "truncated": false,
+    "two_pass": false,
+    "two_pass_policy": "auto",
+    "two_pass_reason": "arena_peak_103_mb",
+    "two_pass_switch_ms": 0,
+    "two_pass_switch_s": 0.0,
+    "vfx_scenes_warmed": 10,
+    "video_after_arena_free_mb": 0.0,
+    "video_after_arena_mb": 102.5,
+    "video_after_vfx_mb": 173.8,
+    "video_mem_available": true,
+    "work_s": 4.85
+  },
+  "window": [
+    844,
+    390
+  ]
+}

@@ -20,18 +20,16 @@ const CONTROL_BINDINGS := [
 ]
 
 # On/off rows. The stock CheckButton drew as a bare dot on the dark panel,
-# so the FPS switch read as "nothing here". These colours drive the custom
-# rows built by _make_toggle_row().
-const TOGGLE_OFF_BORDER := Color(0.45, 0.55, 0.7)
-const TOGGLE_ON_BORDER := Color(0.95, 0.76, 0.38)
-const TOGGLE_TEXT_OFF := Color(0.84, 0.88, 0.96)
-const TOGGLE_TEXT_ON := Color(1.0, 0.91, 0.63)
+# so the custom rows built by _make_toggle_row() spell the state out in the
+# text and draw a pill switch on the right. The row itself stays flat like
+# every other settings row: background only, no frame.
+const TOGGLE_KNOB_ON := Color(0.95, 0.76, 0.38)
 const TOGGLE_ROW_HEIGHT := 46.0
-# The phone canvas (1168x540) has to show eleven rows at once, so the mobile
+# The phone canvas (1168x540) has to show every row at once, so the mobile
 # layout shaves a few pixels off each row instead of hiding rows in a scroll.
-const TOGGLE_ROW_HEIGHT_MOBILE := 42.0
+const TOGGLE_ROW_HEIGHT_MOBILE := 36.0
 const ROW_HEIGHT := 34.0
-const ROW_HEIGHT_MOBILE := 32.0
+const ROW_HEIGHT_MOBILE := 30.0
 # Window width cap: rows stay a readable line length on a 1168 px phone canvas.
 const PANEL_MAX_WIDTH := 860.0
 
@@ -54,6 +52,7 @@ var header_node: HBoxContainer
 var scroll_node: ScrollContainer
 var layout_node: VBoxContainer
 var back_node: Button
+var close_node: Button
 
 
 func _ready() -> void:
@@ -88,8 +87,10 @@ func _build_panel() -> void:
 	panel_style.set_corner_radius_all(12)
 	panel_style.content_margin_left = 18.0
 	panel_style.content_margin_right = 18.0
-	panel_style.content_margin_top = 12.0
-	panel_style.content_margin_bottom = 12.0
+	# 10 px top/bottom: the phone canvas (1168x540) has to fit header, every
+	# row and the Back button without any scrolling.
+	panel_style.content_margin_top = 10.0
+	panel_style.content_margin_bottom = 10.0
 	panel_node.add_theme_stylebox_override("panel", panel_style)
 	add_child(panel_node)
 
@@ -110,7 +111,9 @@ func _build_panel() -> void:
 	var layout := VBoxContainer.new()
 	layout.name = "SettingsRows"
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_theme_constant_override("separation", 4)
+	# 3 px between rows, plus the 4 px SectionGap spacer, keeps the air around
+	# a section header at 10 px while the whole list fits the phone canvas.
+	layout.add_theme_constant_override("separation", 3)
 	scroll_node.add_child(layout)
 	layout_node = layout
 
@@ -148,6 +151,7 @@ func _build_panel() -> void:
 	volume_slider.value_changed.connect(_on_volume_changed)
 	volume_row.add_child(volume_slider)
 
+	_add_section_gap(layout)
 	layout.add_child(_make_label("ГРАФИКА", 17, Color(0.9, 0.92, 0.98)))
 	var quality_row := HBoxContainer.new()
 	quality_row.add_theme_constant_override("separation", 8)
@@ -165,6 +169,10 @@ func _build_panel() -> void:
 		quality_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		quality_button.add_theme_font_size_override("font_size", _fs(15))
 		quality_button.pressed.connect(_on_quality_selected.bind(String(entry[0])))
+		quality_button.add_theme_stylebox_override("normal", _quality_style(false, false))
+		quality_button.add_theme_stylebox_override("hover", _quality_style(false, true))
+		quality_button.add_theme_stylebox_override("pressed", _quality_style(false, false))
+		quality_button.add_theme_stylebox_override("hover_pressed", _quality_style(false, true))
 		quality_row.add_child(quality_button)
 		quality_buttons[String(entry[0])] = quality_button
 
@@ -184,7 +192,8 @@ func _build_panel() -> void:
 	_refresh_toggle_visual(vibration_toggle, Haptics.is_enabled())
 
 	if not mobile_layout:
-		layout.add_child(_make_label("УПРАВЛЕНИЕ · нажмите кнопку и задайте новую клавишу", 15, Color(0.9, 0.92, 0.98)))
+		_add_section_gap(layout)
+		layout.add_child(_make_label("УПРАВЛЕНИЕ", 17, Color(0.9, 0.92, 0.98)))
 		# Two columns of bindings: seven single-column rows used to push the
 		# legal rows out of the panel on a 734 px desktop window.
 		var bindings_grid := GridContainer.new()
@@ -197,18 +206,20 @@ func _build_panel() -> void:
 		for binding in CONTROL_BINDINGS:
 			_build_binding_row(bindings_grid, String(binding["action"]), String(binding["label"]))
 
-	# Legal/support block: same scroll, same row style as the settings above.
-	# It used to be a footer under the Back button, which read as controls
-	# hanging below the panel frame. On the phone canvas the caption is
-	# replaced by a thin rule, so all eleven rows fit without scrolling.
-	if mobile_layout:
-		layout.add_child(_make_rule())
-	else:
-		layout.add_child(_make_label("ИНФОРМАЦИЯ", 17, Color(0.9, 0.92, 0.98)))
+	# Legal/support block: same scroll, same flat row style as the settings
+	# above. It used to be a footer under the Back button, which read as
+	# controls hanging below the panel frame.
+	_add_section_gap(layout)
+	layout.add_child(_make_label("ИНФОРМАЦИЯ", 17, Color(0.9, 0.92, 0.98)))
 	var support_button := _make_button("Поддержка / Сообщество", false)
 	support_button.name = "SupportButton"
+	support_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	support_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	support_button.custom_minimum_size = Vector2(0.0, _row_h())
 	support_button.add_theme_font_size_override("font_size", _fs(16))
+	support_button.add_theme_stylebox_override("normal", _row_style(false, false))
+	support_button.add_theme_stylebox_override("hover", _row_style(false, true))
+	support_button.add_theme_stylebox_override("pressed", _row_style(false, true))
 	support_button.pressed.connect(_open_support)
 	layout.add_child(support_button)
 	var support_contact := _make_label(_support_contact_text(), 13, Color(0.62, 0.7, 0.82))
@@ -239,6 +250,7 @@ func _build_panel() -> void:
 	close_button.custom_minimum_size = Vector2(0.0, 42.0)
 	close_button.pressed.connect(_on_back_pressed)
 	root_node.add_child(close_button)
+	close_node = close_button
 
 	_fit_panel()
 	if not resized.is_connected(_fit_panel):
@@ -258,7 +270,10 @@ func _fit_panel() -> void:
 	var margin_y := 6.0 if mobile_layout else 8.0
 	var width := minf(PANEL_MAX_WIDTH, maxf(320.0, view.x - margin_x * 2.0))
 	var max_height := maxf(260.0, view.y - margin_y * 2.0)
-	var chrome := header_node.get_combined_minimum_size().y + back_node.get_combined_minimum_size().y
+	# header_node already contains the back arrow; the row that must be
+	# counted separately is the bottom "Назад" button (the old code counted
+	# the arrow twice and missed the button, so the frame came out short).
+	var chrome := header_node.get_combined_minimum_size().y + close_node.get_combined_minimum_size().y
 	if status_label != null and status_label.visible:
 		chrome += status_label.get_combined_minimum_size().y
 	var gap := float(root_node.get_theme_constant("separation")) * 2.0
@@ -291,6 +306,11 @@ func _build_binding_row(parent: Container, action: String, label_text: String) -
 	var button := _make_button("", false)
 	button.name = "Binding_" + action
 	button.custom_minimum_size = Vector2(150.0, 30.0)
+	# Flat chip, no frame: seven bordered buttons used to add seven more
+	# outlines to the panel.
+	button.add_theme_stylebox_override("normal", _chip_style(false))
+	button.add_theme_stylebox_override("hover", _chip_style(true))
+	button.add_theme_stylebox_override("pressed", _chip_style(true))
 	button.pressed.connect(_begin_rebind.bind(action))
 	row.add_child(button)
 	binding_buttons[action] = button
@@ -320,21 +340,28 @@ func _make_button(text: String, primary: bool) -> Button:
 	return button
 
 
-## A horizontal rule that groups the legal rows on the phone canvas without
-## spending the height of a section caption.
-func _make_rule() -> HSeparator:
-	var rule := HSeparator.new()
-	rule.name = "InfoRule"
-	var line := StyleBoxLine.new()
-	line.color = Color(0.55, 0.62, 0.76, 0.9)
-	line.thickness = 1
-	rule.add_theme_stylebox_override("separator", line)
-	rule.custom_minimum_size = Vector2(0.0, 9.0)
-	return rule
+## Air between sections: the 3 px row separation on both sides of this
+## spacer reads as ~10 px, enough to group the rows without a divider.
+func _add_section_gap(parent: Node) -> void:
+	var gap := Control.new()
+	gap.name = "SectionGap"
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap.custom_minimum_size = Vector2(0.0, 4.0)
+	parent.add_child(gap)
+
+
+## Flat chip background for the binding buttons: fill only, no border, so the
+## rebind controls do not add more outlines to the panel.
+func _chip_style(hovered: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.12, 0.16, 0.22, 1.0) if hovered else Color(0.07, 0.09, 0.13, 0.93)
+	style.set_corner_radius_all(8)
+	return style
 
 
 ## A legal/destructive settings row: same footprint and left-aligned text as
-## every other row, red frame for the two irreversible actions.
+## every other row. Destructive actions keep the red text and a dark red
+## fill, but no frame.
 func _make_action_row(text: String, color: Color, dangerous: bool) -> Button:
 	var button := _make_button(text, false)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -351,7 +378,14 @@ func _make_action_row(text: String, color: Color, dangerous: bool) -> Button:
 
 
 func _row_style(dangerous: bool, hovered: bool) -> StyleBoxFlat:
-	var style := _danger_style(hovered) if dangerous else _button_style(false, hovered)
+	# Flat row background: the destructive pair keeps a dark red tint, every
+	# other row uses the neutral fill. No borders anywhere.
+	var style := StyleBoxFlat.new()
+	if dangerous:
+		style.bg_color = Color(0.3, 0.08, 0.09, 1.0) if hovered else Color(0.18, 0.05, 0.06, 0.95)
+	else:
+		style.bg_color = Color(0.12, 0.16, 0.22, 1.0) if hovered else Color(0.07, 0.09, 0.13, 0.93)
+	style.set_corner_radius_all(8)
 	style.content_margin_left = 14.0
 	style.content_margin_right = 14.0
 	return style
@@ -369,9 +403,21 @@ func _button_style(primary: bool, hovered: bool) -> StyleBoxFlat:
 	return style
 
 
+## Quality chips stay flat too: the active one gets the warm primary fill and
+## the gold text instead of a frame.
+func _quality_style(active: bool, hovered: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	if active:
+		style.bg_color = Color(0.27, 0.21, 0.11, 1.0) if hovered else Color(0.18, 0.14, 0.08, 0.94)
+	else:
+		style.bg_color = Color(0.12, 0.16, 0.22, 1.0) if hovered else Color(0.07, 0.09, 0.13, 0.93)
+	style.set_corner_radius_all(8)
+	return style
+
+
 func _make_toggle_row(label_text: String, node_name: String) -> Button:
-	# A row that cannot be missed: 46 px tall, 2 px frame, the state spelled
-	# out in the text and a compact pill switch with a knob on the right.
+	# A row like every other: the state spelled out in the text and a
+	# compact pill switch with a knob on the right.
 	var button := Button.new()
 	button.name = node_name
 	button.toggle_mode = true
@@ -414,18 +460,20 @@ func _refresh_toggle_visual(button: Button, enabled: bool) -> void:
 	button.set_pressed_no_signal(enabled)
 	var label_text := String(button.get_meta("toggle_label", "Переключатель"))
 	button.text = "%s: %s" % [label_text, "ВКЛ" if enabled else "ВЫКЛ"]
-	var text_color := TOGGLE_TEXT_ON if enabled else TOGGLE_TEXT_OFF
+	# Same text colour on and off: the row must not stand out, the pill on
+	# the right is the only state cue.
+	var text_color := Color(0.9, 0.92, 0.98)
 	button.add_theme_color_override("font_color", text_color)
 	button.add_theme_color_override("font_pressed_color", text_color)
 	button.add_theme_color_override("font_focus_color", text_color)
 	button.add_theme_color_override("font_hover_color", text_color.lightened(0.14))
 	button.add_theme_color_override("font_hover_pressed_color", text_color.lightened(0.14))
-	# Every state gets the same border width and corner radius, so hover and
-	# press only change the brightness - the row never jumps.
-	button.add_theme_stylebox_override("normal", _toggle_style(enabled, false))
-	button.add_theme_stylebox_override("hover", _toggle_style(enabled, true))
-	button.add_theme_stylebox_override("pressed", _toggle_style(enabled, true))
-	button.add_theme_stylebox_override("hover_pressed", _toggle_style(enabled, true))
+	# Every state gets the same flat background, so hover and press only
+	# change the brightness - the row never jumps.
+	button.add_theme_stylebox_override("normal", _toggle_style(false))
+	button.add_theme_stylebox_override("hover", _toggle_style(true))
+	button.add_theme_stylebox_override("pressed", _toggle_style(true))
+	button.add_theme_stylebox_override("hover_pressed", _toggle_style(true))
 	var track: Panel = button.get_meta("toggle_track", null)
 	if track != null and is_instance_valid(track):
 		track.add_theme_stylebox_override("panel", _toggle_track_style(enabled))
@@ -435,38 +483,35 @@ func _refresh_toggle_visual(button: Button, enabled: bool) -> void:
 		_place_toggle_knob(knob, enabled)
 
 
-func _toggle_style(enabled: bool, hovered: bool) -> StyleBoxFlat:
+func _toggle_style(hovered: bool) -> StyleBoxFlat:
+	# The same flat fill as every other row: no frame, no warm tint, the pill
+	# on the right shows the state.
 	var style := StyleBoxFlat.new()
-	if enabled:
-		style.bg_color = Color(0.24, 0.19, 0.09, 1.0) if hovered else Color(0.16, 0.13, 0.07, 0.96)
-	else:
-		style.bg_color = Color(0.11, 0.14, 0.2, 1.0) if hovered else Color(0.06, 0.08, 0.13, 0.95)
-	style.border_color = TOGGLE_ON_BORDER if enabled else TOGGLE_OFF_BORDER
-	if hovered:
-		style.border_color = style.border_color.lightened(0.2)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(10)
+	style.bg_color = Color(0.12, 0.16, 0.22, 1.0) if hovered else Color(0.07, 0.09, 0.13, 0.93)
+	style.set_corner_radius_all(8)
 	style.content_margin_left = 14.0
 	# Room for the 52 px switch plus its right margin, so the label never
 	# runs under the pill at any width.
 	style.content_margin_right = 82.0
-	style.content_margin_top = 6.0
-	style.content_margin_bottom = 6.0
+	# Thin vertical padding: the phone canvas needs the row at ~36 px, and
+	# the font height alone already accounts for most of it.
+	style.content_margin_top = 2.0
+	style.content_margin_bottom = 2.0
 	return style
 
 
 func _toggle_track_style(enabled: bool) -> StyleBoxFlat:
+	# The pill states itself by fill alone: warm when on, near-black when
+	# off, no outline.
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.3, 0.24, 0.1, 1.0) if enabled else Color(0.03, 0.05, 0.09, 1.0)
-	style.border_color = TOGGLE_ON_BORDER if enabled else TOGGLE_OFF_BORDER
-	style.set_border_width_all(2)
 	style.set_corner_radius_all(13)
 	return style
 
 
 func _toggle_knob_style(enabled: bool) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = TOGGLE_ON_BORDER if enabled else Color(0.7, 0.78, 0.9)
+	style.bg_color = TOGGLE_KNOB_ON if enabled else Color(0.7, 0.78, 0.9)
 	style.set_corner_radius_all(9)
 	return style
 
@@ -486,25 +531,6 @@ func _place_toggle_knob(knob: Control, enabled: bool) -> void:
 		knob.anchor_right = 0.0
 		knob.offset_left = 4.0
 		knob.offset_right = 22.0
-
-
-func _make_danger_button(text: String) -> Button:
-	var button := _make_button(text, false)
-	button.add_theme_color_override("font_color", Color(1.0, 0.56, 0.5))
-	button.add_theme_color_override("font_hover_color", Color(1.0, 0.75, 0.7))
-	button.add_theme_stylebox_override("normal", _danger_style(false))
-	button.add_theme_stylebox_override("hover", _danger_style(true))
-	button.add_theme_stylebox_override("pressed", _danger_style(true))
-	return button
-
-
-func _danger_style(hovered: bool) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.18, 0.05, 0.06, 0.95) if not hovered else Color(0.3, 0.08, 0.09, 1.0)
-	style.border_color = Color(0.85, 0.28, 0.24, 1.0) if not hovered else Color(1.0, 0.45, 0.38, 1.0)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	return style
 
 
 func _text_edit_style() -> StyleBoxFlat:
@@ -814,9 +840,12 @@ func _refresh_quality_buttons() -> void:
 		var active := String(value) == DeviceProfile.graphics_quality
 		button.set_pressed_no_signal(active)
 		button.add_theme_color_override("font_color", Color(0.95, 0.76, 0.38) if active else Color(0.9, 0.92, 0.98))
-		button.add_theme_stylebox_override("normal", _button_style(active, false))
-		button.add_theme_stylebox_override("hover", _button_style(active, true))
-		button.add_theme_stylebox_override("pressed", _button_style(active, false))
+		# Flat fill marks the active quality: warm background plus gold text,
+		# no frame.
+		button.add_theme_stylebox_override("normal", _quality_style(active, false))
+		button.add_theme_stylebox_override("hover", _quality_style(active, true))
+		button.add_theme_stylebox_override("pressed", _quality_style(active, false))
+		button.add_theme_stylebox_override("hover_pressed", _quality_style(active, true))
 
 
 func _on_fps_toggled(enabled: bool) -> void:

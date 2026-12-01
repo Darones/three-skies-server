@@ -26,6 +26,13 @@ signal match_time_sync(seconds: float)
 signal match_started(room_id: int, host_id: int, players: Array)
 signal lobby_state_received(players: Array, starts_in_ms: int)
 signal match_finished(winning_team: int)
+# Свернутая вкладка / уснувший телефон рвут WebSocket. Пока сервер держит слот
+# (grace), клиент переподключается и просит вернуть его в тот же бой.
+# match_resumed несёт то, что сервер знает о персонаже: room_id, team,
+# position, rotation, hp/max_hp/alive. match_resume_failed — слот истёк или
+# сеть не вернулась: бой закончен, игрок уходит в лобби.
+signal match_resumed(payload: Dictionary)
+signal match_resume_failed(reason: String)
 signal match_score_updated(score_0: int, score_1: int, sudden_death: bool)
 signal match_event_received(event: String, team: int, source_id: int, x: float, z: float, spawn_id: int)
 signal host_changed(new_host_id: int)
@@ -37,6 +44,54 @@ enum State { DISCONNECTED, CONNECTING, CONNECTED }
 const DEFAULT_WS_URL := "wss://three-skies-server.relaxdev.ru/ws"
 const CONNECT_TIMEOUT := 6.0
 const SEND_INTERVAL := 1.0 / 12.0
+# Reconnect ladder after the tab comes back (or the socket dies in a live
+# match). Five attempts, 1/2/4/8/8 s. The server's grace window is 60 s, so a
+# phone that slept for a few seconds still lands in its own match.
+const RECONNECT_DELAYS := [1.0, 2.0, 4.0, 8.0, 8.0]
+const MAX_RECONNECT_ATTEMPTS := 5
+# Попытки реконнекта не ждут полный CONNECT_TIMEOUT: пока сеть мертва, каждая
+# попытка иначе съедает 6 с и лестница выходит за grace-окно сервера.
+const RECONNECT_CONNECT_TIMEOUT := 4.0
+# How long we wait for the server's answer to the resume request after the
+# socket is open again. Without one the match slot is considered lost.
+const RESUME_TIMEOUT := 8.0
+# A half-open socket (iOS keeps the tab "open" after sleep) reports OPEN but
+# delivers nothing. In a live match the server sends `sync` every second, so
+# eight silent seconds after a return is enough proof the link is dead.
+const LIVENESS_SILENCE := 8.0
+# --- Outgoing flow control ---------------------------------------------------
+# "Buffer payload full! Dropping data" is Godot's PacketBuffer refusing a
+# frame (websocket/packet_buffer.h). On the web export the JS onmessage
+# callback pushes server packets into that buffer even while a hidden tab has
+# the rAF-driven main loop stopped, so a 64 KB buffer is a few seconds of
+# backlog; a desktop stall behaves the same through wslay. Two levers below:
+# the buffer gets headroom for a whole grace window of backlog, and optional
+# traffic stops instead of piling up when the link cannot drain it.
+const INBOUND_BUFFER_BYTES := 1 << 20
+const MAX_QUEUED_PACKETS := 16384
+# Periodic state is optional: when the outgoing socket already holds this many
+# bytes (slow link / server stall), a new sample would only queue behind them.
+# Combat packets (intents, pickups, purchases) are never dropped.
+const TX_BACKLOG_GUARD_BYTES := 32768
+# The same (target, skill, source) intent twice within this window is always a
+# double-fired code path, never a real second hit: every attack_interval is
+# >= 0.8 s and AoE ticks are 1 s apart.
+const INTENT_DEDUPE_MSEC := 60
+# --- Refusal memory (client side) -------------------------------------------
+# A refused hit is a fact about the target, not a transient error. Without this
+# memory the client kept hammering the same shielded / dead / out-of-range
+# target every attack tick, and the field log filled with attack_denied lines.
+# base_shield: the target cannot be hurt for a while — leave it alone and pick
+# another one. invalid_target/source: the target is gone for this attempt.
+const DENY_SHIELD_IGNORE_MSEC := 2500
+const DENY_INVALID_IGNORE_MSEC := 3000
+# cooldown: the server's table and ours disagree by less than half a second at
+# most; do not repeat the exact same intent more often than this.
+const DENY_COOLDOWN_HOLD_MSEC := 500
+# out_of_range with an unknown target node: no range to measure, just wait.
+const DENY_RANGE_HOLD_MSEC := 400
+# Field heartbeat: outgoing rate plus the socket backlog, once per 5 s.
+const TX_LOG_INTERVAL := 5.0
 
 var state: int = State.DISCONNECTED
 var ws_url := DEFAULT_WS_URL
@@ -61,7 +116,6 @@ var _pending_name := ""
 var _pending_player_id := 0
 var _connect_deadline_msec := 0
 var _send_accumulator := 0.0
-var _bot_send_accumulator := 0.0
 # HP/alive revisions. Every HP-bearing server message carries a per-entity
 # revision; state packets and damage/heal/death come from different server
 # goroutines, so without this a stale packet could undo a confirmed hit or
@@ -95,8 +149,47 @@ var net_drain_usec_max := 0
 var net_drain_calls := 0
 var net_drain_frames := 0
 
+# --- Reconnect / resume state ----------------------------------------------
+# _match_live: сервер уже присылал match_start и не присылал match_finished.
+# _resume_info: снимок матча, который нужен серверу, чтобы узнать свой слот.
+var _match_live := false
+var _resume_info: Dictionary = {}
+# Одна активная попытка: пока _reconnect_active, второй лестницы не бывает.
+var _reconnect_active := false
+var _reconnect_attempt := 0
+var _reconnect_at_msec := 0
+var _reconnect_reason := ""
+# После открытия сокета ждём подтверждения resume от сервера.
+var _resume_pending := false
+var _resume_deadline_msec := 0
+# Сессия была живой и её надо вернуть (не путать с лобби, где сокета нет).
+var _connection_expected := false
+var _focus_hidden := false
+var _last_rx_msec := 0
+var _liveness_check_from_msec := 0
+# --- Tx accounting (always on: two int increments per outgoing message) -----
+var _tx_window_count := 0
+var _tx_window_started_msec := 0
+var _tx_dropped_backlog := 0
+var _tx_dropped_hidden := 0
+var _tx_deduped_intents := 0
+var _last_intent_msec: Dictionary = {}
+# --- Refusal memory ---------------------------------------------------------
+# target_id -> msec until which this target is not attacked at all.
+var _deny_ignore_until: Dictionary = {}
+# "target|skill" -> msec until which this exact intent is not repeated.
+var _deny_hold_until: Dictionary = {}
+# target_id -> msec block when an out_of_range refusal is fresh.
+var _deny_range_until: Dictionary = {}
+# Diagnostics: sends suppressed locally, last reason/target for the probe.
+var _deny_blocked_sends := 0
+var _deny_blocked_last := ""
+
 
 func _ready() -> void:
+	# Лестница реконнекта должна тикать и при паузе дерева (меню паузы,
+	# скрытая вкладка в лобби), иначе «Переподключение...» зависает.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var env_url := OS.get_environment("THREE_SKIES_WS_URL").strip_edges()
 	if not env_url.is_empty():
 		ws_url = env_url
@@ -116,6 +209,33 @@ func _ready() -> void:
 			if override_url.begins_with("ws://") or override_url.begins_with("wss://"):
 				ws_url = override_url
 	print("[NET] WebSocket URL: ", ws_url)
+	# AppFocus — автолоад, объявленный в project.godot после NetworkManager:
+	# на своём _ready() он ещё не в дереве, поэтому подписка отложена.
+	call_deferred("_bind_app_focus")
+
+
+func _bind_app_focus() -> void:
+	var focus := get_node_or_null("/root/AppFocus")
+	if focus == null or not is_instance_valid(focus):
+		return
+	if not focus.has_signal("focus_changed"):
+		return
+	if not focus.is_connected("focus_changed", Callable(self, "_on_app_focus_changed")):
+		focus.connect("focus_changed", Callable(self, "_on_app_focus_changed"))
+
+
+func _on_app_focus_changed(hidden: bool) -> void:
+	_focus_hidden = hidden
+	if hidden:
+		# Своё соединение не рвём: платформа может его сохранить, а сервер
+		# держит слот в grace-окне. Если ОС всё-таки закроет сокет, это
+		# заметит _process и ждёт возврата во вкладку.
+		print("[NET] focus hidden state=%d" % state)
+		return
+	print("[NET] focus visible state=%d" % state)
+	_liveness_check_from_msec = Time.get_ticks_msec()
+	if _connection_expected and state != State.CONNECTED:
+		_start_reconnect("focus")
 
 
 func is_server_connected() -> bool:
@@ -124,6 +244,29 @@ func is_server_connected() -> bool:
 
 func is_connecting() -> bool:
 	return state == State.CONNECTING
+
+
+## Идёт матч, который сервер ещё может вернуть (слот в grace-окне).
+func has_resume_slot() -> bool:
+	return _match_live and int(_resume_info.get("room_id", 0)) > 0
+
+
+func is_reconnecting() -> bool:
+	return _reconnect_active
+
+
+## True while the tab/window is hidden (AppFocus). Optional traffic stops;
+## the server keeps the slot through the grace window.
+func is_focus_hidden() -> bool:
+	return _focus_hidden
+
+
+func is_resume_pending() -> bool:
+	return _resume_pending
+
+
+func match_live() -> bool:
+	return _match_live
 
 
 func connect_to_server(hero_class: int = 0, team: int = 0, player_name := "", player_id := 0) -> Error:
@@ -151,28 +294,52 @@ func connect_to_server(hero_class: int = 0, team: int = 0, player_name := "", pl
 	_last_score = Vector2i(-1, -1)
 	_last_sudden_death = false
 
+	_match_live = false
+	_resume_info.clear()
+	_reset_reconnect_state()
+
+	_connection_expected = true
+	var error := _open_socket()
+	if error != OK:
+		_connection_expected = false
+		connection_failed.emit("Не удалось создать WebSocket-клиент.")
+		return error
+	print("[NET] Подключение к ", ws_url)
+	return OK
+
+
+## Создаёт новый WebSocketPeer и начинает рукопожатие. Общий путь для первого
+## подключения и для попыток реконнекта: состояние матча здесь не трогается.
+func _open_socket(handshake_timeout := CONNECT_TIMEOUT) -> Error:
 	socket = WebSocketPeer.new()
 	if "handshake_timeout" in socket:
-		socket.handshake_timeout = CONNECT_TIMEOUT
+		socket.handshake_timeout = handshake_timeout
+	# Headroom for the inbound PacketBuffer (see INBOUND_BUFFER_BYTES): the
+	# default 64 KB holds ~5 s of a live match's relay traffic, and a hidden
+	# web tab drains nothing while JS keeps delivering.
+	if socket.has_method("set_inbound_buffer_size"):
+		socket.set_inbound_buffer_size(INBOUND_BUFFER_BYTES)
+	if socket.has_method("set_max_queued_packets"):
+		socket.set_max_queued_packets(MAX_QUEUED_PACKETS)
 	var error := socket.connect_to_url(ws_url)
 	if error != OK:
 		socket = null
 		state = State.DISCONNECTED
 		connection_state_changed.emit(state)
-		connection_failed.emit("Не удалось создать WebSocket-клиент.")
 		return error
-
 	state = State.CONNECTING
-	_connect_deadline_msec = Time.get_ticks_msec() + int(CONNECT_TIMEOUT * 1000.0)
+	_connect_deadline_msec = Time.get_ticks_msec() + int(handshake_timeout * 1000.0)
 	_send_accumulator = 0.0
-	_bot_send_accumulator = 0.0
 	connection_state_changed.emit(state)
-	print("[NET] Подключение к ", ws_url)
 	return OK
 
 
 func disconnect_from_server(notify := true) -> void:
 	var was_active := state != State.DISCONNECTED
+	_reset_reconnect_state()
+	_match_live = false
+	_resume_info.clear()
+	_connection_expected = false
 	if socket != null:
 		socket.close()
 		socket = null
@@ -192,6 +359,7 @@ func disconnect_from_server(notify := true) -> void:
 	_bot_hp_ticks.clear()
 	_last_score = Vector2i(-1, -1)
 	_last_sudden_death = false
+	clear_attack_deny_state()
 	if was_active:
 		connection_state_changed.emit(state)
 		if notify:
@@ -221,9 +389,172 @@ func get_remote_snapshot() -> Dictionary:
 	return remote_players.duplicate(true)
 
 
+## Remember a server refusal so the same dead end is not retried on every tick.
+## The client used to attack a shielded or unreachable target dozens of times a
+## second; every one of those cost a round trip and a denied packet.
+func note_attack_denied(target_id: int, skill: String, reason: String) -> void:
+	var now := Time.get_ticks_msec()
+	match reason:
+		"base_shield", "protected":
+			if target_id != 0:
+				_deny_ignore_until[target_id] = now + DENY_SHIELD_IGNORE_MSEC
+		"invalid_target", "invalid_source":
+			if target_id != 0:
+				_deny_ignore_until[target_id] = now + DENY_INVALID_IGNORE_MSEC
+		"cooldown":
+			_deny_hold_until[_intent_key(target_id, skill)] = now + DENY_COOLDOWN_HOLD_MSEC
+		"out_of_range":
+			_remember_range_denial(target_id)
+	_trim_deny_memory(now)
+
+
+func _intent_key(target_id: int, skill: String) -> String:
+	return "%d|%s" % [target_id, skill.to_lower()]
+
+
+func _remember_range_denial(target_id: int) -> void:
+	if target_id == 0:
+		return
+	# The server measured a distance it refused, but the numbers it saw may be
+	# a few frames stale. Do not resend for a moment, and from now on require
+	# the target to be inside the range the server itself allows.
+	_deny_range_until[target_id] = Time.get_ticks_msec() + DENY_RANGE_HOLD_MSEC
+
+
+## True while a target is under a local ignore window (base shield / gone).
+func attack_target_ignored(target_id: int) -> bool:
+	if target_id == 0:
+		return false
+	var until := int(_deny_ignore_until.get(target_id, 0))
+	if until <= 0:
+		return false
+	if Time.get_ticks_msec() < until:
+		return true
+	_deny_ignore_until.erase(target_id)
+	return false
+
+
+func _distance_to_target(target_id: int) -> float:
+	if target_id == 0 or local_hero == null or not is_instance_valid(local_hero):
+		return -1.0
+	var game: Variant = local_hero.get("game")
+	if game == null or not is_instance_valid(game):
+		return -1.0
+	if not (game as Node).has_method("network_actor_by_id"):
+		return -1.0
+	var actor = (game as Node).call("network_actor_by_id", target_id)
+	if actor == null or not is_instance_valid(actor) or not actor is Node3D:
+		return -1.0
+	return local_hero.global_position.distance_to((actor as Node3D).global_position)
+
+
+## The server's own range table (maxAttackRange in ws.go + its 1.5 m tolerance).
+## Sending an intent from clearly outside it only costs a denied packet.
+func _local_attack_range(skill: String) -> float:
+	var key := skill.to_lower()
+	match key:
+		"shadow_assassin":
+			return 12.0
+		"fear_ult":
+			return 10.0
+		"root":
+			return 14.0
+		"stun", "stun_shot":
+			return 18.0
+		"ult_lightning_storm":
+			return 13.0
+		"auto":
+			pass
+		_:
+			return 14.0
+	var base := 6.0
+	if local_hero != null and is_instance_valid(local_hero):
+		base = maxf(float(local_hero.get("attack_range")), 0.0)
+	return base + 3.0
+
+
+func _target_out_of_local_range(target_id: int, skill: String) -> bool:
+	var distance := _distance_to_target(target_id)
+	if distance < 0.0:
+		return false
+	# +2 m: the server accepts +1.5 m and its positions lag behind ours, so a
+	# slightly tighter local line never drops a hit the server would take.
+	return distance > _local_attack_range(skill) + 2.0
+
+
+## Last line of defence before a packet leaves: a refused target must not cost
+## another round trip until its window is over.
+func _attack_send_blocked(target_id: int, skill: String, local_source := true) -> bool:
+	var now := Time.get_ticks_msec()
+	if attack_target_ignored(target_id):
+		_deny_blocked_sends += 1
+		_deny_blocked_last = "ignore:%d" % target_id
+		return true
+	if target_id != 0 and _deny_range_until.has(target_id):
+		if int(_deny_range_until[target_id]) > now:
+			_deny_blocked_sends += 1
+			_deny_blocked_last = "range:%d" % target_id
+			return true
+		_deny_range_until.erase(target_id)
+	if local_source and target_id != 0 and _target_out_of_local_range(target_id, skill):
+		# The distance is measured from the local hero, so this check is only
+		# valid for our own intents; a host-simulated bot's hit is measured
+		# from the bot.
+		_deny_blocked_sends += 1
+		_deny_blocked_last = "range:%d" % target_id
+		return true
+	var key := _intent_key(target_id, skill)
+	if _deny_hold_until.has(key):
+		if int(_deny_hold_until[key]) > now:
+			_deny_blocked_sends += 1
+			_deny_blocked_last = "cooldown:%s" % key
+			return true
+		_deny_hold_until.erase(key)
+	return false
+
+
+func _trim_deny_memory(now: int) -> void:
+	for target_id in _deny_ignore_until.keys():
+		if int(_deny_ignore_until[target_id]) <= now:
+			_deny_ignore_until.erase(target_id)
+	for key in _deny_hold_until.keys():
+		if int(_deny_hold_until[key]) <= now:
+			_deny_hold_until.erase(key)
+	for target_id in _deny_range_until.keys():
+		if int(_deny_range_until[target_id]) <= now:
+			_deny_range_until.erase(target_id)
+	if _deny_ignore_until.size() > 128:
+		_deny_ignore_until.clear()
+	if _deny_hold_until.size() > 128:
+		_deny_hold_until.clear()
+
+
+## A new match means nothing about the previous one's target ids is true.
+func clear_attack_deny_state() -> void:
+	_deny_ignore_until.clear()
+	_deny_hold_until.clear()
+	_deny_range_until.clear()
+	_deny_blocked_sends = 0
+	_deny_blocked_last = ""
+
+
 func send_attack_intent(target_id: int, skill: String, source_id: int = 0, amount := -1.0, crit := false) -> void:
 	if state != State.CONNECTED or target_id == 0:
 		return
+	if _attack_send_blocked(target_id, skill, source_id == 0 or source_id == local_peer_id):
+		return
+	# One hit, one intent. The same (target, skill, source) inside
+	# INTENT_DEDUPE_MSEC is a double-fired path (multi-target AoE hits differ
+	# by target id), and every real repeat is >= 0.8 s apart.
+	var dedupe_key := "%d|%s|%d" % [target_id, skill, source_id]
+	var now := Time.get_ticks_msec()
+	var previous := int(_last_intent_msec.get(dedupe_key, 0))
+	if previous > 0 and now - previous < INTENT_DEDUPE_MSEC:
+		_tx_deduped_intents += 1
+		return
+	_last_intent_msec[dedupe_key] = now
+	if _last_intent_msec.size() > 128:
+		_last_intent_msec.clear()
 	var payload := {
 		"type": "attack_intent",
 		"target_id": target_id,
@@ -284,6 +615,8 @@ func send_match_event(event: String, team: int) -> void:
 
 func send_attack(attack_type: String, target_id: int = 0) -> void:
 	if state != State.CONNECTED:
+		return
+	if _attack_send_blocked(target_id, attack_type):
 		return
 	var payload := {
 		"type": "attack",
@@ -410,7 +743,98 @@ func send_respawn(position: Vector3, rotation_y: float) -> void:
 	})
 
 
+# --- Реконнект и возврат в матч --------------------------------------------
+
+
+func _reset_reconnect_state() -> void:
+	_reconnect_active = false
+	_reconnect_attempt = 0
+	_reconnect_at_msec = 0
+	_reconnect_reason = ""
+	_resume_pending = false
+	_resume_deadline_msec = 0
+
+
+## Начинает лестницу переподключений (1/2/4/8/8 с, не больше 5 попыток).
+## Повторный вызов во время активной лестницы ничего не делает. force=true
+## закрывает даже «OPEN» сокет — так лечится полуживое соединение.
+func _start_reconnect(reason: String, force := false) -> void:
+	if _reconnect_active:
+		return
+	if not force and state == State.CONNECTED and socket != null and socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		return
+	if socket != null:
+		# Полуживой сокет или зависшее рукопожатие: закрываем и начинаем заново.
+		socket.close()
+		socket = null
+		state = State.DISCONNECTED
+		connection_state_changed.emit(state)
+	_reconnect_active = true
+	_reconnect_attempt = 0
+	_reconnect_reason = reason
+	_resume_pending = has_resume_slot()
+	if _resume_pending:
+		print("[NET] reconnect armed for room=%d reason=%s" % [int(_resume_info.get("room_id", 0)), reason])
+	_schedule_reconnect_attempt()
+
+
+func _schedule_reconnect_attempt() -> void:
+	if not _reconnect_active:
+		return
+	if _reconnect_attempt >= MAX_RECONNECT_ATTEMPTS:
+		_give_up_reconnect()
+		return
+	var index := mini(_reconnect_attempt, RECONNECT_DELAYS.size() - 1)
+	var delay: float = float(RECONNECT_DELAYS[index])
+	_reconnect_at_msec = Time.get_ticks_msec() + int(delay * 1000.0)
+	print("[NET] reconnect scheduled attempt=%d delay=%.0fs reason=%s" % [_reconnect_attempt + 1, delay, _reconnect_reason])
+
+
+func _tick_reconnect() -> void:
+	var now := Time.get_ticks_msec()
+	# Полуживой сокет после сна телефона: OPEN, но тишина в эфире.
+	if _liveness_check_from_msec > 0 and _match_live and not _reconnect_active:
+		var check_from := _liveness_check_from_msec
+		if state == State.CONNECTED and now - check_from >= int(LIVENESS_SILENCE * 1000.0):
+			_liveness_check_from_msec = 0
+			# Сервер в бою присылает sync раз в секунду: 8 секунд тишины после
+			# возврата — это мёртвый, но всё ещё «OPEN» сокет.
+			if _last_rx_msec < check_from:
+				print("[NET] link silent, forcing reconnect")
+				_start_reconnect("silent", true)
+	if _reconnect_active:
+		if _resume_pending and state == State.CONNECTED:
+			if now >= _resume_deadline_msec:
+				_handle_resume_failed("timeout")
+			return
+		if state == State.CONNECTING or socket != null:
+			return
+		if now < _reconnect_at_msec:
+			return
+		_reconnect_attempt += 1
+		print("[NET] reconnect attempt=%d" % _reconnect_attempt)
+		var error := _open_socket(RECONNECT_CONNECT_TIMEOUT)
+		if error != OK:
+			_schedule_reconnect_attempt()
+
+
+func _give_up_reconnect() -> void:
+	var was_resuming := _resume_pending or has_resume_slot()
+	print("[NET] reconnect failed attempts=%d resuming=%s" % [_reconnect_attempt, str(was_resuming)])
+	_reconnect_active = false
+	_reconnect_attempt = 0
+	_resume_pending = false
+	if was_resuming:
+		_match_live = false
+		_resume_info.clear()
+		match_resume_failed.emit("offline")
+	else:
+		_connection_expected = false
+		connection_failed.emit("Не удалось восстановить соединение.")
+
+
 func _process(delta: float) -> void:
+	_tick_reconnect()
 	if socket == null:
 		return
 
@@ -419,13 +843,22 @@ func _process(delta: float) -> void:
 	if ready_state == WebSocketPeer.STATE_OPEN:
 		if state != State.CONNECTED:
 			state = State.CONNECTED
+			_connection_expected = true
 			_send_join()
+			if _reconnect_active:
+				if _resume_pending:
+					_resume_deadline_msec = Time.get_ticks_msec() + int(RESUME_TIMEOUT * 1000.0)
+					print("[NET] reconnected, waiting resume room=%d" % int(_resume_info.get("room_id", 0)))
+				else:
+					_reconnect_active = false
+					_reconnect_attempt = 0
+					print("[NET] reconnected (no match)")
 			connection_state_changed.emit(state)
 			connection_succeeded.emit()
 			print("[NET] Подключено")
 		_drain_packets()
-		_send_local_state(delta)
-		_send_bot_states(delta)
+		_send_periodic_states(delta)
+		_tx_heartbeat()
 		return
 
 	if ready_state == WebSocketPeer.STATE_CLOSED:
@@ -437,25 +870,44 @@ func _process(delta: float) -> void:
 		socket = null
 		state = State.DISCONNECTED
 		local_peer_id = 0
-		local_bots.clear()
+		# Боты хоста переживают короткий разрыв: после resume сервер снова
+		# получит их через _send_bot_states, а пересоздавать модели дорого.
+		if not has_resume_slot():
+			local_bots.clear()
 		remote_players.clear()
 		local_hp_tick = 0
 		_bot_hp_ticks.clear()
 		_last_score = Vector2i(-1, -1)
 		_last_sudden_death = false
 		connection_state_changed.emit(state)
+		if _reconnect_active:
+			# Предыдущая попытка закрылась: следующая ступень лестницы.
+			_schedule_reconnect_attempt()
+			return
 		if was_connected:
 			disconnected.emit()
+			_connection_expected = has_resume_slot()
+			if _connection_expected:
+				# Игрок в бою: сервер держит слот. Пока вкладка скрыта — не
+				# тратим попытки, лестница начнётся по возврату во вкладку.
+				if not _focus_hidden:
+					_start_reconnect("closed")
 		elif was_connecting:
+			_connection_expected = false
 			connection_failed.emit(reason if not reason.is_empty() else "Сервер недоступен.")
 		return
 
 	if state == State.CONNECTING and Time.get_ticks_msec() >= _connect_deadline_msec:
-		socket.close()
+		if socket != null:
+			socket.close()
 		socket = null
 		state = State.DISCONNECTED
 		connection_state_changed.emit(state)
-		connection_failed.emit("Таймаут подключения к серверу.")
+		if _reconnect_active:
+			_schedule_reconnect_attempt()
+		else:
+			_connection_expected = false
+			connection_failed.emit("Таймаут подключения к серверу.")
 
 
 func _send_join() -> void:
@@ -469,18 +921,42 @@ func _send_join() -> void:
 	}
 	if not NetworkClient.session_token.is_empty():
 		payload["token"] = NetworkClient.session_token
+	if _resume_pending and not _resume_info.is_empty():
+		# Просим сервер вернуть нас в тот же бой, а не в очередь матчмейкинга.
+		# Старый сервер лишние поля просто проигнорирует.
+		var resume_room := int(_resume_info.get("room_id", 0))
+		payload["resume"] = true
+		payload["room_id"] = resume_room
+		payload["peer_id"] = int(_resume_info.get("peer_id", 0))
+		payload["team"] = int(_resume_info.get("team", _pending_team))
+		payload["class"] = int(_resume_info.get("class", _pending_class))
+		payload["class_name"] = ["warrior", "mage", "fairy"][clampi(int(payload["class"]), 0, 2)]
+		print("[NET] resume request room=%d peer=%d" % [resume_room, int(payload["peer_id"])])
 	_send_json(payload)
 
 
-func _send_local_state(delta: float) -> void:
-	if local_hero == null or not is_instance_valid(local_hero):
-		return
-	if local_hero.get("dead") == true:
-		return
+## One periodic tick (12 Hz): the local player's state and, on the host, every
+## bot's snapshot go out in the same frame. Both are "optional" traffic for
+## _send_json: a hidden tab or a backlog on the wire skips the whole tick
+## instead of queueing behind a link that cannot drain it. Combat packets are
+## unaffected.
+func _send_periodic_states(delta: float) -> void:
 	_send_accumulator += delta
 	if _send_accumulator < SEND_INTERVAL:
 		return
 	_send_accumulator = 0.0
+	if _focus_hidden:
+		_tx_dropped_hidden += 1
+		return
+	_send_local_state()
+	_send_bot_states()
+
+
+func _send_local_state() -> void:
+	if local_hero == null or not is_instance_valid(local_hero):
+		return
+	if local_hero.get("dead") == true:
+		return
 	var position := local_hero.global_position
 	var rotation_y := local_hero.global_rotation.y
 	var visual: Variant = local_hero.get("visual")
@@ -496,16 +972,12 @@ func _send_local_state(delta: float) -> void:
 		"z": position.z,
 		"rotation": rotation_y,
 		"regen": regen_multiplier,
-	})
+	}, true)
 
 
-func _send_bot_states(delta: float, force := false) -> void:
+func _send_bot_states() -> void:
 	if not is_host or local_bots.is_empty():
 		return
-	_bot_send_accumulator += delta
-	if not force and _bot_send_accumulator < SEND_INTERVAL:
-		return
-	_bot_send_accumulator = 0.0
 	var bots: Array = []
 	for bot in local_bots:
 		if bot == null or not is_instance_valid(bot):
@@ -535,12 +1007,20 @@ func _send_bot_states(delta: float, force := false) -> void:
 	_send_json({
 		"type": "bot_states",
 		"bots": bots,
-	})
+	}, true)
 
 
-func _send_json(message: Dictionary) -> void:
+## Everything the server relays goes through here. `optional` marks periodic
+## state traffic (the 12 Hz tick above already skips hidden tabs): it yields
+## to a wire backlog so the buffer stays for the packets that matter. All
+## other types are delivered unconditionally.
+func _send_json(message: Dictionary, optional := false) -> void:
 	if socket == null or socket.get_ready_state() != WebSocketPeer.STATE_OPEN:
 		return
+	if optional:
+		if socket.get_current_outbound_buffered_amount() >= TX_BACKLOG_GUARD_BYTES:
+			_tx_dropped_backlog += 1
+			return
 	var text := JSON.stringify(message)
 	if net_profile:
 		var message_type := String(message.get("type", "?"))
@@ -548,7 +1028,36 @@ func _send_json(message: Dictionary) -> void:
 		net_tx_bytes[message_type] = int(net_tx_bytes.get(message_type, 0)) + text.to_utf8_buffer().size()
 		net_tx_messages += 1
 		net_tx_total_bytes += text.to_utf8_buffer().size()
+	_tx_window_count += 1
 	socket.send_text(text)
+
+
+## Field heartbeat: one line per TX_LOG_INTERVAL with the real wire rate and
+## the backlog. "dropped" lines mean flow control (a stalled link or a hidden
+## tab), not lost combat packets.
+func _tx_heartbeat() -> void:
+	var now := Time.get_ticks_msec()
+	if _tx_window_started_msec == 0:
+		_tx_window_started_msec = now
+		return
+	var elapsed := float(now - _tx_window_started_msec) / 1000.0
+	if elapsed < TX_LOG_INTERVAL:
+		return
+	var buffered := 0
+	if socket != null and socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		buffered = socket.get_current_outbound_buffered_amount()
+	print("[NET] tx rate=%d/s buffered=%d dropped_backlog=%d dropped_hidden=%d deduped=%d" % [
+		int(round(float(_tx_window_count) / maxf(elapsed, 0.001))),
+		buffered,
+		_tx_dropped_backlog,
+		_tx_dropped_hidden,
+		_tx_deduped_intents,
+	])
+	_tx_window_count = 0
+	_tx_dropped_backlog = 0
+	_tx_dropped_hidden = 0
+	_tx_deduped_intents = 0
+	_tx_window_started_msec = now
 
 
 func _drain_packets() -> void:
@@ -566,6 +1075,7 @@ func _drain_packets() -> void:
 
 
 func _handle_message(text: String, net_packet_bytes := 0) -> void:
+	_last_rx_msec = Time.get_ticks_msec()
 	var handle_started := Time.get_ticks_usec() if net_profile else 0
 	var parse_started := Time.get_ticks_usec() if net_profile else 0
 	var parsed: Variant = JSON.parse_string(text)
@@ -610,7 +1120,14 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 			_handle_room_joined(message)
 		"match_start":
 			_handle_match_start(message)
+		"resume_ok", "resumed", "match_resume":
+			_handle_resume_ok(message)
+		"resume_failed", "resume_denied":
+			_handle_resume_failed(String(message.get("reason", "expired")))
 		"lobby_state":
+			if _resume_pending:
+				# Сервер поставил нас в очередь, а не в наш бой: слот истёк.
+				_handle_resume_failed("slot_expired")
 			var lobby_players: Variant = message.get("match_players", [])
 			lobby_state_received.emit(
 				lobby_players if lobby_players is Array else [],
@@ -647,6 +1164,10 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 					bool(message.get("sudden_death", false))
 				)
 			last_match_end_reason = String(message.get("reason", ""))
+			# Матч закончился: возвращать игрока уже некуда.
+			_match_live = false
+			_resume_info.clear()
+			_resume_pending = false
 			match_finished.emit(int(message.get("winning_team", 0)))
 		"bot_states":
 			_handle_bot_states(message)
@@ -672,11 +1193,11 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 			if synced_crystal is Dictionary:
 				crystal_state_received.emit(synced_crystal)
 		"attack_denied":
-			attack_denied.emit(
-				int(message.get("target_id", 0)),
-				String(message.get("skill", "")),
-				String(message.get("reason", "denied"))
-			)
+			var denied_target := int(message.get("target_id", 0))
+			var denied_skill := String(message.get("skill", ""))
+			var denied_reason := String(message.get("reason", "denied"))
+			note_attack_denied(denied_target, denied_skill, denied_reason)
+			attack_denied.emit(denied_target, denied_skill, denied_reason)
 		"sync":
 			var sync_tick := int(message.get("tick", 0))
 			if _tick_is_fresh(local_hp_tick, sync_tick):
@@ -699,9 +1220,11 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 			if time_left_ms >= 0:
 				match_time_sync.emit(float(time_left_ms) / 1000.0)
 		"host_changed":
+			var host_started := Time.get_ticks_usec()
 			host_id = int(message.get("host_id", message.get("id", 0)))
 			is_host = host_id == local_peer_id
 			host_changed.emit(host_id)
+			_migrate_log("net.host_changed local=%s host=%d" % [str(is_host), host_id], host_started)
 	if net_profile:
 		var handle_usec := Time.get_ticks_usec() - handler_started
 		net_handle_usec_total += handle_usec
@@ -919,9 +1442,27 @@ func _handle_room_joined(message: Dictionary) -> void:
 	assigned_team = int(message.get("team", assigned_team))
 	local_class = clampi(int(message.get("class", local_class)), 0, 2)
 	print("[NET] room=", room_id, " team=", assigned_team, " host=", host_id)
+	if _resume_pending and room_id > 0 and room_id == int(_resume_info.get("room_id", 0)):
+		# Сервер вернул нас в тот же room_id — слот наш.
+		var resume_payload := message.duplicate(true)
+		resume_payload["room_id"] = room_id
+		resume_payload["team"] = assigned_team
+		resume_payload["class"] = local_class
+		_finish_resume(resume_payload, "room_joined")
+	elif _match_live:
+		# Сервер мог пересадить игрока/сменить класс до старта боя.
+		_remember_resume_context()
 
 
 func _handle_match_start(message: Dictionary) -> void:
+	var resuming := _resume_pending
+	if resuming:
+		var wanted_room := int(_resume_info.get("room_id", 0))
+		var incoming_room := int(message.get("room_id", 0))
+		if wanted_room > 0 and incoming_room != wanted_room and not bool(message.get("resumed", false)):
+			# Нас поставили в другой матч: слот в старом уже недоступен.
+			_handle_resume_failed("slot_expired")
+			return
 	room_id = int(message.get("room_id", 0))
 	host_id = int(message.get("host_id", 0))
 	var players: Variant = message.get("match_players", [])
@@ -935,6 +1476,7 @@ func _handle_match_start(message: Dictionary) -> void:
 	_bot_hp_ticks.clear()
 	_last_score = Vector2i(-1, -1)
 	_last_sudden_death = false
+	clear_attack_deny_state()
 	for entry in match_players:
 		if not entry is Dictionary:
 			continue
@@ -947,7 +1489,87 @@ func _handle_match_start(message: Dictionary) -> void:
 			remote_players[player_id] = info
 			remote_player_joined.emit(player_id, info)
 	print("[NET] match_start room=", room_id, " host=", is_host, " team=", assigned_team, " players=", match_players.size(), " bots=", bot_difficulty)
+	_match_live = true
+	var resumed_payload: Dictionary = {}
+	if resuming:
+		resumed_payload = message.duplicate(true)
+		resumed_payload["room_id"] = room_id
+		resumed_payload["host_id"] = host_id
+		resumed_payload["team"] = assigned_team
+		resumed_payload["class"] = local_class
 	match_started.emit(room_id, host_id, match_players)
+	if resuming:
+		_finish_resume(resumed_payload, "match_start")
+	else:
+		_remember_resume_context()
+
+
+## Снимок текущего матча — то, что нужно серверу, чтобы узнать свой слот после
+## разрыва. Обновляется на match_start и room_joined (team/class могут меняться).
+func _remember_resume_context() -> void:
+	if room_id <= 0:
+		return
+	_resume_info = {
+		"room_id": room_id,
+		"peer_id": local_peer_id,
+		"team": assigned_team,
+		"class": local_class,
+		"player_id": _pending_player_id,
+		"name": _pending_name,
+	}
+
+
+## Сервер подтвердил возврат в бой (`resume_ok` / `resumed` / `match_resume`).
+## Поля персонажа могут лежать и в корне, и в подобъекте `player`.
+func _handle_resume_ok(message: Dictionary) -> void:
+	var payload := message.duplicate(true)
+	var nested: Variant = payload.get("player", null)
+	if nested is Dictionary:
+		for key in (nested as Dictionary).keys():
+			if not payload.has(key):
+				payload[key] = (nested as Dictionary)[key]
+	_finish_resume(payload, "resume_ok")
+
+
+func _finish_resume(payload: Dictionary, source: String) -> void:
+	_resume_pending = false
+	_resume_deadline_msec = 0
+	_reconnect_active = false
+	_reconnect_attempt = 0
+	_connection_expected = true
+	_match_live = true
+	room_id = int(payload.get("room_id", room_id))
+	if int(payload.get("peer_id", 0)) > 0:
+		local_peer_id = int(payload.get("peer_id", local_peer_id))
+	host_id = int(payload.get("host_id", host_id))
+	if payload.has("team"):
+		assigned_team = clampi(int(payload.get("team", assigned_team)), 0, 1)
+	if payload.has("class"):
+		local_class = clampi(int(payload.get("class", local_class)), 0, 2)
+	is_host = host_id == local_peer_id and local_peer_id > 0
+	_resume_info = {
+		"room_id": room_id,
+		"peer_id": local_peer_id,
+		"team": assigned_team,
+		"class": local_class,
+		"player_id": _pending_player_id,
+		"name": _pending_name,
+	}
+	print("[NET] resumed room=%d peer=%d via=%s" % [room_id, local_peer_id, source])
+	match_resumed.emit(payload)
+
+
+func _handle_resume_failed(reason: String) -> void:
+	if not _resume_pending and not has_resume_slot():
+		return
+	print("[NET] resume failed reason=%s" % reason)
+	_resume_pending = false
+	_resume_deadline_msec = 0
+	_reconnect_active = false
+	_reconnect_attempt = 0
+	_match_live = false
+	_resume_info.clear()
+	match_resume_failed.emit(reason)
 
 
 func _handle_bot_states(message: Dictionary) -> void:
@@ -975,11 +1597,22 @@ func _handle_bot_roster(message: Dictionary) -> void:
 	var bots: Variant = message.get("bots", [])
 	if not bots is Array:
 		return
+	var roster_started := Time.get_ticks_usec()
 	if not is_host:
 		for entry in bots:
 			if entry is Dictionary:
 				_apply_bot_snapshot(entry)
+	# The new host turns these into local bots; game.gd spreads that over frames
+	# (one hero per 8 ms of work), so the emit itself must stay cheap.
 	bot_roster_received.emit(bots)
+	_migrate_log("net.bot_roster n=%d host=%s" % [bots.size(), str(is_host)], roster_started)
+
+
+## Migration timings for the field log. Host change is rare, so these lines are
+## always printed: next time a player reports a freeze, the log shows which
+## phase cost the frame.
+func _migrate_log(step: String, started_usec: int) -> void:
+	print("[MIGRATE] step=%s ms=%.1f" % [step, float(Time.get_ticks_usec() - started_usec) / 1000.0])
 
 
 func _apply_bot_snapshot(entry: Dictionary) -> void:

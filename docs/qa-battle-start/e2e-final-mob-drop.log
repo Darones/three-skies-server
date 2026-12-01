@@ -1,0 +1,189 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.5.2.260413 - Compatibility - Using Device: ATI Technologies Inc. - Radeon RX 570 Series
+
+godot_console : WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+строка:1 знак:144
++ ... xtra=$c[1]; godot_console --path . --rendering-method gl_compatibilit ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Screen...obile renderer.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6570
+[MCPRegistry] runtime port 6570 registered for c:/mygames3d/three-skies
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:3 - ext_resource, i
+nvalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXI
+mpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:3 - ext_resource, invalid U
+ID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.
+gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:4 - ext_resource, invalid U
+ID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_sphere.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:5 - ext_resource, invalid U
+ID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_slash
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:6 - ext_resource, invalid U
+ID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_core.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:7 - ext_resource, invalid U
+ID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshade
+r
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:8 - ext_resource, invalid U
+ID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:3 - ext_resource, invalid UID: ui
+d://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:4 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:7 - ext_resource, invalid UID: ui
+d://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:8 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:3 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:4 - ext_resource, invalid UID: ui
+d://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:7 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:3 - ext_resource, i
+nvalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXI
+mpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:9 - ext_resource, i
+nvalid UID: uid://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+[WarmupFlow] pacing total=21.62s work=6.47s pauses=15.16s frames=8192 avg=0.8ms p95=1.0ms max=141.9ms first2s_max=126.5ms(settled 5.2ms) target=23.0s truncated=false
+BATTLE_START_E2E={"audio":{"first_audible_at_ms":-1.0,"first_audible_db":0.0,"first_sfx_at_ms":0.0,"music_playing_at_live":true,"music_position_at_live_ms":2.9,"music_restarts":1},"keeper_held":-1,"keeper_seen":false,"live_0_3000":{"avg_ms":1.51,"frames":1983,"max_ms":5.47,"over_16":0,"over_33":0,"over_50":0,"p95_ms":2.63},"live_0_5000":{"avg_ms":1.51,"frames":3308,"max_ms":5.47,"over_16":0,"over_33":0,"over_50":0,"p95_ms":2.63},"main_to_live_ms":493.0,"prelive":{"avg_ms":10.96,"frames":45,"max_ms":108.04,"over_16":6,"over_33":3,"over_50":3,"p95_ms":66.03},"source":"res://docs/qa-battle-start/e2e_final-mob-drop.json","tag":"final-mob-drop"}
+BATTLE_START_E2E_FAILURES=0
+BATTLE_START_E2E_SHOT=C:/myGames3D/three-skies/docs/qa-battle-start/e2e_final-mob-drop.png
+ERROR: 25 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+ERROR: Texture with GL ID of 42: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 43: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 44: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 45: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 46: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 169: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 170: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 142: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 157: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 158: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 159: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 162: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 181: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 192: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 193: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 194: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 195: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 196: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 197: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 198: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 199: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 200: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 201: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 202: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 203: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+WARNING: 241 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 48 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

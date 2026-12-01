@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6572
+[MCPRegistry] runtime port 6572 registered for c:/mygames3d/three-skies
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8090/ws
+[NET] Подключено
+[NET] room=7184629499919925 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7184629499919925 host=true team=0 players=6 bots=normal
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+NET_LEFT live role=leaver peer=1 host=true players=6
+[SCORE] server=0:0 local=0:0
+[NET] tx rate=16/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=5.99m
+[BOT] id=-5 ai=on host=1 moved=7.44m
+[BOT] id=-6 ai=on host=1 moved=3.54m
+[BOT] id=-3 ai=on host=1 moved=5.29m
+[BOT] id=-5 ai=on host=1 moved=0.63m
+[BOT] id=-6 ai=on host=1 moved=2.78m
+NET_LEFT leaver host_pre_drop_moved=6.80m bots=3
+NET_LEFT leaver quitting (socket dies now)
+[BOT] id=-3 ai=on host=1 moved=2.27m
+[BOT] id=-5 ai=on host=1 moved=4.02m
+[BOT] id=-6 ai=on host=1 moved=7.21m

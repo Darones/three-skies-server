@@ -1,0 +1,516 @@
+{
+  "adapter": "Radeon RX 570 Series",
+  "audio": {
+    "ambient_started_at_ms": -1.0,
+    "cache_ambient": true,
+    "cache_music": true,
+    "first_audible_at_ms": 12.0,
+    "first_audible_db": -34.6,
+    "first_sfx_at_ms": 12.0,
+    "mix_rate": 44100.0,
+    "music_play_calls": 1,
+    "music_position_at_live_ms": 2.9,
+    "music_started_at_ms": -1.0,
+    "output_latency_ms": 0.0,
+    "sfx_cached": 14,
+    "sfx_total": 14
+  },
+  "audio_cost": {
+    "ambient_cached_ms": 0.01,
+    "ambient_cold_ms": 2.3,
+    "music_cached_ms": 0.02,
+    "music_cold_ms": 5.23,
+    "sfx_cold_ms": 21.54
+  },
+  "events": [
+    {
+      "detail": "select",
+      "kind": "state",
+      "since_live_ms": -1.0,
+      "t_ms": 433.0
+    },
+    {
+      "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+      "kind": "audio_play",
+      "since_live_ms": -1.0,
+      "t_ms": 433.0
+    },
+    {
+      "detail": "ambient arena_wind.mp3",
+      "kind": "audio_play",
+      "since_live_ms": -1.0,
+      "t_ms": 433.0
+    },
+    {
+      "detail": "state=live",
+      "kind": "live",
+      "since_live_ms": 0.0,
+      "t_ms": 930.0
+    },
+    {
+      "detail": "live",
+      "kind": "state",
+      "since_live_ms": 12.0,
+      "t_ms": 941.0
+    },
+    {
+      "detail": "-34.6 dB",
+      "kind": "audible",
+      "since_live_ms": 12.0,
+      "t_ms": 941.0
+    },
+    {
+      "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+      "kind": "audio_play",
+      "since_live_ms": 12.0,
+      "t_ms": 941.0
+    }
+  ],
+  "first_clash_warm_ms": 0,
+  "frames": {
+    "all": {
+      "avg_ms": 2.44,
+      "fps_avg": 410.0,
+      "frames": 1645,
+      "max_ms": 514.14,
+      "over_16": 4,
+      "over_33": 3,
+      "over_50": 3,
+      "p50_ms": 1.58,
+      "p95_ms": 3.16,
+      "p99_ms": 4.14,
+      "pipeline_compiled": 0,
+      "process_max_ms": 513.96,
+      "render_max_ms": 121.72
+    },
+    "live_0_3000ms": {
+      "avg_ms": 1.83,
+      "fps_avg": 546.2,
+      "frames": 1633,
+      "max_ms": 27.19,
+      "over_16": 1,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 1.58,
+      "p95_ms": 3.14,
+      "p99_ms": 3.89,
+      "pipeline_compiled": 0,
+      "process_max_ms": 342.63,
+      "render_max_ms": 15.33
+    },
+    "live_0_300ms": {
+      "avg_ms": 2.08,
+      "fps_avg": 479.8,
+      "frames": 140,
+      "max_ms": 27.19,
+      "over_16": 1,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 1.63,
+      "p95_ms": 3.52,
+      "p99_ms": 5.65,
+      "pipeline_compiled": 0,
+      "process_max_ms": 342.63,
+      "render_max_ms": 15.33
+    },
+    "live_1000_3000ms": {
+      "avg_ms": 1.79,
+      "fps_avg": 558.3,
+      "frames": 1117,
+      "max_ms": 6.62,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 1.56,
+      "p95_ms": 3.07,
+      "p99_ms": 3.65,
+      "pipeline_compiled": 0,
+      "process_max_ms": 3.49,
+      "render_max_ms": 4.4
+    },
+    "live_300_1000ms": {
+      "avg_ms": 1.85,
+      "fps_avg": 539.3,
+      "frames": 376,
+      "max_ms": 6.81,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 1.61,
+      "p95_ms": 3.1,
+      "p99_ms": 3.96,
+      "pipeline_compiled": 0,
+      "process_max_ms": 1.27,
+      "render_max_ms": 6.49
+    },
+    "prelive": {
+      "avg_ms": 85.2,
+      "fps_avg": 11.7,
+      "frames": 12,
+      "max_ms": 514.14,
+      "over_16": 3,
+      "over_33": 3,
+      "over_50": 3,
+      "p50_ms": 2.29,
+      "p95_ms": 514.14,
+      "p99_ms": 514.14,
+      "pipeline_compiled": 0,
+      "process_max_ms": 513.96,
+      "render_max_ms": 121.72
+    }
+  },
+  "instantiate_to_ready_ms": 554.7,
+  "live_t_ms": 930.0,
+  "load_main_ms": 81.0,
+  "mobile": false,
+  "novsync": true,
+  "quality": "high",
+  "renderer": "gl_compatibility",
+  "screenshot": "C:/myGames3D/three-skies/docs/qa-battle-start/battle_start_compat-desktop-nowarm.png",
+  "skip_clash_warm": true,
+  "spikes_16": [
+    {
+      "draws": 0,
+      "frame_ms": 514.135,
+      "master_db": -28.7,
+      "near_events": [],
+      "perf_process_ms": 28.4,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 513.96,
+      "render_ms": 0.0,
+      "since_live_ms": -497.0,
+      "t_ms": 0.0
+    },
+    {
+      "draws": 100,
+      "frame_ms": 122.17,
+      "master_db": -35.9,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        }
+      ],
+      "perf_process_ms": 28.4,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 513.96,
+      "render_ms": 121.72,
+      "since_live_ms": -497.0,
+      "t_ms": 433.0
+    },
+    {
+      "draws": 73,
+      "frame_ms": 343.432,
+      "master_db": -34.6,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        },
+        {
+          "detail": "state=live",
+          "kind": "live",
+          "since_live_ms": 0.0,
+          "t_ms": 930.0
+        },
+        {
+          "detail": "live",
+          "kind": "state",
+          "since_live_ms": 12.0,
+          "t_ms": 941.0
+        },
+        {
+          "detail": "-34.6 dB",
+          "kind": "audible",
+          "since_live_ms": 12.0,
+          "t_ms": 941.0
+        },
+        {
+          "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+          "kind": "audio_play",
+          "since_live_ms": 12.0,
+          "t_ms": 941.0
+        }
+      ],
+      "perf_process_ms": 28.4,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 0.13,
+      "render_ms": 0.8,
+      "since_live_ms": -332.0,
+      "t_ms": 598.0
+    },
+    {
+      "draws": 170,
+      "frame_ms": 27.192,
+      "master_db": -34.6,
+      "near_events": [
+        {
+          "detail": "state=live",
+          "kind": "live",
+          "since_live_ms": 0.0,
+          "t_ms": 930.0
+        },
+        {
+          "detail": "live",
+          "kind": "state",
+          "since_live_ms": 12.0,
+          "t_ms": 941.0
+        },
+        {
+          "detail": "-34.6 dB",
+          "kind": "audible",
+          "since_live_ms": 12.0,
+          "t_ms": 941.0
+        },
+        {
+          "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+          "kind": "audio_play",
+          "since_live_ms": 12.0,
+          "t_ms": 941.0
+        }
+      ],
+      "perf_process_ms": 28.4,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 342.63,
+      "render_ms": 15.33,
+      "since_live_ms": 12.0,
+      "t_ms": 941.0
+    }
+  ],
+  "spikes_33": [
+    {
+      "draws": 0,
+      "frame_ms": 514.135,
+      "master_db": -28.7,
+      "near_events": [],
+      "perf_process_ms": 28.4,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 513.96,
+      "render_ms": 0.0,
+      "since_live_ms": -497.0,
+      "t_ms": 0.0
+    },
+    {
+      "draws": 100,
+      "frame_ms": 122.17,
+      "master_db": -35.9,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        }
+      ],
+      "perf_process_ms": 28.4,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 513.96,
+      "render_ms": 121.72,
+      "since_live_ms": -497.0,
+      "t_ms": 433.0
+    },
+    {
+      "draws": 73,
+      "frame_ms": 343.432,
+      "master_db": -34.6,
+      "near_events": [
+        {
+          "detail": "select",
+          "kind": "state",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        },
+        {
+          "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        },
+        {
+          "detail": "ambient arena_wind.mp3",
+          "kind": "audio_play",
+          "since_live_ms": -1.0,
+          "t_ms": 433.0
+        },
+        {
+          "detail": "state=live",
+          "kind": "live",
+          "since_live_ms": 0.0,
+          "t_ms": 930.0
+        },
+        {
+          "detail": "live",
+          "kind": "state",
+          "since_live_ms": 12.0,
+          "t_ms": 941.0
+        },
+        {
+          "detail": "-34.6 dB",
+          "kind": "audible",
+          "since_live_ms": 12.0,
+          "t_ms": 941.0
+        },
+        {
+          "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+          "kind": "audio_play",
+          "since_live_ms": 12.0,
+          "t_ms": 941.0
+        }
+      ],
+      "perf_process_ms": 28.4,
+      "pipe_compiled": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "process_ms": 0.13,
+      "render_ms": 0.8,
+      "since_live_ms": -332.0,
+      "t_ms": 598.0
+    }
+  ],
+  "start_match_to_live_ms": 331.0,
+  "tag": "compat-desktop-nowarm",
+  "warm_seconds": 10.0,
+  "warmup": true,
+  "warmup_report": {
+    "arena_children": 12,
+    "deadline_hit": false,
+    "elapsed": 9.402,
+    "error": "",
+    "failed": false,
+    "first2s_max_at_s": 0.0,
+    "first2s_max_frame_ms": 124.6,
+    "first2s_settled_max_frame_ms": 1.6,
+    "frame_ms_avg": 0.3,
+    "frame_ms_max": 124.6,
+    "frame_ms_p95": 0.5,
+    "frames_rendered": 101,
+    "frames_sampled": 8192,
+    "heroes_warmed": 5,
+    "main_cached": true,
+    "main_freed": true,
+    "main_load_ms": 1531,
+    "main_scene_loaded": true,
+    "main_script_stripped": true,
+    "mobile": false,
+    "paced": true,
+    "pacing_target_s": 10.0,
+    "pass1_video_mb": 138.0,
+    "pass2_video_mb": 0.0,
+    "pauses_s": 4.27,
+    "peak_static_mb": 65.5,
+    "peak_video_mb": 138.0,
+    "props_warmed": 18,
+    "quality": "high",
+    "reload_ms": 0,
+    "shaders_warmed": 9,
+    "sounds_warmed": 38,
+    "stage_times": {
+      "Бойцы и скины": 0.671,
+      "Готово": 0.007,
+      "Загрузка арены": 4.308,
+      "Инстанс арены": 0.361,
+      "Материалы арены": 0.61,
+      "Оружие и предметы": 0.501,
+      "Финальный рендер": 0.005,
+      "Шейдеры": 0.544,
+      "Эффекты и шейдеры": 2.404
+    },
+    "stats_tracked": true,
+    "truncated": false,
+    "two_pass": false,
+    "two_pass_policy": "auto",
+    "two_pass_reason": "desktop",
+    "two_pass_switch_ms": 0,
+    "two_pass_switch_s": 0.0,
+    "vfx_scenes_warmed": 10,
+    "video_after_arena_free_mb": 0.0,
+    "video_after_arena_mb": 106.0,
+    "video_after_vfx_mb": 111.2,
+    "video_mem_available": true,
+    "work_s": 5.13
+  },
+  "window": [
+    1440,
+    734
+  ]
+}

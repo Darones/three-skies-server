@@ -1,0 +1,111 @@
+{
+  "audio": {
+    "first_audible_at_ms": 0.0,
+    "first_audible_db": -37.0,
+    "first_sfx_at_ms": 0.0,
+    "music_playing_at_live": true,
+    "music_position_at_live_ms": 2.9,
+    "music_restarts": 1
+  },
+  "events": [
+    {
+      "detail": "",
+      "kind": "main_open",
+      "t_ms": 0.0
+    },
+    {
+      "detail": "held=16",
+      "kind": "keeper",
+      "t_ms": 0.0
+    },
+    {
+      "detail": "select",
+      "kind": "state",
+      "t_ms": 5.0
+    },
+    {
+      "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+      "kind": "audio_play",
+      "t_ms": 5.0
+    },
+    {
+      "detail": "ambient arena_wind.mp3",
+      "kind": "audio_play",
+      "t_ms": 5.0
+    },
+    {
+      "detail": "starting",
+      "kind": "state",
+      "t_ms": 217.0
+    },
+    {
+      "detail": "live",
+      "kind": "state",
+      "t_ms": 838.0
+    },
+    {
+      "detail": "",
+      "kind": "live",
+      "t_ms": 838.0
+    },
+    {
+      "detail": "-37.0 dB",
+      "kind": "audible",
+      "t_ms": 838.0
+    },
+    {
+      "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+      "kind": "audio_play",
+      "t_ms": 838.0
+    }
+  ],
+  "frames": {
+    "all": {
+      "avg_ms": 2.4,
+      "frames": 2433,
+      "max_ms": 96.1,
+      "over_16": 5,
+      "over_33": 5,
+      "over_50": 4,
+      "p95_ms": 3.33
+    },
+    "live_0_3000": {
+      "avg_ms": 2.23,
+      "frames": 1344,
+      "max_ms": 9.05,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p95_ms": 3.31
+    },
+    "live_0_5000": {
+      "avg_ms": 2.21,
+      "frames": 2260,
+      "max_ms": 9.05,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p95_ms": 3.29
+    },
+    "prelive": {
+      "avg_ms": 4.87,
+      "frames": 172,
+      "max_ms": 96.1,
+      "over_16": 5,
+      "over_33": 5,
+      "over_50": 4,
+      "p95_ms": 5.42
+    }
+  },
+  "keeper_held": 16,
+  "keeper_seen": true,
+  "main_to_live_ms": 838.0,
+  "mobile": true,
+  "quality": "high",
+  "screenshot": "",
+  "tag": "e2e",
+  "window": [
+    844,
+    390
+  ]
+}

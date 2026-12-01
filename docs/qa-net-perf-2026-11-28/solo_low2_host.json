@@ -1,0 +1,293 @@
+{
+  "counts": {
+    "bush_zones": 5,
+    "heroes": 6,
+    "network_bots": 5,
+    "remote_players": 0
+  },
+  "frames": {
+    "all": {
+      "avg_ms": 2.56,
+      "drain_ms_avg": 0.01,
+      "drain_ms_max": 4.345,
+      "fps_avg": 390.1,
+      "frames": 7803,
+      "handle_ms_avg": 0.005,
+      "handle_ms_max": 4.285,
+      "max_ms": 35.98,
+      "p50_ms": 2.32,
+      "p95_ms": 3.76,
+      "p99_ms": 4.53,
+      "parse_ms_avg": 0.005,
+      "parse_ms_max": 0.185,
+      "spikes_33": 1,
+      "spikes_50": 0
+    },
+    "first_10s": {
+      "avg_ms": 2.43,
+      "drain_ms_avg": 0.01,
+      "drain_ms_max": 0.76,
+      "fps_avg": 411.9,
+      "frames": 4118,
+      "handle_ms_avg": 0.005,
+      "handle_ms_max": 0.725,
+      "max_ms": 35.98,
+      "p50_ms": 2.16,
+      "p95_ms": 3.56,
+      "p99_ms": 4.34,
+      "parse_ms_avg": 0.005,
+      "parse_ms_max": 0.165,
+      "spikes_33": 1,
+      "spikes_50": 0
+    },
+    "first_2s": {
+      "avg_ms": 2.44,
+      "drain_ms_avg": 0.01,
+      "drain_ms_max": 0.76,
+      "fps_avg": 409.4,
+      "frames": 818,
+      "handle_ms_avg": 0.005,
+      "handle_ms_max": 0.725,
+      "max_ms": 35.98,
+      "p50_ms": 2.11,
+      "p95_ms": 3.58,
+      "p99_ms": 6.02,
+      "parse_ms_avg": 0.005,
+      "parse_ms_max": 0.12,
+      "spikes_33": 1,
+      "spikes_50": 0
+    },
+    "first_5s": {
+      "avg_ms": 2.42,
+      "drain_ms_avg": 0.01,
+      "drain_ms_max": 0.76,
+      "fps_avg": 412.9,
+      "frames": 2064,
+      "handle_ms_avg": 0.005,
+      "handle_ms_max": 0.725,
+      "max_ms": 35.98,
+      "p50_ms": 2.15,
+      "p95_ms": 3.55,
+      "p99_ms": 4.76,
+      "parse_ms_avg": 0.005,
+      "parse_ms_max": 0.135,
+      "spikes_33": 1,
+      "spikes_50": 0
+    }
+  },
+  "hitch_count": 1,
+  "hitches": [
+    {
+      "drain_ms": 0.001,
+      "frame_ms": 35.98,
+      "handle_ms": 0.0,
+      "ms": 36.0,
+      "parse_ms": 0.0,
+      "remotes": 0
+    }
+  ],
+  "is_host": true,
+  "live_net_rx": {
+    "by_type": {
+      "attack_denied": {
+        "avg_bytes": 145.0,
+        "bytes": 145,
+        "count": 1,
+        "kb_per_s": 0.01,
+        "msgs_per_s": 0.0
+      },
+      "bot_states": {
+        "avg_bytes": 1063.9,
+        "bytes": 251080,
+        "count": 236,
+        "kb_per_s": 12.26,
+        "msgs_per_s": 11.8
+      },
+      "damage": {
+        "avg_bytes": 189.8,
+        "bytes": 6453,
+        "count": 34,
+        "kb_per_s": 0.32,
+        "msgs_per_s": 1.7
+      },
+      "death": {
+        "avg_bytes": 141.0,
+        "bytes": 141,
+        "count": 1,
+        "kb_per_s": 0.01,
+        "msgs_per_s": 0.0
+      },
+      "heal": {
+        "avg_bytes": 166.0,
+        "bytes": 166,
+        "count": 1,
+        "kb_per_s": 0.01,
+        "msgs_per_s": 0.0
+      },
+      "shell_state": {
+        "avg_bytes": 210.5,
+        "bytes": 41473,
+        "count": 197,
+        "kb_per_s": 2.02,
+        "msgs_per_s": 9.8
+      },
+      "sync": {
+        "avg_bytes": 174.6,
+        "bytes": 3491,
+        "count": 20,
+        "kb_per_s": 0.17,
+        "msgs_per_s": 1.0
+      }
+    },
+    "bytes": 302949,
+    "kb_per_s": 14.79,
+    "messages": 490,
+    "msgs_per_s": 24.5,
+    "seconds": 20.0
+  },
+  "live_net_tx": {
+    "by_type": {
+      "attack_intent": {
+        "avg_bytes": 96.3,
+        "bytes": 3371,
+        "count": 35,
+        "kb_per_s": 0.16,
+        "msgs_per_s": 1.7
+      },
+      "bot_states": {
+        "avg_bytes": 704.6,
+        "bytes": 166278,
+        "count": 236,
+        "kb_per_s": 8.12,
+        "msgs_per_s": 11.8
+      },
+      "heal": {
+        "avg_bytes": 45.0,
+        "bytes": 90,
+        "count": 2,
+        "kb_per_s": 0.0,
+        "msgs_per_s": 0.1
+      },
+      "shell_state": {
+        "avg_bytes": 136.5,
+        "bytes": 26895,
+        "count": 197,
+        "kb_per_s": 1.31,
+        "msgs_per_s": 9.8
+      },
+      "state": {
+        "avg_bytes": 108.0,
+        "bytes": 25488,
+        "count": 236,
+        "kb_per_s": 1.24,
+        "msgs_per_s": 11.8
+      }
+    },
+    "bytes": 222122,
+    "kb_per_s": 10.85,
+    "messages": 706,
+    "msgs_per_s": 35.3,
+    "seconds": 20.0
+  },
+  "lobby_net": {
+    "by_type": {
+      "lobby_state": {
+        "avg_bytes": 251.0,
+        "bytes": 251,
+        "count": 1,
+        "kb_per_s": 0.01,
+        "msgs_per_s": 0.0
+      },
+      "match_start": {
+        "avg_bytes": 898.0,
+        "bytes": 898,
+        "count": 1,
+        "kb_per_s": 0.03,
+        "msgs_per_s": 0.0
+      },
+      "room_joined": {
+        "avg_bytes": 132.0,
+        "bytes": 132,
+        "count": 1,
+        "kb_per_s": 0.0,
+        "msgs_per_s": 0.0
+      },
+      "welcome": {
+        "avg_bytes": 102.0,
+        "bytes": 102,
+        "count": 1,
+        "kb_per_s": 0.0,
+        "msgs_per_s": 0.0
+      }
+    },
+    "bytes": 1383,
+    "kb_per_s": 0.04,
+    "messages": 4,
+    "msgs_per_s": 0.1,
+    "seconds": 30.12
+  },
+  "local_peer_id": 4,
+  "mobile": false,
+  "monitors": {
+    "draws": {
+      "avg": 112.57,
+      "max": 139.0
+    },
+    "nodes": {
+      "avg": 1407.47,
+      "max": 1511.0
+    },
+    "physics_ms": {
+      "avg": 2.56,
+      "max": 17.05
+    },
+    "primitives": {
+      "avg": 79701.74,
+      "max": 335624.0
+    },
+    "process_ms": {
+      "avg": 14.15,
+      "max": 313.5
+    },
+    "static_mb": {
+      "avg": 136.48,
+      "max": 139.44
+    },
+    "video_mb": {
+      "avg": 261.89,
+      "max": 262.92
+    }
+  },
+  "net_totals": {
+    "drain_calls": 7803,
+    "drain_frames": 0,
+    "drain_usec_max": 4346,
+    "handle_usec_max": 3814,
+    "parse_usec_max": 167,
+    "rx_bytes": 302949,
+    "rx_messages": 490,
+    "tx_bytes": 222122,
+    "tx_messages": 706
+  },
+  "novsync": true,
+  "os": "Windows",
+  "quality": "low",
+  "role": "host",
+  "room_id": 7183578168541515,
+  "scenario": "host_solo_low2_host",
+  "server_protocol": 4,
+  "tag": "solo_low2_host",
+  "timings": {
+    "connect_ms": 2.8,
+    "measured_seconds": 20.0,
+    "scene_instantiate_ms": 1199.6,
+    "scene_load_ms": 3000.0,
+    "scene_to_live_ms": 5104.1,
+    "wait_for_match_ms": 30118.4
+  },
+  "window": [
+    1280,
+    720
+  ],
+  "ws_url": "ws://127.0.0.1:8090/ws"
+}

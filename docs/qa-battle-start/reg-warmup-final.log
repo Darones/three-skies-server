@@ -1,0 +1,267 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.5.2.260413 - Compatibility - Using Device: ATI Technologies Inc. - Radeon RX 570 Series
+
+godot_console : WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+строка:1 знак:30
++ ... hree-skies; godot_console --path . --rendering-method gl_compatibilit ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Screen...obile renderer.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6570
+[MCPRegistry] runtime port 6570 registered for c:/mygames3d/three-skies
+WARMUP_STEP t=0.00 pct=0.0 stage=╨Ч╨░╨│╤А╤Г╨╖╨║╨░ ╨░╤А╨╡╨╜╤Л
+WARMUP_STEP t=1.40 pct=1.0 stage=╨Ч╨░╨│╤А╤Г╨╖╨║╨░ ╨░╤А╨╡╨╜╤Л
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:3 - ext_resource, i
+nvalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXI
+mpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:3 - ext_resource, invalid U
+ID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.
+gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:4 - ext_resource, invalid U
+ID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_sphere.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:5 - ext_resource, invalid U
+ID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_slash
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:6 - ext_resource, invalid U
+ID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_core.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:7 - ext_resource, invalid U
+ID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshade
+r
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:8 - ext_resource, invalid U
+ID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:3 - ext_resource, invalid UID: ui
+d://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:4 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:7 - ext_resource, invalid UID: ui
+d://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:8 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:3 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:4 - ext_resource, invalid UID: ui
+d://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:7 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:3 - ext_resource, i
+nvalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXI
+mpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:9 - ext_resource, i
+nvalid UID: uid://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARMUP_STEP t=4.28 pct=8.0 stage=╨Ч╨░╨│╤А╤Г╨╖╨║╨░ ╨░╤А╨╡╨╜╤Л
+WARMUP_STEP t=5.78 pct=8.5 stage=╨Ч╨▓╤Г╨║ ╨▒╨╛╤П
+WARMUP_STEP t=5.78 pct=9.0 stage=╨Ч╨▓╤Г╨║ ╨▒╨╛╤П
+WARMUP_STEP t=5.90 pct=10.0 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨▒╨╛╤П
+WARMUP_STEP t=6.09 pct=11.0 stage=╨Ш╨╜╤Б╤В╨░╨╜╤Б ╨░╤А╨╡╨╜╤Л
+WARMUP_STEP t=6.28 pct=16.0 stage=╨Ш╨╜╤Б╤В╨░╨╜╤Б ╨░╤А╨╡╨╜╤Л
+WARMUP_STEP t=6.67 pct=20.0 stage=╨Ь╨░╤В╨╡╤А╨╕╨░╨╗╤Л ╨░╤А╨╡╨╜╤Л
+WARMUP_STEP t=6.93 pct=26.0 stage=╨Ь╨░╤В╨╡╤А╨╕╨░╨╗╤Л ╨░╤А╨╡╨╜╤Л
+WARMUP_STEP t=7.57 pct=34.0 stage=╨Ь╨░╤В╨╡╤А╨╕╨░╨╗╤Л ╨░╤А╨╡╨╜╤Л
+WARMUP_STEP t=7.75 pct=38.0 stage=╨С╨╛╨╣╤Ж╤Л ╨╕ ╤Б╨║╨╕╨╜╤Л
+WARMUP_STEP t=8.93 pct=42.0 stage=╨С╨╛╨╣╤Ж╤Л ╨╕ ╤Б╨║╨╕╨╜╤Л
+WARMUP_STEP t=9.81 pct=46.0 stage=╨С╨╛╨╣╤Ж╤Л ╨╕ ╤Б╨║╨╕╨╜╤Л
+WARMUP_STEP t=10.71 pct=50.0 stage=╨С╨╛╨╣╤Ж╤Л ╨╕ ╤Б╨║╨╕╨╜╤Л
+WARMUP_STEP t=11.68 pct=54.0 stage=╨С╨╛╨╣╤Ж╤Л ╨╕ ╤Б╨║╨╕╨╜╤Л
+WARMUP_STEP t=12.43 pct=54.0 stage=╨С╨╛╨╣╤Ж╤Л ╨╕ ╤Б╨║╨╕╨╜╤Л
+WARMUP_STEP t=12.68 pct=54.6 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.18 pct=55.1 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.24 pct=55.7 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.31 pct=56.2 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.37 pct=56.8 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.43 pct=57.3 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.49 pct=57.9 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.56 pct=58.4 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.59 pct=59.0 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.65 pct=59.6 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.71 pct=60.1 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.74 pct=60.7 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=13.96 pct=61.2 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=14.03 pct=61.8 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=14.21 pct=62.3 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=14.40 pct=62.9 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=14.46 pct=63.4 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=14.62 pct=64.0 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=14.62 pct=64.0 stage=╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л
+WARMUP_STEP t=14.62 pct=64.0 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=14.74 pct=65.5 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=14.87 pct=67.0 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=15.03 pct=68.5 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=15.15 pct=70.0 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=15.28 pct=71.5 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=15.40 pct=73.0 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=15.49 pct=74.5 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=15.62 pct=76.0 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=15.78 pct=77.5 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=15.90 pct=79.0 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=16.12 pct=80.5 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=16.18 pct=82.0 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=16.21 pct=83.5 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=16.28 pct=85.0 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=16.34 pct=86.5 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=17.22 pct=88.0 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=20.65 pct=88.0 stage=╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=20.81 pct=88.0 stage=╨и╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=20.87 pct=88.6 stage=╨и╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=20.93 pct=89.1 stage=╨и╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=21.00 pct=89.7 stage=╨и╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=21.06 pct=90.2 stage=╨и╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=21.12 pct=90.8 stage=╨и╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=21.43 pct=94.0 stage=╨и╨╡╨╣╨┤╨╡╤А╤Л
+WARMUP_STEP t=21.59 pct=94.0 stage=╨д╨╕╨╜╨░╨╗╤М╨╜╤Л╨╣ ╤А╨╡╨╜╨┤╨╡╤А
+WARMUP_STEP t=21.71 pct=99.0 stage=╨д╨╕╨╜╨░╨╗╤М╨╜╤Л╨╣ ╤А╨╡╨╜╨┤╨╡╤А
+[WarmupFlow] pacing total=21.71s work=10.64s pauses=11.07s frames=1026 avg=21.0ms p95=31.3ms max=140.9ms first2s_max=31.7ms(settled 31.7ms) target=23.0s truncated=false
+WARMUP_STEP t=21.71 pct=100.0 stage=╨У╨╛╤В╨╛╨▓╨╛
+WARMUP_TOTAL t=21.75 s
+PASS: finished ╤Б╤А╨░╨▒╨╛╤В╨░╨╗ ╤А╨╛╨▓╨╜╨╛ ╨╛╨┤╨╕╨╜ ╤А╨░╨╖ (1)
+PASS: ╨╡╤Б╤В╤М ╤Б╨╕╨│╨╜╨░╨╗╤Л progress_changed
+PASS: ╨┐╨╡╤А╨▓╤Л╨╣ ╨┐╤А╨╛╨│╤А╨╡╤Б╤Б 0.0 (0.0)
+PASS: ╨┐╨╛╤Б╨╗╨╡╨┤╨╜╨╕╨╣ ╨┐╤А╨╛╨│╤А╨╡╤Б╤Б 100.0 (100.0)
+PASS: ╨┐╤А╨╛╨│╤А╨╡╤Б╤Б ╨╜╨╡ ╤Г╨▒╤Л╨▓╨░╨╡╤В
+PASS: ╨┐╤А╨╛╨│╤А╨╡╤Б╤Б ╨▓ ╨┤╨╕╨░╨┐╨░╨╖╨╛╨╜╨╡ 0..100
+PASS: elapsed ╤А╨╡╨░╨╗╤М╨╜╨╛╨╡ ╨╕ ╨╜╨╡ ╤Г╨▒╤Л╨▓╨░╨╡╤В
+PASS: ╨┤╨╛╤Б╤В╨░╤В╨╛╤З╨╜╨╛ ╤И╨░╨│╨╛╨▓ ╨┐╤А╨╛╨│╤А╨╡╤Б╤Б╨░ (64)
+PASS: ╤Н╤В╨░╨┐ ┬л╨Ч╨░╨│╤А╤Г╨╖╨║╨░ ╨░╤А╨╡╨╜╤Л┬╗ ╨┤╨╛╨╗╨╛╨╢╨╡╨╜
+PASS: ╤Н╤В╨░╨┐ ┬л╨Ь╨░╤В╨╡╤А╨╕╨░╨╗╤Л ╨░╤А╨╡╨╜╤Л┬╗ ╨┤╨╛╨╗╨╛╨╢╨╡╨╜
+PASS: ╤Н╤В╨░╨┐ ┬л╨С╨╛╨╣╤Ж╤Л ╨╕ ╤Б╨║╨╕╨╜╤Л┬╗ ╨┤╨╛╨╗╨╛╨╢╨╡╨╜
+PASS: ╤Н╤В╨░╨┐ ┬л╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л┬╗ ╨┤╨╛╨╗╨╛╨╢╨╡╨╜
+PASS: ╤Н╤В╨░╨┐ ┬л╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л┬╗ ╨┤╨╛╨╗╨╛╨╢╨╡╨╜
+PASS: ╤Н╤В╨░╨┐ ┬л╨У╨╛╤В╨╛╨▓╨╛┬╗ ╨┤╨╛╨╗╨╛╨╢╨╡╨╜
+WARMUP_REPORT={ "main_scene_loaded": true, "main_script_stripped": true, "arena_children": 12, "heroes_warmed": 5, "props_warmed": 18, "vfx_scenes_warmed": 10, "sounds_warmed": 38, "audio_preloaded": 16, "retained_resources": 46, "shaders_warmed": 9, "frames_rendered": 107, "main_freed": true, "failed": false, "error": "", "stage_times": { "╨Ч╨░╨│╤А╤Г╨╖╨║╨░ ╨░╤А╨╡╨╜╤Л": 5.775, "╨Ч╨▓╤Г╨║ ╨▒╨╛╤П": 0.007, "╨н╤Д╤Д╨╡╨║╤В╤Л ╨▒╨╛╤П": 0.306, "╨Ш╨╜╤Б╤В╨░╨╜╤Б ╨░╤А╨╡╨╜╤Л": 0.577, "╨Ь╨░╤В╨╡╤А╨╕╨░╨╗╤Л ╨░╤А╨╡╨╜╤Л": 0.905, "╨С╨╛╨╣╤Ж╤Л ╨╕ ╤Б╨║╨╕╨╜╤Л": 4.862, "╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л": 2.189, "╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л": 6.186, "╨и╨╡╨╣╨┤╨╡╤А╤Л": 0.782, "╨д╨╕╨╜╨░╨╗╤М╨╜╤Л╨╣ ╤А╨╡╨╜╨┤╨╡╤А": 0.124, "╨У╨╛╤В╨╛╨▓╨╛": 0.009 }, "elapsed": 21.713, "peak_static_mb": 82.0, "peak_video_mb": 172.6, "pass1_video_mb": 172.6, "pass2_video_mb": 0.0, "video_after_arena_mb": 99.4, "video_after_vfx_mb": 170.7, "video_after_arena_free_mb": 0.0, "two_pass": false, "two_pass_policy": "auto", "two_pass_reason": "arena_peak_99_mb", "two_pass_switch_ms": 0, "two_pass_switch_s": 0.0, "video_mem_available": true, "mobile": true, "quality": "high", "stats_tracked": true, "frame_ms_avg": 21.0, "frame_ms_p95": 31.3, "frame_ms_max": 140.9, "first2s_max_frame_ms": 31.7, "first2s_max_at_s": 1.78, "first2s_settled_max_frame_ms": 31.7, "frames_sampled": 1026, "pauses_s": 11.07, "work_s": 10.64, "pacing_target_s": 23.0, "paced": true, "deadline_hit": false, "truncated": false, "main_load_ms": 2877, "reload_ms": 0, "main_cached": true }
+WARMUP_MEMORY static_peak=82.0 MB video_peak=172.6 MB
+WARMUP_TWO_PASS active=false reason=arena_peak_99_mb pass1=172.6 pass2=0.0 after_free=0.0 switch=0.00s
+WARMUP_CONTEXT mobile=true quality=high stats=true elapsed=21.71s
+WARMUP_PACING total=21.75 work=10.64 pauses=11.07 target=23.0 max_fps_free=0
+WARMUP_FRAMES avg=21.0 p95=31.3 max=140.9 first2s_max=31.7 settled=31.7 sampled=1026 viewport=107
+PASS: Main.tscn ╨╖╨░╨│╤А╤Г╨╢╨╡╨╜
+PASS: game.gd ╤Б╨╜╤П╤В ╤Б ╨╕╨╜╤Б╤В╨░╨╜╤Б╨░ (╨▒╨╡╨╖ ╨╝╨░╤В╤З╨░/HUD)
+PASS: ╨╕╨╜╤Б╤В╨░╨╜╤Б Main ╨╛╤Б╨▓╨╛╨▒╨╛╨╢╨┤╤С╨╜
+PASS: Main.tscn ╨╛╤Б╤В╨░╤С╤В╤Б╤П ╨▓ ╨║╤Н╤И╨╡ ╨┐╨╛╤Б╨╗╨╡ ╨┐╤А╨╛╨│╤А╨╡╨▓╨░
+PASS: ╨┐╤А╨╛╨│╤А╨╡╤В╨╛ 5 ╨╝╨╛╨┤╨╡╨╗╨╡╨╣ ╨▒╨╛╨╣╤Ж╨╛╨▓ (5)
+PASS: ╨┐╤А╨╛╨│╤А╨╡╤В╨╛ ╨╛╤А╤Г╨╢╨╕╨╡/╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л (18)
+PASS: VFX-╤Б╤Ж╨╡╨╜╤Л ╨┐╤А╨╛╨│╤А╨╡╤В╤Л (10)
+PASS: ╨╖╨▓╤Г╨║╨╕ ╨┤╨╡╨║╨╛╨┤╨╕╤А╨╛╨▓╨░╨╜╤Л (38)
+PASS: ╤И╨╡╨╣╨┤╨╡╤А╤Л ╨┐╤А╨╛╨│╤А╨╡╤В╤Л (9)
+PASS: ╨╛╤В╤А╨╕╤Б╨╛╨▓╨░╨╜╨╛ ╨║╨░╨┤╤А╨╛╨▓ (107)
+PASS: warmup ╨▒╨╡╨╖ ╨╛╤И╨╕╨▒╨╛╨║
+PASS: report ╤Б╨╛╨┤╨╡╤А╨╢╨╕╤В two_pass
+PASS: ╨╛╨▒╤Й╨╕╨╣ ╨┐╨╕╨║ ╨╜╨╡ ╨╜╨╕╨╢╨╡ ╨┐╨╕╨║╨╛╨▓ ╨┐╤А╨╛╤Е╨╛╨┤╨╛╨▓ (172.6)
+PASS: ╨╛╨┤╨╜╨╛╨┐╤А╨╛╤Е╨╛╨┤╨╜╤Л╨╣ ╤А╨╡╨╢╨╕╨╝ ╨▒╨╡╨╖ ╨┐╨╕╨║╨░ ╨▓╤В╨╛╤А╨╛╨│╨╛ ╨┐╤А╨╛╤Е╨╛╨┤╨░
+PASS: ╤Б╤Г╨╝╨╝╨░ ╤Н╤В╨░╨┐╨╛╨▓ 21.72s <= ╨╛╨▒╤Й╨╡╨│╨╛ ╨▓╤А╨╡╨╝╨╡╨╜╨╕ 21.71s
+PASS: report.elapsed ╤Б╤Е╨╛╨┤╨╕╤В╤Б╤П ╤Б ╨┐╤А╨╛╨│╨╛╨╜╨╛╨╝ (21.71 / 21.75)
+PASS: ╤Б╨╛╨▒╤Л╤В╨╕╨╡ warmup_done ╨╛╤В╨┐╤А╨░╨▓╨╗╨╡╨╜╨╛ ╨▓ Stats
+PASS: ╤Ж╨╡╨╗╤М ╨┐╤А╨╛╨│╤А╨╡╨▓╨░ ╨╖╨░╨┤╨░╨╜╨░ (23.0 ╤Б)
+PASS: ╨┐╤А╨╛╨│╤А╨╡╨▓ ╨╕╨┤╤С╤В ╤Б ╨┐╨░╤Г╨╖╨░╨╝╨╕ (paced)
+PASS: ╤Г╨╗╨╛╨╢╨╕╨╗╨╕╤Б╤М ╨▓ 30 ╤Б (21.75 ╤Б)
+PASS: ╨┐╤А╨╛╨│╤А╨╡╨▓ ╤А╨░╤Б╤В╤П╨╜╤Г╤В, ╨░ ╨╜╨╡ ╨│╨░╨╗╨╛╨┐╨╛╨╝ (21.75 ╤Б)
+PASS: ╤Б╤Г╨╝╨╝╨░╤А╨╜╤Л╨╡ ╨┐╨░╤Г╨╖╤Л ╨╝╨╡╨╢╨┤╤Г ╤И╨░╨│╨░╨╝╨╕ (11.07 ╤Б)
+PASS: ╨╢╤С╤Б╤В╨║╨╕╨╣ ╨▒╤О╨┤╨╢╨╡╤В 28 ╤Б ╨╜╨╡ ╨┐╨╛╨╜╨░╨┤╨╛╨▒╨╕╨╗╤Б╤П
+PASS: ╨┐╤А╨╛╨│╤А╨╡╨▓ ╨╜╨╡ ╨╛╨▒╤А╨╡╨╖╨░╨╜ ╨┐╨╛ ╨▒╤О╨┤╨╢╨╡╤В╤Г
+PASS: p95 ╨║╨░╨┤╤А╨░ ╨▓ ╨╜╨╛╤А╨╝╨╡ (31.3 ╨╝╤Б)
+PASS: ╨╜╨╡╤В ╨╝╨╜╨╛╨│╨╛╨║╨░╨┤╤А╨╛╨▓╨╛╨│╨╛ ╨╖╨░╨▓╨╕╤Б╨░╨╜╨╕╤П (max 140.9 ╨╝╤Б)
+PASS: ╨▓ ╨┐╨╡╤А╨▓╤Л╨╡ 2 ╤Б ╨┐╤А╨╛╨│╤А╨╡╨▓ ╨╜╨╡ ╨┤╨░╤С╤В ╨┐╨╕╨║╨░-╤Д╤А╨╕╨╖╨░ (31.7 ╨╝╤Б; ╨▓╤Б╨╡╨│╨╛ 31.7)
+PASS: ╤Б╨║╤А╤Л╤В╤Л╨╣ viewport ╤А╨╕╤Б╤Г╨╡╤В ╤В╨╛╨╗╤М╨║╨╛ ╨╜╤Г╨╢╨╜╤Л╨╡ ╨║╨░╨┤╤А╤Л (107)
+WARMUP_STAGE_TIMES={ "╨Ч╨░╨│╤А╤Г╨╖╨║╨░ ╨░╤А╨╡╨╜╤Л": 5.775, "╨Ч╨▓╤Г╨║ ╨▒╨╛╤П": 0.007, "╨н╤Д╤Д╨╡╨║╤В╤Л ╨▒╨╛╤П": 0.306, "╨Ш╨╜╤Б╤В╨░╨╜╤Б ╨░╤А╨╡╨╜╤Л": 0.577, "╨Ь╨░╤В╨╡╤А╨╕╨░╨╗╤Л ╨░╤А╨╡╨╜╤Л": 0.905, "╨С╨╛╨╣╤Ж╤Л ╨╕ ╤Б╨║╨╕╨╜╤Л": 4.862, "╨Ю╤А╤Г╨╢╨╕╨╡ ╨╕ ╨┐╤А╨╡╨┤╨╝╨╡╤В╤Л": 2.189, "╨н╤Д╤Д╨╡╨║╤В╤Л ╨╕ ╤И╨╡╨╣╨┤╨╡╤А╤Л": 6.186, "╨и╨╡╨╣╨┤╨╡╤А╤Л": 0.782, "╨д╨╕╨╜╨░╨╗╤М╨╜╤Л╨╣ ╤А╨╡╨╜╨┤╨╡╤А": 0.124, "╨У╨╛╤В╨╛╨▓╨╛": 0.009 }
+PASS: ╤Б╨║╤А╤Л╤В╤Л╨╣ ╨┐╤А╨╛╨│╤А╨╡╨▓ ╨╜╨╡ ╤Б╨╛╨╖╨┤╨░╨╗ HUD
+PASS: ╤Б╨║╤А╤Л╤В╤Л╨╣ viewport ╨╛╤Б╨▓╨╛╨▒╨╛╨╢╨┤╤С╨╜
+PASS: ╤Б╨║╤А╤Л╤В╤Л╨╣ canvas-viewport ╨╛╤Б╨▓╨╛╨▒╨╛╨╢╨┤╤С╨╜
+WARMUP_SHOT=C:/Users/Professional/AppData/Roaming/Godot/app_userdata/╨Э╨╡╨▒╨╡╤Б╨╜╤Л╨╡ ╨╛╤Б╨║╨╛╨╗╨║╨╕/ui_shots/warmup_welcome_1168x540.png
+WARMUP_WINDOW=844x390 CANVAS=1168x540
+WARMUP_OVERLAY state=warming viewport=(1168.0, 540.0) overlay=[P: (0.0, 0.0), S: (1168.0, 540.0)]
+WARMUP_BAR rect=[P: (338.4, 497.12), S: (490.56, 10.0)] value=47.0 stage=╨С╨╛╨╣╤Ж╤Л ╨╕ ╤Б╨║╨╕╨╜╤Л elapsed=3.8 ╤Б
+PASS: ╤Б╨╛╤Б╤В╨╛╤П╨╜╨╕╨╡ WARMING
+PASS: key art ╨╕ ╨╗╨╛╨│╨╛╤В╨╕╨┐ ╨▓╨╕╨┤╨╜╤Л ╨▓ WARMING
+PASS: ╨▒╨╡╨╣╨┤╨╢╨░ 12+ ╨╜╨╡╤В ╨╜╨░ ╨║╨░╤А╤В╨╛╤З╨║╨╡
+PASS: ╨┐╤А╨░╨▓╨╛╨▓╨╛╨╣ ╤Б╤В╤А╨╛╨║╨╕ ╨╜╨╡╤В ╨╜╨░ ╨║╨░╤А╤В╨╛╤З╨║╨╡
+PASS: Play ╤Б╨║╤А╤Л╤В ╨╕ ╨╜╨╡╨░╨║╤В╨╕╨▓╨╡╨╜
+PASS: ╨┐╨╛╨╗╨╛╤Б╨║╨░ ╨┐╤А╨╛╨│╤А╨╡╤Б╤Б╨░ ╨╕ ╤В╨╡╨║╤Б╤В ╤Н╤В╨░╨┐╨░ ╨▓╨╕╨┤╨╜╤Л
+PASS: ╨┐╨╛╨╗╨╛╤Б╨║╨░ ╨┐╨╛╨║╨░╨╖╤Л╨▓╨░╨╡╤В ╨┐╤А╨╛╤Ж╨╡╨╜╤В (47.0)
+PASS: ╨▓╤А╨╡╨╝╤П ╨┐╤А╨╛╨│╤А╨╡╨▓╨░ ╨┐╨╛╨║╨░╨╖╨░╨╜╨╛ (3.8 ╤Б)
+PASS: ╤Н╤В╨░╨┐ ╨┐╨╛╨║╨░╨╖╨░╨╜ (╨С╨╛╨╣╤Ж╤Л ╨╕ ╤Б╨║╨╕╨╜╤Л)
+PASS: ╨┐╨╛╨╗╨╛╤Б╨║╨░ ╨▓╨╜╤Г╤В╤А╨╕ ╤Н╨║╤А╨░╨╜╨░ [P: (338.4, 497.12), S: (490.56, 10.0)]
+PASS: ╨╖╨░╨│╨╛╨╗╨╛╨▓╨╛╨║ ╨╜╨╡ ╨┐╨╡╤А╨╡╨║╤А╤Л╨▓╨░╨╡╤В ╨┐╨╛╨╗╨╛╤Б╨║╤Г
+PASS: ╨┐╨╛╨╗╨╛╤Б╨║╨░ ╨┤╨╛╤Б╤В╨░╤В╨╛╤З╨╜╨╛ ╤И╨╕╤А╨╛╨║╨░╤П (491)
+PASS: finish_warming ╨┤╨╛╨▓╨╛╨┤╨╕╤В ╨┐╨╛╨╗╨╛╤Б╨║╤Г ╨┤╨╛ 100
+PASS: finish_warming ╨┐╨╕╤И╨╡╤В ┬л╨У╨╛╤В╨╛╨▓╨╛┬╗
+PASS: ╨║╨░╤А╤В╨╛╤З╨║╨░ ╨╛╤Б╤В╨░╤С╤В╤Б╤П ╨╜╨░ ╤Н╨║╤А╨░╨╜╨╡ ╨┤╨╛ ╤Б╨╝╨╡╨╜╤Л ╤Б╤Ж╨╡╨╜╤Л
+WARMUP_FAILURES=0
+WARNING: 61 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

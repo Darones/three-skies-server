@@ -1,0 +1,85 @@
+{
+  "date": "2026-11-28",
+  "client": "web build 2026-11-28 13:36 (localhost:8099), Yandex Browser 26.11 / Chromium 154",
+  "gpu": "ANGLE (AMD Radeon RX 570, Direct3D11)",
+  "window": "1440x734, dpr 1, quality high",
+  "method": "real match on a local Go server (127.0.0.1:8090, DATABASE_URL empty), rAF frame collector injected in main world, CDP screencast kept the tab unthrottled; the second human was a headless Go guest (server/cmd/netguest) sending 12 Hz state",
+  "scenarios": {
+    "web_solo_steady_15s": {
+      "humans": 1,
+      "bots": 5,
+      "frames": 908,
+      "p50_ms": 16.5,
+      "p95_ms": 23.8,
+      "p99_ms": 25.8,
+      "max_ms": 31.5,
+      "frames_over_33": 0,
+      "fps": 60.6,
+      "overlay_fps": 59.9,
+      "overlay_p95_ms": 16.8,
+      "position": "own base, first 30 s of the match"
+    },
+    "web_duo_first_20s_after_live": {
+      "humans": 2,
+      "bots": 4,
+      "frames": 560,
+      "p50_ms": 17.0,
+      "p95_ms": 20.5,
+      "max_ms": 256.0,
+      "frames_over_33": 2,
+      "fps": 58.8,
+      "note": "one 256 ms spike at t=73.4 s (Main.tscn live transition / remote puppets created); after it the window is clean"
+    },
+    "web_duo_busy_shell_and_fountain": {
+      "humans": 2,
+      "bots": 4,
+      "window_s": 30,
+      "p50_ms": 19.2,
+      "p95_ms": 35.4,
+      "p99_ms": 59.9,
+      "max_ms": 349.7,
+      "frames_over_33": 86,
+      "note": "match clock ~05:50-06:10: 6:00 shell spawn plus a fight at the gold fountain; shader links grew 279 -> 369 (+90) during the match"
+    },
+    "web_duo_idle_dead": {
+      "humans": 2,
+      "bots": 4,
+      "frames": 593,
+      "p50_ms": 16.8,
+      "p95_ms": 21.0,
+      "max_ms": 25.2,
+      "frames_over_33": 0,
+      "fps": 59.9
+    }
+  },
+  "long_tasks": {
+    "duo_busy_15s": [[1008, 191], [2595, 108], [2705, 254], [3651, 189], [4265, 123], [4391, 59], [4455, 216], [4686, 278], [4981, 215], [6074, 188], [7128, 195], [8177, 183]],
+    "duo_idle_10s": [],
+    "note": "values are [ms_from_window_start, duration_ms]; long tasks appear only in the busy/shell-spawn window"
+  },
+  "gpu_engine_3d_percent": {
+    "main_browser_pid_13384_busy": 47.7,
+    "other_3d_pids": [2.1, 1.1]
+  },
+  "server_to_guest_live_match": {
+    "source": "server/cmd/netguest, one guest in the same live match, ~84-92 s",
+    "messages_per_s": 30,
+    "kb_per_s": 12.5,
+    "by_type": {
+      "bot_states": {"count": 887, "avg_bytes": 857},
+      "state": {"count": 885, "avg_bytes": 201},
+      "shell_state": {"count": 756, "avg_bytes": 211},
+      "sync": {"count": 84, "avg_bytes": 175},
+      "damage": {"count": 77, "avg_bytes": 192},
+      "death": {"count": 5, "avg_bytes": 141},
+      "attack": {"count": 3, "avg_bytes": 186},
+      "match_start": {"count": 1, "avg_bytes": 876},
+      "room_joined": {"count": 1, "avg_bytes": 141},
+      "lobby_state": {"count": 1, "avg_bytes": 365},
+      "stats": {"count": 2, "avg_bytes": 141},
+      "heal": {"count": 3, "avg_bytes": 166},
+      "welcome": {"count": 1, "avg_bytes": 102}
+    }
+  },
+  "conclusion": "the second human does not increase per-client traffic; the web client stays at ~59-60 FPS after the live transition. The only heavy frame bursts are client render/pipeline moments (Main scene transition ~256 ms, 6:00 shell spawn + dense combat 100-350 ms long tasks, +90 shader links), not network processing."
+}

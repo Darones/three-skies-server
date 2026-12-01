@@ -20,6 +20,19 @@ const CRITICAL_DAMAGE_MULTIPLIER := 2.0
 const ULTIMATE_CRIT_CHANCE := 0.10
 const HEALTH_BAR_FILL_WIDTH := 1.7
 const GROUND_Y_OFFSET := -0.7
+# --- Blob shadow (cheap fake shadow; real shadow maps are off for FPS). ---
+# One shared material for every hero (player, bots, RemotePlayer puppets):
+# 1 draw per hero, no shadow pass, no new shader variants beyond the single
+# StandardMaterial3D below. The resting hero node sits at y ~= 0.13, the
+# visible arena floor at 0.14, floor decals (PlazaBorder/AltarRing) at 0.17
+# and the base discs at 0.18 (no collider of their own). +0.055 puts the quad
+# at ~0.186: it shades the floor decals and stays visible on the base discs
+# (5.8 mm above the disc top, reverse-Z keeps that flicker-free), floating
+# only ~4.6 cm above the open floor — the same convention the blessing rune
+# already uses (0.19). Depth-tested, so it never shines through the floor.
+const BLOB_SHADOW_SIZE := 0.9
+const BLOB_SHADOW_LOCAL_Y := 0.055
+const BLOB_SHADOW_ALPHA := 0.35
 const HEALTH_REGEN_PER_SECOND := 10.0
 # A stationary tutorial duel target still turns towards a visible enemy, so
 # its bolts are aimed at the player even from across the arena.
@@ -36,6 +49,21 @@ const BUSH_PROXIMITY_REVEAL := 2.0
 const BOT_MOVE_ACCELERATION := 14.0
 const BOT_RETREAT_START_RATIO := 0.22
 const BOT_RETREAT_END_RATIO := 0.4
+# Fountain coins are free gold for bots too. A bot detours to a coin only when
+# it is close by and nobody is within fighting range; combat, the crystal and
+# the shell keep their old priority whenever the coin is not basically on the
+# way. Player-only coins (the tutorial lesson) never come out of
+# game.nearest_gold_coin, so the tutorial keeps its coins personal.
+const BOT_COIN_SEEK_RADIUS := 14.0
+const BOT_COIN_COMBAT_RADIUS := 16.0
+# Safety net for the field report "bots stand and do nothing": a bot with no
+# attack target and no measurable movement for this long re-plans its goal
+# immediately (fresh think tick + fresh navigation target). The cooldown keeps
+# the net from spinning, and a second strike re-rolls the wander offset so the
+# recalculated goal is not the same unreachable point again.
+const BOT_STALL_RESCAN_SECONDS := 3.0
+const BOT_STALL_RESCAN_COOLDOWN := 2.0
+const BOT_STALL_MOVE_EPSILON := 0.02
 # The server mirrors damage/hp in botProfiles (server/ws.go). `normal` is the
 # old behaviour and must stay exactly as it was.
 const BOT_PROFILES := {
@@ -148,6 +176,10 @@ const MAGE_STORM_DAMAGE := 70.0
 const FAIRY_CRIT_CAST_TIME := 1.0
 const FAIRY_CRIT_MULTIPLIER := 3.0
 const CRIT_CAST_COLOR := Color(1.0, 0.16, 0.1)
+# One cast of these sends one intent per target; a denial for one target must
+# not refund the whole cast or the player could cast again while the server is
+# still counting the cooldown.
+const MULTI_TARGET_INTENT_SKILLS := ["fear_ult", "fairy_ult", "golden_blessing", "ult_lightning_storm"]
 
 const CLASS_DATA := {
 	Cls.WARRIOR: {
@@ -352,9 +384,16 @@ var ai_strafe_timer := 0.0
 var ai_target_lock := 0.0
 var ai_escort_angle := 0.0
 var ai_hesitation := 0.0
+var ai_stall_timer := 0.0
+var ai_stall_rescan_cd := 0.0
+var ai_stall_strikes := 0
+var ai_stall_last_position := Vector3.INF
 var seen_enemies: Dictionary = {}
 
 var visual: Node3D
+# Soft fake shadow under the feet (see make_blob_shadow). Child of `visual`,
+# so death/respawn, fog occlusion and the bush fade all cover it for free.
+var blob_shadow: MeshInstance3D = null
 var model_fit_scale := 1.0
 var anim_player: AnimationPlayer = null
 var current_anim := ""
@@ -507,6 +546,59 @@ func _process(delta: float) -> void:
 		_update_name_visibility()
 
 
+## Shared blob-shadow pool: one radial GradientTexture2D + one StandardMaterial3D
+## for the whole process (mirrors FxUtils.blessing_rune_material). Every hero
+## gets its own MeshInstance3D but overrides with this single material, so the
+## blob adds one draw call and zero shader links after the first warm-up.
+static var _blob_shadow_material: StandardMaterial3D = null
+
+
+static func blob_shadow_material() -> StandardMaterial3D:
+	if _blob_shadow_material != null:
+		return _blob_shadow_material
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(0.0, 0.0, 0.0, 1.0),
+		Color(0.0, 0.0, 0.0, 0.9),
+		Color(0.0, 0.0, 0.0, 0.35),
+		Color(0.0, 0.0, 0.0, 0.0),
+	])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(0.5, 0.0)
+	texture.width = 64
+	texture.height = 64
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(0.0, 0.0, 0.0, BLOB_SHADOW_ALPHA)
+	material.albedo_texture = texture
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.no_depth_test = false
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	_blob_shadow_material = material
+	return material
+
+
+## One soft dark ellipse under a hero. Horizontal, never rotates with the
+## model (the visual node only turns around Y), cast_shadow off, follows the
+## hero through its parent so it costs nothing per frame.
+static func make_blob_shadow() -> MeshInstance3D:
+	var blob := MeshInstance3D.new()
+	blob.name = "BlobShadow"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(BLOB_SHADOW_SIZE, BLOB_SHADOW_SIZE)
+	blob.mesh = quad
+	blob.material_override = blob_shadow_material()
+	blob.rotation_degrees.x = -90.0
+	blob.position = Vector3(0.0, BLOB_SHADOW_LOCAL_Y, 0.0)
+	blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return blob
+
+
 func _build_body() -> void:
 	collision_layer = 1
 	collision_mask = 1
@@ -535,6 +627,9 @@ func _build_body() -> void:
 	ring.name = "TeamRing"
 	ring.position = Vector3(0.0, GROUND_Y_OFFSET, 0.0)
 	visual.add_child(ring)
+
+	blob_shadow = make_blob_shadow()
+	visual.add_child(blob_shadow)
 
 	_build_health_bar()
 	_build_health_label()
@@ -979,7 +1074,10 @@ func _name_tag_text() -> String:
 	var text := display_name.strip_edges()
 	if text.is_empty():
 		return ""
-	if name_is_player or tutorial_dummy:
+	# A live player is never labelled as a bot. `name_is_player` is captured at
+	# build time and `is_player` can change later (end of match), so either one
+	# is enough to keep the nickname clean.
+	if is_player or name_is_player or tutorial_dummy:
 		return text
 	var upper := text.to_upper()
 	if upper.begins_with("БОТ") or upper.begins_with("BOT"):
@@ -1046,6 +1144,10 @@ func set_preview_mode(enabled: bool) -> void:
 	# Lobby/inventory preview: a clean model with no floating name, plate or
 	# health bar above its head.
 	preview_mode = enabled
+	if blob_shadow != null and is_instance_valid(blob_shadow):
+		# The lobby showcase has its own plinth + contact shadow; a battle blob
+		# would double-shadow the preview model.
+		blob_shadow.visible = not enabled
 	if not enabled:
 		_update_health_display()
 		return
@@ -2139,6 +2241,7 @@ func _ai_dir(delta: float) -> Vector3:
 	if ai_strafe_timer <= 0.0:
 		ai_strafe_timer = randf_range(1.5, 3.0)
 		ai_strafe_sign *= -1.0
+	_update_ai_stall(delta)
 	if ai_think <= 0.0:
 		# Humans do not re-plan ten times per second. A slower think tick and
 		# the occasional hesitation make the bots read as players, not as
@@ -2223,6 +2326,43 @@ func _ai_dir(delta: float) -> Vector3:
 	if stun_timer > 0.0:
 		return Vector3.ZERO
 	return dir.normalized() if dir.length() > 0.01 else Vector3.ZERO
+
+
+## Safety net for the "bots stand and do nothing" report. A bot that holds no
+## attack target and has not moved measurable distance for
+## BOT_STALL_RESCAN_SECONDS re-plans right away instead of waiting for the
+## next think tick: the forced rescan also re-feeds the navigation agent,
+## which covers the case where its path collapsed to the bot's own position
+## (`to_goal = Vector3.ZERO` in _ai_dir) and the goal itself never changed.
+## The rescan cooldown bounds the rate (no spinning), and a second consecutive
+## strike re-rolls the wander offset so the new approach point is not the same
+## unreachable spot. Fighting, kiting, retreating or merely walking bots never
+## trigger this: movement or a live target resets the timer every frame.
+func _update_ai_stall(delta: float) -> void:
+	ai_stall_rescan_cd = maxf(0.0, ai_stall_rescan_cd - delta)
+	var has_target := ai_attack_target != null and is_instance_valid(ai_attack_target)
+	var frame_move := global_position.distance_to(ai_stall_last_position)
+	ai_stall_last_position = global_position
+	if has_target or frame_move > BOT_STALL_MOVE_EPSILON:
+		ai_stall_timer = 0.0
+		ai_stall_strikes = 0
+		return
+	ai_stall_timer += delta
+	if ai_stall_timer < BOT_STALL_RESCAN_SECONDS or ai_stall_rescan_cd > 0.0:
+		return
+	ai_stall_timer = 0.0
+	ai_stall_rescan_cd = BOT_STALL_RESCAN_COOLDOWN
+	ai_think = 0.0
+	ai_hesitation = 0.0
+	navigation_target_set = false
+	ai_kiting = false
+	ai_stall_strikes += 1
+	if ai_stall_strikes >= 2:
+		ai_offset = Vector3(randf_range(-4.0, 4.0), 0.0, randf_range(-4.0, 4.0))
+		ai_stall_strikes = 0
+	print("[BOT-STALL] %s forced rescan: no target, no movement for %.0f s, goal=(%.1f, %.1f)" % [
+		display_name, BOT_STALL_RESCAN_SECONDS, ai_goal.x, ai_goal.z,
+	])
 
 
 func _ai_abilities() -> void:
@@ -2430,6 +2570,15 @@ func _ai_pick_goal() -> void:
 	if ai_retreating:
 		ai_goal = _base_position()
 		return
+	# Fountain coins are for everyone (nearest_gold_coin skips the player-only
+	# tutorial coins). Grab a nearby coin before the long walks to the crystal,
+	# the shell or the shop - but only when nobody is within fighting range.
+	var nearby_coin: Node3D = game.nearest_gold_coin(global_position, BOT_COIN_SEEK_RADIUS)
+	if nearby_coin != null:
+		var coin_threat_distance := global_position.distance_to(target.global_position) if target != null else INF
+		if coin_threat_distance > BOT_COIN_COMBAT_RADIUS:
+			ai_goal = nearby_coin.global_position
+			return
 	var crystal_node: Node3D = game.crystal_node
 	if game.crystal_state == "ground" and crystal_node != null and is_instance_valid(crystal_node):
 		ai_goal = _crystal_approach_point(crystal_node)
@@ -2719,6 +2868,10 @@ func _attack_target() -> Node3D:
 		var enemy := candidate as HeroUnit
 		if enemy == null:
 			continue
+		if _blocked_attack_node(enemy):
+			# A shielded or just-refused target: skip it and hit somebody else
+			# instead of firing an intent the server will deny.
+			continue
 		var distance := global_position.distance_to(enemy.global_position)
 		if distance > attack_range:
 			continue
@@ -2733,7 +2886,7 @@ func _attack_target() -> Node3D:
 	if best_enemy != null:
 		return best_enemy
 	if game.has_method("network_attack_target"):
-		var network_target: Node3D = game.call("network_attack_target", global_position, team, attack_range, _facing_direction())
+		var network_target: Node3D = game.call("network_attack_target", global_position, team, attack_range, _facing_direction(), Callable(self, "_blocked_attack_node"))
 		if network_target != null:
 			return network_target
 	var shell_target: SkyShell = game.shell
@@ -2908,6 +3061,50 @@ func _is_at_own_base() -> bool:
 func _is_under_base_shield() -> bool:
 	var base_z := BASE_POSITION_Z if team == 0 else -BASE_POSITION_Z
 	return Vector2(global_position.x, global_position.z - base_z).length() <= BASE_SHIELD_RADIUS
+
+
+## Mirrors the server's underBaseShield() for any node (a remote puppet, a bot):
+## a defender standing on their own base cannot be damaged, so an intent aimed
+## there only comes back as `base_shield`.
+func _node_under_base_shield(node: Node3D) -> bool:
+	if node == null or not is_instance_valid(node):
+		return false
+	var node_team := int(node.get("team"))
+	var base_z := BASE_POSITION_Z if node_team == 0 else -BASE_POSITION_Z
+	var pos := node.global_position
+	return Vector2(pos.x, pos.z - base_z).length() <= BASE_SHIELD_RADIUS
+
+
+## True when attacking this node can only waste a packet right now: under its
+## base shield, or inside the local ignore window after a refusal.
+func _blocked_attack_node(node: Node3D) -> bool:
+	if node == null or not is_instance_valid(node):
+		return true
+	if _node_under_base_shield(node):
+		return true
+	return NetworkManager.attack_target_ignored(_node_network_id(node))
+
+
+## Nearest enemy the server will actually accept: local bodies first, then the
+## remote puppets, with the same shield/refusal filter.
+func _nearest_attackable(from: Vector3, radius: float, include_network := true) -> Node3D:
+	if game == null:
+		return null
+	var best: HeroUnit = null
+	var best_d := radius
+	for candidate in game.enemies_of(team, self):
+		var enemy := candidate as HeroUnit
+		if enemy == null or _blocked_attack_node(enemy):
+			continue
+		var d := from.distance_to(enemy.global_position)
+		if d < best_d:
+			best_d = d
+			best = enemy
+	if best != null:
+		return best
+	if include_network and game.has_method("network_nearest_enemy"):
+		return game.call("network_nearest_enemy", from, team, radius, Callable(self, "_blocked_attack_node"))
+	return null
 
 
 func _update_shop_proximity(_delta: float) -> void:
@@ -3209,6 +3406,11 @@ func take_damage(amount: float, source: Node = null, damage_type: String = "phys
 		return
 	if amount > 0.0 and spawn_protection > 0.0 and _is_at_own_base():
 		return
+	if _is_under_base_shield():
+		# The server's base shield is absolute. Checking it before the network
+		# branches is what stops the client from sending an intent per hit at a
+		# defender standing at their base (every one came back base_shield).
+		return
 	if is_player and game != null and bool(game.get("network_play")) and source is HeroUnit:
 		var network_source := source as HeroUnit
 		# A host-simulated bot hitting the host player must go through the
@@ -3233,8 +3435,6 @@ func take_damage(amount: float, source: Node = null, damage_type: String = "phys
 				NetworkManager.send_attack_intent(network_id, source_skill, source_id, intent_damage, is_crit)
 				return
 		NetworkManager.send_bot_damage(network_id, amount)
-		return
-	if _is_under_base_shield():
 		return
 	if game != null and bool(game.get("tutorial_mode")):
 		var tutorial_ally: bool = not is_player and game.player != null and is_instance_valid(game.player) and team == game.player.team
@@ -3448,31 +3648,160 @@ func _respawn() -> void:
 		game.on_hero_respawned(self)
 
 
+## Target for a projectile ability. The cast is refused without it instead of
+## burning the cooldown on a projectile that can never be fired.
+func _projectile_ability_target(ability_type: String) -> Node3D:
+	if game == null:
+		return null
+	var radius := 14.0 if ability_type == "stun_shot" else 10.0
+	var from := global_position
+	if ability_type == "root":
+		from = global_position + Vector3(0.0, 1.2, 0.0)
+	var target: Node3D = _nearest_attackable(from, radius)
+	return target
+
+
+## Short, non-blocking reason for a press that cannot work. The old code was
+## silent, which read as "the skill is broken" instead of "there is no target".
+func _announce_cast_problem(text: String) -> void:
+	if game != null and game.has_method("announce"):
+		game.call("announce", text, Color(1.0, 0.72, 0.35), 0.9)
+
+
+## One line per player cast attempt. The field log has to answer "почему стан
+## не сработал с первого раза" without a debugger attached.
+func _log_cast(skill: String, target_id: int, denied: String, index: int) -> void:
+	var local_cd := -1.0
+	if index >= 0 and index < ability_cds.size():
+		local_cd = ability_cds[index]
+	print("[CAST] skill=%s target=%d denied=%s local_cd=%.2f" % [skill, target_id, denied, local_cd])
+
+
+func _node_network_id(node: Node) -> int:
+	if node == null or not is_instance_valid(node):
+		return 0
+	if node is HeroUnit:
+		return int((node as HeroUnit).network_id)
+	if "peer_id" in node:
+		return int(node.get("peer_id"))
+	return 0
+
+
+## Ability index for the skill name the server reports. A stun shot lands as
+## "stun" (the projectile's effect type), the fairy ult as "fairy_ult".
+func ability_index_for_skill(skill: String) -> int:
+	var key := skill.to_lower()
+	for index in range(3):
+		var ability_type := String(CLASS_DATA[hero_class]["abilities"][index]["type"])
+		match ability_type:
+			"stun_shot":
+				if key == "stun" or key == "stun_shot":
+					return index
+			"golden_blessing":
+				if key == "fairy_ult" or key == "golden_blessing":
+					return index
+			_:
+				if key == ability_type:
+					return index
+	return -1
+
+
+func cooldown_for_skill(skill: String) -> float:
+	var index := ability_index_for_skill(skill)
+	if index < 0:
+		return -1.0
+	return ability_cds[index]
+
+
+## How much later than the press the server's confirmed hit can arrive: cast
+## channel + projectile flight (26 m/s) + packet round trip. The client waits
+## that long on top of the cooldown instead of coming back early and being
+## refused.
+func _network_cd_guard(ability_type: String) -> float:
+	match ability_type:
+		"crit_shot":
+			return 1.6
+		"stun_shot", "root":
+			return 0.8
+		"shadow_assassin":
+			return 0.4
+		_:
+			return 0.3
+
+
+func is_multi_target_intent_skill(skill: String) -> bool:
+	return MULTI_TARGET_INTENT_SKILLS.has(skill.to_lower())
+
+
+## The server refused the hit, so it never recorded the cooldown: clear the
+## local one or the next press does nothing for the full 12 s.
+func refund_ability_cooldown(skill: String) -> bool:
+	var index := ability_index_for_skill(skill)
+	if index < 0 or is_multi_target_intent_skill(skill):
+		return false
+	ability_cds[index] = 0.0
+	return true
+
+
+## The server genuinely is still cooling down: do not refund, just make sure the
+## local button waits at least as long as the server does.
+func resync_ability_cooldown(skill: String, seconds: float) -> void:
+	var index := ability_index_for_skill(skill)
+	if index < 0 or seconds <= 0.0:
+		return
+	ability_cds[index] = maxf(ability_cds[index], seconds)
+
+
 func use_ability(index: int, manual := true) -> bool:
 	if CombatProfiler.enabled:
 		CombatProfiler.mark("ability", "%s %d" % [display_name, index])
 	if is_player and manual:
 		notify_player_input()
-	if dead or stun_timer > 0.0 or lightning_storm_timer > 0.0:
-		return false
 	if index < 0 or index >= 3:
 		return false
+	if dead or stun_timer > 0.0 or lightning_storm_timer > 0.0:
+		if is_player and manual:
+			_log_cast(String(CLASS_DATA[hero_class]["abilities"][index]["type"]), 0, "stunned" if stun_timer > 0.0 else "dead", index)
+		return false
 	if ability_cds[index] > 0.0:
+		if is_player and manual:
+			_log_cast(String(CLASS_DATA[hero_class]["abilities"][index]["type"]), 0, "local_cooldown", index)
 		return false
 	if crit_cast_timer > 0.0:
+		if is_player and manual:
+			_log_cast(String(CLASS_DATA[hero_class]["abilities"][index]["type"]), 0, "channeling", index)
 		return false
 	if game == null:
 		return false
 	if bool(game.get("tutorial_mode")) and is_player:
 		var tutorial_controller := game.get("tutorial_controller") as Node
 		if tutorial_controller == null or not bool(tutorial_controller.call("can_use_ability", index)):
+			_log_cast(String(CLASS_DATA[hero_class]["abilities"][index]["type"]), 0, "tutorial_stage", index)
 			return false
 	var data: Dictionary = CLASS_DATA[hero_class]["abilities"][index]
 	var ability_type := String(data["type"])
+	# A projectile skill with nothing in range used to spend the whole 12 s
+	# cooldown and play only a burst at the caster: the first press vanished
+	# silently and every next press was refused. Resolve the target first and
+	# refuse the cast instead of burning it.
+	var cast_target: Node3D = null
+	if ability_type == "stun_shot" or ability_type == "root":
+		cast_target = _projectile_ability_target(ability_type)
+		if cast_target == null:
+			if is_player and manual:
+				_announce_cast_problem("Нет цели в радиусе")
+				_log_cast(ability_type, 0, "no_target", index)
+			return false
 	if _is_offensive_ability(ability_type):
 		_break_bush_stealth()
 	var bot_cooldown_multiplier := _bot_ability_cooldown_multiplier()
 	ability_cds[index] = float(data["cd"]) * (1.0 - cooldown_reduction) * bot_cooldown_multiplier
+	if is_player and manual and bool(game.get("network_play")):
+		# The server starts the ability cooldown when the confirmed hit lands,
+		# the client when the button is pressed. Without this guard the button
+		# came back ~0.5 s before the server accepted the skill again, so the
+		# press right at the end of the cooldown was refused as "cooldown".
+		ability_cds[index] += _network_cd_guard(ability_type)
 	cast_flash = 0.35
 	_play_anim("cast")
 	var color: Color = CLASS_DATA[hero_class]["color"]
@@ -3484,6 +3813,9 @@ func use_ability(index: int, manual := true) -> bool:
 				target = game.call("network_nearest_enemy", origin, team, 8.0)
 			if target == null:
 				ability_cds[index] = 0.0
+				if is_player and manual:
+					_announce_cast_problem("Нет цели в радиусе")
+					_log_cast(ability_type, 0, "no_target", index)
 				return false
 			var offset := global_position - target.global_position
 			offset.y = 0.0
@@ -3501,6 +3833,9 @@ func use_ability(index: int, manual := true) -> bool:
 			var crit_target := _crit_shot_target()
 			if crit_target == null:
 				ability_cds[index] = 0.0
+				if is_player and manual:
+					_announce_cast_problem("Нет цели в радиусе")
+					_log_cast(ability_type, 0, "no_target", index)
 				return false
 			crit_cast_target = crit_target
 			crit_cast_timer = FAIRY_CRIT_CAST_TIME
@@ -3532,13 +3867,9 @@ func use_ability(index: int, manual := true) -> bool:
 			game.earthquake_fx(origin, WARRIOR_ULT_RADIUS, 1.5, self)
 			_damage_shell_in_radius(origin, WARRIOR_ULT_RADIUS, 60.0)
 		"root":
-			var fwd: Vector3 = _facing_direction()
 			var proj_pos := origin + Vector3(0.0, 1.2, 0.0)
-			var root_target: Node3D = game.nearest_enemy(proj_pos, team, 10.0, self)
-			if root_target == null and game.has_method("network_nearest_enemy"):
-				root_target = game.call("network_nearest_enemy", proj_pos, team, 10.0)
-			if root_target != null:
-				game.spawn_projectile(proj_pos, root_target, roll_direct_damage(_outgoing_damage(20.0) * get_blessing_damage_multiplier()), color, self, 2.0, "magic", "root")
+			if cast_target != null:
+				game.spawn_projectile(proj_pos, cast_target, roll_direct_damage(_outgoing_damage(20.0) * get_blessing_damage_multiplier()), color, self, 2.0, "magic", "root")
 			game.burst(proj_pos, color, 14, self)
 		"heal":
 			spawn_ability_vfx(1, origin)
@@ -3551,11 +3882,8 @@ func use_ability(index: int, manual := true) -> bool:
 			_set_lightning_storm_ring(true)
 			game.burst(origin, Color(0.35, 0.78, 1.0), 28, self)
 		"stun_shot":
-			var target2: Node3D = game.nearest_enemy(origin, team, 14.0, self)
-			if target2 == null and game.has_method("network_nearest_enemy"):
-				target2 = game.call("network_nearest_enemy", origin, team, 14.0)
-			if target2 != null:
-				game.spawn_projectile(origin + Vector3(0.0, 1.3, 0.0), target2, roll_direct_damage(_outgoing_damage(40.0) * get_blessing_damage_multiplier()), color, self, 1.5, "physical", "stun")
+			if cast_target != null:
+				game.spawn_projectile(origin + Vector3(0.0, 1.3, 0.0), cast_target, roll_direct_damage(_outgoing_damage(40.0) * get_blessing_damage_multiplier()), color, self, 1.5, "physical", "stun")
 			game.burst(origin, color, 10, self)
 		"golden_blessing":
 			game.bless_team(team, float(data["cd"]), self)
@@ -3576,6 +3904,8 @@ func use_ability(index: int, manual := true) -> bool:
 		_play_ability_sfx(index)
 	if is_player and manual and game != null and bool(game.get("network_play")):
 		NetworkManager.send_attack(ability_type)
+	if is_player and manual:
+		_log_cast(ability_type, _node_network_id(cast_target), "none", index)
 	if bool(game.get("tutorial_mode")) and is_player:
 		var tutorial_controller := game.get("tutorial_controller") as Node
 		if tutorial_controller != null:
@@ -3624,13 +3954,9 @@ func _damage_shell_in_radius(center: Vector3, radius: float, amount: float) -> v
 func _crit_shot_target() -> Node3D:
 	if game == null:
 		return null
-	var enemy: HeroUnit = game.nearest_enemy(global_position, team, attack_range, self)
+	var enemy: Node3D = _nearest_attackable(global_position, attack_range, is_player)
 	if enemy != null:
 		return enemy
-	if is_player and game.has_method("network_nearest_enemy"):
-		var network_enemy: Node3D = game.call("network_nearest_enemy", global_position, team, attack_range)
-		if network_enemy != null:
-			return network_enemy
 	var shell_target: SkyShell = game.shell
 	if shell_target != null and is_instance_valid(shell_target) and shell_target.alive:
 		if global_position.distance_to(shell_target.global_position) <= attack_range:

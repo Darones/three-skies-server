@@ -9,6 +9,8 @@ import (
 	"log"
 	"math"
 	"net/http"
+	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -25,6 +27,30 @@ const (
 	// wsCriticalSendWait bounds how long a critical message (match_finished)
 	// waits for room in a congested send buffer before the socket is closed.
 	wsCriticalSendWait = 1 * time.Second
+
+	// wsGraceDefault is how long a dropped socket keeps its slot in a live
+	// match. iOS Safari suspends the WebSocket without a close frame when the
+	// tab goes to the background, and the old code replaced the player with a
+	// bot on the spot, so coming back meant losing the match.
+	wsGraceDefault = 60 * time.Second
+
+	// wsHostSilenceDefault is how long a live room tolerates a host that
+	// produces no application packets at all. A hung or backgrounded tab is
+	// invisible to the socket layer: the browser answers websocket pings in
+	// its own network process, so the connection stays perfectly healthy
+	// while the game loop is dead and no bot_states ever arrive — the match
+	// went on while the bots stood still for every other player (the
+	// production report). Only packets prove a client is alive, so after
+	// this window the host role moves to the player with the freshest
+	// traffic. The client sends state and bot_states at 12 Hz, so a real
+	// host misses over a hundred packets before this fires.
+	wsHostSilenceDefault = 10 * time.Second
+
+	// wsBotTickLogPeriod is the debug heartbeat interval for a live room:
+	// "[WS] bots tick room=... bots=N moved=M" once per period. A frozen
+	// host shows up as repeated moved=0 lines in the production log instead
+	// of an unexplained "match runs, bots frozen" report.
+	wsBotTickLogPeriod = 5 * time.Second
 
 	roomSlots = 6
 	// Р‘РѕС‚С‹ Р·Р°РїРѕР»РЅСЏСЋС‚ РєРѕРјРЅР°С‚Сѓ С‡РµСЂРµР· 30 СЃРµРєСѓРЅРґ РїРѕСЃР»Рµ РїРѕСЃР»РµРґРЅРµРіРѕ Р¶РёРІРѕРіРѕ РёРіСЂРѕРєР°.
@@ -140,6 +166,14 @@ type wsHub struct {
 	nextClientID int64
 	nextRoomID   int64
 	db           *sql.DB
+	// grace is the reconnect window for a dropped socket in a live match.
+	// Read once at startup (THREE_SKIES_WS_GRACE_SECONDS) so tests can shorten
+	// it without touching the rest of the hub.
+	grace time.Duration
+	// hostSilence is how long the host of a live room may stay silent at the
+	// application level before the role moves to an active player.
+	// THREE_SKIES_WS_HOST_SILENCE_SECONDS overrides it (0 disables).
+	hostSilence time.Duration
 }
 
 type wsRoom struct {
@@ -152,6 +186,14 @@ type wsRoom struct {
 	novice        bool
 	botDifficulty string
 	startsAt      time.Time
+	// ghosts holds players whose socket dropped but whose grace window is
+	// still running, keyed by player_id. They are not in players[] and get no
+	// packets: the slot simply stays occupied so a reconnect can resume it.
+	ghosts map[int64]*wsClient
+	// lastBotTickLog throttles the "[WS] bots tick" debug heartbeat: one line
+	// per wsBotTickLogPeriod about whether the host simulation still moves
+	// the bots.
+	lastBotTickLog time.Time
 	// startedAt is when the room went live; the match result stores the real
 	// duration from it for the daily quests. Zero until the match starts.
 	startedAt    time.Time
@@ -193,6 +235,10 @@ type wsBot struct {
 	baseStandSince time.Time
 	lastAttacks    map[string]time.Time
 	castHits       map[string]map[int64]time.Time
+	// movedSinceLog is set while a relayed snapshot actually moved this bot;
+	// the wsBotTickLogPeriod heartbeat reports and clears it. Repeated
+	// moved=0 lines are the visible signature of a frozen host.
+	movedSinceLog bool
 }
 
 type wsClient struct {
@@ -203,10 +249,25 @@ type wsClient struct {
 	done      chan struct{}
 	closeOnce sync.Once
 
-	roomID         int64
-	playerID       int64
-	novice         bool
-	matchesPlayed  int
+	roomID        int64
+	playerID      int64
+	novice        bool
+	matchesPlayed int
+	// Grace-window bookkeeping. disconnectedAt is set when the socket drops and
+	// the player is parked in room.ghosts instead of being removed; graceSlot
+	// is the slot the returning socket gets back.
+	disconnectedAt time.Time
+	graceSlot      int
+	graceTimer     *time.Timer
+	// graceExpired marks a window that ran out. The claim happens under the
+	// hub lock so a resume racing the timer can never pick up a slot that is
+	// already being detached.
+	graceExpired   bool
+	// lastSeen is the time of the last application-level packet from this
+	// socket. The browser answers websocket pings without the page, so only
+	// these timestamps prove the client — and the host simulation with it —
+	// is actually running.
+	lastSeen       time.Time
 	name           string
 	class          int
 	team           int
@@ -252,12 +313,17 @@ type wsClient struct {
 }
 
 type wsIncoming struct {
-	Type         string          `json:"type"`
-	PlayerID     int64           `json:"player_id"`
-	Name         string          `json:"name"`
-	Class        int             `json:"class"`
-	ClassName    string          `json:"class_name"`
-	Team         int             `json:"team"`
+	Type      string `json:"type"`
+	PlayerID  int64  `json:"player_id"`
+	Name      string `json:"name"`
+	Class     int    `json:"class"`
+	ClassName string `json:"class_name"`
+	Team      int    `json:"team"`
+	// Resume, RoomID and PeerID are sent by a reconnecting client that still
+	// has a live match: they ask for the slot they kept instead of the queue.
+	Resume       bool            `json:"resume"`
+	RoomID       int64           `json:"room_id"`
+	PeerID       int64           `json:"peer_id"`
 	X            float64         `json:"x"`
 	Y            float64         `json:"y"`
 	Z            float64         `json:"z"`
@@ -429,15 +495,72 @@ type wsOutgoing struct {
 	// The client applies HP/alive only when the revision is newer, which stops
 	// a stale snapshot from undoing a confirmed hit or resurrecting a corpse.
 	Tick int64 `json:"tick,omitempty"`
+	// Resumed marks a match_start that re-enters a match the player already
+	// played (grace window) instead of starting a new one.
+	Resumed bool `json:"resumed,omitempty"`
 }
 
 func newWebSocketHub(db *sql.DB) *wsHub {
 	return &wsHub{
-		clients:    make(map[int64]*wsClient),
-		rooms:      make(map[int64]*wsRoom),
-		nextRoomID: roomIDSeed(time.Now()),
-		db:         db,
+		clients:     make(map[int64]*wsClient),
+		rooms:       make(map[int64]*wsRoom),
+		nextRoomID:  roomIDSeed(time.Now()),
+		db:          db,
+		grace:       configuredGrace(),
+		hostSilence: configuredHostSilence(),
 	}
+}
+
+// configuredGrace reads the reconnect window. The zero value or a negative
+// number turns the grace period off (immediate removal, the old behaviour);
+// THREE_SKIES_WS_GRACE_SECONDS shortens it for tests.
+func configuredGrace() time.Duration {
+	raw := strings.TrimSpace(os.Getenv("THREE_SKIES_WS_GRACE_SECONDS"))
+	if raw == "" {
+		return wsGraceDefault
+	}
+	seconds, err := strconv.Atoi(raw)
+	if err != nil {
+		log.Printf("[WS] invalid THREE_SKIES_WS_GRACE_SECONDS=%q, using %s", raw, wsGraceDefault)
+		return wsGraceDefault
+	}
+	if seconds <= 0 {
+		return 0
+	}
+	if seconds > 600 {
+		seconds = 600
+	}
+	return time.Duration(seconds) * time.Second
+}
+
+// graceLabel renders the window for the log line: "60s" for whole seconds.
+func graceLabel(window time.Duration) string {
+	if window >= time.Second && window%time.Second == 0 {
+		return fmt.Sprintf("%ds", int(window/time.Second))
+	}
+	return window.String()
+}
+
+// configuredHostSilence reads the host-silence window. The zero value or a
+// negative number disables the watchdog (the host role then only moves on a
+// real disconnect); THREE_SKIES_WS_HOST_SILENCE_SECONDS shortens it for tests.
+func configuredHostSilence() time.Duration {
+	raw := strings.TrimSpace(os.Getenv("THREE_SKIES_WS_HOST_SILENCE_SECONDS"))
+	if raw == "" {
+		return wsHostSilenceDefault
+	}
+	seconds, err := strconv.Atoi(raw)
+	if err != nil {
+		log.Printf("[WS] invalid THREE_SKIES_WS_HOST_SILENCE_SECONDS=%q, using %s", raw, wsHostSilenceDefault)
+		return wsHostSilenceDefault
+	}
+	if seconds <= 0 {
+		return 0
+	}
+	if seconds > 600 {
+		seconds = 600
+	}
+	return time.Duration(seconds) * time.Second
 }
 
 // roomIDSeed makes room ids unique across process restarts. Matches in the
@@ -554,7 +677,33 @@ func (h *wsHub) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 	client.readPump()
 }
 
+// removeClient handles a closed socket. In a live match the player is not
+// removed right away: his slot is parked in room.ghosts for hub.grace seconds
+// (see startGraceLocked) so a suspended tab can come back to the same match.
 func (h *wsHub) removeClient(client *wsClient) {
+	h.mu.Lock()
+	delete(h.clients, client.id)
+	keepSlot, hostChanged, shellReset, roomID := h.startGraceLocked(client)
+	h.mu.Unlock()
+	if keepSlot {
+		if hostChanged != nil {
+			h.broadcastRoom(roomID, 0, *hostChanged)
+		}
+		if shellReset != nil {
+			h.broadcastRoom(roomID, 0, *shellReset)
+		}
+		client.close()
+		return
+	}
+	h.detachClient(client)
+	client.close()
+}
+
+// detachClient is the ordinary leave path: the slot is emptied, a live match
+// gets a bot in its place, the shard is dropped, the host role moves and a room
+// without humans is closed. It runs on a normal disconnect and, unchanged, when
+// the grace window expires.
+func (h *wsHub) detachClient(client *wsClient) {
 	var roomID int64
 	var hostChanged *wsOutgoing
 	var botRoster *wsOutgoing
@@ -566,6 +715,11 @@ func (h *wsHub) removeClient(client *wsClient) {
 	room := h.rooms[client.roomID]
 	if room != nil {
 		slot := roomSlotOf(room, client)
+		// A window that ran out leaves the frozen entry behind for this call
+		// only: roomSlotOf needs it, the room does not.
+		if room.ghosts != nil && room.ghosts[client.playerID] == client {
+			delete(room.ghosts, client.playerID)
+		}
 		if slot >= 0 {
 			if room.state == "live" {
 				room.bots[slot] = botFromClient(room.id, client, slot)
@@ -579,33 +733,7 @@ func (h *wsHub) removeClient(client *wsClient) {
 				crystalState = &wsOutgoing{Type: "crystal_state", RoomID: room.id, Crystal: crystal}
 			}
 		}
-		if room.hostID == client.id {
-			room.hostID = 0
-			for index := 0; index < roomSlots; index++ {
-				if other := room.players[index]; other != nil {
-					room.hostID = other.id
-					break
-				}
-			}
-			if room.hostID != 0 {
-				hostChanged = &wsOutgoing{Type: "host_changed", RoomID: room.id, ID: room.hostID, HostID: room.hostID}
-				// A new host starts its local shell_spawn_id from 0/1. Reset the
-				// server counter on every host change, even when the old shell is
-				// already dead; otherwise the new host's first spawn is treated
-				// as a stale packet and the shell never appears.
-				room.shellSpawnID = 0
-				// The guest copy of the shell cannot simulate strikes. Reset it
-				// so the new host spawns a fresh local shell instead of the old
-				// remote one standing idle for two minutes.
-				if room.state == "live" && room.shell != nil && room.shell.Alive {
-					room.shell.Alive = false
-					room.shell.HP = 0
-					room.shellDiedAt = time.Now()
-					s := *room.shell
-					shellReset = &wsOutgoing{Type: "shell_state", RoomID: room.id, Shell: &s}
-				}
-			}
-		}
+		hostChanged, shellReset = hostMigrationLocked(room, client)
 		if room.humanCount <= 0 {
 			if room.fillTimer != nil {
 				room.fillTimer.Stop()
@@ -628,7 +756,6 @@ func (h *wsHub) removeClient(client *wsClient) {
 	}
 	h.mu.Unlock()
 
-	client.close()
 	if roomID != 0 {
 		h.broadcastRoom(roomID, client.id, wsOutgoing{Type: "player_left", ID: client.id})
 		if hostChanged != nil {
@@ -647,6 +774,214 @@ func (h *wsHub) removeClient(client *wsClient) {
 			h.broadcastRoom(roomID, 0, *lobbyState)
 		}
 	}
+}
+
+// hostMigrationLocked moves the host role off client when it owned it. It
+// returns the packets the room needs to follow the change. The departing
+// client itself is never a candidate: the ordinary callers already removed
+// it from players[], and the silent-host watchdog passes one that is still
+// sitting in his slot.
+func hostMigrationLocked(room *wsRoom, client *wsClient) (*wsOutgoing, *wsOutgoing) {
+	if room.hostID != client.id {
+		return nil, nil
+	}
+	room.hostID = 0
+	for index := 0; index < roomSlots; index++ {
+		if other := room.players[index]; other != nil && other.id != client.id {
+			room.hostID = other.id
+			break
+		}
+	}
+	return hostPacketsLocked(room)
+}
+
+// hostPacketsLocked builds the host_changed packet for the room's new host
+// and resets the live shell. A new host starts its local shell_spawn_id from
+// 0/1, so the server counter is reset on every host change, even when the
+// old shell is already dead; otherwise the new host's first spawn is treated
+// as a stale packet and the shell never appears. The guest copy of the shell
+// cannot simulate strikes either, so it is killed to force a fresh local
+// spawn instead of the old remote one standing idle for two minutes.
+func hostPacketsLocked(room *wsRoom) (*wsOutgoing, *wsOutgoing) {
+	if room.hostID == 0 {
+		return nil, nil
+	}
+	hostChanged := &wsOutgoing{Type: "host_changed", RoomID: room.id, ID: room.hostID, HostID: room.hostID}
+	room.shellSpawnID = 0
+	var shellReset *wsOutgoing
+	if room.state == "live" && room.shell != nil && room.shell.Alive {
+		room.shell.Alive = false
+		room.shell.HP = 0
+		room.shellDiedAt = time.Now()
+		s := *room.shell
+		shellReset = &wsOutgoing{Type: "shell_state", RoomID: room.id, Shell: &s}
+	}
+	return hostChanged, shellReset
+}
+
+// migrateSilentHostLocked hands the host role of a live room to the other
+// player with the freshest traffic. The silent host keeps his slot and his
+// socket: he only stops being the simulation authority, so a hung tab can
+// no longer freeze the bots for everyone else. Returns nil when no other
+// player is active either — handing the simulation to a second hung client
+// would just move the freeze somewhere else, so the role stays put and the
+// next packet retries.
+func migrateSilentHostLocked(room *wsRoom, host *wsClient, now time.Time, window time.Duration) (*wsOutgoing, *wsOutgoing) {
+	if room.hostID != host.id {
+		return nil, nil
+	}
+	best := -1
+	var bestSeen time.Time
+	for slot := 0; slot < roomSlots; slot++ {
+		other := room.players[slot]
+		if other == nil || other.id == host.id || other.lastSeen.IsZero() {
+			continue
+		}
+		if now.Sub(other.lastSeen) >= window {
+			continue
+		}
+		if best < 0 || other.lastSeen.After(bestSeen) {
+			best, bestSeen = slot, other.lastSeen
+		}
+	}
+	if best < 0 {
+		return nil, nil
+	}
+	room.hostID = room.players[best].id
+	return hostPacketsLocked(room)
+}
+
+// noteActivity records one application-level packet from a joined client and
+// repairs a live room whose host has gone silent while still connected. A
+// hung or backgrounded tab is invisible to the socket layer: the browser
+// answers websocket pings in its own network process, the read deadline
+// keeps extending, and the only thing that stops is the traffic — including
+// the host's bot_states, which froze the bots for every other player while
+// the match went on (the production report). Only packets prove a client is
+// alive, so after hostSilence the host role moves to the player with the
+// freshest traffic. The same visit emits the periodic "[WS] bots tick"
+// heartbeat, so a frozen room is visible in the log as repeated moved=0.
+func (h *wsHub) noteActivity(client *wsClient) {
+	if !client.joined || client.roomID == 0 {
+		return
+	}
+	h.mu.Lock()
+	room := h.rooms[client.roomID]
+	if room == nil || room.state != "live" {
+		h.mu.Unlock()
+		return
+	}
+	now := time.Now()
+	client.lastSeen = now
+	var hostChanged *wsOutgoing
+	var shellReset *wsOutgoing
+	if h.hostSilence > 0 && room.hostID != 0 && room.hostID != client.id {
+		if host := findRoomPlayerLocked(room, room.hostID); host != nil &&
+			!host.lastSeen.IsZero() && now.Sub(host.lastSeen) >= h.hostSilence {
+			hostChanged, shellReset = migrateSilentHostLocked(room, host, now, h.hostSilence)
+			if hostChanged != nil {
+				log.Printf("[WS] host %d silent for %s: host role moved room=%d new_host=%d",
+					host.id, graceLabel(h.hostSilence), room.id, hostChanged.ID)
+			}
+		}
+	}
+	h.logBotTickLocked(room, now)
+	roomID := room.id
+	h.mu.Unlock()
+	if hostChanged != nil {
+		h.broadcastRoom(roomID, 0, *hostChanged)
+	}
+	if shellReset != nil {
+		h.broadcastRoom(roomID, 0, *shellReset)
+	}
+}
+
+// logBotTickLocked emits the periodic debug heartbeat of a live room:
+// "[WS] bots tick room=R bots=N moved=M" once per wsBotTickLogPeriod, where
+// M is the number of bots that moved since the previous line. A host that
+// hangs keeps printing moved=0 — exactly the signature the "match runs,
+// bots frozen" report needed — and climbs again once the silence watchdog
+// has moved the role to an active player.
+func (h *wsHub) logBotTickLocked(room *wsRoom, now time.Time) {
+	if now.Sub(room.lastBotTickLog) < wsBotTickLogPeriod {
+		return
+	}
+	bots, moved := 0, 0
+	for slot := 0; slot < roomSlots; slot++ {
+		if bot := room.bots[slot]; bot != nil {
+			bots++
+			if bot.movedSinceLog {
+				moved++
+				bot.movedSinceLog = false
+			}
+		}
+	}
+	room.lastBotTickLog = now
+	log.Printf("[WS] bots tick room=%d bots=%d moved=%d", room.id, bots, moved)
+}
+
+// startGraceLocked freezes a disconnected player in his live room instead of
+// removing him. The slot stays taken (no bot, humanCount untouched) and the
+// whole player state stays on the client struct, so a reconnect with the same
+// player_id and session token restores the match. Returns true when the slot is
+// being kept: the caller must then only close the socket. The host packets have
+// to be broadcast by the caller, outside the lock.
+func (h *wsHub) startGraceLocked(client *wsClient) (bool, *wsOutgoing, *wsOutgoing, int64) {
+	if h.grace <= 0 || !client.joined || client.playerID <= 0 || client.roomID == 0 {
+		return false, nil, nil, 0
+	}
+	room := h.rooms[client.roomID]
+	if room == nil || room.state != "live" {
+		return false, nil, nil, 0
+	}
+	slot := roomSlotOf(room, client)
+	if slot < 0 {
+		return false, nil, nil, 0
+	}
+	if room.ghosts == nil {
+		room.ghosts = make(map[int64]*wsClient)
+	}
+	if previous := room.ghosts[client.playerID]; previous != nil && previous.graceTimer != nil {
+		previous.graceTimer.Stop()
+	}
+	client.disconnectedAt = time.Now()
+	client.graceSlot = slot
+	room.ghosts[client.playerID] = client
+	// humanCount is deliberately not decremented: the room must not be closed
+	// and the slot must not turn into a bot while the window is running.
+	room.players[slot] = nil
+	// The guest still has to simulate the bots and the shell: if the player who
+	// dropped was the host, the role moves now (and stays moved after a resume).
+	hostChanged, shellReset := hostMigrationLocked(room, client)
+	roomID := room.id
+	playerID := client.playerID
+	client.graceTimer = time.AfterFunc(h.grace, func() { h.expireGrace(roomID, playerID) })
+	log.Printf("[WS] disconnected player=%d grace=%s", playerID, graceLabel(h.grace))
+	return true, hostChanged, shellReset, roomID
+}
+
+// expireGrace ends a grace window: from here the disconnect is handled exactly
+// like an ordinary leave, bot replacement included.
+func (h *wsHub) expireGrace(roomID int64, playerID int64) {
+	h.mu.Lock()
+	room := h.rooms[roomID]
+	if room == nil {
+		h.mu.Unlock()
+		return
+	}
+	ghost := room.ghosts[playerID]
+	if ghost == nil || ghost.graceExpired {
+		h.mu.Unlock()
+		return
+	}
+	// Claim the slot under the lock: a resume that arrives now must not also
+	// take it.
+	ghost.graceExpired = true
+	h.mu.Unlock()
+
+	log.Printf("[WS] slot expired player=%d", playerID)
+	h.detachClient(ghost)
+	ghost.close()
 }
 
 // botNickname is the single server-side name for every bot. The suffix depends
@@ -856,6 +1191,18 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	name := visibleJoinName(message.Name, access, client.id)
 	novice, matchesPlayed := h.playerNovice(message.PlayerID)
 
+	// A player whose slot is still kept after a dropped socket comes back into
+	// his own match instead of the matchmaking queue. player_id and the session
+	// token were verified above, so another account can never claim the slot.
+	if h.resumeDisconnectedPlayer(client, message) {
+		return
+	}
+	if message.Resume && client.roomID == 0 {
+		// The window is over (or the match ended). Say so instead of leaving
+		// the client on its resume deadline, then queue it normally.
+		client.sendJSON(wsOutgoing{Type: "resume_failed", Reason: "slot_expired"})
+	}
+
 	h.mu.Lock()
 	if client.roomID != 0 {
 		h.mu.Unlock()
@@ -876,6 +1223,9 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	client.class = class
 	client.team = slot / 3
 	client.joined = true
+	// A joiner is alive by definition; the silence watchdog measures from
+	// here until his first packet.
+	client.lastSeen = time.Now()
 	room.players[slot] = client
 	room.humanCount++
 	// Balance teams immediately so the search screen shows the real teams;
@@ -930,6 +1280,224 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 		Slot:   slot,
 	})
 	h.sendToClients(lobbyClients, lobbyMessage)
+}
+
+// resumeDisconnectedPlayer puts a returning player back into the live match his
+// slot was kept in during the grace window. Every value the match owns (HP,
+// position, gold, quest counters, attack cooldowns) is copied from the frozen
+// client struct, so the player does not come back as a fresh spawn and the
+// other clients keep the same fight. Returns true when the client is back in a
+// room: the caller must then stop and not queue it.
+func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) bool {
+	if message.PlayerID <= 0 {
+		return false
+	}
+	h.mu.Lock()
+	if client.roomID != 0 {
+		h.mu.Unlock()
+		return false
+	}
+	var room *wsRoom
+	var ghost *wsClient
+	for _, candidate := range h.rooms {
+		if candidate == nil || candidate.state != "live" {
+			continue
+		}
+		found := candidate.ghosts[message.PlayerID]
+		if found == nil || found.graceExpired {
+			continue
+		}
+		// A client that names the room gets only that room. An older client
+		// without the resume fields matches on player_id alone.
+		if message.RoomID != 0 && message.RoomID != candidate.id {
+			continue
+		}
+		room, ghost = candidate, found
+		break
+	}
+	if ghost == nil {
+		h.mu.Unlock()
+		return false
+	}
+	if ghost.graceTimer != nil {
+		ghost.graceTimer.Stop()
+	}
+	delete(room.ghosts, ghost.playerID)
+	slot := ghost.graceSlot
+	// Only the socket (and the ws id the other clients know) is new; the
+	// player himself is the one the room already had.
+	client.roomID = room.id
+	client.playerID = ghost.playerID
+	client.novice = ghost.novice
+	client.matchesPlayed = ghost.matchesPlayed
+	client.name = ghost.name
+	client.class = ghost.class
+	client.team = slot / 3
+	client.x, client.y, client.z, client.rotation = ghost.x, ghost.y, ghost.z, ghost.rotation
+	client.hasState = ghost.hasState
+	client.joined = true
+	// The returning socket is alive by definition; the watchdog measures
+	// from here until his first packet.
+	client.lastSeen = time.Now()
+	client.alive = ghost.alive
+	client.maxHP = ghost.maxHP
+	client.hp = ghost.hp
+	client.hpTick = ghost.hpTick
+	client.attackDamage = ghost.attackDamage
+	client.gold = ghost.gold
+	client.bought = ghost.bought
+	client.coinTokens = ghost.coinTokens
+	client.lastCoin = ghost.lastCoin
+	client.lastDamaged = ghost.lastDamaged
+	client.baseStandSince = ghost.baseStandSince
+	client.diedAt = ghost.diedAt
+	client.lastRegen = time.Now()
+	client.lastHeal = ghost.lastHeal
+	client.healTokens = ghost.healTokens
+	client.lastStatGain = ghost.lastStatGain
+	client.statHpBudget = ghost.statHpBudget
+	client.killsDealt = ghost.killsDealt
+	client.deaths = ghost.deaths
+	client.damageDealt = ghost.damageDealt
+	client.crystalsDelivered = ghost.crystalsDelivered
+	client.shellsDestroyed = ghost.shellsDestroyed
+	client.shopItems = ghost.shopItems
+	client.durationSec = ghost.durationSec
+	client.classKey = ghost.classKey
+	// Attack cooldowns must survive too, otherwise a resume is a free reset of
+	// every skill timer.
+	if ghost.lastAttacks != nil {
+		client.lastAttacks = ghost.lastAttacks
+	}
+	if ghost.castHits != nil {
+		client.castHits = ghost.castHits
+	}
+	room.players[slot] = client
+	if room.hostID == 0 {
+		room.hostID = client.id
+	}
+	roomID := room.id
+	oldID := ghost.id
+	hostID := room.hostID
+	botDifficulty := room.botDifficulty
+	score0, score1 := room.score[0], room.score[1]
+	suddenDeath := room.suddenDeath
+	timeLeft := maxInt64(0, time.Until(room.matchEndsAt).Milliseconds())
+	players := matchPlayersLocked(room)
+	var shellState *wsShellState
+	if room.shell != nil {
+		copied := *room.shell
+		shellState = &copied
+	}
+	var crystalState *wsCrystalState
+	if room.crystal != nil {
+		copied := *room.crystal
+		crystalState = &copied
+	}
+	playerID := client.playerID
+	gold := client.gold
+	h.mu.Unlock()
+
+	// match_start with resumed=true is the full picture the client needs: the
+	// roster, the host, the score and the time left, in one message it already
+	// handles as a re-entry (it also carries this player's own state).
+	client.sendJSON(wsOutgoing{
+		Type:            "match_start",
+		Resumed:         true,
+		RoomID:          roomID,
+		HostID:          hostID,
+		MatchPlayers:    players,
+		BotDifficulty:   botDifficulty,
+		MatchTimeLeftMS: timeLeft,
+		Score0:          score0,
+		Score1:          score1,
+		SuddenDeath:     suddenDeath,
+		ID:              client.id,
+		Name:            client.name,
+		Class:           client.class,
+		Team:            client.team,
+		Slot:            slot,
+		X:               client.x,
+		Y:               client.y,
+		Z:               client.z,
+		Rotation:        client.rotation,
+		MaxHP:           client.maxHP,
+		HP:              client.hp,
+		Alive:           client.alive,
+		AttackDamage:    client.attackDamage,
+		Gold:            gold,
+	})
+	if shellState != nil {
+		client.sendJSON(wsOutgoing{Type: "shell_state", RoomID: roomID, Shell: shellState})
+	}
+	if crystalState != nil {
+		client.sendJSON(wsOutgoing{Type: "crystal_state", RoomID: roomID, Crystal: crystalState})
+	}
+	// The other clients still know the old socket id: drop that body and let
+	// the new state packets recreate it at the right position.
+	h.broadcastRoom(roomID, client.id, wsOutgoing{Type: "player_left", ID: oldID})
+	log.Printf("[WS] resumed player=%d room=%d", playerID, roomID)
+	return true
+}
+
+// matchPlayersLocked rebuilds the roster of a live room without touching any
+// state. Slots still held by a disconnected player keep a body in the roster so
+// the client does not lose a teammate during his grace window.
+func matchPlayersLocked(room *wsRoom) []wsMatchPlayer {
+	players := make([]wsMatchPlayer, 0, roomSlots)
+	for slot := 0; slot < roomSlots; slot++ {
+		if player := room.players[slot]; player != nil {
+			players = append(players, wsMatchPlayer{
+				ID:           player.id,
+				Bot:          false,
+				Name:         player.name,
+				Class:        clampClass(player.class),
+				Team:         slot / 3,
+				Slot:         slot,
+				MaxHP:        player.maxHP,
+				HP:           player.hp,
+				AttackDamage: player.attackDamage,
+			})
+			continue
+		}
+		if bot := room.bots[slot]; bot != nil {
+			players = append(players, wsMatchPlayer{
+				ID:           bot.id,
+				Bot:          true,
+				Name:         bot.name,
+				Class:        clampClass(bot.class),
+				Team:         slot / 3,
+				Slot:         slot,
+				MaxHP:        bot.maxHP,
+				HP:           bot.hp,
+				AttackDamage: bot.attackDamage,
+			})
+			continue
+		}
+		if ghost := ghostInSlotLocked(room, slot); ghost != nil {
+			players = append(players, wsMatchPlayer{
+				ID:           ghost.id,
+				Bot:          false,
+				Name:         ghost.name,
+				Class:        clampClass(ghost.class),
+				Team:         slot / 3,
+				Slot:         slot,
+				MaxHP:        ghost.maxHP,
+				HP:           ghost.hp,
+				AttackDamage: ghost.attackDamage,
+			})
+		}
+	}
+	return players
+}
+
+func ghostInSlotLocked(room *wsRoom, slot int) *wsClient {
+	for _, ghost := range room.ghosts {
+		if ghost != nil && ghost.graceSlot == slot {
+			return ghost
+		}
+	}
+	return nil
 }
 
 func (h *wsHub) findRoomLocked(_ int, novice bool) (*wsRoom, int) {
@@ -1154,6 +1722,11 @@ func (h *wsHub) startRoomLocked(room *wsRoom) (wsOutgoing, []*wsClient) {
 				}
 				player.hasState = true
 			}
+			// The match gives every player a fresh liveness window: a
+			// client that is still loading its scene sends nothing yet, and
+			// the host must not lose the role to a faster-loading guest
+			// before the world even exists.
+			player.lastSeen = time.Now()
 			player.gold = 0
 			player.bought = nil
 			player.coinTokens = 0
@@ -1784,6 +2357,14 @@ func (h *wsHub) relayBotStates(client *wsClient, message wsIncoming) {
 		}
 		if math.Abs(state.X) > 1000 || math.Abs(state.Z) > 1000 {
 			continue
+		}
+		// Feed the 5-second heartbeat: a bot whose relayed position or
+		// facing changed is "moving". Repeated moved=0 lines are how a
+		// frozen host shows up in the production log.
+		if !bot.movedSinceLog &&
+			(math.Abs(state.X-bot.x) > 0.01 || math.Abs(state.Y-bot.y) > 0.01 ||
+				math.Abs(state.Z-bot.z) > 0.01 || math.Abs(state.Rotation-bot.rotation) > 0.01) {
+			bot.movedSinceLog = true
 		}
 		bot.x = state.X
 		bot.y = state.Y
@@ -3336,6 +3917,11 @@ func roomSlotOf(room *wsRoom, client *wsClient) int {
 			return index
 		}
 	}
+	// A frozen (disconnected) player is not in players[] any more; his slot is
+	// remembered so the ordinary detach path can still replace him with a bot.
+	if room.ghosts != nil && room.ghosts[client.playerID] == client {
+		return client.graceSlot
+	}
 	return -1
 }
 
@@ -3421,6 +4007,9 @@ func (c *wsClient) readPump() {
 		if err := json.Unmarshal(data, &message); err != nil {
 			continue
 		}
+		// Every packet proves this socket's page is still running; the
+		// heartbeat and the silent-host watchdog hang off that proof.
+		c.hub.noteActivity(c)
 		switch message.Type {
 		case "join":
 			c.hub.joinMatchmaking(c, message)

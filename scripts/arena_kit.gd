@@ -66,6 +66,10 @@ const KAYKIT_POT_SCENE: PackedScene = preload("res://assets/kaykit_arena/restaur
 const HALF_X := 27.0
 const HALF_Z := 19.5
 const PERIMETER_RIDGE_SEGMENTS := 96
+# Метров на один повтор текстуры пола. FLOOR_LIGHT_TEX — плита пола 2x2
+# (зеркальный рисунок), поэтому повтор 4 м = плитка 2 x 2 м в мире. Одна
+# константа на весь пол: тайл квадратный по X и Z и одинаковый везде.
+const FLOOR_TILE_METERS := 4.0
 
 static func _first_texture(folder: String, fallback: String) -> Texture2D:
 	var dir := DirAccess.open(folder)
@@ -85,6 +89,7 @@ static func _first_texture(folder: String, fallback: String) -> Texture2D:
 ## references and lifetimes. One instance = one lifetime to keep warm.
 ## Materials with per-call arguments (glow/crystal) stay uncached.
 static var _floor_light_material: StandardMaterial3D = null
+static var _arena_floor_material: StandardMaterial3D = null
 static var _rock_material: StandardMaterial3D = null
 static var _plaza_material: StandardMaterial3D = null
 static var _grass_material: StandardMaterial3D = null
@@ -231,10 +236,26 @@ static func plaza_material() -> StandardMaterial3D:
 	mat.albedo_color = Color(0.72, 0.68, 0.6)
 	mat.roughness = 0.9
 	mat.uv1_triplanar = true
-	mat.uv1_scale = Vector3(0.09, 0.09, 0.09)
+	mat.uv1_scale = Vector3.ONE / FLOOR_TILE_METERS
 	mat.cull_mode = BaseMaterial3D.CULL_BACK
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_plaza_material = mat
+	return mat
+
+
+## Материал единственного пола арены: та же текстура и цвет, что у каменных
+## площадок (plaza_material), но без трипланара — UV приходят из меша
+## (_build_floor_mesh), уже в мировых метрах. Шаг плитки задаёт одно число
+## FLOOR_TILE_METERS, поэтому он одинаков по X и Z и не зависит от габаритов
+## площадки: на трипланаре с 0.09 один повтор шёл через 11 м, и крупные косые
+## плиты читались как растянутая текстура.
+static func arena_floor_material() -> StandardMaterial3D:
+	if _arena_floor_material != null:
+		return _arena_floor_material
+	var mat := plaza_material().duplicate() as StandardMaterial3D
+	mat.uv1_triplanar = false
+	mat.uv1_scale = Vector3.ONE
+	_arena_floor_material = mat
 	return mat
 
 
@@ -366,21 +387,21 @@ static func _device_quality() -> String:
 	return "high"
 
 
-static func _build_circle_mesh(radius: float, segments: int) -> ArrayMesh:
+## Единственный пол арены: два треугольника на всю площадку, UV считаются из
+## мировых x/z, поэтому шаг плитки постоянный и квадратный, а швов между
+## кусками нет вовсе. Порядок вершин — по часовой стрелке сверху (лицевая
+## сторона Godot), иначе пол отсекается CULL_BACK.
+static func _build_floor_mesh(half_x: float, half_z: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
-	for i in segments:
-		var a0 := TAU * float(i) / float(segments)
-		var a1 := TAU * float(i + 1) / float(segments)
-		var p0 := Vector3(cos(a0) * radius, 0.0, sin(a0) * radius)
-		var p1 := Vector3(cos(a1) * radius, 0.0, sin(a1) * radius)
-		st.set_uv(Vector2(0.5, 0.5))
-		st.add_vertex(Vector3.ZERO)
-		st.set_uv(Vector2(p0.x, p0.z) * 0.09 + Vector2(0.5, 0.5))
-		st.add_vertex(p0)
-		st.set_uv(Vector2(p1.x, p1.z) * 0.09 + Vector2(0.5, 0.5))
-		st.add_vertex(p1)
+	var corners := [
+		Vector3(-half_x, 0.0, -half_z), Vector3(half_x, 0.0, half_z), Vector3(-half_x, 0.0, half_z),
+		Vector3(-half_x, 0.0, -half_z), Vector3(half_x, 0.0, -half_z), Vector3(half_x, 0.0, half_z),
+	]
+	for p in corners:
+		st.set_uv(Vector2(p.x, p.z) / FLOOR_TILE_METERS)
+		st.add_vertex(p)
 	var mesh := ArrayMesh.new()
 	st.commit(mesh)
 	return mesh
@@ -398,7 +419,7 @@ static func _build_annulus_mesh(inner: float, outer: float, segments: int) -> Ar
 		var o0 := Vector3(cos(a0) * outer, 0.0, sin(a0) * outer)
 		var o1 := Vector3(cos(a1) * outer, 0.0, sin(a1) * outer)
 		for p in [i0, o0, o1, i0, o1, i1]:
-			st.set_uv(Vector2(p.x, p.z) * 0.09 + Vector2(0.5, 0.5))
+			st.set_uv(Vector2(p.x, p.z) / FLOOR_TILE_METERS + Vector2(0.5, 0.5))
 			st.add_vertex(p)
 	var mesh := ArrayMesh.new()
 	st.commit(mesh)
@@ -442,29 +463,12 @@ static func _build_grass_mesh() -> ArrayMesh:
 	return mesh
 
 
-static func _add_path(parent: Node3D, from: Vector3, to: Vector3, width: float, mat: StandardMaterial3D) -> void:
-	var direction := to - from
-	if direction.length() < 0.1:
-		return
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(width, direction.length())
-	var path := MeshInstance3D.new()
-	path.name = "Path"
-	path.mesh = plane
-	path.material_override = mat
-	path.position = Vector3((from.x + to.x) * 0.5, 0.16, (from.z + to.z) * 0.5)
-	path.rotation.y = atan2(direction.x, direction.z)
-	path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(path)
-
-
 static func _add_ground_overlay(arena_root: Node3D) -> void:
 	if arena_root.get_node_or_null("GroundOverlay") != null:
 		return
 	var overlay := Node3D.new()
 	overlay.name = "GroundOverlay"
 	arena_root.add_child(overlay)
-	var plaza_mat := plaza_material()
 	var trim_mat := stone_trim_material()
 
 	var ground_body := StaticBody3D.new()
@@ -478,27 +482,19 @@ static func _add_ground_overlay(arena_root: Node3D) -> void:
 	ground_body.add_child(ground_shape)
 	overlay.add_child(ground_body)
 
-	# One flat quad under the fence instead of the 100x80 m grass sheet: the
-	# grass lived entirely beyond the arena, was never in frame and was one of
-	# the biggest vertex loads of the scene. The island floor is hidden as a
-	# legacy visual, so this plane is what keeps the ground solid out to the
-	# walls in both the tutorial and the battle.
+	# Пол арены — ОДНА поверхность на всю площадку до забора: UV в мировых
+	# метрах (см. _build_floor_mesh), тайл 4 x 4 м ровно по X и Z. Раньше тут
+	# лежали четыре плоскости друг над другом: большая 104x74 (трипланар,
+	# повтор через 11 м — крупные косые плиты), круг площади радиусом 17 и
+	# четыре тропы к магазину/колодцу в 1-2 см над ней. Они перекрывали
+	# текстуру пола, давали косые швы и мерцание; наложений больше нет.
 	var floor_plane := MeshInstance3D.new()
 	floor_plane.name = "ArenaFloor"
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(ARENA_HALF_X * 2.0, ARENA_HALF_Z * 2.0)
-	floor_plane.mesh = plane
-	floor_plane.material_override = plaza_mat
+	floor_plane.mesh = _build_floor_mesh(ARENA_HALF_X, ARENA_HALF_Z)
+	floor_plane.material_override = arena_floor_material()
 	floor_plane.position.y = 0.14
 	floor_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	overlay.add_child(floor_plane)
-	var plaza := MeshInstance3D.new()
-	plaza.name = "Plaza"
-	plaza.mesh = _build_circle_mesh(PLAZA_RADIUS, 64)
-	plaza.material_override = plaza_mat
-	plaza.position.y = 0.15
-	plaza.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	overlay.add_child(plaza)
 
 	var border := MeshInstance3D.new()
 	border.name = "PlazaBorder"
@@ -516,11 +512,10 @@ static func _add_ground_overlay(arena_root: Node3D) -> void:
 	altar_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	overlay.add_child(altar_ring)
 
-	_add_path(overlay, Vector3(0.0, 0.0, PLAZA_RADIUS - 0.4), Vector3(0.0, 0.0, 23.0), 4.6, plaza_mat)
-	_add_path(overlay, Vector3(0.0, 0.0, -PLAZA_RADIUS + 0.4), Vector3(0.0, 0.0, -23.0), 4.6, plaza_mat)
-	_add_path(overlay, Vector3(-PLAZA_RADIUS + 0.4, 0.0, 0.0), Vector3(SHOP_POINT.x + 6.0, 0.0, 0.0), 4.6, plaza_mat)
-	_add_path(overlay, Vector3(PLAZA_RADIUS - 0.4, 0.0, 0.0), Vector3(FOUNTAIN_POINT.x - 5.0, 0.0, 0.0), 4.6, plaza_mat)
-
+	# Тропы к магазину и колодцу убраны: они лежали поверх пола и перекрывали
+	# его текстуру (наложение/мерцание). Магазин и колодец стоят на своих
+	# каменных площадках StonePad ниже, пол под ними больше ничем не задет.
+	var plaza_mat := plaza_material()
 	for pad_spec in [
 		{"pos": SHOP_POINT, "radius": 5.0},
 		{"pos": FOUNTAIN_POINT, "radius": 4.4},

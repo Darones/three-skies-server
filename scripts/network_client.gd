@@ -17,6 +17,7 @@ signal report_completed(success: bool, error: String)
 signal session_ready(token: String)
 signal vk_auth_completed(success: bool, profile: Dictionary, error: String)
 signal ok_auth_completed(success: bool, profile: Dictionary, error: String)
+signal pikabu_auth_completed(success: bool, profile: Dictionary, error: String)
 signal progress_loaded(success: bool, progress: Dictionary)
 signal progress_saved(success: bool, progress: Dictionary)
 signal interstitial_recorded(success: bool, last_interstitial_at: int)
@@ -33,6 +34,9 @@ signal weekly_claimed(success: bool, data: Dictionary, error: String)
 signal quests_summary_loaded(daily: Dictionary)
 
 const API_BASE_URL := "https://three-skies-server.relaxdev.ru"
+# HTTPRequest.timeout — 10 с. Всё, что висит дольше, потеряло ответ, пока
+# вкладка спала: иначе очередь запросов стоит навсегда.
+const HTTP_STUCK_MSEC := 15000
 
 var api_base_url := API_BASE_URL
 var session_token := ""
@@ -44,12 +48,15 @@ var last_warning_reason := ""
 var last_warning_at := 0
 var http_request: HTTPRequest
 var http_request_busy := false
+var http_request_started_msec := 0
 var current_http_request: Dictionary = {}
 var http_request_queue: Array[Dictionary] = []
 var _vk_auth_waiting := false
 var _vk_auth_result: Dictionary = {}
 var _ok_auth_waiting := false
 var _ok_auth_result: Dictionary = {}
+var _pikabu_auth_waiting := false
+var _pikabu_auth_result: Dictionary = {}
 
 
 func _ready() -> void:
@@ -66,6 +73,39 @@ func _ready() -> void:
 	http_request.timeout = 10.0
 	add_child(http_request)
 	http_request.request_completed.connect(_on_http_request_completed)
+	# AppFocus объявлен после NetworkClient: подписка отложена.
+	call_deferred("_bind_app_focus")
+
+
+func _bind_app_focus() -> void:
+	var focus := get_node_or_null("/root/AppFocus")
+	if focus == null or not is_instance_valid(focus) or not focus.has_signal("focus_changed"):
+		return
+	if not focus.is_connected("focus_changed", Callable(self, "_on_app_focus_changed")):
+		focus.connect("focus_changed", Callable(self, "_on_app_focus_changed"))
+
+
+func _on_app_focus_changed(hidden: bool) -> void:
+	if hidden:
+		return
+	_recover_stuck_http_request()
+
+
+## Вкладку свернули на середине REST-запроса: ответ мог не прийти, а флаг
+## busy остался. Снимаем его и отдаём вызывающему штатную ошибку сети.
+func _recover_stuck_http_request() -> void:
+	if not http_request_busy or current_http_request.is_empty():
+		return
+	if Time.get_ticks_msec() - http_request_started_msec < HTTP_STUCK_MSEC:
+		return
+	var stuck := current_http_request
+	print("[NET] REST request stuck after background, recovering: ", String(stuck.get("path", "")))
+	if http_request != null:
+		http_request.cancel_request()
+	http_request_busy = false
+	current_http_request = {}
+	_emit_http_failure(stuck)
+	_start_next_http_request()
 
 
 func register_player(nickname: String) -> void:
@@ -253,6 +293,29 @@ func auth_ok_identity(ok_user_id: String, name: String, avatar: String) -> Dicti
 	return _ok_auth_result
 
 
+## Pikabu signs the identity in the shell wrapper; the client only forwards the
+## signed JWT. The server verifies the HS256 signature with the game secret and
+## answers the same profile format as /auth/vk. No local retry loop here: the
+## request queue already serializes calls, and the caller decides whether a
+## failed sign-in is worth another attempt.
+func auth_pikabu(signed_data: String) -> Dictionary:
+	var token := signed_data.strip_edges()
+	if token.is_empty():
+		return {"success": false, "profile": {}, "error": "invalid_pikabu_auth"}
+	if _pikabu_auth_waiting:
+		return {"success": false, "profile": {}, "error": "auth_in_progress"}
+	_pikabu_auth_waiting = true
+	_pikabu_auth_result = {}
+	_send_post("/api/pikabu/session", {"signedData": token}, "pikabu_auth")
+	var started_ms := Time.get_ticks_msec()
+	while _pikabu_auth_waiting and Time.get_ticks_msec() - started_ms < 15000:
+		await get_tree().create_timer(0.05).timeout
+	if _pikabu_auth_waiting:
+		_pikabu_auth_waiting = false
+		return {"success": false, "profile": {}, "error": "timeout"}
+	return _pikabu_auth_result
+
+
 func save_progress(player_id: int, levels: Dictionary, xps: Dictionary, tutorial_completed: bool, tutorial_skipped: bool, tutorial_battles_used: int) -> void:
 	if player_id <= 0:
 		progress_saved.emit(false, {})
@@ -330,6 +393,7 @@ func _start_next_http_request() -> void:
 		return
 	current_http_request = http_request_queue.pop_front()
 	http_request_busy = true
+	http_request_started_msec = Time.get_ticks_msec()
 	var headers := PackedStringArray(["Content-Type: application/json"])
 	if not session_token.is_empty():
 		headers.append("X-Session-Token: " + session_token)
@@ -427,6 +491,15 @@ func _on_http_request_completed(result: int, response_code: int, _headers: Packe
 		_ok_auth_result = {"success": success, "profile": profile, "error": error_text}
 		_ok_auth_waiting = false
 		ok_auth_completed.emit(success, profile, error_text)
+	elif request["request_type"] == "pikabu_auth":
+		var profile: Dictionary = response if response is Dictionary else {}
+		var error_text := String(profile.get("error", "")) if response is Dictionary else "Нет связи с сервером"
+		# A ban answer carries no player data: keep the moderation state so the
+		# caller stops instead of silently continuing as a guest.
+		_apply_moderation_state(profile)
+		_pikabu_auth_result = {"success": success, "profile": profile, "error": error_text}
+		_pikabu_auth_waiting = false
+		pikabu_auth_completed.emit(success, profile, error_text)
 	elif request["request_type"] == "purchase":
 		var new_shards := int(response.get("new_shards", 0)) if response is Dictionary else 0
 		last_purchase_error = ""
@@ -494,6 +567,10 @@ func _emit_http_failure(request: Dictionary) -> void:
 		_ok_auth_result = {"success": false, "profile": {}, "error": "Нет связи с сервером"}
 		_ok_auth_waiting = false
 		ok_auth_completed.emit(false, {}, "Нет связи с сервером")
+	elif request["request_type"] == "pikabu_auth":
+		_pikabu_auth_result = {"success": false, "profile": {}, "error": "Нет связи с сервером"}
+		_pikabu_auth_waiting = false
+		pikabu_auth_completed.emit(false, {}, "Нет связи с сервером")
 	elif request["request_type"] == "purchase":
 		last_purchase_error = "Нет связи с сервером"
 		purchase_completed.emit(false, String(request["purchase_type"]), int(request["item_id"]), 0)

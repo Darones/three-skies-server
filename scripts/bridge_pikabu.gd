@@ -85,7 +85,11 @@ const PLAYER_JS := """
 
 const CALL_TIMEOUT_MS := 15000
 const SAVE_TIMEOUT_MS := 15000
-const PRODUCTS_TIMEOUT_MS := 15000
+## The runner answers getProducts after its own 8 s readiness budget, so this
+## covers that plus the round trip instead of racing it.
+const PRODUCTS_TIMEOUT_MS := 12000
+## One retry, once, while the SDK handshake lands.
+const PRODUCTS_RETRY_DELAY := 2.5
 const SIGNED_TIMEOUT_MS := 15000
 const CONSUME_TIMEOUT_MS := 15000
 # The ad and the payment window stay open for as long as the player watches or
@@ -96,7 +100,40 @@ const PURCHASE_TIMEOUT_MS := 240000
 const PRODUCT_KEYS := ["products", "items", "list"]
 const TOKEN_KEYS := ["token", "jwt", "signedData", "signed_data", "data"]
 
+## True once the SDK handshake finished. The runner's `is_ready` is a live getter
+## (`sdk !== null`), so this only ever caches the positive answer: a page whose
+## init lands late must be able to turn ready later.
+const SDK_READY_JS := """
+(function(){
+	try {
+		var runner = window.PkbRunner;
+		if (!runner) { return false; }
+		if (typeof runner.isReady === 'function') { return runner.isReady() === true; }
+		return runner.is_ready === true;
+	} catch (e) { return false; }
+})()
+"""
+
+## The runner's own reason for an empty catalog (no SDK, an SDK error, a catalog
+## that really has no products). Empty when it has nothing to say.
+const PRODUCTS_ERROR_JS := """
+(function(){
+	try {
+		var runner = window.PkbRunner;
+		if (!runner) { return 'no_runner'; }
+		if (typeof runner.lastProductsError === 'function') {
+			return String(runner.lastProductsError() || '');
+		}
+		return '';
+	} catch (e) { return ''; }
+})()
+"""
+
 var _runner_present := false
+var _sdk_ready := false
+## The catalog is asked for at startup, before the SDK handshake usually lands, so
+## one empty answer is retried once instead of being shown as "no products".
+var _products_retry_used := false
 var _game_started := false
 var _polling := false
 var _js_cb: Variant = null
@@ -109,10 +146,35 @@ func setup() -> void:
 	_start_identity_poll()
 
 
+## True when the wrapper script exists *and* `PkbSDK.init()` resolved. A payment
+## or an ad cannot start before that, so "the script is on the page" is not
+## enough. Every call re-probes (the runner re-arms its own wait), which is what
+## keeps a late init from being reported as a permanent false.
 func is_ready() -> bool:
-	return _runner_available()
+	if _sdk_ready:
+		return true
+	if not _runner_available():
+		return false
+	if _js_flag(SDK_READY_JS):
+		_note_ready(player_id)
+	return _sdk_ready
 
 
+## One console line the first time the handshake is seen, so the startup log
+## (`ready=false` while the SDK is still connecting) has a matching "now it is"
+## instead of leaving the reader to guess.
+func _note_ready(id: String) -> void:
+	if _sdk_ready:
+		return
+	_sdk_ready = true
+	print("[PKB] sdk ready player=%s" % (id if not id.is_empty() else "-"))
+
+
+## Re-reads the identity from `PkbRunner.getPlayer()`. The id is an opaque string
+## on Pikabu (`u-123` for a guest profile, an account id after sign-in), so it is
+## stored exactly as the SDK reports it: no numeric conversion, no digits check.
+## A change is published through the autoload, which drops a repeated identity
+## and is therefore the only emitter besides `PlatformBridge.refresh_player()`.
 func refresh_player() -> void:
 	if not _runner_available():
 		player_id = ""
@@ -125,9 +187,32 @@ func refresh_player() -> void:
 		# present in Pikabu (a guest id is stored in the browser).
 		return
 	var data: Dictionary = info
-	player_id = String(data.get("id", "")).strip_edges()
-	player_name = String(data.get("name", "")).strip_edges()
-	authorized = bool(data.get("authorized", false))
+	var new_id := _string_field(data, "id")
+	var new_name := _string_field(data, "name")
+	var new_authorized := _truthy(data.get("authorized"))
+	# An id only exists after PkbSDK.init(): the runner keeps the guest id in the
+	# browser, empty until the SDK answered. A player read is therefore proof of
+	# readiness, which the identity poll repeats every two seconds.
+	if not new_id.is_empty():
+		_note_ready(new_id)
+	var changed := new_id != player_id or new_name != player_name \
+		or new_authorized != authorized
+	player_id = new_id
+	player_name = new_name
+	authorized = new_authorized
+	if changed and not player_id.is_empty():
+		player_ready.emit(player_id, player_name, authorized)
+
+
+## One identity field as a string. `id` may arrive as a number from an older
+## wrapper, `name` may be null: both become a plain trimmed string.
+func _string_field(data: Dictionary, key: String) -> String:
+	if not data.has(key):
+		return ""
+	var value: Variant = data.get(key)
+	if value == null:
+		return ""
+	return str(value).strip_edges()
 
 
 ## The shell owns PkbSDK's auth dialog. A wrapper may expose `openAuth()`; when
@@ -157,7 +242,7 @@ func get_signed_player_data(cb: Callable) -> void:
 
 func save_cloud(key: String, data: Dictionary) -> void:
 	var cloud_key := key.strip_edges()
-	if cloud_key.is_empty():
+	if cloud_key.is_empty() or not _runner_available():
 		return
 	var payload := JSON.stringify(data)
 	_js_async(
@@ -227,10 +312,71 @@ func buy(product_id: String, developer_payload: String = "") -> void:
 ## The SDK answers `[{id, name, price, currencyCode, formattedPrice}]`, price in
 ## kopecks. Entries are passed through unchanged: the shop shows the SDK price
 ## and never hardcodes one.
+##
+## `store.getProducts` needs no authorization (a guest id gets the catalog too),
+## but it does need the SDK handshake, and the panel asks right after the lobby is
+## built. An empty answer is therefore usually "not ready yet": it is retried once
+## after a couple of seconds and every outcome is logged with its reason, so the
+## console says whether the SDK, the catalog or the request was at fault.
 func get_products(cb: Callable) -> void:
 	var on_products := func(result: Dictionary) -> void:
-		_respond(cb, _product_list(result))
+		var list := _product_list(result)
+		if not list.is_empty():
+			_products_retry_used = true
+			print("[PKB] products n=%d ids=%s" % [list.size(), _product_ids(list)])
+			_respond(cb, list)
+			return
+		if _products_retry_used:
+			print("[PKB] products n=0 reason=%s" % _products_reason(result))
+			_respond(cb, list)
+			return
+		_products_retry_used = true
+		print("[PKB] products n=0 reason=%s, retry in %.1fs" % [
+			_products_reason(result), PRODUCTS_RETRY_DELAY,
+		])
+		_retry_products(cb)
 	_js_async("window.PkbRunner.products(done)", on_products, PRODUCTS_TIMEOUT_MS)
+
+
+## The single second attempt. The panel gets an answer either way; an empty list
+## keeps its own price table, which is the designed fallback off the platform.
+func _retry_products(cb: Callable) -> void:
+	var tree := _scene_tree()
+	if tree != null:
+		await tree.create_timer(PRODUCTS_RETRY_DELAY).timeout
+	var on_products := func(result: Dictionary) -> void:
+		var list := _product_list(result)
+		if list.is_empty():
+			print("[PKB] products n=0 reason=%s after retry" % _products_reason(result))
+		else:
+			print("[PKB] products n=%d ids=%s after retry" % [
+				list.size(), _product_ids(list),
+			])
+		_respond(cb, list)
+	_js_async("window.PkbRunner.products(done)", on_products, PRODUCTS_TIMEOUT_MS)
+
+
+## Why the catalog came back empty: the runner's reason first, then the transport
+## error, then "the catalog really is empty".
+func _products_reason(result: Dictionary) -> String:
+	var reason := String(result.get("error", "")).strip_edges()
+	if reason.is_empty() and bool(result.get("ok", false)):
+		reason = _runner_string(PRODUCTS_ERROR_JS)
+	if reason.is_empty():
+		reason = "empty_catalog"
+	return reason
+
+
+func _product_ids(list: Array) -> String:
+	var ids: Array = []
+	for entry in list:
+		if not entry is Dictionary:
+			continue
+		var product_id := String((entry as Dictionary).get("id", "")).strip_edges()
+		if not product_id.is_empty() and product_id not in ids:
+			ids.append(product_id)
+	ids.sort()
+	return ",".join(ids)
 
 
 func consume_purchase(purchase_id: String) -> void:
@@ -278,18 +424,11 @@ func _poll_identity(tree: SceneTree) -> void:
 		await tree.create_timer(POLL_INTERVAL).timeout
 		if not _polling:
 			return
-		var old_id := player_id
-		var old_name := player_name
-		var old_authorized := authorized
+		# `refresh_player()` compares the answer with the current fields and emits
+		# `player_ready` on a real change (the guest id turning into the account
+		# id after `userAuthorized`). The autoload mirrors that signal into its own
+		# fields and drops a repeated identity, so the game sees one event.
 		refresh_player()
-		if player_id == old_id and player_name == old_name \
-				and authorized == old_authorized:
-			continue
-		if player_id.is_empty():
-			continue
-		# The autoload mirrors this signal into its own fields; it is the only
-		# place that publishes a late identity change (guest -> account).
-		player_ready.emit(player_id, player_name, authorized)
 
 
 # --- results ----------------------------------------------------------------
@@ -328,7 +467,7 @@ func _on_consume(result: Dictionary, purchase: String) -> void:
 ## a hard eval failure. Every expression here is a guarded IIFE, so a `false`
 ## answer can only mean "the bridge is not usable".
 func _js(expr: String) -> Variant:
-	var bridge := _web_bridge()
+	var bridge: Variant = _web_bridge()
 	if bridge == null:
 		return null
 	return bridge.call("eval", expr, true)
@@ -338,9 +477,9 @@ func _js(expr: String) -> Variant:
 ## expression may return a value or a Promise and also receives `done(value)`.
 func _js_async(expr: String, cb: Callable, timeout_ms: int = CALL_TIMEOUT_MS) -> void:
 	if not _runner_available():
-		_respond(cb, {"ok": false, "error": "unavailable"})
+		_respond(cb, {"ok": false, "error": "no_runner"})
 		return
-	var bridge := _web_bridge()
+	var bridge: Variant = _web_bridge()
 	if bridge == null:
 		_respond(cb, {"ok": false, "error": "bridge_unavailable"})
 		return
@@ -398,12 +537,29 @@ func _on_js(args: Array) -> void:
 	_respond(cb, result)
 
 
+## Probes `window.PkbRunner`, caching only the positive answer. Caching a negative
+## one was what froze the bridge: a single early probe (the shell script not yet
+## run, a blocked eval) turned every later call into `unavailable` and every
+## product request into an empty list for the whole session.
 func _runner_available() -> bool:
 	if _runner_present:
 		return true
-	var probe: Variant = _js("typeof window !== 'undefined' && !!window.PkbRunner")
-	_runner_present = probe is bool and bool(probe)
+	_runner_present = _js_flag("typeof window !== 'undefined' && !!window.PkbRunner")
 	return _runner_present
+
+
+## A JS expression that answers a boolean. `eval` may hand a 1/0 or a "true"
+## string back depending on how the page wrote it, so every shape counts.
+func _js_flag(expr: String) -> bool:
+	return _truthy(_js(expr))
+
+
+## A JS expression that answers a string; null/unavailable becomes "".
+func _runner_string(expr: String) -> String:
+	var value: Variant = _js(expr)
+	if value == null:
+		return ""
+	return str(value).strip_edges()
 
 
 func _web_bridge() -> Variant:
@@ -430,18 +586,43 @@ func _json(value: Variant) -> Variant:
 	return value
 
 
+## The SDK answers the raw JWT (`eyJ...`), which is not JSON: running it
+## through JSON.parse_string was what dropped the session with "Parse JSON
+## failed" and left the player unsigned. A bare string is therefore the token
+## itself; only a `{`/`[`/`"`-shaped string (a wrapper that answered JSON) is
+## unwrapped, and a JWT can never start with those characters.
 func _signed_token(result: Dictionary) -> String:
 	if not bool(result.get("ok", false)):
 		return ""
-	var value: Variant = _json(result.get("data"))
+	return _token_from_answer(result.get("data"))
+
+
+func _token_from_answer(value: Variant) -> String:
 	if value is String:
-		return (value as String).strip_edges()
+		return _token_from_string(value as String)
 	if value is Dictionary:
 		for key in TOKEN_KEYS:
-			var nested: Variant = _json((value as Dictionary).get(key))
-			if nested is String and not (nested as String).strip_edges().is_empty():
-				return (nested as String).strip_edges()
+			var token := _token_from_answer((value as Dictionary).get(key))
+			if not token.is_empty():
+				return token
 	return ""
+
+
+## One answer level: a non-JSON-shaped string is the token itself, a
+## JSON-shaped one is parsed once (a JWT never parses, so it is never fed to
+## the parser and the console stays clean).
+func _token_from_string(value: String) -> String:
+	var clean := value.strip_edges()
+	if clean.is_empty():
+		return ""
+	var first := clean[0]
+	if first == "{" or first == "[" or first == "\"":
+		var parsed: Variant = JSON.parse_string(clean)
+		if parsed is String:
+			return _token_from_string(parsed as String)
+		if parsed is Dictionary:
+			return _token_from_answer(parsed)
+	return clean
 
 
 func _product_list(result: Dictionary) -> Array:

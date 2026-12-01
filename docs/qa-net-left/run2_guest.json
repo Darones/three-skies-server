@@ -1,0 +1,55 @@
+{
+  "bots_local_end": 0,
+  "fail_reasons": [
+    "bots moved 0.00m in the 5 s after host_changed (need > 1 m)"
+  ],
+  "host_changed_at_msec": 6400,
+  "is_host": true,
+  "live_msec": 22033,
+  "local_peer_id": 3,
+  "role": "guest",
+  "roster_at_msec": -1,
+  "tag": "run2-guest",
+  "tx": {
+    "by_type": {
+      "join": 1,
+      "shell_state": 128,
+      "state": 220,
+      "stats": 1
+    },
+    "messages": 350,
+    "per_second": 15.9
+  },
+  "windows": {
+    "after_host_change_moved": {
+      "count": 3,
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "per_bot": {
+        "-6": 0.0,
+        "-5": 0.0,
+        "-3": 0.0
+      }
+    },
+    "after_roster_moved": {
+      "count": 0,
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "per_bot": {}
+    },
+    "pre_drop_moved": {
+      "count": 3,
+      "max": 5.64,
+      "median": 5.4,
+      "min": 4.43,
+      "per_bot": {
+        "-6": 4.43,
+        "-5": 5.64,
+        "-3": 5.4
+      }
+    }
+  },
+  "ws_url": "ws://127.0.0.1:8090/ws"
+}

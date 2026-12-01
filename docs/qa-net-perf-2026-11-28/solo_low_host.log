@@ -1,0 +1,295 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6570
+[MCPRegistry] runtime port 6570 registered for c:/mygames3d/three-skies
+[NET] Подключение к ws://127.0.0.1:8090/ws
+[NET] Подключено
+[NET] room=7183578168541513 team=0 host=1
+[NET] match_start room=7183578168541513 host=true team=0 players=6 bots=normal
+[SCORE] server=0:0 local=0:0
+NET_PERF_JSON_BEGIN
+{
+  "counts": {
+    "bush_zones": 5,
+    "heroes": 6,
+    "network_bots": 5,
+    "remote_players": 0
+  },
+  "frames": {
+    "all": {
+      "avg_ms": 6.9,
+      "drain_ms_avg": 0.03,
+      "drain_ms_max": 5.48,
+      "fps_avg": 145.0,
+      "frames": 2899,
+      "handle_ms_avg": 0.015,
+      "handle_ms_max": 5.425,
+      "max_ms": 24.94,
+      "p50_ms": 6.9,
+      "p95_ms": 8.38,
+      "p99_ms": 8.81,
+      "parse_ms_avg": 0.01,
+      "parse_ms_max": 0.21,
+      "spikes_33": 0,
+      "spikes_50": 0
+    },
+    "first_10s": {
+      "avg_ms": 6.89,
+      "drain_ms_avg": 0.025,
+      "drain_ms_max": 0.79,
+      "fps_avg": 145.0,
+      "frames": 1450,
+      "handle_ms_avg": 0.015,
+      "handle_ms_max": 0.76,
+      "max_ms": 24.94,
+      "p50_ms": 6.89,
+      "p95_ms": 8.38,
+      "p99_ms": 8.79,
+      "parse_ms_avg": 0.01,
+      "parse_ms_max": 0.21,
+      "spikes_33": 0,
+      "spikes_50": 0
+    },
+    "first_2s": {
+      "avg_ms": 6.85,
+      "drain_ms_avg": 0.03,
+      "drain_ms_max": 0.79,
+      "fps_avg": 146.0,
+      "frames": 292,
+      "handle_ms_avg": 0.015,
+      "handle_ms_max": 0.76,
+      "max_ms": 14.82,
+      "p50_ms": 6.9,
+      "p95_ms": 8.43,
+      "p99_ms": 11.55,
+      "parse_ms_avg": 0.01,
+      "parse_ms_max": 0.175,
+      "spikes_33": 0,
+      "spikes_50": 0
+    },
+    "first_5s": {
+      "avg_ms": 6.88,
+      "drain_ms_avg": 0.025,
+      "drain_ms_max": 0.79,
+      "fps_avg": 145.3,
+      "frames": 726,
+      "handle_ms_avg": 0.015,
+      "handle_ms_max": 0.76,
+      "max_ms": 14.82,
+      "p50_ms": 6.9,
+      "p95_ms": 8.38,
+      "p99_ms": 9.05,
+      "parse_ms_avg": 0.01,
+      "parse_ms_max": 0.175,
+      "spikes_33": 0,
+      "spikes_50": 0
+    }
+  },
+  "hitch_count": 0,
+  "hitches": [],
+  "is_host": true,
+  "live_net_rx": {
+    "by_type": {
+      "bot_states": {
+        "avg_bytes": 1062.0,
+        "bytes": 236837,
+        "count": 223,
+        "kb_per_s": 11.56,
+        "msgs_per_s": 11.1
+      },
+      "damage": {
+        "avg_bytes": 189.7,
+        "bytes": 7586,
+        "count": 40,
+        "kb_per_s": 0.37,
+        "msgs_per_s": 2.0
+      },
+      "death": {
+        "avg_bytes": 141.0,
+        "bytes": 282,
+        "count": 2,
+        "kb_per_s": 0.01,
+        "msgs_per_s": 0.1
+      },
+      "heal": {
+        "avg_bytes": 166.0,
+        "bytes": 166,
+        "count": 1,
+        "kb_per_s": 0.01,
+        "msgs_per_s": 0.0
+      },
+      "shell_state": {
+        "avg_bytes": 210.8,
+        "bytes": 40687,
+        "count": 193,
+        "kb_per_s": 1.99,
+        "msgs_per_s": 9.6
+      },
+      "sync": {
+        "avg_bytes": 174.5,
+        "bytes": 3316,
+        "count": 19,
+        "kb_per_s": 0.16,
+        "msgs_per_s": 0.9
+      }
+    },
+    "bytes": 288874,
+    "kb_per_s": 14.1,
+    "messages": 478,
+    "msgs_per_s": 23.9,
+    "seconds": 20.0
+  },
+  "live_net_tx": {
+    "by_type": {
+      "attack_intent": {
+        "avg_bytes": 96.4,
+        "bytes": 3855,
+        "count": 40,
+        "kb_per_s": 0.19,
+        "msgs_per_s": 2.0
+      },
+      "bot_states": {
+        "avg_bytes": 704.1,
+        "bytes": 157023,
+        "count": 223,
+        "kb_per_s": 7.67,
+        "msgs_per_s": 11.1
+      },
+      "heal": {
+        "avg_bytes": 45.0,
+        "bytes": 135,
+        "count": 3,
+        "kb_per_s": 0.01,
+        "msgs_per_s": 0.1
+      },
+      "shell_state": {
+        "avg_bytes": 136.8,
+        "bytes": 26405,
+        "count": 193,
+        "kb_per_s": 1.29,
+        "msgs_per_s": 9.6
+      },
+      "state": {
+        "avg_bytes": 108.0,
+        "bytes": 24084,
+        "count": 223,
+        "kb_per_s": 1.18,
+        "msgs_per_s": 11.1
+      }
+    },
+    "bytes": 211502,
+    "kb_per_s": 10.33,
+    "messages": 682,
+    "msgs_per_s": 34.1,
+    "seconds": 20.0
+  },
+  "lobby_net": {
+    "by_type": {
+      "lobby_state": {
+        "avg_bytes": 251.0,
+        "bytes": 251,
+        "count": 1,
+        "kb_per_s": 0.01,
+        "msgs_per_s": 0.0
+      },
+      "match_start": {
+        "avg_bytes": 898.0,
+        "bytes": 898,
+        "count": 1,
+        "kb_per_s": 0.03,
+        "msgs_per_s": 0.0
+      },
+      "room_joined": {
+        "avg_bytes": 132.0,
+        "bytes": 132,
+        "count": 1,
+        "kb_per_s": 0.0,
+        "msgs_per_s": 0.0
+      },
+      "welcome": {
+        "avg_bytes": 102.0,
+        "bytes": 102,
+        "count": 1,
+        "kb_per_s": 0.0,
+        "msgs_per_s": 0.0
+      }
+    },
+    "bytes": 1383,
+    "kb_per_s": 0.04,
+    "messages": 4,
+    "msgs_per_s": 0.1,
+    "seconds": 30.23
+  },
+  "local_peer_id": 1,
+  "mobile": false,
+  "monitors": {
+    "draws": {
+      "avg": 122.39,
+      "max": 144.0
+    },
+    "nodes": {
+      "avg": 1432.73,
+      "max": 1557.0
+    },
+    "physics_ms": {
+      "avg": 2.71,
+      "max": 18.0
+    },
+    "primitives": {
+      "avg": 207037.46,
+      "max": 661502.0
+    },
+    "process_ms": {
+      "avg": 11.29,
+      "max": 318.24
+    },
+    "static_mb": {
+      "avg": 136.67,
+      "max": 140.0
+    },
+    "video_mb": {
+      "avg": 262.51,
+      "max": 263.46
+    }
+  },
+  "net_totals": {
+    "drain_calls": 2899,
+    "drain_frames": 0,
+    "drain_usec_max": 5479,
+    "handle_usec_max": 4946,
+    "parse_usec_max": 209,
+    "rx_bytes": 288874,
+    "rx_messages": 478,
+    "tx_bytes": 211502,
+    "tx_messages": 682
+  },
+  "novsync": true,
+  "os": "Windows",
+  "quality": "low",
+  "role": "host",
+  "room_id": 7183578168541513,
+  "scenario": "host_solo_low_host",
+  "server_protocol": 4,
+  "tag": "solo_low_host",
+  "timings": {
+    "connect_ms": 3.0,
+    "measured_seconds": 20.0,
+    "scene_instantiate_ms": 1224.2,
+    "scene_load_ms": 3027.9,
+    "scene_to_live_ms": 5203.1,
+    "wait_for_match_ms": 30233.6
+  },
+  "window": [
+    1280,
+    720
+  ],
+  "ws_url": "ws://127.0.0.1:8090/ws"
+}
+NET_PERF_JSON_END
+NET_PERF_SAVED C:\myGames3D\three-skies\docs\qa-net-perf-2026-11-28\solo_low_host.json

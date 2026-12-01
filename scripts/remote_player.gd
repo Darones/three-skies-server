@@ -54,6 +54,8 @@ var _name_label: Label = null
 var _health_back: MeshInstance3D = null
 var _health_fill: MeshInstance3D = null
 var _model_root: Node3D = null
+# Soft fake shadow under the feet (HeroUnit.make_blob_shadow pool).
+var _blob_shadow: MeshInstance3D = null
 var _animation_player: AnimationPlayer = null
 # Bush stealth. Remote players have no physics body, so game.gd decides
 # membership from the synced position and calls set_bush_presence().
@@ -78,7 +80,9 @@ var _blessing_rune: MeshInstance3D = null
 
 func setup(player_id: int, info: Dictionary) -> void:
 	peer_id = player_id
-	display_name = String(info.get("name", "Игрок %d" % player_id))
+	display_name = _safe_display_name(
+		String(info.get("name", "")), player_id, bool(info.get("bot", false)) or player_id < 0
+	)
 	hero_class = clampi(int(info.get("class", 0)), 0, 2)
 	team = clampi(int(info.get("team", 0)), 0, 1)
 	is_bot = bool(info.get("bot", false))
@@ -110,6 +114,12 @@ func setup(player_id: int, info: Dictionary) -> void:
 	_has_target = true
 
 	_build_visual()
+	# Same cheap fake shadow as HeroUnit, created before _collect_bush_meshes so
+	# the bush fade covers it: one shared material from the static pool, direct
+	# child of this node (unscaled, unlike the fitted model), hidden with the
+	# body by _set_body_visible().
+	_blob_shadow = HeroUnit.make_blob_shadow()
+	add_child(_blob_shadow)
 	_bush_meshes = _collect_bush_meshes(self)
 	_build_name_label()
 	_build_health_bar()
@@ -118,11 +128,46 @@ func setup(player_id: int, info: Dictionary) -> void:
 
 
 func update_info(info: Dictionary) -> void:
-	var updated_name := String(info.get("name", "")).strip_edges()
+	var raw_name := String(info.get("name", "")).strip_edges()
+	if raw_name.is_empty():
+		return
+	var updated_name := _safe_display_name(
+		raw_name, peer_id, is_bot or bool(info.get("bot", false)) or peer_id < 0
+	)
 	if not updated_name.is_empty() and updated_name != display_name:
 		display_name = updated_name
 		if _name_label != null and is_instance_valid(_name_label):
 			_name_label.text = _name_tag_text()
+
+
+## Display name for a remote entity. A human keeps his nickname; a bot is always
+## shown with a battle callsign, because the server's roster can carry the name
+## of the player whose slot the bot replaced ("БОТ Евгений Мартынов" was a live
+## player's nickname on top of a bot). Mirrors game.gd::network_bot_name().
+func _safe_display_name(raw: String, entity_id: int, for_bot: bool) -> String:
+	var text := raw.strip_edges()
+	if not for_bot:
+		return text if not text.is_empty() else "Игрок %d" % entity_id
+	if _is_bot_callsign(text):
+		return text
+	var seed_id := absi(entity_id) if entity_id != 0 else 1
+	return "БОТ %04d" % (1000 + (seed_id * 1237) % 9000)
+
+
+func _is_bot_callsign(name_text: String) -> bool:
+	var parts := name_text.strip_edges().split(" ", false)
+	if parts.size() != 2:
+		return false
+	var upper := String(parts[0]).to_upper()
+	if upper != "БОТ" and upper != "BOT":
+		return false
+	var digits := String(parts[1])
+	if digits.length() != 4:
+		return false
+	for index in digits.length():
+		if digits[index] < "0" or digits[index] > "9":
+			return false
+	return true
 
 
 func apply_stats(stats_max_hp: float, stats_hp: float, stats_attack_damage: float) -> void:
@@ -566,6 +611,11 @@ func _set_body_visible(shown: bool) -> void:
 		_model_root.visible = shown
 	elif _placeholder_body != null and is_instance_valid(_placeholder_body):
 		_placeholder_body.visible = shown
+	# The blob is a sibling of the model (unscaled by _fit_model), so fog/bush
+	# occlusion has to hide it exactly like the body, or a concealed enemy
+	# would keep a floating dark spot on the floor.
+	if _blob_shadow != null and is_instance_valid(_blob_shadow):
+		_blob_shadow.visible = shown
 	# The blessing rune is a sibling of the model, so fog/bush occlusion has to
 	# hide it explicitly or a concealed ally would glow through the leaves.
 	if _blessing_ring != null and is_instance_valid(_blessing_ring):
@@ -630,6 +680,11 @@ func _build_health_bar() -> void:
 	_update_health_bar()
 
 
+func _is_under_base_shield() -> bool:
+	var base_z := HeroUnit.BASE_POSITION_Z if team == 0 else -HeroUnit.BASE_POSITION_Z
+	return Vector2(global_position.x, global_position.z - base_z).length() <= HeroUnit.BASE_SHIELD_RADIUS
+
+
 func _update_health_bar() -> void:
 	var ratio := clampf(health / max_health, 0.0, 1.0) if max_health > 0.0 else 0.0
 	if _health_back != null and is_instance_valid(_health_back):
@@ -646,6 +701,10 @@ func _update_health_bar() -> void:
 
 func take_damage(amount: float, source: Node = null, _damage_type := "physical", skill := "auto", is_crit := false) -> void:
 	if dead:
+		return
+	if _is_under_base_shield():
+		# Same hard rule as the server: a defender on their own base cannot be
+		# hit, so the intent would only be denied.
 		return
 	if amount > 0.0:
 		_break_bush_stealth()

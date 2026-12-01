@@ -1,0 +1,37 @@
+2026/11/28 22:35:42 WARNING: DATABASE_URL is not set; serving /health only
+2026/11/28 22:35:42 server listening on :8090 (health: /health)
+2026/11/28 22:36:17 ws client 1 connected
+2026/11/28 22:37:29 ws client 2 connected
+2026/11/28 22:37:32 ws client 3 connected
+2026/11/28 22:38:57 ws client 4 connected
+2026/11/28 22:39:50 attack denied client=4 target=-4 skill=auto reason=cooldown hp=1050 alive=true
+2026/11/28 23:00:10 ws client 5 connected
+2026/11/28 23:00:12 ws client 6 connected
+2026/11/28 23:02:18 ws client 7 connected
+2026/11/28 23:02:27 ws client 8 connected
+2026/11/28 23:03:13 attack denied client=7 target=-6 skill=auto reason=cooldown hp=1000 alive=true
+2026/11/28 23:03:30 attack denied client=7 target=-6 skill=stun reason=invalid_source hp=1000 alive=true
+2026/11/28 23:03:31 attack denied client=7 target=-6 skill=auto reason=out_of_range hp=1000 alive=true
+2026/11/28 23:04:32 attack denied client=7 target=7 skill=auto reason=cooldown hp=1000 alive=true
+2026/11/28 23:04:35 attack denied client=7 target=-4 skill=auto reason=cooldown hp=1000 alive=true
+2026/11/28 23:04:42 attack denied client=7 target=-2 skill=auto reason=cooldown hp=1000 alive=true
+2026/11/28 23:05:01 attack denied client=7 target=-4 skill=auto reason=cooldown hp=664 alive=true
+2026/11/28 23:05:06 attack denied client=7 target=7 skill=auto reason=cooldown hp=292 alive=true
+2026/11/28 23:05:34 attack denied client=7 target=-2 skill=auto reason=invalid_target hp=1000 alive=true
+2026/11/28 23:05:37 attack denied client=7 target=-5 skill=auto reason=cooldown hp=772 alive=true
+2026/11/28 23:05:42 attack denied client=7 target=-5 skill=auto reason=cooldown hp=206 alive=true
+2026/11/28 23:05:43 attack denied client=7 target=-4 skill=auto reason=invalid_source hp=0 alive=false
+2026/11/28 23:05:51 attack denied client=7 target=-3 skill=auto reason=out_of_range hp=0 alive=false
+2026/11/28 23:06:20 attack denied client=7 target=-5 skill=auto reason=base_shield hp=896 alive=true
+2026/11/28 23:06:23 attack denied client=7 target=-5 skill=auto reason=base_shield hp=775 alive=true
+2026/11/28 23:06:25 attack denied client=7 target=-5 skill=auto reason=base_shield hp=444 alive=true
+2026/11/28 23:06:26 attack denied client=7 target=-5 skill=auto reason=base_shield hp=731 alive=true
+2026/11/28 23:06:27 attack denied client=7 target=-5 skill=auto reason=base_shield hp=731 alive=true
+2026/11/28 23:06:28 attack denied client=7 target=-5 skill=auto reason=base_shield hp=623 alive=true
+2026/11/28 23:06:57 attack denied client=7 target=-3 skill=auto reason=cooldown hp=1000 alive=true
+2026/11/28 23:06:58 attack denied client=7 target=-2 skill=auto reason=cooldown hp=1000 alive=true
+2026/11/28 23:06:59 attack denied client=7 target=-6 skill=auto reason=cooldown hp=1000 alive=true
+2026/11/28 23:07:10 attack denied client=7 target=-4 skill=auto reason=cooldown hp=269 alive=true
+2026/11/28 23:07:14 attack denied client=7 target=-4 skill=auto reason=cooldown hp=32 alive=true
+2026/11/28 23:07:17 attack denied client=7 target=-6 skill=auto reason=cooldown hp=156 alive=true
+2026/11/28 23:07:20 attack denied client=7 target=-5 skill=auto reason=base_shield hp=220 alive=true

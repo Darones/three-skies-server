@@ -14,6 +14,12 @@ const META_PATH := "user://meta_save.cfg"
 const LEGACY_TUTORIAL_PATH := "user://tutorial.cfg"
 ## One key for the whole progression mirror in the store cloud.
 const CLOUD_PROGRESS_KEY := "progress"
+## Pikabu auth: the wrapper may answer late, so the guard outlives the
+## provider's own 15 s budget and only then falls back to the guest identity.
+const PIKABU_SIGNED_WAIT_S := 20.0
+## One retry for a network-level failure, like the VK entry screen's retry.
+const PIKABU_AUTH_RETRY_DELAY_S := 3.0
+const GUEST_NICK_PREFIX := "Игрок "
 const LEVEL_UP_SHARD_REWARDS: Dictionary = {
 	1: 50, 2: 75, 3: 100, 4: 125, 5: 150,
 	6: 175, 7: 200, 8: 225, 9: 250, 10: 300,
@@ -60,10 +66,23 @@ var pending_level_shards := 0
 # idempotent per room, so a retry can never pay the same match twice.
 var pending_match_rewards: Array = []
 var _reward_in_flight: Dictionary = {}
+# Cloud mirror guards. `_meta_save_in_progress` cuts a save -> bridge -> save
+# cycle at the source, and `_cloud_last_signature` stops the same numbers from
+# being pushed twice: a provider that refuses every call would otherwise warn
+# (and re-enter) on every frame of a match.
+var _meta_save_in_progress := false
+var _cloud_save_in_progress := false
+var _cloud_last_signature := ""
 # One automatic retry per pending payload per launch: a profile poll loop must
 # not turn a failing retry into a retry storm.
 var _reward_flush_attempted: Dictionary = {}
 var match_reward_retry_count := 0
+# Pikabu identity. The shell signs the player, /api/pikabu/session turns that
+# into the account row, and only then does the id stop being a local guest id.
+var _pikabu_bridge_id := ""
+var _pikabu_auth_in_flight := false
+var _pikabu_auth_seq := 0
+var _pikabu_auth_retried := false
 var stats_all := {
 	"matches": 0, "wins": 0, "kills": 0, "deaths": 0,
 	"damage": 0, "shells": 0, "crystals": 0, "xp": 0, "shards": 0,
@@ -196,33 +215,164 @@ func _connect_platform_bridge() -> void:
 	# A device with no local save may still find its progress in the store
 	# cloud: the local file is missing, so this is the only candidate.
 	_restore_cloud_progress()
+	# Pikabu keeps its identity stable for a whole session, so the bridge may
+	# never emit player_ready at all. Ask for the current identity once, in the
+	# same shape the signal would deliver.
+	if PlatformBridge.platform == PlatformBridge.Platform.PIKABU:
+		_on_bridge_player_ready(
+			PlatformBridge.player_id,
+			PlatformBridge.player_name,
+			PlatformBridge.authorized
+		)
 
 
-## Pikabu has no separate sign-in: the shell wrapper reports the player and the
-## bridge forwards it. VK/OK keep their own auth flow in the entry screen, so
-## their ids are never taken from here.
+## Pikabu has no separate sign-in screen: the shell wrapper signs the player
+## identity and the bridge forwards that JWT, which the server verifies. The
+## account row is then the source of truth and the server profile is applied
+## through the same path as VK/OK. VK and OK keep their own auth branches and
+## never reach this handler.
 func _on_bridge_player_ready(bridge_id: String, bridge_name: String, bridge_authorized: bool) -> void:
-	if PlatformBridge.platform != PlatformBridge.Platform.PIKABU:
-		return
-	if not bridge_authorized or player_id > 0:
+	if PlatformBridge == null or PlatformBridge.platform != PlatformBridge.Platform.PIKABU:
 		return
 	var clean_id := bridge_id.strip_edges()
-	if clean_id.is_empty() or not clean_id.is_valid_int():
+	# The platform display name is cosmetic: adopt it right away so the guest
+	# placeholder is gone even if the signed request is slow or unavailable.
+	_adopt_bridge_nickname(bridge_name, "pikabu player")
+	if clean_id.is_empty():
 		return
-	var bridge_numeric_id := int(clean_id)
-	if bridge_numeric_id <= 0:
+	if _pikabu_auth_in_flight:
 		return
-	player_id = bridge_numeric_id
-	if player_nickname.strip_edges().is_empty():
-		var clean_name := bridge_name.strip_edges()
-		if not clean_name.is_empty():
-			player_nickname = clean_name
+	if clean_id == _pikabu_bridge_id and profile_loaded:
+		return
+	_pikabu_bridge_id = clean_id
+	_pikabu_auth_retried = false
+	_start_pikabu_auth(clean_id)
+	print("[Meta] pikabu identity id=%s authorized=%s -> signed session" % [clean_id, bridge_authorized])
+
+
+## Replaces a generated guest nickname ("Игрок 1234") with the platform name.
+## A nickname the player chose is never touched, and neither is one kept by the
+## server as custom.
+func _adopt_bridge_nickname(bridge_name: String, source: String) -> bool:
+	var clean_name := bridge_name.strip_edges()
+	if clean_name.is_empty() or nickname_custom:
+		return false
+	if clean_name == player_nickname.strip_edges():
+		return false
+	if not _is_guest_nickname(player_nickname):
+		return false
+	player_nickname = clean_name
 	_save_meta()
-	# Same continuation the entry screen uses after a manual sign-in: the server
-	# profile is the source of truth from here on.
-	if not profile_loaded:
-		load_profile(player_id)
-	print("[Meta] bridge identity -> player_id=%d" % player_id)
+	print("[Meta] nickname from %s: %s" % [source, clean_name])
+	profile_updated.emit()
+	return true
+
+
+## "Игрок 1234", "Игрок 7" and an empty name are placeholders; anything else is
+## treated as the player's own choice.
+func _is_guest_nickname(nickname: String) -> bool:
+	var clean := nickname.strip_edges()
+	if clean.is_empty():
+		return true
+	if not clean.begins_with(GUEST_NICK_PREFIX):
+		return false
+	var suffix := clean.substr(GUEST_NICK_PREFIX.length()).strip_edges()
+	return suffix.is_empty() or suffix.is_valid_int()
+
+
+func _start_pikabu_auth(bridge_id: String) -> void:
+	_pikabu_auth_in_flight = true
+	_pikabu_auth_seq += 1
+	var seq := _pikabu_auth_seq
+	# The bridge answers through a callback that may never come if the wrapper
+	# is missing; the signed token (or an empty string for a guest) is the only
+	# thing this flow needs.
+	var on_signed := func(token: String) -> void:
+		_on_pikabu_signed(seq, bridge_id, token)
+	PlatformBridge.get_signed_player_data(on_signed)
+	_await_pikabu_signed(seq, bridge_id)
+
+
+func _await_pikabu_signed(seq: int, bridge_id: String) -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(PIKABU_SIGNED_WAIT_S).timeout
+	# A late provider answer must not keep the flow blocked forever.
+	if seq == _pikabu_auth_seq and _pikabu_auth_in_flight:
+		_on_pikabu_signed(seq, bridge_id, "")
+
+
+func _on_pikabu_signed(seq: int, bridge_id: String, token: String) -> void:
+	if seq != _pikabu_auth_seq or not _pikabu_auth_in_flight:
+		return
+	_pikabu_auth_in_flight = false
+	var jwt := token.strip_edges()
+	if jwt.is_empty():
+		# A guest without a signed identity: the local id and the guest
+		# registration stay exactly as they were, only the nickname was adopted.
+		print("[Meta] pikabu identity is unsigned; keeping local player_id=%d" % player_id)
+		return
+	_authenticate_pikabu(bridge_id, jwt)
+
+
+func _authenticate_pikabu(bridge_id: String, jwt: String) -> void:
+	var result: Dictionary = await NetworkClient.auth_pikabu(jwt)
+	if bridge_id != _pikabu_bridge_id:
+		# A newer identity replaced this one while the request was in flight.
+		return
+	if _apply_pikabu_profile(result):
+		return
+	var error := String(result.get("error", ""))
+	print("[Meta] pikabu auth failed: ", error)
+	if NetworkClient.account_banned:
+		profile_failed.emit()
+		return
+	# A rejected token, a rate limit and a ban cannot be fixed by repeating the
+	# request; only a transport failure is worth one more try.
+	if error in ["invalid_pikabu_auth", "invalid_pikabu_player", "account_banned", "rate_limited"]:
+		return
+	await _retry_pikabu_auth(bridge_id)
+
+
+func _retry_pikabu_auth(bridge_id: String) -> void:
+	if _pikabu_auth_retried or bridge_id != _pikabu_bridge_id or profile_loaded:
+		return
+	_pikabu_auth_retried = true
+	await get_tree().create_timer(PIKABU_AUTH_RETRY_DELAY_S).timeout
+	if bridge_id != _pikabu_bridge_id or profile_loaded or _pikabu_auth_in_flight:
+		return
+	_start_pikabu_auth(bridge_id)
+
+
+## Applies a /api/pikabu/session profile the same way the VK entry path does:
+## session token, progress and the full server profile, then a local save.
+func _apply_pikabu_profile(result: Dictionary) -> bool:
+	if not bool(result.get("success", false)):
+		return false
+	var profile: Dictionary = result.get("profile", {})
+	var server_player_id := int(profile.get("player_id", 0))
+	var token := String(profile.get("session_token", ""))
+	if server_player_id <= 0 or token.is_empty():
+		return false
+	player_id = server_player_id
+	session_token = token
+	account_level = maxi(1, int(profile.get("level", 1)))
+	NetworkClient.session_token = token
+	NetworkClient.last_purchase_error = ""
+	apply_server_progress(profile, false)
+	apply_server_profile(
+		server_player_id,
+		int(profile.get("sky_shards", 0)),
+		profile.get("unlocked_wings", []),
+		profile.get("unlocked_weapons", []),
+		String(profile.get("nickname", "")),
+		bool(profile.get("nickname_custom", false)),
+		int(profile.get("matches_played", 0)),
+		bool(profile.get("novice", false))
+	)
+	persist_local()
+	print("[Meta] pikabu session ok player_id=%d nickname=%s" % [player_id, player_nickname])
+	return profile_loaded
 
 
 func mark_welcome_seen() -> void:
@@ -315,6 +465,12 @@ func _apply_progress_values(progress: Dictionary) -> void:
 
 
 func _save_meta() -> void:
+	# A save triggered from inside a save (a provider answering the cloud
+	# mirror is the known path) is dropped: the outer call already wrote the
+	# file and the mirror runs last, so nothing newer is lost.
+	if _meta_save_in_progress:
+		return
+	_meta_save_in_progress = true
 	var config := ConfigFile.new()
 	config.set_value("progression", "player_id", player_id)
 	config.set_value("progression", "player_nickname", player_nickname)
@@ -334,6 +490,7 @@ func _save_meta() -> void:
 		config.set_value("progression", "char_xps", char_xps)
 	config.save(META_PATH)
 	_mirror_cloud_progress()
+	_meta_save_in_progress = false
 
 
 ## A copy of what the local save holds, minus the session token: the cloud
@@ -361,8 +518,29 @@ func _cloud_progress_payload() -> Dictionary:
 ## Writes the mirror after every local save. The server stays the source of
 ## truth: this only lets a reinstall on the same store account recover the
 ## identity and the last known numbers.
+##
+## The store bridge must never be able to re-enter this save: a call while one
+## is in flight is skipped, and an unchanged payload is not sent at all (the
+## store cloud has nothing to learn from the same numbers twice).
 func _mirror_cloud_progress() -> void:
-	PlatformBridge.save_cloud(CLOUD_PROGRESS_KEY, _cloud_progress_payload())
+	if _cloud_save_in_progress or PlatformBridge == null:
+		return
+	var payload := _cloud_progress_payload()
+	var signature := _cloud_signature(payload)
+	if signature == _cloud_last_signature:
+		return
+	_cloud_last_signature = signature
+	_cloud_save_in_progress = true
+	PlatformBridge.save_cloud(CLOUD_PROGRESS_KEY, payload)
+	_cloud_save_in_progress = false
+
+
+## Everything the mirror stores except the timestamp: `updated_at` changes on
+## every call and would defeat the comparison above.
+func _cloud_signature(payload: Dictionary) -> String:
+	var comparable := payload.duplicate(true)
+	comparable.erase("updated_at")
+	return JSON.stringify(comparable, "", true)
 
 
 func _restore_cloud_progress() -> void:
@@ -448,6 +626,12 @@ func reset_all() -> void:
 	_reward_in_flight.clear()
 	_reward_flush_attempted.clear()
 	match_reward_retry_count = 0
+	# Drop the Pikabu session too: a reset means "no account", so the next
+	# player_ready reports the identity again and signs in from scratch.
+	_pikabu_bridge_id = ""
+	_pikabu_auth_seq += 1
+	_pikabu_auth_in_flight = false
+	_pikabu_auth_retried = false
 	var daily := get_node_or_null("/root/DailyQuests")
 	if daily != null and daily.has_method("clear"):
 		daily.clear()

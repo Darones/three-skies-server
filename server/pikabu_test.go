@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -199,6 +200,36 @@ func TestPikabuEndpointsIntegration(t *testing.T) {
 	if !session.ProgressInitialized || session.CharLevels["warrior"] != 1 {
 		t.Fatalf("progress not returned: %+v", session)
 	}
+	// The session answer must be the same profile document /auth/vk returns,
+	// because the client feeds it straight into NetworkClient.auth_vk's
+	// consumer (MetaProgression.apply_server_profile / apply_server_progress).
+	// A missing key here silently zeroes a field on the client.
+	var rawSession map[string]any
+	if err := json.Unmarshal(recorder.Body.Bytes(), &rawSession); err != nil {
+		t.Fatalf("decode raw session: %v", err)
+	}
+	for _, key := range []string{
+		"success", "player_id", "session_token", "nickname", "nickname_custom",
+		"level", "matches_played", "novice", "char_levels", "char_xps",
+		"tutorial_completed", "tutorial_skipped", "tutorial_battles_used",
+		"progress_initialized", "last_interstitial_at",
+	} {
+		if _, found := rawSession[key]; !found {
+			t.Fatalf("session response is missing the VK profile field %q: %s", key, recorder.Body.String())
+		}
+	}
+	if session.SessionToken == "" {
+		t.Fatal("session token is empty: the client cannot authenticate")
+	}
+	if session.Level != 1 || session.NicknameCustom || !session.Novice {
+		t.Fatalf("new profile flags: level=%d custom=%t novice=%t", session.Level, session.NicknameCustom, session.Novice)
+	}
+	if session.CharLevels["mage"] != 1 || session.CharLevels["fairy"] != 1 {
+		t.Fatalf("char_levels=%v", session.CharLevels)
+	}
+	if _, found := session.CharXPs["warrior"]; !found {
+		t.Fatalf("char_xps=%v", session.CharXPs)
+	}
 	playerID := session.PlayerID
 
 	var platform, externalID string
@@ -219,6 +250,9 @@ func TestPikabuEndpointsIntegration(t *testing.T) {
 	}
 	if secondSession.PlayerID != playerID {
 		t.Fatalf("second session id=%d, want %d", secondSession.PlayerID, playerID)
+	}
+	if secondSession.SessionToken != session.SessionToken {
+		t.Fatalf("session token rotated: %q -> %q", session.SessionToken, secondSession.SessionToken)
 	}
 
 	// Forged signature: rejected before any database write.
@@ -360,5 +394,120 @@ func TestPikabuEndpointsIntegration(t *testing.T) {
 	}
 	if storedNickname != "Новый Ник" {
 		t.Fatalf("stored nickname=%q", storedNickname)
+	}
+
+	// --- generated nickname, custom nickname, concurrent idempotency ---
+	// A payload without a name gets a server-generated nickname and still
+	// creates a working profile.
+	guestID := "pkb-guest-9"
+	guestToken := pikabuTestToken(t, testPikabuSecret, pikabuHS256Header(), map[string]any{
+		"id": guestID, "name": "", "isAuthorized": false,
+	})
+	recorder = post("/api/pikabu/session", guestToken)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("guest session: %d %s", recorder.Code, recorder.Body.String())
+	}
+	var guest vkAuthResponse
+	if err := json.Unmarshal(recorder.Body.Bytes(), &guest); err != nil {
+		t.Fatalf("decode guest session: %v", err)
+	}
+	if guest.PlayerID <= 0 || guest.PlayerID == playerID {
+		t.Fatalf("guest player id=%d", guest.PlayerID)
+	}
+	if guest.Nickname != pikabuNamePrefix+guestID {
+		t.Fatalf("generated nickname=%q, want %q", guest.Nickname, pikabuNamePrefix+guestID)
+	}
+
+	// A custom in-game nickname (nickname_custom) survives a platform re-login
+	// that carries a different platform name.
+	if _, err := db.ExecContext(ctx,
+		`UPDATE players SET nickname = 'Свой', nickname_custom = TRUE WHERE id = $1`, guest.PlayerID,
+	); err != nil {
+		t.Fatalf("set custom nickname: %v", err)
+	}
+	renamedToken := pikabuTestToken(t, testPikabuSecret, pikabuHS256Header(), map[string]any{
+		"id": guestID, "name": "Имя С Площадки", "isAuthorized": true,
+	})
+	recorder = post("/api/pikabu/session", renamedToken)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("custom nickname session: %d %s", recorder.Code, recorder.Body.String())
+	}
+	var custom vkAuthResponse
+	if err := json.Unmarshal(recorder.Body.Bytes(), &custom); err != nil {
+		t.Fatalf("decode custom nickname session: %v", err)
+	}
+	if custom.PlayerID != guest.PlayerID || custom.Nickname != "Свой" || !custom.NicknameCustom {
+		t.Fatalf("custom nickname overwritten: id=%d nickname=%q custom=%t",
+			custom.PlayerID, custom.Nickname, custom.NicknameCustom)
+	}
+
+	// Concurrent first logins for one external_id must all land on the same
+	// profile: the (platform, external_id) index plus ON CONFLICT own this.
+	// The test schema is session-local (SET search_path), so a second pool
+	// carries it in the DSN to give the racing requests real connections.
+	raceDSN := normalizeDatabaseURL(dsn)
+	if strings.Contains(raceDSN, "?") {
+		raceDSN += "&search_path=" + schema
+	} else {
+		raceDSN += "?search_path=" + schema
+	}
+	raceDB, err := sql.Open("postgres", raceDSN)
+	if err != nil {
+		t.Fatalf("open race database: %v", err)
+	}
+	defer raceDB.Close()
+	raceDB.SetMaxOpenConns(6)
+	raceService := &api{db: raceDB, vkAuthLimiter: newVKRateLimiter(1000, time.Minute)}
+	raceID := "pkb-race-1"
+	raceToken := pikabuTestToken(t, testPikabuSecret, pikabuHS256Header(), map[string]any{
+		"id": raceID, "name": "Гонка", "isAuthorized": true,
+	})
+	const racers = 6
+	raceIDs := make(chan int64, racers)
+	var wait sync.WaitGroup
+	for i := 0; i < racers; i++ {
+		wait.Add(1)
+		go func() {
+			defer wait.Done()
+			body, err := json.Marshal(map[string]string{"signedData": raceToken})
+			if err != nil {
+				return
+			}
+			request := httptest.NewRequest(http.MethodPost, "/api/pikabu/session", strings.NewReader(string(body)))
+			request.Header.Set("Content-Type", "application/json")
+			responseRecorder := httptest.NewRecorder()
+			raceService.handlePikabuSession(responseRecorder, request)
+			var response vkAuthResponse
+			if responseRecorder.Code == http.StatusOK &&
+				json.Unmarshal(responseRecorder.Body.Bytes(), &response) == nil {
+				raceIDs <- response.PlayerID
+			}
+		}()
+	}
+	wait.Wait()
+	close(raceIDs)
+	var racePlayerID int64
+	raceCount := 0
+	for id := range raceIDs {
+		raceCount++
+		if racePlayerID == 0 {
+			racePlayerID = id
+		}
+		if id != racePlayerID {
+			t.Fatalf("concurrent logins created ids %d and %d", racePlayerID, id)
+		}
+	}
+	if raceCount != racers || racePlayerID <= 0 {
+		t.Fatalf("concurrent logins answered=%d id=%d", raceCount, racePlayerID)
+	}
+	var raceRows int
+	if err := db.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM players WHERE platform = $1 AND external_id = $2`,
+		pikabuPlatform, raceID,
+	).Scan(&raceRows); err != nil {
+		t.Fatalf("count race rows: %v", err)
+	}
+	if raceRows != 1 {
+		t.Fatalf("concurrent logins created %d players for %s", raceRows, raceID)
 	}
 }

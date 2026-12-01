@@ -1,0 +1,106 @@
+{
+  "audio": {
+    "first_audible_at_ms": 0.0,
+    "first_audible_db": -33.5,
+    "first_sfx_at_ms": 0.0,
+    "music_playing_at_live": true,
+    "music_position_at_live_ms": 2.9,
+    "music_restarts": 1
+  },
+  "events": [
+    {
+      "detail": "",
+      "kind": "main_open",
+      "t_ms": 0.0
+    },
+    {
+      "detail": "held=40",
+      "kind": "keeper",
+      "t_ms": 0.0
+    },
+    {
+      "detail": "starting",
+      "kind": "state",
+      "t_ms": 42.0
+    },
+    {
+      "detail": "music 6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3",
+      "kind": "audio_play",
+      "t_ms": 42.0
+    },
+    {
+      "detail": "ambient arena_wind.mp3",
+      "kind": "audio_play",
+      "t_ms": 42.0
+    },
+    {
+      "detail": "live",
+      "kind": "state",
+      "t_ms": 448.0
+    },
+    {
+      "detail": "",
+      "kind": "live",
+      "t_ms": 448.0
+    },
+    {
+      "detail": "-33.5 dB",
+      "kind": "audible",
+      "t_ms": 448.0
+    },
+    {
+      "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+      "kind": "audio_play",
+      "t_ms": 448.0
+    }
+  ],
+  "frames": {
+    "all": {
+      "avg_ms": 1.65,
+      "frames": 3296,
+      "max_ms": 79.9,
+      "over_16": 6,
+      "over_33": 4,
+      "over_50": 2,
+      "p95_ms": 2.65
+    },
+    "live_0_3000": {
+      "avg_ms": 1.53,
+      "frames": 1965,
+      "max_ms": 7.65,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p95_ms": 2.64
+    },
+    "live_0_5000": {
+      "avg_ms": 1.54,
+      "frames": 3251,
+      "max_ms": 15.6,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p95_ms": 2.63
+    },
+    "prelive": {
+      "avg_ms": 10.0,
+      "frames": 44,
+      "max_ms": 79.9,
+      "over_16": 6,
+      "over_33": 4,
+      "over_50": 2,
+      "p95_ms": 42.19
+    }
+  },
+  "keeper_held": 40,
+  "keeper_seen": true,
+  "main_to_live_ms": 448.0,
+  "mobile": true,
+  "quality": "low",
+  "screenshot": "",
+  "tag": "mob-keep",
+  "window": [
+    844,
+    390
+  ]
+}

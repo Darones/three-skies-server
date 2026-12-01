@@ -1,0 +1,1436 @@
+{
+  "action": "clash",
+  "adapter": "Radeon RX 570 Series",
+  "canvas": [
+    1168,
+    540
+  ],
+  "events": [
+    {
+      "detail": "БОТ 7968 team=0",
+      "frame": 0,
+      "kind": "bot_spawn",
+      "t_ms": 0.0
+    },
+    {
+      "detail": "БОТ 7782 team=0",
+      "frame": 0,
+      "kind": "bot_spawn",
+      "t_ms": 0.0
+    },
+    {
+      "detail": "БОТ 1945 team=1",
+      "frame": 0,
+      "kind": "bot_spawn",
+      "t_ms": 0.0
+    },
+    {
+      "detail": "БОТ 6046 team=1",
+      "frame": 0,
+      "kind": "bot_spawn",
+      "t_ms": 0.0
+    },
+    {
+      "detail": "БОТ 1316 team=1",
+      "frame": 0,
+      "kind": "bot_spawn",
+      "t_ms": 0.0
+    },
+    {
+      "detail": "match_start 0.9ms",
+      "frame": 1,
+      "kind": "mark_sfx",
+      "t_ms": -1.0
+    },
+    {
+      "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+      "frame": 1,
+      "kind": "sound",
+      "t_ms": 1.0
+    },
+    {
+      "detail": "forced_clash",
+      "frame": 114,
+      "kind": "probe",
+      "t_ms": 301.0
+    },
+    {
+      "detail": "Игрок 6414 52",
+      "frame": 133,
+      "kind": "mark_attack",
+      "t_ms": 342.0
+    },
+    {
+      "detail": "Игрок 6414 52",
+      "frame": 133,
+      "kind": "attack",
+      "t_ms": 342.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 52",
+      "frame": 133,
+      "kind": "mark_hit",
+      "t_ms": 342.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 52",
+      "frame": 133,
+      "kind": "hit",
+      "t_ms": 342.0
+    },
+    {
+      "detail": "104 crit=false 0.1ms",
+      "frame": 133,
+      "kind": "mark_number",
+      "t_ms": 342.0
+    },
+    {
+      "detail": "104 crit=false 0.1ms",
+      "frame": 133,
+      "kind": "damage_number",
+      "t_ms": 342.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.7ms",
+      "frame": 133,
+      "kind": "mark_vfx",
+      "t_ms": 343.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.7ms",
+      "frame": 133,
+      "kind": "vfx",
+      "t_ms": 343.0
+    },
+    {
+      "detail": "CombatAudio_Attack warrior_attack_sword_01.mp3",
+      "frame": 133,
+      "kind": "sound",
+      "t_ms": 346.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 133,
+      "kind": "sound",
+      "t_ms": 346.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 133,
+      "kind": "sound_hit",
+      "t_ms": 346.0
+    },
+    {
+      "detail": "БОТ 1945 1050->946",
+      "frame": 133,
+      "kind": "damage",
+      "t_ms": 346.0
+    },
+    {
+      "detail": "БОТ 1945 41",
+      "frame": 185,
+      "kind": "mark_attack",
+      "t_ms": 463.0
+    },
+    {
+      "detail": "БОТ 1945 41",
+      "frame": 185,
+      "kind": "attack",
+      "t_ms": 463.0
+    },
+    {
+      "detail": "Воин_1_3 -> Игрок 6414 41",
+      "frame": 185,
+      "kind": "mark_hit",
+      "t_ms": 463.0
+    },
+    {
+      "detail": "Воин_1_3 -> Игрок 6414 41",
+      "frame": 185,
+      "kind": "hit",
+      "t_ms": 463.0
+    },
+    {
+      "detail": "82 crit=false 0.1ms",
+      "frame": 185,
+      "kind": "mark_number",
+      "t_ms": 463.0
+    },
+    {
+      "detail": "82 crit=false 0.1ms",
+      "frame": 185,
+      "kind": "damage_number",
+      "t_ms": 463.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.6ms",
+      "frame": 185,
+      "kind": "mark_vfx",
+      "t_ms": 464.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.6ms",
+      "frame": 185,
+      "kind": "vfx",
+      "t_ms": 464.0
+    },
+    {
+      "detail": "Игрок 6414 1050->968",
+      "frame": 185,
+      "kind": "damage",
+      "t_ms": 468.0
+    },
+    {
+      "detail": "CombatAudio_Attack warrior_attack_sword_01.mp3",
+      "frame": 185,
+      "kind": "sound",
+      "t_ms": 468.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 185,
+      "kind": "sound",
+      "t_ms": 468.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 185,
+      "kind": "sound_hit",
+      "t_ms": 468.0
+    },
+    {
+      "detail": "Footsteps footstep_3.ogg",
+      "frame": 206,
+      "kind": "sound",
+      "t_ms": 529.0
+    },
+    {
+      "detail": "БОТ 1945 1",
+      "frame": 212,
+      "kind": "mark_ability",
+      "t_ms": 543.0
+    },
+    {
+      "detail": "БОТ 1945 1",
+      "frame": 212,
+      "kind": "cast",
+      "t_ms": 543.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.6ms",
+      "frame": 212,
+      "kind": "mark_vfx",
+      "t_ms": 544.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.6ms",
+      "frame": 212,
+      "kind": "vfx",
+      "t_ms": 544.0
+    },
+    {
+      "detail": "Footsteps footstep_0.ogg",
+      "frame": 346,
+      "kind": "sound",
+      "t_ms": 913.0
+    },
+    {
+      "detail": "Игрок 6414 45",
+      "frame": 357,
+      "kind": "mark_attack",
+      "t_ms": 941.0
+    },
+    {
+      "detail": "Игрок 6414 45",
+      "frame": 357,
+      "kind": "attack",
+      "t_ms": 941.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 45",
+      "frame": 357,
+      "kind": "mark_hit",
+      "t_ms": 941.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 45",
+      "frame": 357,
+      "kind": "hit",
+      "t_ms": 941.0
+    },
+    {
+      "detail": "91 crit=false 0.1ms",
+      "frame": 357,
+      "kind": "mark_number",
+      "t_ms": 942.0
+    },
+    {
+      "detail": "91 crit=false 0.1ms",
+      "frame": 357,
+      "kind": "damage_number",
+      "t_ms": 942.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.5ms",
+      "frame": 357,
+      "kind": "mark_vfx",
+      "t_ms": 942.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.5ms",
+      "frame": 357,
+      "kind": "vfx",
+      "t_ms": 942.0
+    },
+    {
+      "detail": "БОТ 1945 946->855",
+      "frame": 357,
+      "kind": "damage",
+      "t_ms": 945.0
+    },
+    {
+      "detail": "БОТ 1945 70",
+      "frame": 434,
+      "kind": "mark_attack",
+      "t_ms": 1160.0
+    },
+    {
+      "detail": "БОТ 1945 70",
+      "frame": 434,
+      "kind": "attack",
+      "t_ms": 1160.0
+    },
+    {
+      "detail": "Воин_1_3 -> Игрок 6414 70",
+      "frame": 434,
+      "kind": "mark_hit",
+      "t_ms": 1160.0
+    },
+    {
+      "detail": "Воин_1_3 -> Игрок 6414 70",
+      "frame": 434,
+      "kind": "hit",
+      "t_ms": 1160.0
+    },
+    {
+      "detail": "141 crit=true 0.0ms",
+      "frame": 434,
+      "kind": "mark_number",
+      "t_ms": 1160.0
+    },
+    {
+      "detail": "141 crit=true 0.0ms",
+      "frame": 434,
+      "kind": "damage_number",
+      "t_ms": 1160.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.6ms",
+      "frame": 434,
+      "kind": "mark_vfx",
+      "t_ms": 1161.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.6ms",
+      "frame": 434,
+      "kind": "vfx",
+      "t_ms": 1161.0
+    },
+    {
+      "detail": "Игрок 6414 968->828",
+      "frame": 434,
+      "kind": "damage",
+      "t_ms": 1164.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 434,
+      "kind": "sound",
+      "t_ms": 1164.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 434,
+      "kind": "sound_hit",
+      "t_ms": 1164.0
+    },
+    {
+      "detail": "БОТ 1945 0",
+      "frame": 444,
+      "kind": "mark_ability",
+      "t_ms": 1193.0
+    },
+    {
+      "detail": "БОТ 1945 0",
+      "frame": 444,
+      "kind": "cast",
+      "t_ms": 1193.0
+    },
+    {
+      "detail": "Воин_1_3 -> Игрок 6414 42",
+      "frame": 444,
+      "kind": "mark_hit",
+      "t_ms": 1193.0
+    },
+    {
+      "detail": "Воин_1_3 -> Игрок 6414 42",
+      "frame": 444,
+      "kind": "hit",
+      "t_ms": 1193.0
+    },
+    {
+      "detail": "84 crit=false 0.1ms",
+      "frame": 444,
+      "kind": "mark_number",
+      "t_ms": 1193.0
+    },
+    {
+      "detail": "84 crit=false 0.1ms",
+      "frame": 444,
+      "kind": "damage_number",
+      "t_ms": 1193.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.6ms",
+      "frame": 444,
+      "kind": "mark_vfx",
+      "t_ms": 1194.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.6ms",
+      "frame": 444,
+      "kind": "vfx",
+      "t_ms": 1194.0
+    },
+    {
+      "detail": "Игрок 6414 828->744",
+      "frame": 444,
+      "kind": "damage",
+      "t_ms": 1197.0
+    },
+    {
+      "detail": "Footsteps footstep_0.ogg",
+      "frame": 475,
+      "kind": "sound",
+      "t_ms": 1296.0
+    },
+    {
+      "detail": "Footsteps footstep_1.ogg",
+      "frame": 559,
+      "kind": "sound",
+      "t_ms": 1564.0
+    },
+    {
+      "detail": "БОТ 1945 37",
+      "frame": 657,
+      "kind": "mark_attack",
+      "t_ms": 1859.0
+    },
+    {
+      "detail": "БОТ 1945 37",
+      "frame": 657,
+      "kind": "attack",
+      "t_ms": 1859.0
+    },
+    {
+      "detail": "Воин_1_3 -> Игрок 6414 37",
+      "frame": 657,
+      "kind": "mark_hit",
+      "t_ms": 1859.0
+    },
+    {
+      "detail": "Воин_1_3 -> Игрок 6414 37",
+      "frame": 657,
+      "kind": "hit",
+      "t_ms": 1859.0
+    },
+    {
+      "detail": "75 crit=false 0.0ms",
+      "frame": 657,
+      "kind": "mark_number",
+      "t_ms": 1859.0
+    },
+    {
+      "detail": "75 crit=false 0.0ms",
+      "frame": 657,
+      "kind": "damage_number",
+      "t_ms": 1859.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.5ms",
+      "frame": 657,
+      "kind": "mark_vfx",
+      "t_ms": 1860.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.5ms",
+      "frame": 657,
+      "kind": "vfx",
+      "t_ms": 1860.0
+    },
+    {
+      "detail": "Игрок 6414 744->669",
+      "frame": 657,
+      "kind": "damage",
+      "t_ms": 1863.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 657,
+      "kind": "sound",
+      "t_ms": 1863.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 657,
+      "kind": "sound_hit",
+      "t_ms": 1863.0
+    },
+    {
+      "detail": "Footsteps footstep_4.ogg",
+      "frame": 761,
+      "kind": "sound",
+      "t_ms": 2162.0
+    },
+    {
+      "detail": "Игрок 6414 50",
+      "frame": 773,
+      "kind": "mark_attack",
+      "t_ms": 2194.0
+    },
+    {
+      "detail": "Игрок 6414 50",
+      "frame": 773,
+      "kind": "attack",
+      "t_ms": 2194.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 50",
+      "frame": 773,
+      "kind": "mark_hit",
+      "t_ms": 2194.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 50",
+      "frame": 773,
+      "kind": "hit",
+      "t_ms": 2194.0
+    },
+    {
+      "detail": "100 crit=false 0.1ms",
+      "frame": 773,
+      "kind": "mark_number",
+      "t_ms": 2194.0
+    },
+    {
+      "detail": "100 crit=false 0.1ms",
+      "frame": 773,
+      "kind": "damage_number",
+      "t_ms": 2194.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.2ms",
+      "frame": 773,
+      "kind": "mark_vfx",
+      "t_ms": 2194.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.2ms",
+      "frame": 773,
+      "kind": "vfx",
+      "t_ms": 2194.0
+    },
+    {
+      "detail": "CombatAudio_Attack warrior_attack_sword_01.mp3",
+      "frame": 773,
+      "kind": "sound",
+      "t_ms": 2198.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 773,
+      "kind": "sound",
+      "t_ms": 2198.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 773,
+      "kind": "sound_hit",
+      "t_ms": 2198.0
+    },
+    {
+      "detail": "БОТ 1945 855->754",
+      "frame": 773,
+      "kind": "damage",
+      "t_ms": 2198.0
+    },
+    {
+      "detail": "Игрок 6414 86",
+      "frame": 1000,
+      "kind": "mark_attack",
+      "t_ms": 2793.0
+    },
+    {
+      "detail": "Игрок 6414 86",
+      "frame": 1000,
+      "kind": "attack",
+      "t_ms": 2793.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 86",
+      "frame": 1000,
+      "kind": "mark_hit",
+      "t_ms": 2793.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 86",
+      "frame": 1000,
+      "kind": "hit",
+      "t_ms": 2793.0
+    },
+    {
+      "detail": "172 crit=true 0.1ms",
+      "frame": 1000,
+      "kind": "mark_number",
+      "t_ms": 2793.0
+    },
+    {
+      "detail": "172 crit=true 0.1ms",
+      "frame": 1000,
+      "kind": "damage_number",
+      "t_ms": 2793.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.2ms",
+      "frame": 1000,
+      "kind": "mark_vfx",
+      "t_ms": 2794.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.2ms",
+      "frame": 1000,
+      "kind": "vfx",
+      "t_ms": 2794.0
+    },
+    {
+      "detail": "БОТ 1945 754->582",
+      "frame": 1000,
+      "kind": "damage",
+      "t_ms": 2797.0
+    },
+    {
+      "detail": "Игрок 6414 49",
+      "frame": 1225,
+      "kind": "mark_attack",
+      "t_ms": 3393.0
+    },
+    {
+      "detail": "Игрок 6414 49",
+      "frame": 1225,
+      "kind": "attack",
+      "t_ms": 3393.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 49",
+      "frame": 1225,
+      "kind": "mark_hit",
+      "t_ms": 3394.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 49",
+      "frame": 1225,
+      "kind": "hit",
+      "t_ms": 3394.0
+    },
+    {
+      "detail": "98 crit=false 0.1ms",
+      "frame": 1225,
+      "kind": "mark_number",
+      "t_ms": 3394.0
+    },
+    {
+      "detail": "98 crit=false 0.1ms",
+      "frame": 1225,
+      "kind": "damage_number",
+      "t_ms": 3394.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.3ms",
+      "frame": 1225,
+      "kind": "mark_vfx",
+      "t_ms": 3394.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.3ms",
+      "frame": 1225,
+      "kind": "vfx",
+      "t_ms": 3394.0
+    },
+    {
+      "detail": "БОТ 1945 582->484",
+      "frame": 1225,
+      "kind": "damage",
+      "t_ms": 3397.0
+    },
+    {
+      "detail": "Footsteps footstep_3.ogg",
+      "frame": 1405,
+      "kind": "sound",
+      "t_ms": 3879.0
+    },
+    {
+      "detail": "Игрок 6414 39",
+      "frame": 1448,
+      "kind": "mark_attack",
+      "t_ms": 3993.0
+    },
+    {
+      "detail": "Игрок 6414 39",
+      "frame": 1448,
+      "kind": "attack",
+      "t_ms": 3993.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 39",
+      "frame": 1448,
+      "kind": "mark_hit",
+      "t_ms": 3993.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 39",
+      "frame": 1448,
+      "kind": "hit",
+      "t_ms": 3993.0
+    },
+    {
+      "detail": "77 crit=false 0.0ms",
+      "frame": 1448,
+      "kind": "mark_number",
+      "t_ms": 3993.0
+    },
+    {
+      "detail": "77 crit=false 0.0ms",
+      "frame": 1448,
+      "kind": "damage_number",
+      "t_ms": 3993.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.2ms",
+      "frame": 1448,
+      "kind": "mark_vfx",
+      "t_ms": 3994.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.2ms",
+      "frame": 1448,
+      "kind": "vfx",
+      "t_ms": 3994.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 1448,
+      "kind": "sound",
+      "t_ms": 3997.0
+    },
+    {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 1448,
+      "kind": "sound_hit",
+      "t_ms": 3997.0
+    },
+    {
+      "detail": "БОТ 1945 484->407",
+      "frame": 1448,
+      "kind": "damage",
+      "t_ms": 3997.0
+    },
+    {
+      "detail": "Footsteps footstep_3.ogg",
+      "frame": 1554,
+      "kind": "sound",
+      "t_ms": 4297.0
+    },
+    {
+      "detail": "БОТ 7782 52",
+      "frame": 1608,
+      "kind": "mark_attack",
+      "t_ms": 4443.0
+    },
+    {
+      "detail": "БОТ 7782 52",
+      "frame": 1608,
+      "kind": "attack",
+      "t_ms": 4443.0
+    },
+    {
+      "detail": "52 0.1ms",
+      "frame": 1608,
+      "kind": "mark_projectile",
+      "t_ms": 4443.0
+    },
+    {
+      "detail": "vfx_hit_02.tscn 0.4ms",
+      "frame": 1608,
+      "kind": "mark_vfx",
+      "t_ms": 4444.0
+    },
+    {
+      "detail": "vfx_hit_02.tscn 0.4ms",
+      "frame": 1608,
+      "kind": "vfx",
+      "t_ms": 4444.0
+    },
+    {
+      "detail": "CombatAudio_Attack fairy_bow_release_01.mp3",
+      "frame": 1608,
+      "kind": "sound",
+      "t_ms": 4447.0
+    },
+    {
+      "detail": "БОТ 6046 29",
+      "frame": 1624,
+      "kind": "mark_attack",
+      "t_ms": 4493.0
+    },
+    {
+      "detail": "БОТ 6046 29",
+      "frame": 1624,
+      "kind": "attack",
+      "t_ms": 4493.0
+    },
+    {
+      "detail": "29 0.0ms",
+      "frame": 1624,
+      "kind": "mark_projectile",
+      "t_ms": 4493.0
+    },
+    {
+      "detail": "vfx_impact_02.tscn 0.5ms",
+      "frame": 1624,
+      "kind": "mark_vfx",
+      "t_ms": 4494.0
+    },
+    {
+      "detail": "vfx_impact_02.tscn 0.5ms",
+      "frame": 1624,
+      "kind": "vfx",
+      "t_ms": 4494.0
+    },
+    {
+      "detail": "CombatAudio_Attack mage_ice_ball.mp3",
+      "frame": 1624,
+      "kind": "sound",
+      "t_ms": 4499.0
+    },
+    {
+      "detail": "Игрок 6414 54",
+      "frame": 1656,
+      "kind": "mark_attack",
+      "t_ms": 4593.0
+    },
+    {
+      "detail": "Игрок 6414 54",
+      "frame": 1656,
+      "kind": "attack",
+      "t_ms": 4593.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 54",
+      "frame": 1656,
+      "kind": "mark_hit",
+      "t_ms": 4593.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 54",
+      "frame": 1656,
+      "kind": "hit",
+      "t_ms": 4593.0
+    },
+    {
+      "detail": "108 crit=false 0.1ms",
+      "frame": 1656,
+      "kind": "mark_number",
+      "t_ms": 4593.0
+    },
+    {
+      "detail": "108 crit=false 0.1ms",
+      "frame": 1656,
+      "kind": "damage_number",
+      "t_ms": 4593.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.3ms",
+      "frame": 1656,
+      "kind": "mark_vfx",
+      "t_ms": 4593.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.3ms",
+      "frame": 1656,
+      "kind": "vfx",
+      "t_ms": 4593.0
+    },
+    {
+      "detail": "БОТ 1945 407->299",
+      "frame": 1656,
+      "kind": "damage",
+      "t_ms": 4597.0
+    },
+    {
+      "detail": "БОТ 7782 0",
+      "frame": 1676,
+      "kind": "mark_ability",
+      "t_ms": 4660.0
+    },
+    {
+      "detail": "БОТ 7782 0",
+      "frame": 1676,
+      "kind": "cast",
+      "t_ms": 4660.0
+    },
+    {
+      "detail": "36 0.1ms",
+      "frame": 1676,
+      "kind": "mark_projectile",
+      "t_ms": 4660.0
+    },
+    {
+      "detail": "Footsteps footstep_2.ogg",
+      "frame": 1690,
+      "kind": "sound",
+      "t_ms": 4713.0
+    },
+    {
+      "detail": "Маг_1_4 -> Игрок 6414 29",
+      "frame": 1725,
+      "kind": "mark_hit",
+      "t_ms": 4815.0
+    },
+    {
+      "detail": "Маг_1_4 -> Игрок 6414 29",
+      "frame": 1725,
+      "kind": "hit",
+      "t_ms": 4815.0
+    },
+    {
+      "detail": "58 crit=false 0.0ms",
+      "frame": 1725,
+      "kind": "mark_number",
+      "t_ms": 4815.0
+    },
+    {
+      "detail": "58 crit=false 0.0ms",
+      "frame": 1725,
+      "kind": "damage_number",
+      "t_ms": 4815.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.3ms",
+      "frame": 1725,
+      "kind": "mark_vfx",
+      "t_ms": 4816.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.3ms",
+      "frame": 1725,
+      "kind": "vfx",
+      "t_ms": 4816.0
+    },
+    {
+      "detail": "Игрок 6414 669->612",
+      "frame": 1725,
+      "kind": "damage",
+      "t_ms": 4817.0
+    },
+    {
+      "detail": "CombatAudio_Impact mage_hit.mp3",
+      "frame": 1725,
+      "kind": "sound",
+      "t_ms": 4817.0
+    },
+    {
+      "detail": "CombatAudio_Impact mage_hit.mp3",
+      "frame": 1725,
+      "kind": "sound_hit",
+      "t_ms": 4817.0
+    },
+    {
+      "detail": "Охотница_0_2 -> БОТ 1945 52",
+      "frame": 1733,
+      "kind": "mark_hit",
+      "t_ms": 4848.0
+    },
+    {
+      "detail": "Охотница_0_2 -> БОТ 1945 52",
+      "frame": 1733,
+      "kind": "hit",
+      "t_ms": 4848.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.4ms",
+      "frame": 1733,
+      "kind": "mark_vfx",
+      "t_ms": 4849.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.4ms",
+      "frame": 1733,
+      "kind": "vfx",
+      "t_ms": 4849.0
+    },
+    {
+      "detail": "CombatAudio_Impact fairy_hit.mp3",
+      "frame": 1733,
+      "kind": "sound",
+      "t_ms": 4849.0
+    },
+    {
+      "detail": "CombatAudio_Impact fairy_hit.mp3",
+      "frame": 1733,
+      "kind": "sound_hit",
+      "t_ms": 4849.0
+    },
+    {
+      "detail": "БОТ 1945 299->195",
+      "frame": 1733,
+      "kind": "damage",
+      "t_ms": 4849.0
+    },
+    {
+      "detail": "БОТ 7968 33",
+      "frame": 1752,
+      "kind": "mark_attack",
+      "t_ms": 4908.0
+    },
+    {
+      "detail": "БОТ 7968 33",
+      "frame": 1752,
+      "kind": "attack",
+      "t_ms": 4908.0
+    },
+    {
+      "detail": "33 0.0ms",
+      "frame": 1752,
+      "kind": "mark_projectile",
+      "t_ms": 4909.0
+    },
+    {
+      "detail": "vfx_impact_02.tscn 0.6ms",
+      "frame": 1752,
+      "kind": "mark_vfx",
+      "t_ms": 4909.0
+    },
+    {
+      "detail": "vfx_impact_02.tscn 0.6ms",
+      "frame": 1752,
+      "kind": "vfx",
+      "t_ms": 4909.0
+    },
+    {
+      "detail": "CombatAudio_Attack mage_ice_ball.mp3",
+      "frame": 1752,
+      "kind": "sound",
+      "t_ms": 4912.0
+    },
+    {
+      "detail": "БОТ 6046 1",
+      "frame": 1757,
+      "kind": "mark_ability",
+      "t_ms": 4926.0
+    },
+    {
+      "detail": "БОТ 6046 1",
+      "frame": 1757,
+      "kind": "cast",
+      "t_ms": 4926.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.4ms",
+      "frame": 1757,
+      "kind": "mark_vfx",
+      "t_ms": 4927.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.4ms",
+      "frame": 1757,
+      "kind": "vfx",
+      "t_ms": 4927.0
+    },
+    {
+      "detail": "Охотница_0_2 -> БОТ 1945 36",
+      "frame": 1786,
+      "kind": "mark_hit",
+      "t_ms": 5022.0
+    },
+    {
+      "detail": "Охотница_0_2 -> БОТ 1945 36",
+      "frame": 1786,
+      "kind": "hit",
+      "t_ms": 5022.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.7ms",
+      "frame": 1786,
+      "kind": "mark_vfx",
+      "t_ms": 5022.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.7ms",
+      "frame": 1786,
+      "kind": "vfx",
+      "t_ms": 5022.0
+    },
+    {
+      "detail": "БОТ 1945 305->234",
+      "frame": 1786,
+      "kind": "damage",
+      "t_ms": 5023.0
+    },
+    {
+      "detail": "Footsteps footstep_1.ogg",
+      "frame": 1814,
+      "kind": "sound",
+      "t_ms": 5131.0
+    },
+    {
+      "detail": "Игрок 6414 37",
+      "frame": 1832,
+      "kind": "mark_attack",
+      "t_ms": 5192.0
+    },
+    {
+      "detail": "Игрок 6414 37",
+      "frame": 1832,
+      "kind": "attack",
+      "t_ms": 5192.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 37",
+      "frame": 1832,
+      "kind": "mark_hit",
+      "t_ms": 5192.0
+    },
+    {
+      "detail": "Player -> БОТ 1945 37",
+      "frame": 1832,
+      "kind": "hit",
+      "t_ms": 5192.0
+    },
+    {
+      "detail": "74 crit=false 0.1ms",
+      "frame": 1832,
+      "kind": "mark_number",
+      "t_ms": 5192.0
+    },
+    {
+      "detail": "74 crit=false 0.1ms",
+      "frame": 1832,
+      "kind": "damage_number",
+      "t_ms": 5192.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.5ms",
+      "frame": 1832,
+      "kind": "mark_vfx",
+      "t_ms": 5192.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.5ms",
+      "frame": 1832,
+      "kind": "vfx",
+      "t_ms": 5192.0
+    },
+    {
+      "detail": "БОТ 1945 234->160",
+      "frame": 1832,
+      "kind": "damage",
+      "t_ms": 5196.0
+    },
+    {
+      "detail": "Маг_0_1 -> БОТ 1945 33",
+      "frame": 1843,
+      "kind": "mark_hit",
+      "t_ms": 5233.0
+    },
+    {
+      "detail": "Маг_0_1 -> БОТ 1945 33",
+      "frame": 1843,
+      "kind": "hit",
+      "t_ms": 5233.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.5ms",
+      "frame": 1843,
+      "kind": "mark_vfx",
+      "t_ms": 5234.0
+    },
+    {
+      "detail": "vfx_hit_01.tscn 0.5ms",
+      "frame": 1843,
+      "kind": "vfx",
+      "t_ms": 5234.0
+    },
+    {
+      "detail": "CombatAudio_Impact mage_hit.mp3",
+      "frame": 1843,
+      "kind": "sound",
+      "t_ms": 5235.0
+    },
+    {
+      "detail": "CombatAudio_Impact mage_hit.mp3",
+      "frame": 1843,
+      "kind": "sound_hit",
+      "t_ms": 5235.0
+    },
+    {
+      "detail": "БОТ 1945 160->93",
+      "frame": 1843,
+      "kind": "damage",
+      "t_ms": 5235.0
+    }
+  ],
+  "first": {
+    "attack": {
+      "detail": "Игрок 6414 52",
+      "frame": 133,
+      "t_ms": 342.0
+    },
+    "bot_spawn": {
+      "detail": "БОТ 7968 team=0",
+      "frame": 0,
+      "t_ms": 0.0
+    },
+    "cast": {
+      "detail": "БОТ 1945 1",
+      "frame": 212,
+      "t_ms": 543.0
+    },
+    "damage": {
+      "detail": "БОТ 1945 1050->946",
+      "frame": 133,
+      "t_ms": 346.0
+    },
+    "damage_number": {
+      "detail": "104 crit=false 0.1ms",
+      "frame": 133,
+      "t_ms": 342.0
+    },
+    "hit": {
+      "detail": "Player -> БОТ 1945 52",
+      "frame": 133,
+      "t_ms": 342.0
+    },
+    "mark_ability": {
+      "detail": "БОТ 1945 1",
+      "frame": 212,
+      "t_ms": 543.0
+    },
+    "mark_attack": {
+      "detail": "Игрок 6414 52",
+      "frame": 133,
+      "t_ms": 342.0
+    },
+    "mark_hit": {
+      "detail": "Player -> БОТ 1945 52",
+      "frame": 133,
+      "t_ms": 342.0
+    },
+    "mark_number": {
+      "detail": "104 crit=false 0.1ms",
+      "frame": 133,
+      "t_ms": 342.0
+    },
+    "mark_projectile": {
+      "detail": "52 0.1ms",
+      "frame": 1608,
+      "t_ms": 4443.0
+    },
+    "mark_sfx": {
+      "detail": "match_start 0.9ms",
+      "frame": 1,
+      "t_ms": -1.0
+    },
+    "mark_vfx": {
+      "detail": "vfx_hit_01.tscn 0.7ms",
+      "frame": 133,
+      "t_ms": 343.0
+    },
+    "probe": {
+      "detail": "forced_clash",
+      "frame": 114,
+      "t_ms": 301.0
+    },
+    "sound": {
+      "detail": "game_sfx misc_start_kenney_hit_15.ogg",
+      "frame": 1,
+      "t_ms": 1.0
+    },
+    "sound_hit": {
+      "detail": "CombatAudio_Impact warrior_hit.mp3",
+      "frame": 133,
+      "t_ms": 346.0
+    },
+    "vfx": {
+      "detail": "vfx_hit_01.tscn 0.7ms",
+      "frame": 133,
+      "t_ms": 343.0
+    }
+  },
+  "first_clash_max_ms": 6.17,
+  "first_clash_warm_done": true,
+  "first_clash_warm_ms": 1348,
+  "first_clash_window": {
+    "avg_ms": 2.88,
+    "fps_avg": 347.2,
+    "frames": 521,
+    "max_ms": 6.17,
+    "over_16": 0,
+    "over_33": 0,
+    "over_50": 0,
+    "p50_ms": 2.7,
+    "p95_ms": 4.14,
+    "p99_ms": 5.46,
+    "process_max_ms": 2.26,
+    "render_max_ms": 4.93
+  },
+  "forced_cpu_ms": 0.03,
+  "forced_steps": [
+    {
+      "cpu_ms": 0.03,
+      "step": "clash"
+    },
+    {
+      "cpu_ms": 1.0,
+      "step": "enemy_attack"
+    }
+  ],
+  "forced_t_ms": 301.0,
+  "frames": {
+    "all": {
+      "avg_ms": 2.85,
+      "fps_avg": 351.1,
+      "frames": 1862,
+      "max_ms": 10.11,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 2.56,
+      "p95_ms": 4.23,
+      "p99_ms": 5.67,
+      "process_max_ms": 6.96,
+      "render_max_ms": 7.69
+    },
+    "clash_0_1500ms": {
+      "avg_ms": 2.88,
+      "fps_avg": 347.2,
+      "frames": 521,
+      "max_ms": 6.17,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 2.7,
+      "p95_ms": 4.14,
+      "p99_ms": 5.46,
+      "process_max_ms": 2.26,
+      "render_max_ms": 4.93
+    },
+    "clash_0_200ms": {
+      "avg_ms": 2.45,
+      "fps_avg": 407.6,
+      "frames": 82,
+      "max_ms": 5.43,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 2.14,
+      "p95_ms": 3.69,
+      "p99_ms": 5.43,
+      "process_max_ms": 1.34,
+      "render_max_ms": 4.09
+    },
+    "post_1500ms": {
+      "avg_ms": 2.86,
+      "fps_avg": 350.2,
+      "frames": 1226,
+      "max_ms": 8.33,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 2.55,
+      "p95_ms": 4.22,
+      "p99_ms": 5.64,
+      "process_max_ms": 3.56,
+      "render_max_ms": 7.69
+    },
+    "start_0_to_clash": {
+      "avg_ms": 2.62,
+      "fps_avg": 381.0,
+      "frames": 115,
+      "max_ms": 10.11,
+      "over_16": 0,
+      "over_33": 0,
+      "over_50": 0,
+      "p50_ms": 2.04,
+      "p95_ms": 4.84,
+      "p99_ms": 9.62,
+      "process_max_ms": 6.96,
+      "render_max_ms": 3.96
+    }
+  },
+  "hero_spawns": [
+    {
+      "name": "БОТ 7968",
+      "player": false,
+      "t_ms": 0.0,
+      "team": 0
+    },
+    {
+      "name": "БОТ 7782",
+      "player": false,
+      "t_ms": 0.0,
+      "team": 0
+    },
+    {
+      "name": "БОТ 1945",
+      "player": false,
+      "t_ms": 0.0,
+      "team": 1
+    },
+    {
+      "name": "БОТ 6046",
+      "player": false,
+      "t_ms": 0.0,
+      "team": 1
+    },
+    {
+      "name": "БОТ 1316",
+      "player": false,
+      "t_ms": 0.0,
+      "team": 1
+    }
+  ],
+  "load_main_ms": 2088.7,
+  "mobile": true,
+  "novsync": true,
+  "pipeline_monitors": [
+    "canvas",
+    "mesh",
+    "surface",
+    "draw",
+    "specialization"
+  ],
+  "quality": "low",
+  "ready_ms": 840.8,
+  "renderer": "forward_plus",
+  "screenshot": "C:/myGames3D/three-skies/docs/qa-first-clash/first_clash_namecheck-mobile.png",
+  "spikes_16": [],
+  "spikes_33": [],
+  "start_match_to_live_ms": 817.6,
+  "tag": "namecheck-mobile",
+  "warmup": false,
+  "warmup_report": {},
+  "window": [
+    844,
+    390
+  ]
+}

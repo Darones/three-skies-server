@@ -1,0 +1,19 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6570
+[MCPRegistry] runtime port 6570 registered for c:/mygames3d/three-skies
+PASS: OK adapter reports ok id
+PASS: OK currency is oki
+PASS: OK app link points to ok.ru/game/512005268801
+PASS: top-up price uses ╨Ю╨Ъ╨╛╨▓
+PASS: top-up payment uses ╨Ю╨Ъ╨░╨╝╨╕
+PASS: OK credits contain no external links
+PASS: OK credits keep the authors
+PASS: OK credits keep the licenses
+PASS: OK credits drop license domains
+PASS: VK credits keep their URLs
+OK_UI_PROBE_FAILURES=0

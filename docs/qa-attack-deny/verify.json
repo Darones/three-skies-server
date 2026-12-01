@@ -1,0 +1,30 @@
+{
+  "base_intents": 0,
+  "base_seconds": 10.0,
+  "base_shield_denials": 0,
+  "blocked_sends": 0,
+  "control_intents": 6,
+  "control_seconds": 4.0,
+  "denied_by_reason": {
+    "base_shield": 2,
+    "cooldown": 2
+  },
+  "deny_base_shield_denials": 2,
+  "deny_intents": 2,
+  "deny_seconds": 4.0,
+  "fail_reasons": [],
+  "frozen_bots": 3,
+  "intents_total": 8,
+  "is_host": true,
+  "local_peer_id": 1,
+  "tx_by_type": {
+    "attack": 8,
+    "attack_intent": 8,
+    "bot_states": 178,
+    "join": 1,
+    "shell_state": 179,
+    "state": 207,
+    "stats": 1
+  },
+  "ws_url": "ws://127.0.0.1:8090/ws"
+}

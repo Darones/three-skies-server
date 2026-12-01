@@ -1,0 +1,110 @@
+{
+  "canvas": [
+    1440,
+    734
+  ],
+  "frames": {
+    "after_10s": {},
+    "all": {
+      "avg_ms": 2.57,
+      "fps_avg": 389.5,
+      "frames": 3895,
+      "max_ms": 8.72,
+      "p50_ms": 1.8,
+      "p95_ms": 5.46,
+      "p99_ms": 6.35,
+      "spikes_33": 0,
+      "spikes_50": 0
+    },
+    "first_10s": {
+      "avg_ms": 2.57,
+      "fps_avg": 389.5,
+      "frames": 3895,
+      "max_ms": 8.72,
+      "p50_ms": 1.8,
+      "p95_ms": 5.46,
+      "p99_ms": 6.35,
+      "spikes_33": 0,
+      "spikes_50": 0
+    },
+    "first_3s": {
+      "avg_ms": 2.4,
+      "fps_avg": 416.5,
+      "frames": 1249,
+      "max_ms": 8.59,
+      "p50_ms": 1.72,
+      "p95_ms": 5.34,
+      "p99_ms": 5.68,
+      "spikes_33": 0,
+      "spikes_50": 0
+    }
+  },
+  "hitch_count": 0,
+  "hitches": [],
+  "instantiate_ms": 816.1,
+  "load_ms": 2070.5,
+  "mobile": false,
+  "monitors": {
+    "draws": {
+      "avg": 199.45,
+      "max": 264.0
+    },
+    "nodes": {
+      "avg": 1376.53,
+      "max": 1505.0
+    },
+    "objects": {
+      "avg": 5113.55,
+      "max": 5282.0
+    },
+    "objects_drawn": {
+      "avg": 497.58,
+      "max": 961.0
+    },
+    "physics_ms": {
+      "avg": 1.94,
+      "max": 3.21
+    },
+    "primitives": {
+      "avg": 348507.42,
+      "max": 2286024.0
+    },
+    "process_ms": {
+      "avg": 10.63,
+      "max": 52.58
+    },
+    "resources": {
+      "avg": 936.0,
+      "max": 936.0
+    },
+    "static_mb": {
+      "avg": 111.11,
+      "max": 112.71
+    },
+    "video_mb": {
+      "avg": 184.2,
+      "max": 184.62
+    }
+  },
+  "novsync": true,
+  "os": "Windows",
+  "particles_peak": {
+    "cpu": 10,
+    "cpu_amount": 247,
+    "cpu_emitting": 9,
+    "gpu": 69,
+    "gpu_amount": 701,
+    "gpu_emitting": 18,
+    "lights": 35
+  },
+  "quality": "high",
+  "render_scale": 1.0,
+  "renderer": "forward_plus",
+  "start_match_ms": 1298.7,
+  "tag": "post_fix_check",
+  "total_to_live_ms": 1298.7,
+  "window": [
+    1440,
+    734
+  ]
+}

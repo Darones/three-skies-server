@@ -232,9 +232,33 @@ var network_room_id := 0
 var network_match_players: Array = []
 var bot_difficulty := "normal"
 var network_shutting_down := false
+# Ждём возврата в бой после разрыва: матч не заканчиваем, пока NetworkManager
+# пытается вернуть слот (сервер держит его ~60 с).
+var match_resume_pending := false
 var network_bots: Dictionary = {}
 var remote_players: Dictionary = {}
 var remote_root: Node3D = null
+# --- Bot liveness heartbeat --------------------------------------------------
+# Once per BOT_HEARTBEAT_INTERVAL seconds every bot prints one line with its
+# AI state and the distance it actually covered: "the bots stood still after
+# a player left" is then visible in the field log with numbers, per bot,
+# on the host and on every guest.
+const BOT_HEARTBEAT_INTERVAL := 2.0
+var _bot_heartbeat_timer := 0.0
+var _bot_heartbeat_positions: Dictionary = {}
+# --- Host migration (server "host_changed") -------------------------------
+# The new host has to turn every guest remote copy of a bot into a real bot.
+# Building six hero models in the frame the signal arrives cost up to 620 ms on
+# a phone browser (Chrome: "requestAnimationFrame handler took 620ms"). The
+# roster is now adopted one hero per frame with an 8 ms budget per frame, and
+# every phase prints its own cost as "[MIGRATE] step=... ms=...".
+const MIGRATE_FRAME_BUDGET_USEC := 8000
+var _migrate_trace: Array[Dictionary] = []
+var _migrate_serial := 0
+var _migration_active := false
+var _bot_spawn_order: Array[int] = []
+var _bot_spawn_pending: Dictionary = {}
+var _bot_spawn_running := false
 # Arena/Bushes/BushZone_* Areas. HeroUnit uses their body_entered signal;
 # RemotePlayer has no body, so game.gd tests the synced position instead.
 var bush_zones: Array[Area3D] = []
@@ -261,6 +285,9 @@ var result_text := ""
 var last_announce := ""
 
 var projectiles: Array = []
+# Victim-side hit feedback: event key -> last emit time (msec). The network
+# layer already drops stale hp ticks, this just guards a literal double emit.
+var _victim_hit_fx_guard: Dictionary = {}
 var burst_pool: Array[Dictionary] = []
 var ring_pool: Array[Dictionary] = []
 var root_spike_pool: Array[Dictionary] = []
@@ -285,6 +312,11 @@ var visibility_refresh_timer := 0.0
 var net_debug_timer := 0.0
 var shell_sync_timer := 0.0
 var last_deny_msec := 0
+# Refusals are aggregated: one `[NET] denied reason=... xN` line per second,
+# instead of one line per denied packet (the field log had dozens a second).
+# The counts are what proves the retry gate works.
+var deny_log_counts: Dictionary = {}
+var deny_log_last_msec := 0
 var death_camera_active := false
 var death_camera_last_distance := 16.0
 var zoom_speed := 1.0
@@ -1637,9 +1669,10 @@ func _update_gold_fountain(delta: float) -> void:
 		for hero in heroes:
 			if hero == null or not is_instance_valid(hero) or hero.dead:
 				continue
-			# Tutorial coins belong to the player; allies and enemies must not
-			# consume the fountain task.
-			if tutorial_coin and hero != player:
+			# Player-only coins (the tutorial fountain task) are pulled to the
+			# player alone; allies and enemies must not consume the lesson.
+			# Regular fountain coins are for everyone, bots included.
+			if coin_is_player_only(coin) and hero != player:
 				continue
 			var distance := Vector2(hero.global_position.x - coin.global_position.x, hero.global_position.z - coin.global_position.z).length()
 			if distance < closest_distance:
@@ -2663,6 +2696,7 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 	p_shells_destroyed = 0
 	match_end_reason = ""
 	match_aborted = false
+	match_resume_pending = false
 	time_up_announced = false
 	gold_earned_this_match = 0
 	gold = 0 if tutorial_mode else TEST_STARTING_GOLD
@@ -2671,6 +2705,8 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 	purchased_shop_items.clear()
 	used_bot_callsigns.clear()
 	network_bots.clear()
+	_bot_heartbeat_positions.clear()
+	_bot_heartbeat_timer = 0.0
 	if network_play:
 		NetworkManager.clear_bots()
 	var player_team := requested_team
@@ -2799,11 +2835,7 @@ func _spawn_network_bots() -> void:
 		var pos := _network_bot_spot(entry, next_index, used_slots)
 		var bot := _spawn_hero(bot_class, bot_team, false, pos, bot_difficulty)
 		bot.network_id = int(entry.get("id", 0))
-		var bot_name := normalize_bot_name(String(entry.get("name", "")))
-		if bot_name.is_empty():
-			bot_name = _next_bot_callsign()
-		if not bot_name.is_empty():
-			bot.set_display_name(bot_name)
+		bot.set_display_name(network_bot_name(entry))
 		network_bots[bot.network_id] = bot
 		NetworkManager.register_bot(bot)
 		if DeviceProfile.mobile_ui:
@@ -2868,6 +2900,84 @@ func normalize_bot_name(raw: String) -> String:
 	return value
 
 
+## True for the server's battle callsign format ("БОТ 1234" / "BOT 1234").
+func is_bot_callsign(name_text: String) -> bool:
+	var parts := name_text.strip_edges().split(" ", false)
+	if parts.size() != 2:
+		return false
+	var upper := String(parts[0]).to_upper()
+	if upper != BOT_NAME_PREFIX and upper != "BOT":
+		return false
+	var digits := String(parts[1])
+	if digits.length() != 4:
+		return false
+	for index in digits.length():
+		if digits[index] < "0" or digits[index] > "9":
+			return false
+	return true
+
+
+## Callsign for a bot that arrived without a proper one. Deterministic on the
+## server bot id (-1..-8) so the host and every guest show the same name.
+func bot_callsign_for_id(bot_id: int) -> String:
+	var seed_id := absi(bot_id) if bot_id != 0 else 1
+	var callsign := "%s %04d" % [BOT_NAME_PREFIX, 1000 + (seed_id * 1237) % 9000]
+	if not callsign in used_bot_callsigns:
+		used_bot_callsigns.append(callsign)
+	return callsign
+
+
+## The one place a bot's name is decided. A bot never wears a human nickname:
+## when a player leaves, the server replaces his slot with a bot that keeps his
+## name, and after a host change that bot used to be drawn as
+## "БОТ Евгений Мартынов" right on top of the players. Battle bots are always
+## "БОТ 1234"; a human nickname gets a callsign derived from the bot id.
+func network_bot_name(info: Dictionary) -> String:
+	var bot_id := int(info.get("id", 0))
+	var raw := normalize_bot_name(String(info.get("name", "")))
+	if not raw.is_empty() and is_bot_callsign(raw) and not _name_is_live_human(raw):
+		return raw
+	return bot_callsign_for_id(bot_id)
+
+
+## A nickname that belongs to somebody who is still playing right now. Bots must
+## not borrow it, and a live player must never be merged into a bot slot.
+func _name_is_live_human(name_text: String) -> bool:
+	var clean := name_text.strip_edges()
+	if clean.is_empty():
+		return false
+	if player != null and is_instance_valid(player) and String(player.display_name).strip_edges() == clean:
+		return true
+	for remote in remote_players.values():
+		if remote == null or not is_instance_valid(remote):
+			continue
+		# Node.get() takes one argument: the two-arg Dictionary form aborted
+		# this whole helper mid-loop (SCRIPT ERROR "Expected 1 argument(s)")
+		# whenever a guest puppet still existed, so the bot silently kept the
+		# nickname of somebody who is still playing.
+		if bool(remote.get("is_bot")):
+			continue
+		if String(remote.display_name).strip_edges() == clean:
+			return true
+	return false
+
+
+## A network id that belongs to a human who is still in the match. Roster
+## entries for these are never turned into a bot body.
+func _is_live_human_id(peer_id: int) -> bool:
+	if peer_id <= 0:
+		# Server bot ids are negative: a bot id is never a human.
+		return false
+	if NetworkManager.local_peer_id != 0 and peer_id == NetworkManager.local_peer_id:
+		return true
+	var remote = remote_players.get(peer_id)
+	if remote != null and is_instance_valid(remote):
+		# Same one-argument Node.get() as above: the old two-arg call aborted
+		# the guard, which made every roster id look like "not a human".
+		return not bool(remote.get("is_bot"))
+	return false
+
+
 func clamp_to_arena(position: Vector3) -> Vector3:
 	var clamped_x := clampf(position.x, -ARENA_SAFE_HALF_X, ARENA_SAFE_HALF_X)
 	var clamped_z := clampf(position.z, -ARENA_SAFE_HALF_Z, ARENA_SAFE_HALF_Z)
@@ -2882,13 +2992,30 @@ func get_shop_item_texture(item_id: String) -> Texture2D:
 	return SHOP_ITEM_TEXTURES.get(item_id, null) as Texture2D
 
 
-func nearest_gold_coin(from_position: Vector3) -> Node3D:
+func coin_is_player_only(coin: Node3D) -> bool:
+	# The "tutorial" meta marks the player's personal coins spawned by the
+	# tutorial fountain task. They may be pulled and picked up by the player
+	# only; bots must neither seek nor collect them. Regular fountain coins
+	# carry no such flag and are for everyone.
+	return coin != null and is_instance_valid(coin) and bool(coin.get_meta("tutorial", false))
+
+
+func nearest_gold_coin(from_position: Vector3, max_distance: float = INF) -> Node3D:
+	# Bot coin seeking. Player-only coins (the tutorial lesson) are invisible
+	# here so bots never chase gold they are not allowed to take, and
+	# max_distance keeps the detour local instead of pulling bots across the
+	# arena.
 	var closest_coin: Node3D = null
 	var closest_distance := INF
+	var max_distance_squared := max_distance * max_distance
 	for coin in gold_coins:
 		if coin == null or not is_instance_valid(coin):
 			continue
+		if coin_is_player_only(coin):
+			continue
 		var distance := from_position.distance_squared_to(coin.global_position)
+		if distance > max_distance_squared:
+			continue
 		if distance < closest_distance:
 			closest_distance = distance
 			closest_coin = coin
@@ -3028,6 +3155,8 @@ func buy_item(item_id: String, from_afk := false) -> bool:
 
 
 func _process(delta: float) -> void:
+	if not deny_log_counts.is_empty():
+		_flush_deny_log()
 	_update_effect_pools(delta)
 	_update_tutorial_arrow(delta)
 	if state == "select":
@@ -3040,7 +3169,7 @@ func _process(delta: float) -> void:
 	else:
 		_update_camera(delta)
 	_update_fog_of_war()
-	if network_play and network_host and NetworkManager.server_protocol >= 2 and state == "live":
+	if network_play and network_host and NetworkManager.server_protocol >= 2 and state == "live" and not NetworkManager.is_focus_hidden():
 		shell_sync_timer += delta
 		if shell_sync_timer >= 0.1:
 			shell_sync_timer = 0.0
@@ -3049,6 +3178,8 @@ func _process(delta: float) -> void:
 			if shell_alive:
 				shell_pos = shell.global_position
 			NetworkManager.send_shell_state(shell_alive, shell_pos.x, shell_pos.y, shell_pos.z, shell_phase, shell_timer, shell_spawn_id)
+	if network_play and state == "live":
+		_update_bot_heartbeat(delta)
 	if not shop_pending_item.is_empty() and state == "live":
 		shop_pending_timer -= delta
 		if shop_pending_timer <= 0.0:
@@ -4270,11 +4401,13 @@ func announce(text: String, color: Color, duration := 2.0) -> void:
 		hud.show_announcement(text, color, duration)
 
 
-func network_attack_target(from_position: Vector3, team: int, max_dist: float, facing: Vector3) -> Node3D:
+func network_attack_target(from_position: Vector3, team: int, max_dist: float, facing: Vector3, skip: Callable = Callable()) -> Node3D:
 	var best: Node3D = null
 	var best_distance := max_dist
 	for remote in remote_players.values():
 		if remote == null or not is_instance_valid(remote) or remote.dead or remote.team == team:
+			continue
+		if skip.is_valid() and bool(skip.call(remote)):
 			continue
 		var offset: Vector3 = remote.global_position - from_position
 		offset.y = 0.0
@@ -4289,17 +4422,38 @@ func network_attack_target(from_position: Vector3, team: int, max_dist: float, f
 	return best
 
 
-func network_nearest_enemy(from_position: Vector3, team: int, max_dist: float) -> Node3D:
+func network_nearest_enemy(from_position: Vector3, team: int, max_dist: float, skip: Callable = Callable()) -> Node3D:
 	var best: Node3D = null
 	var best_distance := max_dist
 	for remote in remote_players.values():
 		if remote == null or not is_instance_valid(remote) or remote.dead or remote.team == team:
+			continue
+		if skip.is_valid() and bool(skip.call(remote)):
 			continue
 		var distance := from_position.distance_to(remote.global_position)
 		if distance < best_distance:
 			best_distance = distance
 			best = remote
 	return best
+
+
+## Target id -> live node. The server speaks in ids; the client's refusal
+## memory (NetworkManager) needs a position to measure the server's range.
+func network_actor_by_id(target_id: int) -> Node3D:
+	if target_id == 0:
+		return null
+	if player != null and is_instance_valid(player) and int(player.network_id) == target_id:
+		return player
+	var remote = remote_players.get(target_id)
+	if remote != null and is_instance_valid(remote):
+		return remote as Node3D
+	var bot = network_bots.get(target_id)
+	if bot != null and is_instance_valid(bot):
+		return bot as Node3D
+	for h in heroes:
+		if h != null and is_instance_valid(h) and int(h.network_id) == target_id:
+			return h
+	return null
 
 
 func network_enemies_in_radius(center: Vector3, radius: float, team: int) -> Array[Node3D]:
@@ -5134,6 +5288,10 @@ func _setup_network_play() -> void:
 		NetworkManager.match_finished.connect(_on_network_match_finished)
 	if not NetworkManager.disconnected.is_connected(_on_network_disconnected):
 		NetworkManager.disconnected.connect(_on_network_disconnected)
+	if not NetworkManager.match_resumed.is_connected(_on_network_match_resumed):
+		NetworkManager.match_resumed.connect(_on_network_match_resumed)
+	if not NetworkManager.match_resume_failed.is_connected(_on_network_match_resume_failed):
+		NetworkManager.match_resume_failed.connect(_on_network_match_resume_failed)
 	if player != null and is_instance_valid(player):
 		NetworkManager.register_local_player(player)
 		NetworkManager.send_stats(player.max_health, player.health, player.attack_damage)
@@ -5213,22 +5371,26 @@ func _on_remote_damage_received(source_id: int, target_id: int, amount: float, s
 	var target_team := -1
 	var target_name := ""
 	var killed := false
+	var target_node: Node3D = null
 	var target_bot = network_bots.get(target_id)
 	if target_bot != null and is_instance_valid(target_bot):
 		killed = target_bot.apply_network_damage(amount, show_number, crit)
 		target_team = int(target_bot.team)
 		target_name = String(target_bot.display_name)
+		target_node = target_bot as Node3D
 	elif target_id == NetworkManager.local_peer_id:
 		if player != null and is_instance_valid(player):
 			killed = player.apply_network_damage(amount, show_number, crit)
 			target_team = int(player.team)
 			target_name = String(player.display_name)
+			target_node = player
 	else:
 		var remote = remote_players.get(target_id)
 		if remote != null and is_instance_valid(remote):
 			killed = remote.apply_network_damage(amount, show_number, crit)
 			target_team = int(remote.team)
 			target_name = String(remote.display_name)
+			target_node = remote as Node3D
 	# Stun is server-confirmed. Only the target's own client applies it to the
 	# local hero; the host also applies it to its simulated bots.
 	if stun > 0.0:
@@ -5239,6 +5401,9 @@ func _on_remote_damage_received(source_id: int, target_id: int, amount: float, s
 			var stunned_bot = network_bots[target_id]
 			if stunned_bot != null and is_instance_valid(stunned_bot):
 				stunned_bot.stun(stun)
+	# The attacker's client already played the impact VFX synchronously; this
+	# echo is what lets the victim (and every observer) see the hit.
+	_victim_hit_fx(source_id, target_node, skill, stun, amount)
 	# Damage stats come from the confirmed hit; kills are credited once from
 	# the server death packet (protocol 4), or from this hit on protocol 3.
 	# Credit every participant, not only damage against the local player's
@@ -5259,6 +5424,60 @@ func _on_remote_damage_received(source_id: int, target_id: int, amount: float, s
 			source_bot.match_damage_dealt += maxf(amount, 0.0)
 	if killed and NetworkManager.server_protocol < 4:
 		_credit_network_kill(source_id, target_name, target_team)
+
+
+## Cheap hit read for the player who was hit. One pooled 10-particle burst
+## (same scene as the attacker's spark, no new node, no OmniLight) plus a short
+## ground ring when the server also confirmed a stun. Skipped on the client that
+## already played its own impact VFX, so a hit never renders twice at the source.
+func _victim_hit_fx(source_id: int, target_node: Node3D, skill: String, stun: float, amount: float) -> void:
+	if target_node == null or not is_instance_valid(target_node):
+		return
+	# Source-side duplicate guard: the client that owns the attacker already
+	# spawned the impact at the moment of the hit, and the host simulated the
+	# bot attack that this packet reports.
+	if source_id == NetworkManager.local_peer_id:
+		return
+	if source_id < 0 and network_host:
+		return
+	# Event identity: the network layer keys hp by target+tick and never emits
+	# two fresh packets for one hit; target + damage + skill is the visible id.
+	var now := Time.get_ticks_msec()
+	var key := "%d|%.1f|%s" % [target_node.get_instance_id(), maxf(amount, 0.0), skill]
+	if now - int(_victim_hit_fx_guard.get(key, -100000)) < 120:
+		return
+	if _victim_hit_fx_guard.size() >= 64:
+		_victim_hit_fx_guard.clear()
+	_victim_hit_fx_guard[key] = now
+	var color := _hit_fx_color(source_id, skill)
+	var pos := target_node.global_position
+	burst(pos + Vector3(0.0, 1.0, 0.0), color, 10)
+	if stun > 0.0:
+		ring_fx(pos, color, 1.5)
+
+
+## Skill tint for the victim spark: the source hero's class palette when the
+## attacker is known, otherwise a warm default. No extra materials are built.
+func _hit_fx_color(source_id: int, skill: String) -> Color:
+	var source_node := _node_for_network_id(source_id)
+	if source_node != null and is_instance_valid(source_node):
+		if source_node is HeroUnit:
+			var palette := (source_node as HeroUnit)._vfx_palette()
+			return palette.get("primary", Color(1.0, 0.72, 0.3))
+		var class_id := clampi(int(source_node.get("hero_class")), 0, 2)
+		match class_id:
+			0:
+				return Color(1.0, 0.78, 0.4)
+			1:
+				return Color(0.6, 0.95, 1.0)
+			_:
+				return Color(0.72, 0.95, 0.55)
+	var lowered := skill.to_lower()
+	if lowered.contains("lightning") or lowered.contains("storm"):
+		return Color(0.6, 0.95, 1.0)
+	if lowered.contains("stun") or lowered.contains("root"):
+		return Color(0.72, 0.95, 0.55)
+	return Color(1.0, 0.72, 0.3)
 
 
 func _credit_network_kill(source_id: int, victim_name: String, victim_team: int) -> void:
@@ -5594,54 +5813,331 @@ func _on_shop_purchase_received(item_id: String, ok: bool, server_gold: int) -> 
 
 
 func _on_network_host_changed(new_host_id: int) -> void:
+	var handler_started := Time.get_ticks_usec()
+	_migrate_trace.clear()
 	network_host = NetworkManager.is_host
 	print("[NET] host changed -> ", new_host_id, " local_host=", network_host)
-	if network_host and state == "live":
-		# We inherited the shell simulation: drop the guest copy and wait for
-		# the next fixed 2/4/6/8 boundary instead of restarting a 5 s cycle.
-		if shell != null and is_instance_valid(shell):
-			shell.queue_free()
-		shell = null
-		shell_phase = "idle"
-		shell_timer = 0.0
-		shell_window = SHELL_WINDOW
-		var wait_for_shell := 5.0
-		if not sudden_death:
-			var elapsed := maxf(0.0, float(MATCH_LENGTH) - match_time)
-			var boundary_index := floori(elapsed / float(SHELL_SPAWN_INTERVAL))
-			var since_boundary := elapsed - float(boundary_index) * float(SHELL_SPAWN_INTERVAL)
-			shell_last_boundary = boundary_index - 1 if boundary_index > 0 and since_boundary < SHELL_WINDOW else boundary_index
-			var next_boundary := ceilf(maxf(elapsed, 0.001) / float(SHELL_SPAWN_INTERVAL)) * float(SHELL_SPAWN_INTERVAL)
-			wait_for_shell = maxf(0.0, next_boundary - elapsed)
-		else:
-			shell_last_boundary = floori(maxf(0.0, float(MATCH_LENGTH) - match_time) / float(SHELL_SPAWN_INTERVAL))
-		shell_cycle_timer = wait_for_shell
-		shell_timer = wait_for_shell
-		shell_hold_timer = 0.0
-		shell_death_event_seen = false
-		_shell_log("host_changed")
+	_migrate_log("signal.received host=%d local=%s" % [new_host_id, str(network_host)], handler_started)
+	if network_host:
+		if state == "live":
+			# Cheap by design: dropping the guest copy of the shell and moving
+			# its schedule is a queue_free plus arithmetic. Everything that
+			# builds nodes (bots) is deferred to _run_host_migration().
+			var shell_started := Time.get_ticks_usec()
+			_reset_shell_for_new_host()
+			_migrate_log("shell.reset", shell_started)
+		_run_host_migration()
+	_migrate_log("handler.total", handler_started)
+
+
+# We inherited the shell simulation: drop the guest copy and wait for the next
+# fixed 2/4/6/8 boundary instead of restarting a 5 s cycle.
+func _reset_shell_for_new_host() -> void:
+	if shell != null and is_instance_valid(shell):
+		shell.queue_free()
+	shell = null
+	shell_phase = "idle"
+	shell_timer = 0.0
+	shell_window = SHELL_WINDOW
+	var wait_for_shell := 5.0
+	if not sudden_death:
+		var elapsed := maxf(0.0, float(MATCH_LENGTH) - match_time)
+		var boundary_index := floori(elapsed / float(SHELL_SPAWN_INTERVAL))
+		var since_boundary := elapsed - float(boundary_index) * float(SHELL_SPAWN_INTERVAL)
+		shell_last_boundary = boundary_index - 1 if boundary_index > 0 and since_boundary < SHELL_WINDOW else boundary_index
+		var next_boundary := ceilf(maxf(elapsed, 0.001) / float(SHELL_SPAWN_INTERVAL)) * float(SHELL_SPAWN_INTERVAL)
+		wait_for_shell = maxf(0.0, next_boundary - elapsed)
+	else:
+		shell_last_boundary = floori(maxf(0.0, float(MATCH_LENGTH) - match_time) / float(SHELL_SPAWN_INTERVAL))
+	shell_cycle_timer = wait_for_shell
+	shell_timer = wait_for_shell
+	shell_hold_timer = 0.0
+	shell_death_event_seen = false
+	_shell_log("host_changed")
+
+
+## Phased part of the migration. Nothing here rebuilds the scene, the arena, the
+## navmesh or a bot that already exists: it only re-owns what the server handed
+## over. Each phase is separated by a frame so the renderer can present.
+func _run_host_migration() -> void:
+	_migrate_serial += 1
+	var serial := _migrate_serial
+	_migration_active = true
+	var migration_started := Time.get_ticks_usec()
+	var frame_started := Time.get_ticks_usec()
+	await get_tree().process_frame
+	_migrate_log("frame.yield", frame_started)
+	if serial != _migrate_serial:
+		_migration_active = false
+		return
+	# A roster that arrived with host_changed (server sends it right after) is
+	# adopted here; the drain builds one hero model per frame. When the drop
+	# came with a grace window there is NO roster - the server only moves the
+	# role - so the known bots are adopted from this client's own state.
+	var adopt_started := Time.get_ticks_usec()
+	_queue_known_bots_for_adoption()
+	await _await_bot_drain()
+	_migrate_log("total.bots.adopt", adopt_started)
+	_migration_active = false
+	if serial != _migrate_serial:
+		return
+	_migrate_log("total.migration bots=%d" % network_bots.size(), migration_started)
+
+
+func _migrate_log(step: String, started_usec: int) -> int:
+	var usec := Time.get_ticks_usec() - started_usec
+	_migrate_trace.append({"step": step, "usec": usec})
+	var overshoot := ""
+	if usec >= MIGRATE_FRAME_BUDGET_USEC and not step.begins_with("total.") and not step.begins_with("frame."):
+		# One synchronous step is above the ~8 ms per-frame budget. A hero
+		# model is allowed to be (it cannot be split), anything else is a bug.
+		overshoot = " OVER_BUDGET"
+	print("[MIGRATE] step=%s ms=%.1f%s" % [step, float(usec) / 1000.0, overshoot])
+	return usec
+
+
+# The roster is a queue, not a loop: the list is only collected here, the
+# heroes are built one per frame by _drain_bot_spawn_queue().
+func _queue_bot_spawn(info: Dictionary) -> void:
+	var bot_id := int(info.get("id", 0))
+	if bot_id >= 0:
+		return
+	if network_bots.has(bot_id):
+		var existing = network_bots[bot_id]
+		if existing != null and is_instance_valid(existing):
+			return
+	if _bot_spawn_pending.has(bot_id):
+		# A second roster during the drain refreshes the snapshot instead of
+		# queuing the same hero twice.
+		_bot_spawn_pending[bot_id] = info
+		return
+	_bot_spawn_pending[bot_id] = info
+	_bot_spawn_order.append(bot_id)
+
+
+## Bug fix (2026-12-01, "after one player drops, bots freeze for everyone"):
+## when a dropped host's grace moves the role, the server sends host_changed
+## alone - no bot_roster until the grace expires (up to 60 s). The old host
+## was the only bot simulator, so for that whole window nobody moved the bots
+## and every client watched them stand. The new host builds the adoption from
+## what it already has: the match_start roster (id/class/team/slot), overlaid
+## with the live puppet copy of each bot (position/rotation/HP) it was
+## receiving at 12 Hz - including replacement bots that joined mid-match via
+## bot_roster and never appear in the frozen match_start array. The drain then
+## turns puppets into real AI bots one per frame, and _send_bot_states resumes
+## from this host; a later bot_roster only adds the replacement for the
+## dropped player's slot.
+func _queue_known_bots_for_adoption() -> void:
+	if not network_host or not network_play:
+		return
+	var known: Dictionary = {}
+	for entry in network_match_players:
+		if entry is Dictionary and bool(entry.get("bot", false)):
+			var bot_id := int(entry.get("id", 0))
+			if bot_id < 0:
+				known[bot_id] = (entry as Dictionary).duplicate(true)
+	# Mid-match replacement bots live only in remote_players; the match_start
+	# array never grows after the fight begins.
+	for bot_id in remote_players.keys():
+		var remote = remote_players.get(bot_id)
+		if remote == null or not is_instance_valid(remote):
+			continue
+		if not bool(remote.get("is_bot")) and int(bot_id) >= 0:
+			continue
+		var puppet_info: Dictionary = known.get(int(bot_id), {})
+		if puppet_info.is_empty():
+			puppet_info = {"id": int(bot_id), "bot": true}
+		puppet_info = puppet_info.duplicate(true)
+		puppet_info["name"] = String(remote.get("display_name"))
+		puppet_info["class"] = int(remote.get("hero_class"))
+		puppet_info["team"] = int(remote.get("team"))
+		var target_position: Vector3 = remote.get("target_position")
+		puppet_info["x"] = target_position.x
+		puppet_info["y"] = maxf(target_position.y, 0.76)
+		puppet_info["z"] = target_position.z
+		puppet_info["rotation"] = float(remote.get("target_rotation"))
+		puppet_info["hp"] = maxf(float(remote.get("health")), 0.0)
+		puppet_info["max_hp"] = maxf(float(remote.get("max_health")), 1.0)
+		puppet_info["alive"] = not bool(remote.get("dead"))
+		known[int(bot_id)] = puppet_info
+	var queued := 0
+	for bot_id in known.keys():
+		if _is_live_human_id(int(bot_id)):
+			continue
+		if network_bots.has(bot_id):
+			var existing = network_bots[bot_id]
+			if existing != null and is_instance_valid(existing):
+				continue
+		var info: Dictionary = known[bot_id]
+		if not info.has("x"):
+			# Never saw a snapshot for this bot: the server slot is the only
+			# correct spot, exactly like a fresh match_start spawn.
+			var slot := int(info.get("slot", -1))
+			var team := clampi(int(info.get("team", 0)), 0, 1)
+			if slot >= 0:
+				var spot: Vector3 = network_spot_for(team, slot)
+				info["x"] = spot.x
+				info["y"] = spot.y
+				info["z"] = spot.z
+				info["rotation"] = 0.0 if team == 0 else PI
+		if not info.has("x"):
+			continue
+		_queue_bot_spawn(info)
+		queued += 1
+	if queued > 0:
+		print("[MIGRATE] adoption from known state queued=%d bots=%d" % [queued, network_bots.size()])
+
+
+## One line per bot every 2 s: which side simulates it, whether the AI body
+## exists, and how far it actually moved since the previous line. Host bodies
+## live in network_bots, guest copies are RemotePlayer puppets driven by the
+## host's bot_states. A bot known to the match without a body prints ai=off:
+## that is exactly the "everyone's bots stood still" report, with the id.
+func _update_bot_heartbeat(delta: float) -> void:
+	_bot_heartbeat_timer -= delta
+	if _bot_heartbeat_timer > 0.0:
+		return
+	_bot_heartbeat_timer = BOT_HEARTBEAT_INTERVAL
+	var known_ids: Array[int] = []
+	for entry in network_match_players:
+		if entry is Dictionary and bool(entry.get("bot", false)):
+			var bot_id := int(entry.get("id", 0))
+			if bot_id < 0 and not known_ids.has(bot_id):
+				known_ids.append(bot_id)
+	if network_host:
+		for bot_id in network_bots.keys():
+			if not known_ids.has(int(bot_id)):
+				known_ids.append(int(bot_id))
+		for bot_id in known_ids:
+			var bot = network_bots.get(bot_id)
+			if bot == null or not is_instance_valid(bot):
+				print("[BOT] id=%d ai=off host=1 moved=0.00m" % bot_id)
+				_bot_heartbeat_positions.erase(bot_id)
+				continue
+			var position: Vector3 = bot.global_position
+			var moved := _bot_heartbeat_moved(bot_id, position)
+			var suffix := " dead=1" if bool(bot.get("dead")) else ""
+			print("[BOT] id=%d ai=on host=1 moved=%.2fm%s" % [bot_id, moved, suffix])
+		# Replacement bots adopted mid-match are covered by network_bots above;
+		# a roster id that never got a body is the freeze, printed as ai=off.
+	else:
+		for bot_id in remote_players.keys():
+			var remote = remote_players.get(bot_id)
+			if remote == null or not is_instance_valid(remote):
+				continue
+			if int(bot_id) >= 0 and not bool(remote.get("is_bot")):
+				continue
+			if not known_ids.has(int(bot_id)):
+				known_ids.append(int(bot_id))
+		for bot_id in known_ids:
+			var remote = remote_players.get(bot_id)
+			if remote == null or not is_instance_valid(remote):
+				print("[BOT] id=%d ai=off host=0 moved=0.00m" % bot_id)
+				_bot_heartbeat_positions.erase(bot_id)
+				continue
+			var position: Vector3 = remote.global_position
+			var moved := _bot_heartbeat_moved(bot_id, position)
+			var suffix := " dead=1" if bool(remote.get("dead")) else ""
+			print("[BOT] id=%d ai=on host=0 moved=%.2fm%s" % [bot_id, moved, suffix])
+
+
+func _bot_heartbeat_moved(bot_id: int, position: Vector3) -> float:
+	var previous: Variant = _bot_heartbeat_positions.get(bot_id, null)
+	_bot_heartbeat_positions[bot_id] = position
+	if previous is Vector3:
+		return snappedf((previous as Vector3).distance_to(position), 0.01)
+	return 0.0
+
+
+func _drain_bot_spawn_queue() -> void:
+	if _bot_spawn_running:
+		return
+	_bot_spawn_running = true
+	var total_started := Time.get_ticks_usec()
+	var spawned := 0
+	while not _bot_spawn_order.is_empty():
+		if not network_play or not network_host:
+			# Left the match (or lost the host role) while the roster was being
+			# adopted: drop the rest instead of building orphan heroes.
+			_bot_spawn_order.clear()
+			_bot_spawn_pending.clear()
+			break
+		var bot_id: int = _bot_spawn_order.pop_front()
+		var info: Dictionary = _bot_spawn_pending.get(bot_id, {})
+		_bot_spawn_pending.erase(bot_id)
+		if info.is_empty():
+			continue
+		if network_bots.has(bot_id):
+			var existing = network_bots[bot_id]
+			if existing != null and is_instance_valid(existing):
+				# Already owned by this host: only the owner flag changed.
+				continue
+		var spawn_started := Time.get_ticks_usec()
+		var remote = remote_players.get(bot_id)
+		if remote != null:
+			_on_remote_player_left(bot_id)
+		_spawn_network_bot_from_info(info)
+		spawned += 1
+		_migrate_log("bot.spawn id=%d" % bot_id, spawn_started)
+		# One hero model per frame. Building it is the atomic unit and it can
+		# never be split below the per-frame budget (6-10 ms here, tens of ms on
+		# a phone), so the frame is always given back after one model. Six
+		# models in one frame are what froze the tab for 620 ms.
+		await get_tree().process_frame
+	_bot_spawn_running = false
+	_migrate_log("total.bot_drain n=%d" % spawned, total_started)
+
+
+# Starts the queue (or joins the drain already running from the roster signal)
+# and returns only when every queued bot is owned by this host.
+func _await_bot_drain() -> void:
+	_drain_bot_spawn_queue()
+	while _bot_spawn_running:
+		await get_tree().process_frame
+
+
 
 
 func _on_bot_roster_received(bots: Array) -> void:
 	if not network_play:
 		return
-	for entry in bots:
-		if not entry is Dictionary:
-			continue
-		var bot_id := int(entry.get("id", 0))
-		if bot_id >= 0:
-			continue
-		if network_host:
+	var roster_started := Time.get_ticks_usec()
+	if network_host:
+		# Queued, not spawned here: this signal arrives in the same frame as
+		# host_changed, and six hero models in one frame froze the tab.
+		var queued := 0
+		for entry in bots:
+			if not entry is Dictionary:
+				continue
+			var bot_id := int(entry.get("id", 0))
+			if bot_id >= 0:
+				continue
+			if _is_live_human_id(bot_id):
+				# A roster entry for somebody who is still playing: never put a
+				# "БОТ <ник>" body next to a live player.
+				continue
 			if network_bots.has(bot_id):
 				var existing = network_bots[bot_id]
 				if existing != null and is_instance_valid(existing):
 					continue
-			var remote = remote_players.get(bot_id)
-			if remote != null:
-				_on_remote_player_left(bot_id)
-			_spawn_network_bot_from_info(entry)
-		elif not remote_players.has(bot_id):
-			_on_remote_player_joined(bot_id, entry)
+			_queue_bot_spawn(entry)
+			queued += 1
+		_migrate_log("roster.queue n=%d of=%d" % [queued, bots.size()], roster_started)
+		if queued > 0 and not _migration_active:
+			# Not migrating: adopt right away. During a migration the phased
+			# coroutine owns the drain, so nothing is built in the signal frame.
+			_drain_bot_spawn_queue()
+	else:
+		for entry in bots:
+			if not entry is Dictionary:
+				continue
+			var bot_id := int(entry.get("id", 0))
+			if bot_id >= 0:
+				continue
+			if not remote_players.has(bot_id):
+				_on_remote_player_joined(bot_id, entry)
+		_migrate_log("roster.remote n=%d" % bots.size(), roster_started)
+
 
 
 func _spawn_network_bot_from_info(info: Dictionary) -> HeroUnit:
@@ -5655,12 +6151,11 @@ func _spawn_network_bot_from_info(info: Dictionary) -> HeroUnit:
 	)
 	if pos.length_squared() < 0.01:
 		pos = Vector3(0.0, 0.76, 28.0 if bot_team == 0 else -28.0)
-	var bot := _spawn_hero(bot_class, bot_team, false, pos)
+	# Same difficulty as the match_start bots: an adopted/replacement bot
+	# must not silently fall back to "normal" when the room plays easy/hard.
+	var bot := _spawn_hero(bot_class, bot_team, false, pos, bot_difficulty)
 	bot.network_id = bot_id
-	var bot_name := normalize_bot_name(String(info.get("name", "")))
-	if bot_name.is_empty():
-		bot_name = _next_bot_callsign()
-	bot.set_display_name(bot_name)
+	bot.set_display_name(network_bot_name(info))
 	var max_hp := maxf(float(info.get("max_hp", bot.max_health)), 1.0)
 	bot.max_health = max_hp
 	bot.health = clampf(float(info.get("hp", max_hp)), 1.0, max_hp)
@@ -5673,8 +6168,27 @@ func _spawn_network_bot_from_info(info: Dictionary) -> HeroUnit:
 
 
 func _on_attack_denied(target_id: int, skill: String, reason: String) -> void:
-	print("[NET] attack_denied target=", target_id, " skill=", skill, " reason=", reason)
-	if skill == "auto":
+	# Aggregated below: one line per reason per second, never one per packet.
+	deny_log_counts[reason] = int(deny_log_counts.get(reason, 0)) + 1
+	var player_alive := false
+	if player != null and is_instance_valid(player):
+		player_alive = not player.dead
+	var auto_attack := skill.to_lower() == "auto"
+	if not auto_attack:
+		if player != null and is_instance_valid(player):
+			# A refused hit never reached the server's cooldown table, so the
+			# local one has to be cleared: otherwise the button stays dark for
+			# the full cooldown of a cast that did nothing ("тык-тык-тык").
+			if reason == "cooldown":
+				player.resync_ability_cooldown(skill, 0.6)
+			else:
+				player.refund_ability_cooldown(skill)
+	if reason == "invalid_target" or reason == "invalid_source":
+		# The server does not know this target (dead, gone, other team): drop
+		# it locally instead of aiming at a corpse for another round trip.
+		_drop_attack_target(target_id if reason == "invalid_target" else 0)
+		_drop_bot_attack_target(target_id)
+	if auto_attack:
 		# Auto attacks are corrected silently; the player did not press
 		# anything, and "Удар не прошёл" on every latency correction was noise.
 		return
@@ -5686,17 +6200,73 @@ func _on_attack_denied(target_id: int, skill: String, reason: String) -> void:
 		"out_of_range":
 			text = "Слишком далеко"
 		"cooldown":
-			return
+			text = "Перезарядка"
 		"invalid_target":
 			text = "Цель недоступна"
 		"invalid_source":
-			text = "Вы мертвы"
-		"protected":
+			# The server resolved a source that is dead or unknown to it. The
+			# player can still be alive on this screen (a respawn the server has
+			# not accepted yet), so "Вы мертвы" was simply wrong.
+			text = "Вы мертвы" if not player_alive else "Сервер не подтвердил каст"
+		"invalid_skill":
+			text = "Навык недоступен"
+		"protected", "base_shield":
 			text = "Цель под защитой"
 	if text.is_empty():
 		return
 	last_deny_msec = now
 	announce(text, Color(1.0, 0.72, 0.35), 0.9)
+
+
+## The target the player is aiming at right now (crit shot channel). Dropping
+## it here is what "снять цель" means for the player's own aim.
+func _drop_attack_target(target_id: int) -> void:
+	if player == null or not is_instance_valid(player):
+		return
+	var aim: Variant = player.get("crit_cast_target")
+	if aim == null or not is_instance_valid(aim):
+		return
+	if target_id == 0 or _node_matches_network_id(aim, target_id):
+		player.set("crit_cast_target", null)
+
+
+func _drop_bot_attack_target(target_id: int) -> void:
+	if target_id == 0:
+		return
+	for bot_id in network_bots.keys():
+		var bot = network_bots[bot_id]
+		if bot == null or not is_instance_valid(bot):
+			continue
+		var target: Variant = bot.get("ai_attack_target")
+		if target != null and is_instance_valid(target) and _node_matches_network_id(target, target_id):
+			bot.set("ai_attack_target", null)
+
+
+func _node_matches_network_id(node: Node, target_id: int) -> bool:
+	if "peer_id" in node and int(node.get("peer_id")) == target_id:
+		return true
+	if "network_id" in node and int(node.get("network_id")) == target_id:
+		return true
+	return false
+
+
+## One `[NET] denied reason=... xN` line per second (all reasons on that line).
+## The counts show the retry gate at work; the old per-packet line flooded the
+## field log with dozens of lines a second.
+func _flush_deny_log(force := false) -> void:
+	if deny_log_counts.is_empty():
+		return
+	var now := Time.get_ticks_msec()
+	if not force and now - deny_log_last_msec < 1000:
+		return
+	deny_log_last_msec = now
+	var reasons: Array = deny_log_counts.keys()
+	reasons.sort()
+	var parts: Array[String] = []
+	for reason in reasons:
+		parts.append("reason=%s x%d" % [String(reason), int(deny_log_counts[reason])])
+	print("[NET] denied %s" % " | ".join(parts))
+	deny_log_counts.clear()
 
 
 func _on_network_sync(hp: float, max_hp: float, alive: bool) -> void:
@@ -5773,6 +6343,12 @@ func _on_network_disconnected() -> void:
 		if remote != null and is_instance_valid(remote):
 			remote.queue_free()
 	remote_players.clear()
+	if state == "live" and NetworkManager.has_resume_slot():
+		# Слот ещё жив (сервер держит его ~60 с): бой не завершаем, ждём
+		# переподключения. Лестницу попыток ведёт NetworkManager.
+		match_resume_pending = true
+		announce("Связь потеряна — переподключаемся...", Color(1.0, 0.78, 0.42), 6.0)
+		return
 	announce("Соединение с сервером потеряно", Color(1.0, 0.55, 0.4), 3.0)
 	# The server owns match_finished, so a dead socket means the result will
 	# never arrive. Without this fallback the player stayed in a frozen match
@@ -5781,6 +6357,67 @@ func _on_network_disconnected() -> void:
 		match_aborted = true
 		match_end_reason = "Соединение с сервером потеряно"
 		end_match(score[0] > score[1])
+
+
+func _on_network_match_resumed(payload: Dictionary) -> void:
+	if not network_play:
+		return
+	match_resume_pending = false
+	if state != "live" or player == null or not is_instance_valid(player):
+		return
+	var data := payload
+	var nested: Variant = payload.get("player", null)
+	if nested is Dictionary:
+		data = (nested as Dictionary).duplicate(true)
+		data["room_id"] = payload.get("room_id", NetworkManager.room_id)
+	# Своё состояние берём у сервера: за время обрыва персонаж жил на нём.
+	if int(data.get("room_id", network_room_id)) > 0:
+		network_room_id = int(data.get("room_id", network_room_id))
+	if data.has("team"):
+		player.team = clampi(int(data.get("team", player.team)), 0, 1)
+	if data.has("x") or data.has("position"):
+		var server_position := Vector3(
+			float(data.get("x", player.global_position.x)),
+			float(data.get("y", player.global_position.y)),
+			float(data.get("z", player.global_position.z))
+		)
+		var position_value: Variant = data.get("position", null)
+		if position_value is Vector3:
+			server_position = position_value
+		elif position_value is Dictionary:
+			server_position = Vector3(
+				float(position_value.get("x", server_position.x)),
+				float(position_value.get("y", server_position.y)),
+				float(position_value.get("z", server_position.z))
+			)
+		player.global_position = server_position
+		if data.has("rotation"):
+			player.rotation.y = float(data.get("rotation", player.rotation.y))
+	if data.has("hp"):
+		player.apply_network_sync(
+			float(data.get("hp", player.health)),
+			float(data.get("max_hp", player.max_health)),
+			bool(data.get("alive", true))
+		)
+	# Мост «клиент <-> сервер» пересоздан: заново отдаём ему героя и ботов.
+	NetworkManager.register_local_player(player)
+	for bot in network_bots.values():
+		if bot != null and is_instance_valid(bot):
+			NetworkManager.register_bot(bot)
+	announce("Соединение восстановлено", Color(0.82, 1.0, 0.7), 2.5)
+
+
+func _on_network_match_resume_failed(reason: String) -> void:
+	if not network_play or not match_resume_pending:
+		return
+	match_resume_pending = false
+	if state != "live":
+		return
+	# Слот истёк: матч для нас закончен, показываем итог и уходим в лобби.
+	print("[GAME] match resume failed reason=", reason)
+	match_aborted = true
+	match_end_reason = "Матч завершён"
+	end_match(score[0] > score[1])
 
 
 func _exit_tree() -> void:

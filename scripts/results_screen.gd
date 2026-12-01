@@ -825,8 +825,12 @@ func _grant_match_reward_to_server(amount: int, bonus := false, xp := 0, charact
 func _double_rewards_for_ad() -> void:
 	if rewards_doubled or ad_in_progress or double_reward_button == null:
 		return
-	if not Platform.is_rewarded_available():
+	if not AdManager.rewarded_available():
+		# The offer existed when the button was built but the answer changed
+		# (the store SDK dropped between frames): pay nothing, keep the reward
+		# as is and tell the player why nothing opened.
 		_refresh_reward_ui()
+		_show_ad_error_hint()
 		return
 	ad_in_progress = true
 	double_reward_button.disabled = true
@@ -835,11 +839,9 @@ func _double_rewards_for_ad() -> void:
 	if not rewarded and not rewards_doubled:
 		ad_in_progress = false
 		_refresh_reward_ui()
-		# The raw code/detail goes to the log only; the player sees a short,
-		# quiet line under the button and can try again later.
-		print("[Ads] results x2 failed error=%s detail=%s" % [
-			Platform.get_last_ad_error(), Platform.get_last_ad_detail(),
-		])
+		# AdManager logs the raw error code (the bridge path has no Platform
+		# error to read); the player sees a short, quiet line under the
+		# button and can try again later.
 		_show_ad_error_hint()
 
 
@@ -1049,8 +1051,17 @@ func _refresh_reward_ui() -> void:
 		xp_reward_label.text = str(final_xp)
 	if double_reward_button == null:
 		return
-	if match_aborted or not Platform.is_rewarded_available():
-		# No real rewarded adapter: never promise an ad reward that cannot be
+	# The offer and the ad must come from the same source. On a store page the
+	# bridge runs the ad, and Pikabu reports "standalone" to the legacy
+	# Platform adapter — asking Platform.is_rewarded_available() there is what
+	# hid the button on Pikabu while VK and OK kept theirs.
+	var availability: Dictionary = AdManager.rewarded_availability()
+	var offer_visible := not match_aborted and bool(availability["available"])
+	print("[ADS] results x2 visible=%s reason=%s" % [
+		offer_visible, String(availability["reason"]),
+	])
+	if not offer_visible:
+		# No real ad provider: never promise an ad reward that cannot be
 		# delivered. The consolation for an interrupted match stays fixed too.
 		double_reward_button.visible = false
 		if ad_error_label != null:

@@ -1,0 +1,29 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.5.2.260413 - Compatibility - Using Device: ATI Technologies Inc. - Radeon RX 570 Series
+
+godot_console : WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+строка:1 знак:30
++ ... hree-skies; godot_console --path . --rendering-method gl_compatibilit ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Screen...obile renderer.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6570
+[MCPRegistry] runtime port 6570 registered for c:/mygames3d/three-skies
+SCRIPT ERROR: Parse Error: Identifier "BattleAudio" not declared in the current scope.
+   at: GDScript::reload (res://scripts/loading_screen.gd:653)
+ERROR: Failed to load script "res://scripts/loading_screen.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Invalid call. Nonexistent function '_complete_match_search (via call)' in base 'Control'.
+   at: Watcher._watch_search (res://tools/battle_start_e2e_probe.gd:170)
+   GDScript backtrace (most recent call first):
+       [0] _watch_search (res://tools/battle_start_e2e_probe.gd:170)
+       [1] _process (res://tools/battle_start_e2e_probe.gd:138)
+BATTLE_START_E2E={"audio":{"first_audible_at_ms":-1.0,"first_audible_db":0.0,"first_sfx_at_ms":-1.0,"music_playing_at_live":false,"music_position_at_live_ms":-1.0,"music_restarts":0},"keeper_held":-1,"keeper_seen":false,"live_0_3000":{},"main_to_live_ms":-1.0,"prelive":{},"source":"res://docs/qa-battle-start/e2e_e2e-keep.json","tag":"e2e-keep"}
+BATTLE_START_E2E_FAILURES=0
+BATTLE_START_E2E_SHOT=C:/myGames3D/three-skies/docs/qa-battle-start/e2e_e2e-keep.png
