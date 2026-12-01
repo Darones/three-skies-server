@@ -427,6 +427,9 @@ func newRouter(service *api, hub *wsHub) http.Handler {
 	mux.HandleFunc("/auth/ok", service.handleOKAuth)
 	mux.HandleFunc("/vk/pay", service.handleVKPay)
 	mux.HandleFunc("/ok/pay", service.handleOKPay)
+	mux.HandleFunc("/api/pikabu/session", service.handlePikabuSession)
+	mux.HandleFunc("/api/pikabu/purchase", service.handlePikabuPurchase)
+	mux.HandleFunc("/api/pikabu/player", service.handlePikabuPlayer)
 	mux.HandleFunc("/register", service.handleRegister)
 	mux.HandleFunc("/session", service.handleSession)
 	mux.HandleFunc("/profile", service.handleProfile)
@@ -882,6 +885,9 @@ var publicOriginAllowlist = []string{
 	"https://m.vk.com",
 	"https://ok.ru",
 	"https://www.ok.ru",
+	"https://pikabu.ru",
+	"https://www.pikabu.ru",
+	"https://games.pikabu.ru",
 }
 
 // allowedOrigins is the fixed list plus the optional ALLOWED_ORIGINS
@@ -1142,6 +1148,9 @@ func createSchema(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	if err := createPaymentsTable(ctx, db); err != nil {
+		return err
+	}
+	if err := ensurePikabuSchema(ctx, db); err != nil {
 		return err
 	}
 	return backfillPlayerMatches(ctx, db)
