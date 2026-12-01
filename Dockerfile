@@ -17,6 +17,7 @@ COPY server/web /app/web
 COPY server/web-vk /app/web-vk
 COPY server/web-ok /app/web-ok
 COPY server/web-dev /app/web-dev
+RUN ls -la /app/web-dev | head -30
 RUN cd /app/web && for f in index.wasm index.js index.html; do \
         [ -f "$f" ] && gzip -9 -c "$f" > "$f.gz"; \
     done; true
