@@ -27,6 +27,17 @@ const ART_MAX_WIDTH_SHARE := 0.35
 const ART_ASPECT_MIN := 0.70
 const ART_ASPECT_MAX := 0.95
 
+# Bug 11 (one showcase scale): flipping between Warrior / Mage / Huntress must
+# neither resize the hero on the stand nor move the feet off the plinth line.
+# The body silhouette (weapon excluded) has to cover the same share of the stage
+# height, and the bottom edge has to land on the same pixel row.
+const SCALE_HEIGHT_TOLERANCE := 0.03
+const SCALE_BOTTOM_TOLERANCE_PX := 2.0
+# The lobby's PREVIEW_BOTTOM_BIAS: the silhouette bottom sits this share of the
+# window height below the plinth-centre row (report only; the check compares the
+# classes with each other).
+const PREVIEW_BOTTOM_BIAS_FOR_PROBE := 0.03
+
 var failures := 0
 var tag := "desktop"
 var mobile := false
@@ -82,6 +93,7 @@ func _ready() -> void:
 	_check_showcase()
 	_check_columns()
 	_check_skills()
+	await _check_preview_scale()
 	await _check_cards()
 	await _shot("qa_inventory_preview_%s" % tag)
 
@@ -99,6 +111,7 @@ func _ready() -> void:
 	await _shot("qa_inventory_preview_weapon_%s" % tag)
 
 	# Skin swap: the barbarian skin is on, switch to the standard look.
+	var before_skin_share := _preview_share()
 	var before_skin := await _preview_hash()
 	lobby.call("_on_default_skin_pressed")
 	await _frames(24)
@@ -106,6 +119,13 @@ func _ready() -> void:
 	_check(after_skin != before_skin, "unequipping the skin re-renders the 3D preview")
 	_check(not _preview_name_text().contains("Варвар"),
 		"caption follows the standard look (got '%s')" % _preview_name_text())
+	# Bug 11: a skin is a different model (the barbarian is 22 % taller than the
+	# standard warrior), but the stand must not resize around it.
+	var after_skin_share := _preview_share()
+	print("PREVIEW_SKIN_SCALE before=%.4f after=%.4f" % [before_skin_share, after_skin_share])
+	_check(absf(after_skin_share - before_skin_share) <= SCALE_HEIGHT_TOLERANCE,
+		"skin swap keeps the showcase size (%.1f%% vs %.1f%%)"
+		% [after_skin_share * 100.0, before_skin_share * 100.0])
 	await _shot("qa_inventory_preview_default_skin_%s" % tag)
 	lobby.call("_on_inventory_skin_pressed", 1)
 	await _frames(24)
@@ -229,6 +249,124 @@ func _check_skills() -> void:
 				with_damage += 1
 	_check(rows >= 3, "skill list has three rows (got %d)" % rows)
 	_check(with_damage >= 1, "a skill line shows its damage (got %d)" % with_damage)
+
+
+## Bug 11: the showcase frames a fixed reference body, so the three classes must
+## land at the same on-screen size and on the same plinth line. Measures the
+## body silhouette from mesh vertices (the in-hand weapon is excluded — a long
+## staff is not the character) and prints the numbers per class.
+func _check_preview_scale() -> void:
+	var stage := lobby.get("preview_stage") as Control
+	var viewport := lobby.get("preview_viewport") as SubViewport
+	_check(stage != null and viewport != null, "showcase for the scale check exists")
+	if stage == null or viewport == null or viewport.size.y <= 8.0:
+		return
+	var keys := ["warrior", "mage", "fairy"]
+	var shares: Array[float] = []
+	var bottoms: Array[float] = []
+	for cls in 3:
+		lobby.set("selected_class", cls)
+		lobby.call("_refresh_hero_preview")
+		await _frames(20)
+		var hero := lobby.get("preview_hero") as Node3D
+		var camera := lobby.get("preview_camera") as Camera3D
+		_check(hero != null and camera != null, "%s preview rig exists" % keys[cls])
+		if hero == null or camera == null:
+			continue
+		var silhouette := _preview_silhouette(hero, camera)
+		var rect: Rect2 = silhouette["rect"]
+		var share := rect.size.y / viewport.size.y
+		print("PREVIEW_SCALE class=%d hero=%s scale=%.3f pos_y=%.4f body_h=%.2f m screen_h=%.1f stage=(%.0fx%.0f) share=%.4f bottom=%.1f feet_y=%.4f meshes=%d verts=%d cam=%s target_row=%.1f" % [
+			cls, keys[cls], hero.scale.y, hero.position.y, silhouette["height"], rect.size.y,
+			viewport.size.x, viewport.size.y, share, rect.end.y, silhouette["min_y"],
+			silhouette["meshes"], silhouette["vertices"], str(camera.global_position),
+			camera.unproject_position(Vector3(0.0, 0.025, 0.0)).y
+				+ viewport.size.y * PREVIEW_BOTTOM_BIAS_FOR_PROBE])
+		shares.append(share)
+		bottoms.append(rect.end.y)
+		await _shot_named("preview_scale_%s" % keys[cls])
+	# Back to the warrior: the rest of the probe expects his wardrobe.
+	lobby.set("selected_class", 0)
+	lobby.call("_refresh_hero_preview")
+	await _frames(16)
+	if shares.size() < 3:
+		_check(false, "three hero classes measured (got %d)" % shares.size())
+		return
+	var min_share: float = shares.min()
+	var max_share: float = shares.max()
+	var average := (min_share + max_share) * 0.5
+	var spread := (max_share - min_share) / maxf(average, 0.0001)
+	var bottom_spread: float = bottoms.max() - bottoms.min()
+	print("PREVIEW_SCALE_SPREAD shares=%s spread=%.2f%% bottom_px=%s bottom_delta=%.1f" % [
+		str(shares), spread * 100.0, str(bottoms), bottom_spread])
+	_check(spread <= SCALE_HEIGHT_TOLERANCE,
+		"heroes share one showcase size (spread %.1f%% of the stage height, limit %d%%)"
+		% [spread * 100.0, int(SCALE_HEIGHT_TOLERANCE * 100.0)])
+	_check(bottom_spread <= SCALE_BOTTOM_TOLERANCE_PX,
+		"feet land on the same plinth line (%.1f px, limit %.0f px)"
+		% [bottom_spread, SCALE_BOTTOM_TOLERANCE_PX])
+
+
+## Share of the showcase window the current hero's body silhouette covers.
+func _preview_share() -> float:
+	var hero := lobby.get("preview_hero") as Node3D
+	var camera := lobby.get("preview_camera") as Camera3D
+	var viewport := lobby.get("preview_viewport") as SubViewport
+	if hero == null or camera == null or viewport == null or viewport.size.y <= 8.0:
+		return 0.0
+	var rect: Rect2 = _preview_silhouette(hero, camera)["rect"]
+	return rect.size.y / viewport.size.y
+
+
+## Same measurement the lobby uses: visible body vertices (weapon skipped),
+## projected through the showcase camera.
+func _preview_silhouette(hero: Node3D, camera: Camera3D) -> Dictionary:
+	var skip: Array[Node] = []
+	for property in ["weapon_instance", "weapon_attachment"]:
+		var node := hero.get(property) as Node
+		if node != null and is_instance_valid(node):
+			skip.append(node)
+	var top := INF
+	var bottom := -INF
+	var left := INF
+	var right := -INF
+	var min_y := INF
+	var max_y := -INF
+	var meshes := 0
+	var vertices := 0
+	for node in hero.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.mesh == null or not mesh.visible or skip.has(mesh):
+			continue
+		meshes += 1
+		var xform := mesh.global_transform
+		for surface in mesh.mesh.get_surface_count():
+			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
+			if arrays.size() <= Mesh.ARRAY_VERTEX:
+				continue
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var step := maxi(1, points.size() / 3000)
+			for index in range(0, points.size(), step):
+				var world: Vector3 = xform * points[index]
+				vertices += 1
+				min_y = minf(min_y, world.y)
+				max_y = maxf(max_y, world.y)
+				if camera.is_position_behind(world):
+					continue
+				var point := camera.unproject_position(world)
+				left = minf(left, point.x)
+				right = maxf(right, point.x)
+				top = minf(top, point.y)
+				bottom = maxf(bottom, point.y)
+	var result := {"rect": Rect2(), "min_y": 0.0, "height": 0.0, "meshes": 0, "vertices": 0}
+	if top == INF:
+		return result
+	result["rect"] = Rect2(Vector2(left, top), Vector2(right - left, bottom - top))
+	result["min_y"] = min_y
+	result["height"] = max_y - min_y
+	result["meshes"] = meshes
+	result["vertices"] = vertices
+	return result
 
 
 func _check_cards() -> void:
@@ -414,6 +552,26 @@ func _shot(screen_name: String) -> void:
 		print("SHOT_FAIL ", screen_name, " ", error)
 	else:
 		print("SHOT ", screen_name, " ", image.get_size(), " ", path)
+
+
+## Bug 11 evidence frames, copied into the project so they can be opened at a
+## stable path: ui_shots/preview_scale_<class>.png (mobile run keeps the plain
+## name, the desktop run gets a `_desktop` suffix so it cannot overwrite them).
+func _shot_named(base_name: String) -> void:
+	for i in 2:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var directory := ProjectSettings.globalize_path("res://ui_shots")
+	DirAccess.make_dir_recursive_absolute(directory)
+	var image := get_viewport().get_texture().get_image()
+	var suffix := "" if mobile else "_%s" % tag
+	var path := "%s/%s%s.png" % [directory, base_name, suffix]
+	var error := image.save_png(path)
+	if error != OK:
+		failures += 1
+		print("SHOT_FAIL ", base_name, " ", error)
+	else:
+		print("SHOT ", base_name, image.get_size(), " ", path)
 
 
 func _check(condition: bool, label: String) -> void:

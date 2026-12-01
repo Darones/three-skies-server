@@ -27,6 +27,13 @@ const TOGGLE_ON_BORDER := Color(0.95, 0.76, 0.38)
 const TOGGLE_TEXT_OFF := Color(0.84, 0.88, 0.96)
 const TOGGLE_TEXT_ON := Color(1.0, 0.91, 0.63)
 const TOGGLE_ROW_HEIGHT := 46.0
+# The phone canvas (1168x540) has to show eleven rows at once, so the mobile
+# layout shaves a few pixels off each row instead of hiding rows in a scroll.
+const TOGGLE_ROW_HEIGHT_MOBILE := 42.0
+const ROW_HEIGHT := 34.0
+const ROW_HEIGHT_MOBILE := 32.0
+# Window width cap: rows stay a readable line length on a 1168 px phone canvas.
+const PANEL_MAX_WIDTH := 860.0
 
 var mobile_layout := false
 var volume_slider: HSlider
@@ -40,6 +47,13 @@ var status_label: Label
 var credits_overlay: ColorRect
 var reset_dialog: ConfirmationDialog
 var delete_dialog: ConfirmationDialog
+var panel_node: PanelContainer
+var panel_style: StyleBoxFlat
+var root_node: VBoxContainer
+var header_node: HBoxContainer
+var scroll_node: ScrollContainer
+var layout_node: VBoxContainer
+var back_node: Button
 
 
 func _ready() -> void:
@@ -60,73 +74,67 @@ func _build_panel() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 
-	var panel := PanelContainer.new()
-	panel.name = "SettingsPanel"
-	if mobile_layout:
-		panel.anchor_left = 0.04
-		panel.anchor_top = 0.06
-		panel.anchor_right = 0.96
-		panel.anchor_bottom = 0.94
-	else:
-		panel.set_anchors_preset(Control.PRESET_CENTER)
-		panel.anchor_left = 0.5
-		panel.anchor_top = 0.5
-		panel.anchor_right = 0.5
-		panel.anchor_bottom = 0.5
-		panel.offset_left = -320.0
-		panel.offset_top = -325.0
-		panel.offset_right = 320.0
-		panel.offset_bottom = 325.0
-	var panel_style := StyleBoxFlat.new()
+	panel_node = PanelContainer.new()
+	panel_node.name = "SettingsPanel"
+	# _fit_panel() sizes and centres the window from the rows' minimum height,
+	# so the frame is exactly as tall as the settings need and never taller
+	# than the screen.
+	panel_node.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	panel_node.size = Vector2(PANEL_MAX_WIDTH, 460.0)
+	panel_style = StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.035, 0.045, 0.07, 0.99)
 	panel_style.border_color = Color(0.78, 0.62, 0.32)
 	panel_style.set_border_width_all(2)
 	panel_style.set_corner_radius_all(12)
 	panel_style.content_margin_left = 18.0
 	panel_style.content_margin_right = 18.0
-	panel_style.content_margin_top = 14.0
-	panel_style.content_margin_bottom = 14.0
-	panel.add_theme_stylebox_override("panel", panel_style)
-	add_child(panel)
+	panel_style.content_margin_top = 12.0
+	panel_style.content_margin_bottom = 12.0
+	panel_node.add_theme_stylebox_override("panel", panel_style)
+	add_child(panel_node)
 
-	# Header, Back and the legal footer stay outside the scroll: on a 734 px
-	# high desktop the eight key-binding rows used to push "Назад" and all
-	# three footer links out of the visible area.
-	var root := VBoxContainer.new()
-	root.name = "SettingsRoot"
-	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	root.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_theme_constant_override("separation", 10)
-	panel.add_child(root)
+	# Header, Back and the status line stay outside the scroll so they keep
+	# their height on every layout. Everything else - including the legal
+	# rows - lives in the scroll as a normal settings row.
+	root_node = VBoxContainer.new()
+	root_node.name = "SettingsRoot"
+	root_node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_node.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_node.add_theme_constant_override("separation", 8)
+	panel_node.add_child(root_node)
 
-	var scroll := ScrollContainer.new()
-	scroll.name = "SettingsScroll"
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll_node = ScrollContainer.new()
+	scroll_node.name = "SettingsScroll"
+	scroll_node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_node.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var layout := VBoxContainer.new()
+	layout.name = "SettingsRows"
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_theme_constant_override("separation", 10)
-	scroll.add_child(layout)
+	layout.add_theme_constant_override("separation", 4)
+	scroll_node.add_child(layout)
+	layout_node = layout
 
-	var header := HBoxContainer.new()
-	root.add_child(header)
+	header_node = HBoxContainer.new()
+	header_node.name = "SettingsHeader"
+	root_node.add_child(header_node)
 	var title := _make_label("НАСТРОЙКИ", 28, Color(0.95, 0.76, 0.38))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	header.add_child(title)
-	var back_button := _make_button("<-", false)
-	back_button.custom_minimum_size = Vector2(48.0, 42.0)
-	back_button.add_theme_font_size_override("font_size", _fs(22))
-	back_button.pressed.connect(_on_back_pressed)
-	header.add_child(back_button)
-	root.add_child(scroll)
+	header_node.add_child(title)
+	back_node = _make_button("<-", false)
+	back_node.name = "BackArrowButton"
+	back_node.custom_minimum_size = Vector2(48.0, 40.0)
+	back_node.add_theme_font_size_override("font_size", _fs(22))
+	back_node.pressed.connect(_on_back_pressed)
+	header_node.add_child(back_node)
+	root_node.add_child(scroll_node)
 
 	layout.add_child(_make_label("ЗВУК", 17, Color(0.9, 0.92, 0.98)))
 	var volume_row := HBoxContainer.new()
 	volume_row.add_theme_constant_override("separation", 12)
 	layout.add_child(volume_row)
 	var volume_label := _make_label("Общая громкость", 15, Color(0.76, 0.8, 0.89))
-	volume_label.custom_minimum_size = Vector2(160.0, 36.0)
+	volume_label.custom_minimum_size = Vector2(160.0, _row_h())
 	volume_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	volume_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	volume_row.add_child(volume_label)
@@ -136,7 +144,7 @@ func _build_panel() -> void:
 	volume_slider.max_value = 1.0
 	volume_slider.step = 0.01
 	volume_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	volume_slider.custom_minimum_size = Vector2(100.0, 36.0)
+	volume_slider.custom_minimum_size = Vector2(100.0, _row_h())
 	volume_slider.value_changed.connect(_on_volume_changed)
 	volume_row.add_child(volume_slider)
 
@@ -145,7 +153,7 @@ func _build_panel() -> void:
 	quality_row.add_theme_constant_override("separation", 8)
 	layout.add_child(quality_row)
 	var quality_label := _make_label("Качество", 15, Color(0.76, 0.8, 0.89))
-	quality_label.custom_minimum_size = Vector2(160.0, 36.0)
+	quality_label.custom_minimum_size = Vector2(160.0, _row_h())
 	quality_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	quality_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	quality_row.add_child(quality_label)
@@ -153,7 +161,7 @@ func _build_panel() -> void:
 		var quality_button := _make_button(String(entry[1]), false)
 		quality_button.name = "Quality_" + String(entry[0])
 		quality_button.toggle_mode = true
-		quality_button.custom_minimum_size = Vector2(0.0, 36.0)
+		quality_button.custom_minimum_size = Vector2(0.0, _row_h())
 		quality_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		quality_button.add_theme_font_size_override("font_size", _fs(15))
 		quality_button.pressed.connect(_on_quality_selected.bind(String(entry[0])))
@@ -164,23 +172,42 @@ func _build_panel() -> void:
 	# switch was only ever used by the owner. The FPS counter itself stays
 	# wired to DeviceProfile.show_fps (and the saved value is still loaded),
 	# only the control is not created for either layout.
-	var show_haptics := mobile_layout and not OS.has_feature("web")
-	if show_haptics:
-		vibration_toggle = _make_toggle_row("Вибрация", "VibrationToggle")
-		vibration_toggle.toggled.connect(_on_vibration_toggled)
-		layout.add_child(vibration_toggle)
-		_refresh_toggle_visual(vibration_toggle, Haptics.is_enabled())
-	elif not mobile_layout:
-		layout.add_child(_make_label("УПРАВЛЕНИЕ · нажмите кнопку и задайте новую клавишу", 15, Color(0.9, 0.92, 0.98)))
-		for binding in CONTROL_BINDINGS:
-			_build_binding_row(layout, String(binding["action"]), String(binding["label"]))
 
-	# Legal/support block. It lives inside the scroll on purpose: the header,
-	# Back button and the danger footer must keep their height at 844x390.
-	layout.add_child(_make_label("ИНФОРМАЦИЯ", 17, Color(0.9, 0.92, 0.98)))
+	# Vibration used to be created only for "mobile and not web", so the row
+	# was missing in the VK/OK webview (OS.has_feature("web") is true there)
+	# and on desktop. It is a settings row like any other now: the row exists
+	# on every platform, only the buzz itself depends on the platform
+	# (Haptics.vibrate handles web/mobile).
+	vibration_toggle = _make_toggle_row("Вибрация", "VibrationToggle")
+	vibration_toggle.toggled.connect(_on_vibration_toggled)
+	layout.add_child(vibration_toggle)
+	_refresh_toggle_visual(vibration_toggle, Haptics.is_enabled())
+
+	if not mobile_layout:
+		layout.add_child(_make_label("УПРАВЛЕНИЕ · нажмите кнопку и задайте новую клавишу", 15, Color(0.9, 0.92, 0.98)))
+		# Two columns of bindings: seven single-column rows used to push the
+		# legal rows out of the panel on a 734 px desktop window.
+		var bindings_grid := GridContainer.new()
+		bindings_grid.name = "BindingRows"
+		bindings_grid.columns = 2
+		bindings_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bindings_grid.add_theme_constant_override("h_separation", 14)
+		bindings_grid.add_theme_constant_override("v_separation", 4)
+		layout.add_child(bindings_grid)
+		for binding in CONTROL_BINDINGS:
+			_build_binding_row(bindings_grid, String(binding["action"]), String(binding["label"]))
+
+	# Legal/support block: same scroll, same row style as the settings above.
+	# It used to be a footer under the Back button, which read as controls
+	# hanging below the panel frame. On the phone canvas the caption is
+	# replaced by a thin rule, so all eleven rows fit without scrolling.
+	if mobile_layout:
+		layout.add_child(_make_rule())
+	else:
+		layout.add_child(_make_label("ИНФОРМАЦИЯ", 17, Color(0.9, 0.92, 0.98)))
 	var support_button := _make_button("Поддержка / Сообщество", false)
 	support_button.name = "SupportButton"
-	support_button.custom_minimum_size = Vector2(0.0, 40.0)
+	support_button.custom_minimum_size = Vector2(0.0, _row_h())
 	support_button.add_theme_font_size_override("font_size", _fs(16))
 	support_button.pressed.connect(_open_support)
 	layout.add_child(support_button)
@@ -190,42 +217,70 @@ func _build_panel() -> void:
 	support_contact.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(support_contact)
 
+	var credits_row := _make_action_row("Авторы и лицензии", Color(0.82, 0.87, 0.96), false)
+	credits_row.name = "CreditsButton"
+	credits_row.pressed.connect(_open_credits)
+	layout.add_child(credits_row)
+	var reset_row := _make_action_row("Сбросить общий прогресс", Color(1.0, 0.64, 0.56), true)
+	reset_row.name = "ResetProgressButton"
+	reset_row.pressed.connect(_confirm_reset_progress)
+	layout.add_child(reset_row)
+	var delete_row := _make_action_row("Удалить данные", Color(1.0, 0.52, 0.46), true)
+	delete_row.name = "DeleteAccountButton"
+	delete_row.pressed.connect(_confirm_delete_account)
+	layout.add_child(delete_row)
+
 	status_label = _make_label("", 13, Color(0.76, 0.8, 0.89))
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	status_label.visible = false
-	root.add_child(status_label)
+	root_node.add_child(status_label)
 	var close_button := _make_button("Назад", true)
-	close_button.custom_minimum_size = Vector2(0.0, 46.0)
+	close_button.name = "BackButton"
+	close_button.custom_minimum_size = Vector2(0.0, 42.0)
 	close_button.pressed.connect(_on_back_pressed)
-	root.add_child(close_button)
+	root_node.add_child(close_button)
 
-	# Footer: deliberately tiny and low-contrast so these rare actions are
-	# not pressed by accident. Placed below the Back button. The red still
-	# has to pass AA on the near-black panel: the old 0.86/0.24/0.22 sat at
-	# ~4.4:1, so both destructive links are a step lighter (~5.5:1) while
-	# staying clearly red against the pale body text.
-	var footer := VBoxContainer.new()
-	footer.name = "SettingsFooter"
-	footer.add_theme_constant_override("separation", 2)
-	footer.alignment = BoxContainer.ALIGNMENT_CENTER
-	root.add_child(footer)
-	var credits_link := _make_flat_link("Авторы и лицензии", Color(0.7, 0.76, 0.88), 16 if mobile_layout else 15)
-	credits_link.name = "CreditsButton"
-	credits_link.pressed.connect(_open_credits)
-	footer.add_child(credits_link)
-	var reset_link := _make_flat_link("Сбросить общий прогресс", Color(0.86, 0.4, 0.36), 16 if mobile_layout else 15)
-	reset_link.name = "ResetProgressButton"
-	reset_link.pressed.connect(_confirm_reset_progress)
-	footer.add_child(reset_link)
-	var delete_link := _make_flat_link("Удалить данные", Color(0.94, 0.33, 0.3), 16 if mobile_layout else 15)
-	delete_link.name = "DeleteAccountButton"
-	delete_link.pressed.connect(_confirm_delete_account)
-	footer.add_child(delete_link)
+	_fit_panel()
+	if not resized.is_connected(_fit_panel):
+		resized.connect(_fit_panel)
 
 
-func _build_binding_row(parent: VBoxContainer, action: String, label_text: String) -> void:
+## Centres the window and gives it exactly the height its rows need, capped by
+## the screen. The frame therefore never hangs over the bottom edge and the
+## legal rows are always inside it.
+func _fit_panel() -> void:
+	if panel_node == null or not is_instance_valid(panel_node):
+		return
+	var view := get_viewport_rect().size
+	if view.x <= 0.0 or view.y <= 0.0:
+		return
+	var margin_x := 12.0 if mobile_layout else 32.0
+	var margin_y := 6.0 if mobile_layout else 8.0
+	var width := minf(PANEL_MAX_WIDTH, maxf(320.0, view.x - margin_x * 2.0))
+	var max_height := maxf(260.0, view.y - margin_y * 2.0)
+	var chrome := header_node.get_combined_minimum_size().y + back_node.get_combined_minimum_size().y
+	if status_label != null and status_label.visible:
+		chrome += status_label.get_combined_minimum_size().y
+	var gap := float(root_node.get_theme_constant("separation")) * 2.0
+	var needed := layout_node.get_combined_minimum_size().y + chrome + gap
+	if panel_style != null:
+		needed += panel_style.get_minimum_size().y
+	var height := minf(maxf(needed, minf(300.0, max_height)), max_height)
+	panel_node.position = Vector2(floorf((view.x - width) * 0.5), floorf((view.y - height) * 0.5))
+	panel_node.size = Vector2(width, height)
+
+
+func _row_h() -> float:
+	return ROW_HEIGHT_MOBILE if mobile_layout else ROW_HEIGHT
+
+
+func _toggle_h() -> float:
+	return TOGGLE_ROW_HEIGHT_MOBILE if mobile_layout else TOGGLE_ROW_HEIGHT
+
+
+func _build_binding_row(parent: Container, action: String, label_text: String) -> void:
 	var row := HBoxContainer.new()
-	row.custom_minimum_size = Vector2(0.0, 34.0)
+	row.custom_minimum_size = Vector2(0.0, 28.0)
 	row.add_theme_constant_override("separation", 12)
 	parent.add_child(row)
 	var label := _make_label(label_text, 14, Color(0.76, 0.8, 0.89))
@@ -235,7 +290,7 @@ func _build_binding_row(parent: VBoxContainer, action: String, label_text: Strin
 	row.add_child(label)
 	var button := _make_button("", false)
 	button.name = "Binding_" + action
-	button.custom_minimum_size = Vector2(170.0, 34.0)
+	button.custom_minimum_size = Vector2(150.0, 30.0)
 	button.pressed.connect(_begin_rebind.bind(action))
 	row.add_child(button)
 	binding_buttons[action] = button
@@ -265,21 +320,41 @@ func _make_button(text: String, primary: bool) -> Button:
 	return button
 
 
-func _make_flat_link(text: String, color: Color, font_size: int) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.flat = true
-	button.focus_mode = Control.FOCUS_NONE
-	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	button.add_theme_font_override("font", UI_FONT)
-	button.add_theme_font_size_override("font_size", font_size)
+## A horizontal rule that groups the legal rows on the phone canvas without
+## spending the height of a section caption.
+func _make_rule() -> HSeparator:
+	var rule := HSeparator.new()
+	rule.name = "InfoRule"
+	var line := StyleBoxLine.new()
+	line.color = Color(0.55, 0.62, 0.76, 0.9)
+	line.thickness = 1
+	rule.add_theme_stylebox_override("separator", line)
+	rule.custom_minimum_size = Vector2(0.0, 9.0)
+	return rule
+
+
+## A legal/destructive settings row: same footprint and left-aligned text as
+## every other row, red frame for the two irreversible actions.
+func _make_action_row(text: String, color: Color, dangerous: bool) -> Button:
+	var button := _make_button(text, false)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(0.0, _row_h())
+	button.add_theme_font_size_override("font_size", _fs(16 if mobile_layout else 15))
 	button.add_theme_color_override("font_color", color)
-	button.add_theme_color_override("font_hover_color", color.lightened(0.25))
+	button.add_theme_color_override("font_hover_color", color.lightened(0.28))
 	button.add_theme_color_override("font_pressed_color", color)
-	var empty := StyleBoxEmpty.new()
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		button.add_theme_stylebox_override(state, empty)
+	button.add_theme_stylebox_override("normal", _row_style(dangerous, false))
+	button.add_theme_stylebox_override("hover", _row_style(dangerous, true))
+	button.add_theme_stylebox_override("pressed", _row_style(dangerous, true))
 	return button
+
+
+func _row_style(dangerous: bool, hovered: bool) -> StyleBoxFlat:
+	var style := _danger_style(hovered) if dangerous else _button_style(false, hovered)
+	style.content_margin_left = 14.0
+	style.content_margin_right = 14.0
+	return style
 
 
 func _button_style(primary: bool, hovered: bool) -> StyleBoxFlat:
@@ -302,7 +377,7 @@ func _make_toggle_row(label_text: String, node_name: String) -> Button:
 	button.toggle_mode = true
 	button.focus_mode = Control.FOCUS_NONE
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size = Vector2(0.0, TOGGLE_ROW_HEIGHT)
+	button.custom_minimum_size = Vector2(0.0, _toggle_h())
 	button.add_theme_font_override("font", UI_FONT)
 	button.add_theme_font_size_override("font_size", _fs(19))
 	button.set_meta("toggle_label", label_text)

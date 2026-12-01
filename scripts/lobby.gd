@@ -222,6 +222,7 @@ var preview_weapon_signature := ""
 var preview_skin_signature := ""
 var preview_render_generation := 0
 var preview_stage: Control
+var preview_refit_queued := false
 var preview_round_material: ShaderMaterial
 var preview_name_label: Label
 var preview_rarity_label: Label
@@ -3023,6 +3024,21 @@ func _on_preview_stage_resized() -> void:
 	# The camera distance depends on the portrait aspect: reframe, then render.
 	_frame_preview_camera()
 	_mark_preview_dirty()
+	# The SubViewport takes its new size one frame after this Control, and the fit
+	# projects through that camera: fit again once the window really has it.
+	if not preview_refit_queued:
+		preview_refit_queued = true
+		_refit_preview_after_layout()
+
+
+func _refit_preview_after_layout() -> void:
+	await get_tree().process_frame
+	preview_refit_queued = false
+	if not is_instance_valid(self) or preview_hero == null or not is_instance_valid(preview_hero):
+		return
+	_frame_preview_camera()
+	if _fit_preview_hero_to_frame():
+		_mark_preview_dirty()
 
 
 func _build_player_menu() -> void:
@@ -3598,8 +3614,9 @@ func _refresh_hero_preview() -> void:
 		preview_weapon_signature = signature
 		preview_hero.refresh_equipped_gear()
 		_pose_preview_held_weapon()
-		_snap_preview_weapon_to_hand()
 		_frame_preview_camera()
+		_fit_preview_hero_to_frame()
+		_snap_preview_weapon_to_hand()
 		_mark_preview_dirty()
 		_keep_preview_gear_above_plinth()
 		return
@@ -3628,8 +3645,11 @@ func _refresh_hero_preview() -> void:
 	if ring != null:
 		ring.visible = false
 	_pose_preview_held_weapon()
-	_snap_preview_weapon_to_hand()
+	# Camera first (it no longer depends on the hero), then fit the rig to that
+	# fixed frame and seat it on the plinth. Flipping heroes keeps both.
 	_frame_preview_camera()
+	_fit_preview_hero_to_frame()
+	_snap_preview_weapon_to_hand()
 	_mark_preview_dirty()
 	_keep_preview_gear_above_plinth()
 
@@ -3673,6 +3693,34 @@ func _pose_preview_held_weapon() -> void:
 const PREVIEW_PLINTH_TOP := 0.025
 const PREVIEW_GEAR_CLEARANCE := 0.02
 
+## Showcase portrait (bug 11). The camera frames a *fixed reference body*, never
+## the current hero's bounds: before this, the camera height came from the live
+## bounds, so the barbarian filled 83 % of the window, the mage 86 % and the
+## winged huntress 107 % (cropped, 40 px lower feet), and every hero flip made
+## the stand "jump". Measured body heights at the old preview scales: warrior
+## 2.12 m (barbarian skin), mage 1.89 m, huntress 1.68 m; the widest silhouette
+## is the huntress with her wings (1.90 m). The reference is the tallest body
+## plus a little head-room, so a legendary staff tip still fits above the head.
+const PREVIEW_REF_BODY_HEIGHT := 2.12
+const PREVIEW_REF_BODY_WIDTH := 2.05
+## Share of the showcase window the body silhouette takes (weapon excluded).
+## The leftover is split as head/foot air by the 7° camera pitch.
+const PREVIEW_BODY_SHARE := 0.78
+## Row the bottom of the silhouette lands on, as a share of the window height
+## below the plinth-centre row. The lowest *visible* pixel is a boot toe, not the
+## plinth centre, and the classes touch the plinth at +0.22, -0.20 and +0.24 m
+## (their silhouettes end ~3 px apart through this camera). Aligning the pixel
+## row with a ≤1.5 cm world nudge is what keeps the feet from stepping up and
+## down when the player flips heroes; 3 % is the measured offset of the natural
+## bottom below the plinth centre at both showcase aspects.
+const PREVIEW_BOTTOM_BIAS := 0.03
+## Vertices sampled per surface while measuring the silhouette. The heaviest rig
+## is ~9.4k vertices; a cap keeps a hero flip cheap without losing the extremes.
+const PREVIEW_MEASURE_VERTICES := 3000
+## A narrow window can run out of width before it runs out of height; the fit
+## then stops growing the hero instead of cutting the wings off.
+const PREVIEW_BODY_WIDTH_SHARE := 0.92
+
 
 ## The skeleton pose of `pose_preview_idle` reaches the bone attachments a frame
 ## later, so the first measure can still see the bind pose. Measure again once
@@ -3684,19 +3732,40 @@ const PREVIEW_GEAR_CLEARANCE := 0.02
 ##  * a model still under the plinth is raised as a last resort.
 ## Preview only.
 func _keep_preview_gear_above_plinth() -> void:
-	for _i in 2:
-		await get_tree().process_frame
-		if not is_instance_valid(self) or preview_hero == null or not is_instance_valid(preview_hero):
-			return
+	var ready: bool = await _await_preview_pose(2)
+	if not ready:
+		return
 	var moved := _clear_preview_gear_floor()
+	# The gear tilt moves bone-attached meshes, so the silhouette can settle a
+	# centimetre lower than the first fit measured: reframe (the stage may have
+	# been resized since), then re-fit and re-seat here.
+	_frame_preview_camera()
+	if _fit_preview_hero_to_frame():
+		moved = true
+	# The showcase clip reaches bone-attached meshes (the mage's robe hem and hat)
+	# a few frames after `seek()`; measure once more so the frame holds the posed
+	# silhouette and not the still one.
+	ready = await _await_preview_pose(2)
+	if not ready:
+		return
+	if _fit_preview_hero_to_frame():
+		moved = true
+	# The weapon goes last: it follows the hand, which the fit just moved.
 	if _snap_preview_weapon_to_hand():
 		moved = true
 	if _lift_external_weapon_above_plinth():
 		moved = true
 	if not moved:
 		return
-	_frame_preview_camera()
 	_mark_preview_dirty()
+
+
+func _await_preview_pose(frames: int) -> bool:
+	for _i in frames:
+		await get_tree().process_frame
+		if not is_instance_valid(self) or preview_hero == null or not is_instance_valid(preview_hero):
+			return false
+	return true
 
 
 ## Snaps the nearest shaft point to the hand bone, so the preview always reads
@@ -3858,53 +3927,170 @@ func _refresh_preview_caption(skin_id: int) -> void:
 	preview_rarity_label.add_theme_color_override("font_color", RARITY_COLORS.get("Скин", GOLD))
 
 
-## Frames the whole hero (weapon included) by its real mesh bounds: 74 % of the
-## portrait height, with the leftover split as head/foot air. FOV stays 29°.
+## Frames the fixed reference body (bug 11): the camera only depends on the
+## showcase aspect and never on the hero currently on the stand, so flipping
+## Warrior / Mage / Huntress moves nothing. The body fills PREVIEW_BODY_SHARE of
+## the window height; the width is sized for the widest silhouette (wings) with
+## air on both sides. FOV stays 29°.
 func _frame_preview_camera() -> void:
-	if preview_camera == null or preview_hero == null or not is_instance_valid(preview_hero):
+	if preview_camera == null:
 		return
-	var bounds := _preview_hero_bounds()
-	if bounds.size.y < 0.1:
-		return
-	var height := bounds.size.y
 	# Before the first layout the stage has no size; use a portrait estimate and
 	# let _on_preview_stage_resized reframe once the real rect exists.
 	var aspect := 0.78
 	if preview_stage != null and preview_stage.size.x > 1.0 and preview_stage.size.y > 1.0:
 		aspect = preview_stage.size.x / preview_stage.size.y
 	var fov := deg_to_rad(preview_camera.fov)
-	var vertical := height / 0.74
-	# Never let a wide weapon or a shield touch the portrait frame sides.
-	var horizontal_need := maxf(bounds.size.x * 1.06, bounds.size.x + 0.12)
+	var vertical := PREVIEW_REF_BODY_HEIGHT / PREVIEW_BODY_SHARE
+	# Never let the widest silhouette (huntress wings) touch the frame sides.
+	var horizontal_need := PREVIEW_REF_BODY_WIDTH * 1.06
 	var horizontal := vertical * maxf(aspect, 0.2)
 	if horizontal < horizontal_need:
 		vertical = horizontal_need / maxf(aspect, 0.2)
 	var distance := (vertical * 0.5) / tan(fov * 0.5)
-	var focus := Vector3(bounds.get_center().x, bounds.get_center().y + height * 0.015, bounds.get_center().z)
+	# Centre of the reference body on the stand, with the same 1.5 % lift the old
+	# bounds-based focus used, so the head/foot air split feels unchanged.
+	var focus := Vector3(0.0, PREVIEW_PLINTH_TOP + PREVIEW_REF_BODY_HEIGHT * 0.5
+		+ PREVIEW_REF_BODY_HEIGHT * 0.015, 0.0)
 	var camera_position := focus + Vector3(0.0, distance * tan(deg_to_rad(7.0)), distance)
 	preview_camera.look_at_from_position(camera_position, focus, Vector3.UP)
 
 
-func _preview_hero_bounds() -> AABB:
-	var boxes: Array[AABB] = []
-	_collect_preview_bounds(preview_hero, boxes)
-	if boxes.is_empty():
-		return AABB(Vector3(-0.4, 0.0, -0.4), Vector3(0.8, 1.6, 0.8))
-	var merged := boxes[0]
-	for index in range(1, boxes.size()):
-		merged = merged.merge(boxes[index])
-	return merged
+## Bug 11: one scale for every class and skin. Measures the *real* body
+## silhouette — bind-pose vertices of the visible meshes, the weapon in hand
+## excluded — because the AABB of a rotated wide hat (mage) or wing (huntress)
+## inflates by up to 0.3 m; that is why the mage ended up 15 % shorter than the
+## warrior inside the same frame. The silhouette is scaled until it covers
+## PREVIEW_BODY_SHARE of the window height, then seated so its lowest vertex
+## rests on the plinth. Two passes: the first is exact for an orthographic
+## camera, the second removes the leftover perspective difference (every
+## silhouette sits at its own depth). Idempotent, so the stage `resized` signal
+## can call it again.
+func _fit_preview_hero_to_frame() -> bool:
+	if preview_hero == null or not is_instance_valid(preview_hero):
+		return false
+	var window_height := _preview_frame_height_px()
+	var window_width := _preview_frame_width_px()
+	if window_height < 8.0 or window_width < 8.0:
+		return false
+	var target_height := window_height * PREVIEW_BODY_SHARE
+	var max_width := window_width * PREVIEW_BODY_WIDTH_SHARE
+	var changed := false
+	var measured := _preview_body_silhouette()
+	for _pass in 2:
+		if measured.is_empty():
+			break
+		var rect: Rect2 = measured["rect"]
+		if rect.size.y < 1.0:
+			break
+		var correction := target_height / rect.size.y
+		# A narrow window can run out of width before height: stop growing
+		# instead of cutting the huntress's wings off.
+		if rect.size.x > 1.0:
+			correction = minf(correction, max_width / rect.size.x)
+		if absf(correction - 1.0) <= 0.004:
+			break
+		var current := maxf(preview_hero.scale.y, 0.05)
+		preview_hero.scale = Vector3.ONE * current * clampf(correction, 0.5, 2.0)
+		changed = true
+		measured = _preview_body_silhouette()
+	# Feet on the plinth: the lowest real vertex is lifted/dropped onto the riser
+	# surface (`Spellcast_Raise` had the mage's robe hem 8 mm through it). Then
+	# align the projected bottom row: the boots are at different depths (a
+	# huntress foot 0.2 m in front of the warrior's), so the pitched camera alone
+	# ends the silhouettes ~3 px apart. The nudge that closes that is ~1.5 cm —
+	# invisible on the riser — and the feet stop changing rows between classes.
+	if measured.is_empty():
+		return changed
+	var min_y: float = measured["min_y"]
+	var rect: Rect2 = measured["rect"]
+	var lowest: Vector3 = measured["lowest"]
+	var per_meter := absf(preview_camera.unproject_position(lowest + Vector3.UP).y
+		- preview_camera.unproject_position(lowest).y)
+	var applied := PREVIEW_PLINTH_TOP - min_y
+	var bottom_row := rect.end.y - applied * per_meter
+	if per_meter > 0.5:
+		var plinth_row := preview_camera.unproject_position(
+			Vector3(0.0, PREVIEW_PLINTH_TOP, 0.0)).y
+		var target_row := plinth_row + window_height * PREVIEW_BOTTOM_BIAS
+		var delta_px := target_row - bottom_row
+		if absf(delta_px) > 0.25:
+			applied -= clampf(delta_px / per_meter, -0.03, 0.03)
+	if absf(applied) > 0.0005:
+		preview_hero.position.y += applied
+		changed = true
+	return changed
 
 
-func _collect_preview_bounds(node: Node, boxes: Array[AABB]) -> void:
-	if node == null:
-		return
-	if node is MeshInstance3D:
-		var mesh_instance := node as MeshInstance3D
-		if mesh_instance.visible and mesh_instance.mesh != null:
-			boxes.append(mesh_instance.global_transform * mesh_instance.get_aabb())
-	for child in node.get_children():
-		_collect_preview_bounds(child, boxes)
+func _preview_frame_height_px() -> float:
+	# The camera projects into the SubViewport, so that size is the pixel space
+	# the target row and the silhouette share; the stage is the fallback before
+	# the first layout.
+	if preview_viewport != null and preview_viewport.size.y > 8:
+		return float(preview_viewport.size.y)
+	if preview_stage != null and preview_stage.size.y > 8.0:
+		return preview_stage.size.y
+	return 0.0
+
+
+func _preview_frame_width_px() -> float:
+	if preview_viewport != null and preview_viewport.size.x > 8:
+		return float(preview_viewport.size.x)
+	if preview_stage != null and preview_stage.size.x > 8.0:
+		return preview_stage.size.x
+	return 0.0
+
+
+## Screen rect of the body silhouette plus its lowest world vertex, measured
+## from mesh vertices (sampled for the heaviest rigs). The weapon in hand is
+## skipped, so a longer legendary model never changes the showcase scale.
+## Returns {} while the rig is not ready.
+func _preview_body_silhouette() -> Dictionary:
+	var result := {}
+	if preview_camera == null or preview_hero == null or not is_instance_valid(preview_hero):
+		return result
+	var skip: Array[Node] = []
+	var weapon := preview_hero.weapon_instance as Node
+	if weapon != null and is_instance_valid(weapon):
+		skip.append(weapon)
+	var attachment := preview_hero.weapon_attachment as Node
+	if attachment != null and is_instance_valid(attachment):
+		skip.append(attachment)
+	var top := INF
+	var bottom := -INF
+	var left := INF
+	var right := -INF
+	var min_y := INF
+	var lowest := Vector3.ZERO
+	for node in preview_hero.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.mesh == null or not mesh.visible or skip.has(mesh):
+			continue
+		var xform := mesh.global_transform
+		for surface in mesh.mesh.get_surface_count():
+			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
+			if arrays.size() <= Mesh.ARRAY_VERTEX:
+				continue
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var step := maxi(1, vertices.size() / PREVIEW_MEASURE_VERTICES)
+			for index in range(0, vertices.size(), step):
+				var world: Vector3 = xform * vertices[index]
+				min_y = minf(min_y, world.y)
+				if preview_camera.is_position_behind(world):
+					continue
+				var point := preview_camera.unproject_position(world)
+				if point.y > bottom:
+					bottom = point.y
+					lowest = world
+				top = minf(top, point.y)
+				left = minf(left, point.x)
+				right = maxf(right, point.x)
+	if top == INF or min_y == INF:
+		return result
+	result["rect"] = Rect2(Vector2(left, top), Vector2(right - left, bottom - top))
+	result["min_y"] = min_y
+	result["lowest"] = lowest
+	return result
 
 
 func _mark_preview_dirty() -> void:
