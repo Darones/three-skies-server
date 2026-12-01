@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ru">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Небесные осколки</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: #070a12;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #05080e;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		
+		/* SINGLE_PCK_LEGAL_V3: the 12+ badge on the initial loader. The legal
+		   documents are already provided by the VK/OK cabinet, so the loader
+		   carries no consent line and no outbound links. The platform shells
+		   (/game-vk/, /game-ok/) are bare redirects and never get this block. */
+		#age-rating {
+			position: fixed;
+			top: 14px;
+			right: 20px;
+			z-index: 6;
+			color: #ffffff;
+			font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+			font-size: 22px;
+			font-weight: 700;
+			line-height: 1;
+			text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 1px 0 2px rgba(0, 0, 0, 0.9);
+			pointer-events: none;
+		}
+		</style>
+
+		<!-- TS_WEB_META_V1:start
+		     Language, description, Open Graph and real icons. Written by
+		     tools/web_export.py after the export; a re-run replaces this block. -->
+		<meta name="description" content="«Небесные осколки» — бесплатная командная игра 3v3 за Оболочку: собирайте небесные осколки, качайте героя и ведите команду к победе. Играется в браузере на компьютере и телефоне.">
+		<meta name="theme-color" content="#070a12">
+		<meta property="og:site_name" content="Небесные осколки">
+		<meta property="og:type" content="website">
+		<meta property="og:locale" content="ru_RU">
+		<meta property="og:title" content="Небесные осколки">
+		<meta property="og:description" content="Командная игра 3v3 за Оболочку: собирайте небесные осколки и ведите команду к победе. Бесплатно в браузере.">
+		<meta property="og:url" content="https://three-skies-server.relaxdev.ru/game/">
+		<meta property="og:image" content="https://three-skies-server.relaxdev.ru/game/og-image.jpg">
+		<meta property="og:image:type" content="image/jpeg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="Небесные осколки: герои 3v3 у небесного осколка">
+		<meta name="twitter:card" content="summary_large_image">
+		<link rel="icon" type="image/png" sizes="64x64" href="/game/favicon.png">
+		<link rel="icon" type="image/x-icon" sizes="32x32" href="/game/favicon.ico">
+		<link rel="apple-touch-icon" sizes="180x180" href="/game/apple-touch-icon.png">
+		<!-- TS_WEB_META_V1:end -->
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+				<div id="age-rating">12+</div>
+<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--false use-filter--true" src="index_splash.jpg" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script>
+		(function(){try{if(new URLSearchParams(location.search).has('reset')){localStorage.removeItem('three_skies_player_id');localStorage.removeItem('three_skies_nickname');}}catch(e){}})();
+		</script>
+		<script src="vk-bridge.min.js"></script>
+		<script>
+			window.__tsVKInit = window.vkBridge
+				? window.vkBridge.send('VKWebAppInit').catch(function () {})
+				: Promise.resolve();
+		</script>
+				<!-- TS_PIKABU_SHELL_V1:start
+		     Platform detection and the Pikabu Games SDK runner. PLATFORM is
+		     "pikabu", "vk", "ok" or "none"; the SDK is fetched only on
+		     pikabu.ru and every async answer leaves through a window.__pkb*
+		     callback that the platform bridge installs. PkbRunner exists on
+		     every platform as a stub with is_ready = false, so GDScript can
+		     read it without a typeof guard. Generated by tools/web_export.py. -->
+		<script>
+		(function () {
+			'use strict';
+
+			var SDK_URL = 'https://games.pikabu.ru/sdk/sdk.js';
+			// PkbSDK.init() can never settle when the page is opened outside the
+			// platform, so every method falls back to a stub after this timeout.
+			var SDK_TIMEOUT_MS = 15000;
+			// A hung ad promise must not leave the game paused forever.
+			var AD_TIMEOUT_MS = 120000;
+			// Consuming a purchase deletes it from the player's list, so the SDK
+			// docs require it only after the backend confirmed the grant.
+			// bridge_pikabu.gd calls PkbRunner.consume(id) at that point; this
+			// stays off for the normal server-confirmed flow.
+			var AUTO_CONSUME = false;
+
+			function warn(message, detail) {
+				try {
+					if (!window.console || !window.console.warn) return;
+					if (detail === undefined) window.console.warn('[PkbRunner] ' + message);
+					else window.console.warn('[PkbRunner] ' + message, detail);
+				} catch (e) {}
+			}
+
+			function report(name) {
+				var args = Array.prototype.slice.call(arguments, 1);
+				try {
+					var fn = window[name];
+					if (typeof fn === 'function') fn.apply(null, args);
+				} catch (e) {}
+			}
+
+			function hostOf(url) {
+				try {
+					return String(new URL(url).hostname || '').toLowerCase();
+				} catch (e) {
+					return '';
+				}
+			}
+
+			function isPikabuHost(host) {
+				return host === 'pikabu.ru' || /\.pikabu\.ru$/.test(host);
+			}
+
+			function detectPlatform() {
+				var host = String(window.location.hostname || '').toLowerCase();
+				var rawReferrer = String(document.referrer || '');
+				var referrer = hostOf(rawReferrer) || rawReferrer.toLowerCase();
+				// Pikabu wins: the game is served from a pikabu.ru page or its
+				// Studio test link, and its SDK must not be loaded anywhere else.
+				if (isPikabuHost(host) || isPikabuHost(referrer)) return 'pikabu';
+				// The VK/OK rules mirror scripts/platform/platform.gd: OK is
+				// checked first because it also launches through VK Bridge.
+				var launch = (String(window.location.search || '') + '&' +
+					String(window.location.hash || '')).toLowerCase();
+				if (launch.indexOf('vk_client=ok') !== -1 ||
+						launch.indexOf('ok_client') !== -1 ||
+						launch.indexOf('platform=ok') !== -1 ||
+						launch.indexOf('local_access_token=') !== -1) {
+					return 'ok';
+				}
+				if (/(^|\.)ok\.ru([\/:?#]|$)/.test(referrer)) return 'ok';
+				if (launch.indexOf('vk_user_id=') !== -1 ||
+						launch.indexOf('vk_app_id=') !== -1 ||
+						launch.indexOf('vk_ts=') !== -1 ||
+						launch.indexOf('vk_platform=') !== -1) {
+					return 'vk';
+				}
+				return 'none';
+			}
+
+			var PLATFORM = detectPlatform();
+			window.PLATFORM = PLATFORM;
+			try {
+				document.documentElement.setAttribute('data-platform', PLATFORM);
+			} catch (e) {}
+
+			var sdk = null;
+			var sdkAttempt = null;
+			var player = { id: '', name: '', avatar: '', isAuthorized: false };
+			// purchaseId is never passed to GDScript: __pkbPurchase carries the
+			// productId, so consume(id) accepts either id and maps it here.
+			var pendingByProduct = {};
+			var pendingByPurchase = {};
+			var consumedPurchases = {};
+			var gameStartedSent = false;
+
+			function emptyPlayer() {
+				return { id: '', name: '', avatar: '', isAuthorized: false };
+			}
+
+			function syncPlayer(source) {
+				var data = source || (sdk && sdk.player) || null;
+				if (!data) return player;
+				player = {
+					id: String(data.id == null ? '' : data.id),
+					name: String(data.name == null ? '' : data.name),
+					avatar: String(data.avatar == null ? '' : data.avatar),
+					isAuthorized: !!data.isAuthorized
+				};
+				return player;
+			}
+
+			function loadSdkScript() {
+				return new Promise(function (resolve, reject) {
+					if (typeof window.PkbSDK !== 'undefined') {
+						resolve();
+						return;
+					}
+					var script = document.createElement('script');
+					script.src = SDK_URL;
+					script.async = true;
+					script.onload = function () { resolve(); };
+					script.onerror = function () { reject(new Error('pkb_sdk_load_failed')); };
+					(document.head || document.body).appendChild(script);
+				});
+			}
+
+			function subscribe() {
+				if (!sdk || typeof sdk.on !== 'function') return;
+				try {
+					sdk.on('userAuthorized', function (authorized) {
+						// Refresh first: __pkbAuthorized makes GDScript re-read
+						// getPlayer() and the new account id must already be there.
+						syncPlayer(authorized || null);
+						report('__pkbAuthorized');
+					});
+					sdk.on('storageSaveError', function (reason) {
+						warn('storage save error', reason);
+					});
+				} catch (e) {
+					warn('subscribe failed', e);
+				}
+			}
+
+			function startSdk() {
+				if (sdkAttempt) return sdkAttempt;
+				var init = loadSdkScript().then(function () {
+					if (!window.PkbSDK || typeof window.PkbSDK.init !== 'function') {
+						throw new Error('pkb_sdk_missing');
+					}
+					// PkbSDK.init() must run exactly once per page.
+					return window.PkbSDK.init();
+				}).then(function (instance) {
+					sdk = instance;
+					window.__pkbSdk = sdk;
+					syncPlayer();
+					subscribe();
+					runner.is_ready = true;
+					report('__pkbReady');
+					return instance;
+				}).catch(function (error) {
+					warn('SDK init failed', error && error.message ? error.message : error);
+					return null;
+				});
+				var guard = new Promise(function (resolve) {
+					setTimeout(function () { resolve(null); }, SDK_TIMEOUT_MS);
+				});
+				sdkAttempt = Promise.race([init, guard]);
+				return sdkAttempt;
+			}
+
+			function whenReady() {
+				if (PLATFORM !== 'pikabu') return Promise.resolve(null);
+				if (sdk) return Promise.resolve(sdk);
+				return startSdk().then(function (ready) { return ready || sdk; });
+			}
+
+			var runner = {
+				is_ready: false,
+				platform: PLATFORM,
+				sdk_url: SDK_URL,
+
+				// Synchronous by design: GDScript polls it right after
+				// __pkbAuthorized, and JavaScriptBridge cannot await cheaply there.
+				// An empty id means the SDK has not refreshed sdk.player yet, so
+				// the cached (authorized) player wins instead of being wiped.
+				getPlayer: function () {
+					if (sdk && sdk.player) {
+						var fresh = sdk.player;
+						if (fresh.id != null && String(fresh.id) !== '') syncPlayer(fresh);
+					}
+					return {
+						id: player.id,
+						name: player.name,
+						avatar: player.avatar,
+						isAuthorized: player.isAuthorized
+					};
+				},
+
+				save: function (key, json) {
+					if (!sdk || !sdk.storage) return false;
+					try {
+						var text = json == null ? '' : String(json);
+						sdk.storage.set(String(key), text === '' ? null : JSON.parse(text));
+						return true;
+					} catch (e) {
+						warn('save failed', e);
+						return false;
+					}
+				},
+
+				load: function (key) {
+					if (!sdk || !sdk.storage) return 'null';
+					try {
+						var value = sdk.storage.get(String(key));
+						return JSON.stringify(value === undefined ? null : value);
+					} catch (e) {
+						warn('load failed', e);
+						return 'null';
+					}
+				},
+
+				showAd: function () {
+					var finished = false;
+					function finish(shown) {
+						if (finished) return;
+						finished = true;
+						report('__pkbAdResult', !!shown);
+					}
+					setTimeout(function () { finish(false); }, AD_TIMEOUT_MS);
+					return whenReady().then(function (ready) {
+						var ads = ready && ready.ads ? ready.ads.fullscreen : null;
+						if (!ads || typeof ads.show !== 'function') {
+							finish(false);
+							return false;
+						}
+						var canShow = typeof ads.canShow === 'function' ? ads.canShow() : true;
+						return Promise.resolve(canShow).then(function (allowed) {
+							if (!allowed) {
+								finish(false);
+								return false;
+							}
+							return ads.show().then(function (result) {
+								var shown = !!(result && result.rendered);
+								finish(shown);
+								return shown;
+							}, function (error) {
+								warn('ad rejected', error);
+								finish(false);
+								return false;
+							});
+						});
+					}).catch(function (error) {
+						warn('ad failed', error);
+						finish(false);
+						return false;
+					});
+				},
+
+				products: function (cbName) {
+					return whenReady().then(function (ready) {
+						if (!ready || !ready.store || typeof ready.store.getProducts !== 'function') {
+							return '[]';
+						}
+						return ready.store.getProducts().then(function (list) {
+							var items = Array.isArray(list) ? list : [];
+							return JSON.stringify(items);
+						});
+					}).catch(function (error) {
+						warn('products failed', error);
+						return '[]';
+					}).then(function (json) {
+						if (cbName && typeof window[cbName] === 'function') {
+							try {
+								window[cbName](json);
+							} catch (e) {
+								warn('products callback failed', e);
+							}
+						}
+						return json;
+					});
+				},
+
+				purchase: function (productId, payload) {
+					var id = String(productId == null ? '' : productId);
+					return whenReady().then(function (ready) {
+						if (!ready || !ready.store || typeof ready.store.purchase !== 'function') {
+							report('__pkbPurchase', false, id, 'NOT_SUPPORTED', '');
+							return false;
+						}
+						var options = { productId: id };
+						if (payload != null && payload !== '') {
+							options.developerPayload = String(payload);
+						}
+						return ready.store.purchase(options).then(function (result) {
+							if (!result || !result.success || !result.purchase) {
+								report('__pkbPurchase', false, id, (result && result.reason) || 'UNKNOWN', '');
+								return false;
+							}
+							var purchase = result.purchase;
+							var purchaseId = String(purchase.purchaseId || '');
+							var consumable = !!purchase.isConsumable;
+							if (purchaseId) {
+								var entry = {
+									purchaseId: purchaseId,
+									productId: id,
+									isConsumable: consumable
+								};
+								pendingByProduct[id] = entry;
+								pendingByPurchase[purchaseId] = entry;
+							}
+							var signed = typeof purchase.getSignedData === 'function'
+								? purchase.getSignedData()
+								: Promise.resolve('');
+							return Promise.resolve(signed).then(function (signedData) {
+								report('__pkbPurchase', true, id, '', String(signedData || ''));
+								if (AUTO_CONSUME && consumable && purchaseId) {
+									return runner.consume(id);
+								}
+								return true;
+							}, function (error) {
+								warn('signed data failed', error);
+								report('__pkbPurchase', false, id, 'UNKNOWN', '');
+								return false;
+							});
+						});
+					}).catch(function (error) {
+						warn('purchase failed', error);
+						report('__pkbPurchase', false, id, 'UNKNOWN', '');
+						return false;
+					});
+				},
+
+				consume: function (productOrPurchaseId) {
+					var id = String(productOrPurchaseId == null ? '' : productOrPurchaseId);
+					return whenReady().then(function (ready) {
+						if (!ready || !ready.store || typeof ready.store.consumePurchase !== 'function') {
+							return false;
+						}
+						var entry = pendingByProduct[id] || pendingByPurchase[id] || null;
+						var purchaseId = entry ? entry.purchaseId : id;
+						if (!purchaseId || consumedPurchases[purchaseId]) return false;
+						// Non-consumables must stay in the player's purchase list.
+						if (entry && !entry.isConsumable) return false;
+						return ready.store.consumePurchase(purchaseId).then(function (result) {
+							var ok = !!(result && result.success);
+							if (ok) {
+								// Keep the entry: a repeated call must hit the
+								// consumedPurchases guard, not the raw id path.
+								consumedPurchases[purchaseId] = true;
+							}
+							return ok;
+						});
+					}).catch(function (error) {
+						warn('consume failed', error);
+						return false;
+					});
+				},
+
+				// The SDK has no vibration API of its own; the Web API is enough
+				// and stays a no-op where the browser refuses it.
+				vibrate: function (ms) {
+					var duration = parseInt(ms, 10);
+					if (!isFinite(duration) || duration <= 0) duration = 30;
+					try {
+						if (navigator && typeof navigator.vibrate === 'function') {
+							return navigator.vibrate(duration);
+						}
+					} catch (e) {}
+					return false;
+				},
+
+				// Called by GDScript once the first screen is ready, never right
+				// after init: preloader ads are only allowed before this point.
+				gameStarted: function () {
+					if (gameStartedSent) return true;
+					gameStartedSent = true;
+					whenReady().then(function (ready) {
+						if (!ready || typeof ready.gameStarted !== 'function') return;
+						try {
+							ready.gameStarted();
+						} catch (e) {
+							warn('gameStarted failed', e);
+						}
+					});
+					return true;
+				},
+
+				signedPlayer: function () {
+					return whenReady().then(function (ready) {
+						if (!ready || !ready.player || typeof ready.player.getSignedData !== 'function') {
+							report('__pkbSigned', '');
+							return '';
+						}
+						return ready.player.getSignedData().then(function (jwt) {
+							var token = String(jwt || '');
+							report('__pkbSigned', token);
+							return token;
+						}, function (error) {
+							warn('signed player failed', error);
+							report('__pkbSigned', '');
+							return '';
+						});
+					}).catch(function (error) {
+						warn('signed player failed', error);
+						report('__pkbSigned', '');
+						return '';
+					});
+				}
+			};
+
+			window.PkbRunner = runner;
+
+			if (PLATFORM === 'pikabu') {
+				// One shared init: PkbSDK.init() must not be called twice.
+				startSdk();
+			}
+		})();
+		</script>
+		<!-- TS_PIKABU_SHELL_V1:end -->
+		<script>
+		/* TS_DPR_CLAMP_DESKTOP: phones and desktops both cap the canvas backing store. */
+		(function () {
+			var match = /[?&]dpr=([^&]+)/.exec(window.location.search || '');
+			var requested = match ? match[1] : '';
+			var nativeDpr = window.devicePixelRatio || 1;
+			var cap = 0;
+			var phone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+				(navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 900);
+			if (requested === 'native' || requested === '0') {
+				cap = 0;
+			} else if (requested && !isNaN(parseFloat(requested))) {
+				cap = Math.max(1, Math.min(3, parseFloat(requested)));
+			} else {
+				// Phones capped at 1.5 before, desktops had no cap: a DPR 2-3
+				// screen drew 4-9x the pixels of a 1280x720 canvas. 1.5 keeps
+				// UI text crisp while the WebGL canvas stays near the 3D
+				// resolution. ?dpr=native or ?dpr=<1..3> overrides.
+				cap = 1.5;
+			}
+			var applied = nativeDpr;
+			if (cap > 0 && nativeDpr > cap) {
+				applied = cap;
+				try {
+					Object.defineProperty(window, 'devicePixelRatio', {
+						configurable: true,
+						get: function () { return applied; }
+					});
+				} catch (e) {
+					try { window.devicePixelRatio = applied; } catch (e2) {}
+				}
+			}
+			window.__tsDpr = { native: nativeDpr, applied: applied, capped: applied < nativeDpr };
+		})();
+		</script>
+				<script>
+		/* TS_STORAGE_PERSIST: ask the browser to keep the compiled shader cache. */
+		(function () {
+			try {
+				if (navigator.storage && typeof navigator.storage.persist === 'function') {
+					navigator.storage.persist().then(function (persisted) {
+						window.__tsPersist = persisted;
+					}, function () {
+						window.__tsPersist = false;
+					});
+				}
+			} catch (e) {
+				window.__tsPersist = false;
+			}
+			try {
+				if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+					navigator.storage.estimate().then(function (estimate) {
+						window.__tsStorage = { usage: estimate.usage, quota: estimate.quota };
+					}, function () {});
+				}
+			} catch (e) {}
+		})();
+		</script>
+		<script src="vk_perf_diag.js"></script>
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":29302416,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+	// PACK_RANGE_CHUNK mainPack
+	window.__packRangeChunk = 'start';
+	(function () {
+		try {
+			const PACK_RANGE_CHUNK = 10 * 1024 * 1024;
+			if (typeof GODOT_CONFIG === 'undefined' || !GODOT_CONFIG.mainPack) {
+				return;
+			}
+			const mainPack = GODOT_CONFIG.mainPack;
+			const originalPreloadFile = engine.preloadFile.bind(engine);
+			function showPackError(message) {
+				try {
+					let box = document.getElementById('pack-load-error');
+					if (!box) {
+						box = document.createElement('div');
+						box.id = 'pack-load-error';
+						box.style.position = 'fixed';
+						box.style.left = '50%';
+						box.style.top = '18%';
+						box.style.transform = 'translateX(-50%)';
+						box.style.maxWidth = '80%';
+						box.style.padding = '14px 20px';
+						box.style.background = 'rgba(42,13,18,0.96)';
+						box.style.color = '#ffb3b3';
+						box.style.border = '2px solid #ff6b6b';
+						box.style.borderRadius = '14px';
+						box.style.font = '18px system-ui, sans-serif';
+						box.style.textAlign = 'center';
+						box.style.zIndex = '999999';
+						document.body.appendChild(box);
+					}
+					while (box.firstChild) {
+						box.removeChild(box.firstChild);
+					}
+					const text = document.createElement('div');
+					text.textContent = 'Не удалось загрузить игру: ' + message;
+					box.appendChild(text);
+					const retry = document.createElement('button');
+					retry.textContent = 'Повторить';
+					retry.style.marginTop = '12px';
+					retry.style.padding = '10px 22px';
+					retry.style.border = '2px solid #ffb3b3';
+					retry.style.borderRadius = '10px';
+					retry.style.background = '#5b1d24';
+					retry.style.color = '#ffffff';
+					retry.style.font = '18px system-ui, sans-serif';
+					retry.onclick = function () { window.location.reload(); };
+					box.appendChild(retry);
+				} catch (ignored) {}
+				if (window.console) {
+					console.error('[PACK] ' + message);
+				}
+			}
+			engine.preloadFile = function (file, path) {
+				if (file !== mainPack || typeof fetch !== 'function') {
+					return originalPreloadFile(file, path);
+				}
+				let total = (GODOT_CONFIG.fileSizes && GODOT_CONFIG.fileSizes[mainPack]) || 0;
+				if (!total) {
+					return originalPreloadFile(file, path);
+				}
+				const bar = document.getElementById('status-progress');
+				if (bar) {
+					bar.max = total;
+					bar.value = 0;
+				}
+				let merged = new Uint8Array(total);
+				let filled = 0;
+				let next = 0;
+				function loadNext() {
+					if (next >= total) {
+						return Promise.resolve();
+					}
+					const start = next;
+					const end = Math.min(start + PACK_RANGE_CHUNK, total) - 1;
+					function fetchChunk(attempt) {
+						return fetch(mainPack, {
+							credentials: 'same-origin',
+							// A redeploy swaps index.pck in place, so no stored
+							// range may be trusted blindly: no-cache makes the
+							// browser revalidate every chunk. The server answers
+							// 304 while the pack is unchanged (no body, the
+							// cached 49 MB stays on disk) and 200/206 with new
+							// bytes after a deploy, so an old pack can never be
+							// merged with fresh ranges ("Game data is
+							// incomplete"). no-store would re-download all of it
+							// on every launch.
+							cache: 'no-cache',
+							headers: { 'Range': 'bytes=' + start + '-' + end },
+						}).then(function (response) {
+							if (response.status === 200) {
+								// A proxy ignored Range and sent the whole pack.
+								return response.arrayBuffer().then(function (buffer) {
+									merged = new Uint8Array(buffer);
+									filled = merged.byteLength;
+									total = filled;
+									next = total;
+									if (bar) {
+										bar.max = total;
+										bar.value = total;
+									}
+								});
+							}
+							if (response.status !== 206) {
+								throw new Error('HTTP ' + response.status + ' (range)');
+							}
+							const contentRange = response.headers.get('Content-Range') || '';
+							const match = /\/(\d+)$/.exec(contentRange);
+							if (match) {
+								const real = parseInt(match[1], 10);
+								if (real > 0 && real !== total) {
+									const resized = new Uint8Array(real);
+									resized.set(merged.subarray(0, filled));
+									merged = resized;
+									total = real;
+									if (bar) {
+										bar.max = total;
+									}
+								}
+							}
+							return response.arrayBuffer();
+						}).then(function (buffer) {
+							if (next >= total) {
+								return;
+							}
+							const chunk = new Uint8Array(buffer);
+							const expected = end - start + 1;
+							if (chunk.byteLength !== expected) {
+								throw new Error('чанк ' + chunk.byteLength + '/' + expected);
+							}
+							if (filled + chunk.byteLength > merged.byteLength) {
+								throw new Error('переполнение PCK');
+							}
+							merged.set(chunk, filled);
+							filled += chunk.byteLength;
+							next = end + 1;
+							if (bar) {
+								bar.max = total;
+								bar.value = Math.min(filled, total);
+							}
+						}).catch(function (err) {
+							if (attempt < 3) {
+								return new Promise(function (resolve) {
+									setTimeout(resolve, 600 * attempt);
+								}).then(function () {
+									return fetchChunk(attempt + 1);
+								});
+							}
+							throw err;
+						});
+					}
+					return fetchChunk(1).then(loadNext);
+				}
+				return loadNext().then(function () {
+					if (filled !== total) {
+						throw new Error('данные неполные: ' + filled + '/' + total);
+					}
+					return originalPreloadFile(merged.buffer, path);
+				}).catch(function (err) {
+					showPackError(err && err.message ? err.message : err);
+					throw err;
+				});
+			};
+			window.__packRangeChunk = 'patched';
+		} catch (err) {
+			window.__packRangeChunk = 'error: ' + (err && err.message ? err.message : err);
+		}
+	})();
+
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+			<script>
+		(function () {
+			function sync() {
+				var status = document.getElementById('status');
+				var age = document.getElementById('age-rating');
+				var hidden = true;
+				if (status) {
+					hidden = status.hidden || getComputedStyle(status).display === 'none';
+				}
+				if (age) age.style.display = hidden ? 'none' : '';
+			}
+			var status = document.getElementById('status');
+			if (status && window.MutationObserver) {
+				new MutationObserver(sync).observe(status, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+			}
+			window.setInterval(sync, 100);
+			sync();
+		})();
+		</script>
+	</body>
+</html>
+
