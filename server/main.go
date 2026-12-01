@@ -430,6 +430,10 @@ func newRouter(service *api, hub *wsHub) http.Handler {
 	mux.HandleFunc("/api/pikabu/session", service.handlePikabuSession)
 	mux.HandleFunc("/api/pikabu/purchase", service.handlePikabuPurchase)
 	mux.HandleFunc("/api/pikabu/player", service.handlePikabuPlayer)
+	if devDir := gameDevWebDir(); devDir != "" {
+		mux.Handle("/game-dev", devChannelHandler(http.RedirectHandler("/game-dev/", http.StatusMovedPermanently)))
+		mux.Handle("/game-dev/", devChannelHandler(http.StripPrefix("/game-dev/", newDevFileServer(devDir))))
+	}
 	mux.HandleFunc("/register", service.handleRegister)
 	mux.HandleFunc("/session", service.handleSession)
 	mux.HandleFunc("/profile", service.handleProfile)
