@@ -1,4 +1,4 @@
-﻿FROM golang:1.22-alpine AS build
+FROM golang:1.22-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -29,6 +29,7 @@ ENV PORT=8080
 ENV WEB_DIR=/app/web
 ENV WEB_VK_DIR=/app/web-vk
 ENV WEB_OK_DIR=/app/web-ok
+ENV TEST_ROOM_CODES=owner
 RUN chown -R app:app /app/web /app/web-vk /app/web-ok
 USER app
 EXPOSE 8080

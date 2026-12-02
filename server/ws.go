@@ -76,10 +76,35 @@ const (
 	// СЂР°Р·РЅРёС†РµР№ РІ 10-25 СЃРµРєСѓРЅРґ (С‚РµР»РµС„РѕРЅ/РџРљ/Р·Р°РіСЂСѓР·РєР°), РїРѕРїР°Р»Рё РІ РѕРґРЅСѓ РєРѕРјРЅР°С‚Сѓ.
 	roomBotFillDelay = 30 * time.Second
 
+	// privateRoomCodeMaxLen bounds the ?room= key from the launch URL. The
+	// key only indexes rooms, so a short cap is enough and keeps log lines
+	// and the room scan small.
+	privateRoomCodeMaxLen = 32
+	// openRoomLifetime is how long a room stays open for code-less joins.
+	// After it the flag is cleared and new players go to matchmaking again.
+	openRoomLifetime = 20 * time.Minute
+
 	matchLength      = 10 * time.Minute
 	crystalsToWin    = 3
 	deliveryLockout  = 5 * time.Second
 	botStateBotLimit = roomSlots
+
+	// crystalCarrierSilence is how long a carried shard may go without any
+	// application packet from its carrier before the anti-stall watchdog drops
+	// it. A live client sends state at 12 Hz; a hidden or frozen tab sends
+	// nothing, which is exactly the stall the watchdog exists for.
+	crystalCarrierSilence = 10 * time.Second
+	// crystalCarrierIdle is the same watchdog for a carrier that keeps talking
+	// but has not moved at all. It replaces the old absolute 45-second timer
+	// that took the shard from a player who was actively running it home.
+	crystalCarrierIdle = 45 * time.Second
+	// crystalDropPriority is the head start the former carrier gets after a
+	// drop: for this long nobody else may pick the shard up, so a bot or an
+	// enemy standing on the drop point cannot steal it in the same frame.
+	crystalDropPriority = 1 * time.Second
+	// crystalCarrierMoveEpsilon is the displacement that counts as movement
+	// for the idle watchdog.
+	crystalCarrierMoveEpsilon = 0.1
 )
 
 var classNames = []string{"warrior", "mage", "fairy"}
@@ -184,6 +209,13 @@ type wsHub struct {
 	nextClientID int64
 	nextRoomID   int64
 	db           *sql.DB
+	// openRoomID is the single room that takes joins without a code (the
+	// owner's ?room=owner&open=1 test room). 0 means no open room.
+	openRoomID int64
+	// testRoomCodes is the TEST_ROOM_CODES allow-list. Empty means the
+	// room/open launch parameters are ignored completely: production has no
+	// test room unless the environment opts in.
+	testRoomCodes map[string]bool
 	// grace is the reconnect window for a dropped socket in a live match.
 	// Read once at startup (THREE_SKIES_WS_GRACE_SECONDS) so tests can shorten
 	// it without touching the rest of the hub.
@@ -204,6 +236,18 @@ type wsRoom struct {
 	novice        bool
 	botDifficulty string
 	startsAt      time.Time
+	// code is the private room key from the launch URL (?room=owner). Empty
+	// for ordinary matchmaking rooms. Coded rooms are invisible to
+	// findRoomLocked: only a join that carries the same key can enter them.
+	code string
+	// open marks the room that code-less joins fill first while it waits.
+	// At most one room is open at a time (hub.openRoomID).
+	open      bool
+	openTimer *time.Timer
+	// hostStart marks a room whose start belongs to the host's button (an
+	// open test room). It survives the open-room lifetime, so the host keeps
+	// the start button after the room stops accepting strangers.
+	hostStart bool
 	// ghosts holds players whose socket dropped but whose grace window is
 	// still running, keyed by player_id. They are not in players[] and get no
 	// packets: the slot simply stays occupied so a reconnect can resume it.
@@ -257,6 +301,11 @@ type wsBot struct {
 	// the wsBotTickLogPeriod heartbeat reports and clears it. Repeated
 	// moved=0 lines are the visible signature of a frozen host.
 	movedSinceLog bool
+	// lastSeen is the moment of the last relayed snapshot for this bot at all,
+	// and lastMoved the last one that actually displaced it. Both feed the
+	// carried-shard watchdog: a frozen host stops refreshing them.
+	lastSeen  time.Time
+	lastMoved time.Time
 }
 
 type wsClient struct {
@@ -286,6 +335,10 @@ type wsClient struct {
 	// these timestamps prove the client — and the host simulation with it —
 	// is actually running.
 	lastSeen time.Time
+	// lastMoved is the last state packet that actually displaced the player.
+	// The carried-shard watchdog treats a long idle as AFK; packet silence is
+	// tracked separately by lastSeen.
+	lastMoved time.Time
 	// hotWindow/hotCount are the per-second budget for the two fan-out
 	// packets (state, bot_states). They are touched by readPump only, so they
 	// need no lock.
@@ -344,9 +397,15 @@ type wsIncoming struct {
 	Team      int    `json:"team"`
 	// Resume, RoomID and PeerID are sent by a reconnecting client that still
 	// has a live match: they ask for the slot they kept instead of the queue.
-	Resume       bool            `json:"resume"`
-	RoomID       int64           `json:"room_id"`
-	PeerID       int64           `json:"peer_id"`
+	Resume bool  `json:"resume"`
+	RoomID int64 `json:"room_id"`
+	PeerID int64 `json:"peer_id"`
+	// Room is the private room code from the launch URL (?room=owner). It
+	// pins the player to that room instead of the ordinary queue.
+	Room string `json:"room"`
+	// Open marks a private room as open: joins without a code fill its free
+	// slots first. Accepted only together with Room.
+	Open         bool            `json:"open"`
 	X            float64         `json:"x"`
 	Y            float64         `json:"y"`
 	Z            float64         `json:"z"`
@@ -408,6 +467,11 @@ type wsCrystalState struct {
 	CarrierID    int64     `json:"carrier_id,omitempty"`
 	GroundSince  time.Time `json:"-"`
 	CarriedSince time.Time `json:"-"`
+	// PriorityID/PriorityUntil give the former carrier the only pickup right
+	// for a moment after a drop, so the shard cannot be stolen by a bot or an
+	// enemy standing on the same point.
+	PriorityID    int64     `json:"-"`
+	PriorityUntil time.Time `json:"-"`
 }
 
 type matchResultPlayer struct {
@@ -521,17 +585,66 @@ type wsOutgoing struct {
 	// Resumed marks a match_start that re-enters a match the player already
 	// played (grace window) instead of starting a new one.
 	Resumed bool `json:"resumed,omitempty"`
+	// Test room confirmation. The client only shows the "Тестовая комната"
+	// line when the server says the room really exists: the launch URL alone
+	// proves nothing (TEST_ROOM_CODES may be unset).
+	TestRoom bool   `json:"test_room,omitempty"`
+	OpenRoom bool   `json:"open_room,omitempty"`
+	RoomCode string `json:"room_code,omitempty"`
 }
 
 func newWebSocketHub(db *sql.DB) *wsHub {
 	return &wsHub{
-		clients:     make(map[int64]*wsClient),
-		rooms:       make(map[int64]*wsRoom),
-		nextRoomID:  roomIDSeed(time.Now()),
-		db:          db,
-		grace:       configuredGrace(),
-		hostSilence: configuredHostSilence(),
+		clients:       make(map[int64]*wsClient),
+		rooms:         make(map[int64]*wsRoom),
+		nextRoomID:    roomIDSeed(time.Now()),
+		db:            db,
+		grace:         configuredGrace(),
+		hostSilence:   configuredHostSilence(),
+		testRoomCodes: configuredTestRoomCodes(),
 	}
+}
+
+// configuredTestRoomCodes reads TEST_ROOM_CODES: a comma-separated allow-list
+// of test room keys (for example "owner"). With the variable unset the
+// room/open launch parameters do nothing at all, so the feature cannot be
+// switched on from a URL by anyone but the operator who sets the env.
+func configuredTestRoomCodes() map[string]bool {
+	codes := make(map[string]bool)
+	raw := strings.TrimSpace(os.Getenv("TEST_ROOM_CODES"))
+	if raw == "" {
+		return codes
+	}
+	for _, part := range strings.Split(raw, ",") {
+		code, ok := normalizePrivateRoomCode(part)
+		if !ok || code == "" {
+			if strings.TrimSpace(part) != "" {
+				log.Printf("[WS] TEST_ROOM_CODES entry skipped len=%d", len(strings.TrimSpace(part)))
+			}
+			continue
+		}
+		codes[code] = true
+	}
+	return codes
+}
+
+// testRoomCodeEnabled reports whether a launch URL may open a room with this
+// key. Only the operator's allow-list makes a code real.
+func (h *wsHub) testRoomCodeEnabled(code string) bool {
+	return code != "" && h.testRoomCodes[code]
+}
+
+// safeRoomCodeForLog renders a rejected room key without control characters:
+// the key comes straight from a URL and must not be able to forge log lines.
+func safeRoomCodeForLog(raw string) string {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return "-"
+	}
+	if code, ok := normalizePrivateRoomCode(trimmed); ok {
+		return code
+	}
+	return fmt.Sprintf("invalid(%d)", len(trimmed))
 }
 
 // configuredGrace reads the reconnect window. The zero value or a negative
@@ -752,9 +865,15 @@ func (h *wsHub) detachClient(client *wsClient) {
 			room.humanCount--
 		}
 		if room.state == "live" {
-			if crystal := h.dropCrystalForLocked(room, client.id, client.x, client.z); crystal != nil {
+			if crystal := h.dropCrystalForLocked(room, client.id, client.x, client.z, "disconnect"); crystal != nil {
 				crystalState = &wsOutgoing{Type: "crystal_state", RoomID: room.id, Crystal: crystal}
 			}
+		}
+		if room.state == "waiting" && room.hostStart && room.hostID == client.id && room.humanCount > 0 {
+			// A test room exists for its host's button. Without the host it
+			// can never start, so the guests fall back to ordinary matchmaking
+			// instead of waiting on a dead room.
+			h.closeTestRoomLocked(room, "host_left")
 		}
 		hostChanged, shellReset = hostMigrationLocked(room, client)
 		if room.humanCount <= 0 {
@@ -763,6 +882,12 @@ func (h *wsHub) detachClient(client *wsClient) {
 			}
 			if room.finishTimer != nil {
 				room.finishTimer.Stop()
+			}
+			// An empty room is gone, so an open flag on it must not linger
+			// and send the next code-less joins nowhere.
+			h.closeOpenRoomLocked(room, "empty")
+			if h.openRoomID == room.id {
+				h.openRoomID = 0
 			}
 			delete(h.rooms, room.id)
 		} else {
@@ -773,6 +898,9 @@ func (h *wsHub) detachClient(client *wsClient) {
 					RoomID:       room.id,
 					StartsInMS:   maxInt64(0, time.Until(room.startsAt).Milliseconds()),
 					MatchPlayers: lobbyPlayersLocked(room),
+					TestRoom:     room.code != "",
+					OpenRoom:     room.open,
+					RoomCode:     room.code,
 				}
 			}
 		}
@@ -1088,6 +1216,8 @@ func botFromClient(roomID int64, client *wsClient, slot int) *wsBot {
 		deadSince:    deadSince,
 		hasState:     true,
 		lastAttacks:  make(map[string]time.Time),
+		lastSeen:     time.Now(),
+		lastMoved:    time.Now(),
 	}
 }
 
@@ -1213,6 +1343,21 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	}
 	name := visibleJoinName(message.Name, access, client.id)
 	novice, matchesPlayed := h.playerNovice(message.PlayerID)
+	// The launch URL's ?room= key pins the player to a test room. The key is
+	// only real when TEST_ROOM_CODES lists it: without that env the whole
+	// feature is off and the launch URL changes nothing.
+	requestedRoom := strings.TrimSpace(message.Room)
+	roomCode, roomCodeValid := normalizePrivateRoomCode(requestedRoom)
+	if !roomCodeValid {
+		roomCode = ""
+	}
+	if requestedRoom != "" && !h.testRoomCodeEnabled(roomCode) {
+		log.Printf("[WS] test room disabled code=%s (env)", safeRoomCodeForLog(requestedRoom))
+		roomCode = ""
+	}
+	// open=1 only makes sense with an allowed room code: a public queue room
+	// must never swallow strangers who did not ask for it.
+	openRoom := message.Open && roomCode != ""
 
 	// A player whose slot is still kept after a dropped socket comes back into
 	// his own match instead of the matchmaking queue. player_id and the session
@@ -1231,10 +1376,24 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 		h.mu.Unlock()
 		return
 	}
-	room, slot := h.findRoomLocked(class, novice)
+	var room *wsRoom
+	slot := -1
+	if roomCode != "" {
+		// A private room is matched by its key only. A full or live room with
+		// this key does not block the owner forever: a new waiting room is
+		// created, still under the same key, and the old match is unaffected.
+		room, slot = h.privateRoomWithSlotLocked(roomCode)
+	} else if openCandidate := h.openRoomWithSlotLocked(); openCandidate != nil {
+		// Nobody asked for a code, but the owner opened a room: fill its free
+		// slots first. When it is full or live the ordinary queue takes over.
+		room, slot = openCandidate, firstFreeSlotLocked(openCandidate)
+	}
+	if room == nil && roomCode == "" {
+		room, slot = h.findRoomLocked(class, novice)
+	}
 	if room == nil {
 		h.nextRoomID++
-		room = &wsRoom{id: h.nextRoomID, state: "waiting", novice: novice}
+		room = &wsRoom{id: h.nextRoomID, state: "waiting", novice: novice, code: roomCode}
 		h.rooms[room.id] = room
 		slot = 0
 	}
@@ -1249,8 +1408,22 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	// A joiner is alive by definition; the silence watchdog measures from
 	// here until his first packet.
 	client.lastSeen = time.Now()
+	client.lastMoved = client.lastSeen
 	room.players[slot] = client
 	room.humanCount++
+	// The open flag is set before the start logic below: a test room must never
+	// arm the bot fill timer. It is also set before the log so the first join
+	// already reports the waiting test room.
+	if openRoom && room.code == roomCode {
+		h.setOpenRoomLocked(room)
+	}
+	if roomCode != "" {
+		if room.open {
+			log.Printf("[WS] test room code=%s players=%d waiting room=%d", roomCode, room.humanCount, room.id)
+		} else {
+			log.Printf("[WS] private room code=%s room=%d players=%d", roomCode, room.id, room.humanCount)
+		}
+	}
 	// Balance teams immediately so the search screen shows the real teams;
 	// otherwise both players see themselves as allies and one is moved to
 	// the other team only at match start.
@@ -1261,30 +1434,41 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	}
 	// Variant 1: start exactly 30 seconds after the FIRST player. New joins
 	// never reset the countdown; the room is locked 3 seconds before start.
-	if room.startsAt.IsZero() {
-		room.startsAt = time.Now().Add(roomBotFillDelay)
+	// A waiting test room is the exception: its host starts it by hand, so no
+	// countdown and no bot fill timer are armed. hostStart outlives the open
+	// flag (20-minute lifetime), so a timed-out test room still waits.
+	if !room.hostStart {
+		if room.startsAt.IsZero() {
+			room.startsAt = time.Now().Add(roomBotFillDelay)
+		}
+		if room.fillTimer == nil && room.humanCount < roomSlots {
+			roomID := room.id
+			room.fillTimer = time.AfterFunc(time.Until(room.startsAt), func() { h.startRoom(roomID) })
+		}
 	}
 	if room.hostID == 0 {
 		room.hostID = client.id
 	}
-	if room.fillTimer == nil && room.humanCount < roomSlots {
-		roomID := room.id
-		room.fillTimer = time.AfterFunc(time.Until(room.startsAt), func() { h.startRoom(roomID) })
-	}
 
 	var startMessage wsOutgoing
 	var startClients []*wsClient
-	if room.humanCount >= roomSlots {
+	if room.humanCount >= roomSlots && !room.hostStart {
 		startMessage, startClients = h.startRoomLocked(room)
 	}
 	roomID := room.id
 	hostID := room.hostID
 	team := client.team
+	testRoom := room.code != ""
+	roomCodeOut := room.code
+	openRoomOut := room.open
 	lobbyMessage := wsOutgoing{
 		Type:         "lobby_state",
 		RoomID:       roomID,
 		StartsInMS:   maxInt64(0, time.Until(room.startsAt).Milliseconds()),
 		MatchPlayers: lobbyPlayersLocked(room),
+		TestRoom:     testRoom,
+		OpenRoom:     openRoomOut,
+		RoomCode:     roomCodeOut,
 	}
 	lobbyClients := roomClientsLocked(room, 0)
 	h.mu.Unlock()
@@ -1294,13 +1478,16 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 		return
 	}
 	client.sendJSON(wsOutgoing{
-		Type:   "room_joined",
-		ID:     client.id,
-		RoomID: roomID,
-		HostID: hostID,
-		Class:  class,
-		Team:   team,
-		Slot:   slot,
+		Type:     "room_joined",
+		ID:       client.id,
+		RoomID:   roomID,
+		HostID:   hostID,
+		Class:    class,
+		Team:     team,
+		Slot:     slot,
+		TestRoom: testRoom,
+		OpenRoom: openRoomOut,
+		RoomCode: roomCodeOut,
 	})
 	h.sendToClients(lobbyClients, lobbyMessage)
 }
@@ -1360,8 +1547,11 @@ func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) b
 	client.hasState = ghost.hasState
 	client.joined = true
 	// The returning socket is alive by definition; the watchdog measures
-	// from here until his first packet.
-	client.lastSeen = time.Now()
+	// from here until his first packet. The shard's idle window restarts too:
+	// a reconnect is not AFK.
+	now := time.Now()
+	client.lastSeen = now
+	client.lastMoved = now
 	client.alive = ghost.alive
 	client.maxHP = ghost.maxHP
 	client.hp = ghost.hp
@@ -1398,6 +1588,17 @@ func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) b
 	room.players[slot] = client
 	if room.hostID == 0 {
 		room.hostID = client.id
+	}
+	// The reconnect got a new socket id, but the shard still carries the old
+	// one. Without this rebind every crystal_deliver is rejected as "not the
+	// carrier" and the watchdog later drops the shard at a stale point.
+	carrierRebound := false
+	if room.crystal != nil && room.crystal.State == "carried" && room.crystal.CarrierID == ghost.id {
+		room.crystal.CarrierID = client.id
+		room.crystal.X = clampArenaX(client.x)
+		room.crystal.Z = clampArenaZ(client.z)
+		room.crystal.Y = 0.5
+		carrierRebound = true
 	}
 	roomID := room.id
 	oldID := ghost.id
@@ -1459,7 +1660,15 @@ func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) b
 	// The other clients still know the old socket id: drop that body and let
 	// the new state packets recreate it at the right position.
 	h.broadcastRoom(roomID, client.id, wsOutgoing{Type: "player_left", ID: oldID})
+	if carrierRebound && crystalState != nil {
+		// Everybody else still follows the old socket id: hand them the new
+		// carrier now instead of waiting for the 1 Hz heartbeat.
+		h.broadcastRoom(roomID, client.id, wsOutgoing{Type: "crystal_state", RoomID: roomID, Crystal: crystalState})
+	}
 	log.Printf("[WS] resumed player=%d room=%d", playerID, roomID)
+	if carrierRebound {
+		log.Printf("crystal rebind room=%d player=%d old=%d new=%d", roomID, playerID, oldID, client.id)
+	}
 	return true
 }
 
@@ -1526,6 +1735,11 @@ func ghostInSlotLocked(room *wsRoom, slot int) *wsClient {
 func (h *wsHub) findRoomLocked(_ int, novice bool) (*wsRoom, int) {
 	var best *wsRoom
 	for _, room := range h.rooms {
+		// Coded rooms belong to the ?room= key only: the ordinary queue must
+		// never leak a stranger into the owner's test room.
+		if room.code != "" {
+			continue
+		}
 		if room.state != "waiting" || room.humanCount >= roomSlots {
 			continue
 		}
@@ -1565,6 +1779,176 @@ func hasFreeSlot(room *wsRoom) bool {
 		}
 	}
 	return false
+}
+
+// firstFreeSlotLocked returns the lowest free slot of a waiting room.
+func firstFreeSlotLocked(room *wsRoom) int {
+	for index := 0; index < roomSlots; index++ {
+		if room.players[index] == nil && room.bots[index] == nil {
+			return index
+		}
+	}
+	return -1
+}
+
+// normalizePrivateRoomCode lowercases and validates the ?room= key. ok=false
+// means the key is malformed and the join must not create a room for it. An
+// empty key is valid and means "ordinary matchmaking".
+func normalizePrivateRoomCode(raw string) (string, bool) {
+	code := strings.ToLower(strings.TrimSpace(raw))
+	if code == "" {
+		return "", true
+	}
+	if len(code) > privateRoomCodeMaxLen {
+		return "", false
+	}
+	for _, r := range code {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '_' || r == '-' {
+			continue
+		}
+		return "", false
+	}
+	return code, true
+}
+
+// privateRoomWithSlotLocked finds the waiting room that carries code and still
+// has a free slot. Coded rooms are invisible to findRoomLocked, so the key
+// alone decides who enters. When two coded rooms share a key (the older match
+// already started), the one with more humans wins, then the lower id, so the
+// choice is deterministic.
+func (h *wsHub) privateRoomWithSlotLocked(code string) (*wsRoom, int) {
+	var best *wsRoom
+	for _, room := range h.rooms {
+		if room.code != code || room.state != "waiting" || !hasFreeSlot(room) {
+			continue
+		}
+		if best == nil || room.humanCount > best.humanCount ||
+			(room.humanCount == best.humanCount && room.id < best.id) {
+			best = room
+		}
+	}
+	if best == nil {
+		return nil, -1
+	}
+	return best, firstFreeSlotLocked(best)
+}
+
+// openRoomWithSlotLocked returns the room that code-less joins fill first.
+// Only a waiting room qualifies: a live room has no free human slot because
+// the bots own every empty one.
+func (h *wsHub) openRoomWithSlotLocked() *wsRoom {
+	if h.openRoomID == 0 {
+		return nil
+	}
+	room := h.rooms[h.openRoomID]
+	if room == nil || !room.open || room.state != "waiting" || !hasFreeSlot(room) {
+		return nil
+	}
+	return room
+}
+
+// setOpenRoomLocked makes room the single open room. An older open room loses
+// the flag: the newest owner intention wins, and the invariant "at most one
+// open room" holds.
+func (h *wsHub) setOpenRoomLocked(room *wsRoom) {
+	if room == nil || room.code == "" {
+		return
+	}
+	if room.open && h.openRoomID == room.id {
+		return
+	}
+	if old := h.rooms[h.openRoomID]; old != nil && old.id != room.id {
+		h.closeOpenRoomLocked(old, "replaced")
+	}
+	// A test room waits for its host: disarm any bot fill timer the room got
+	// before it was opened.
+	if room.state == "waiting" {
+		if room.fillTimer != nil {
+			room.fillTimer.Stop()
+			room.fillTimer = nil
+		}
+		room.startsAt = time.Time{}
+	}
+	room.open = true
+	room.hostStart = true
+	h.openRoomID = room.id
+	if room.openTimer != nil {
+		room.openTimer.Stop()
+	}
+	roomID := room.id
+	room.openTimer = time.AfterFunc(openRoomLifetime, func() { h.expireOpenRoom(roomID) })
+	log.Printf("[WS] open room on code=%s room=%d players=%d", room.code, room.id, room.humanCount)
+}
+
+// closeOpenRoomLocked clears the open flag and its timer. Safe to call for a
+// room that is not open: the log line is emitted only when the flag was set.
+func (h *wsHub) closeOpenRoomLocked(room *wsRoom, reason string) {
+	if room == nil || !room.open {
+		return
+	}
+	room.open = false
+	if room.openTimer != nil {
+		room.openTimer.Stop()
+		room.openTimer = nil
+	}
+	if h.openRoomID == room.id {
+		h.openRoomID = 0
+	}
+	log.Printf("[WS] open room off code=%s room=%d players=%d reason=%s", room.code, room.id, room.humanCount, reason)
+}
+
+// closeTestRoomLocked turns a coded waiting room back into an ordinary one
+// when its host leaves. The remaining guests are not abandoned on a room that
+// can no longer be started by hand: the normal countdown and bot fill take
+// over, and the room leaves the test-room pool for new joins.
+func (h *wsHub) closeTestRoomLocked(room *wsRoom, reason string) {
+	if room == nil || room.code == "" {
+		return
+	}
+	code := room.code
+	h.closeOpenRoomLocked(room, reason)
+	room.code = ""
+	room.hostStart = false
+	room.startsAt = time.Now().Add(roomBotFillDelay)
+	if room.fillTimer == nil && room.humanCount > 0 {
+		roomID := room.id
+		room.fillTimer = time.AfterFunc(time.Until(room.startsAt), func() { h.startRoom(roomID) })
+	}
+	log.Printf("[WS] test room off code=%s room=%d players=%d reason=%s", code, room.id, room.humanCount, reason)
+}
+
+// startTestRoom starts a coded waiting room on the host's command. Ordinary
+// matchmaking rooms still start themselves; only a test room waits for its
+// host button. The host identity comes from the server's room, never from the
+// packet, and a non-coded room can never be started this way.
+func (h *wsHub) startTestRoom(client *wsClient) {
+	h.mu.Lock()
+	room := h.rooms[client.roomID]
+	if room == nil || !room.hostStart || room.code == "" || room.state != "waiting" || room.hostID != client.id {
+		h.mu.Unlock()
+		client.sendJSON(wsOutgoing{Type: "error", Error: "not_room_host"})
+		return
+	}
+	code := room.code
+	roomID := room.id
+	humans := room.humanCount
+	bots := roomSlots - humans
+	message, clients := h.startRoomLocked(room)
+	h.mu.Unlock()
+	log.Printf("[WS] test room start players=%d bots=%d code=%s room=%d", humans, bots, code, roomID)
+	h.sendToClients(clients, message)
+}
+
+// expireOpenRoom is the 20-minute lifetime handler. A room that emptied
+// earlier is already gone from h.rooms and the flag died with it.
+func (h *wsHub) expireOpenRoom(roomID int64) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	room := h.rooms[roomID]
+	if room == nil || !room.open {
+		return
+	}
+	h.closeOpenRoomLocked(room, "timeout")
 }
 
 func clampClass(value int) int {
@@ -1799,6 +2183,8 @@ func (h *wsHub) startRoomLocked(room *wsRoom) (wsOutgoing, []*wsClient) {
 			alive:        true,
 			hasState:     true,
 			lastAttacks:  make(map[string]time.Time),
+			lastSeen:     time.Now(),
+			lastMoved:    time.Now(),
 		}
 		players = append(players, wsMatchPlayer{
 			ID:           botID,
@@ -1839,12 +2225,20 @@ func (h *wsHub) updateState(client *wsClient, message wsIncoming) {
 		h.mu.Unlock()
 		return
 	}
+	now := time.Now()
+	moved := math.Abs(message.X-client.x) > crystalCarrierMoveEpsilon ||
+		math.Abs(message.Z-client.z) > crystalCarrierMoveEpsilon
 	client.x = message.X
 	client.y = message.Y
 	client.z = message.Z
 	client.rotation = message.Rotation
 	client.hasState = true
-	now := time.Now()
+	// A state packet proves the client is running; a real displacement proves
+	// it is actually playing. The carried-shard watchdog reads both.
+	client.lastSeen = now
+	if moved {
+		client.lastMoved = now
+	}
 	if client.alive && client.maxHP > 0.0 {
 		if client.lastRegen.IsZero() {
 			client.lastRegen = now
@@ -1916,36 +2310,14 @@ func (h *wsHub) updateState(client *wsClient, message wsIncoming) {
 		SuddenDeath:     room.suddenDeath,
 		MatchTimeLeftMS: maxInt64(0, time.Until(room.matchEndsAt).Milliseconds()),
 	}
-	var crystalMoved *wsCrystalState
-	if room.crystal != nil && room.crystal.State == "ground" && !room.crystal.GroundSince.IsZero() && now.Sub(room.crystal.GroundSince) >= 30*time.Second {
-		// A dropped shard must never stall the match: after 30 s it returns to
-		// the altar and disappears, so the next shell can spawn.
-		room.crystal.State = "none"
-		room.crystal.CarrierID = 0
-		room.crystal.X = 0
+	// Keep the carried shard glued to its carrier: a fallback drop must land at
+	// the point the carrier actually reached, not at the pickup point.
+	if room.crystal != nil && room.crystal.State == "carried" && room.crystal.CarrierID == client.id {
+		room.crystal.X = clampArenaX(client.x)
+		room.crystal.Z = clampArenaZ(client.z)
 		room.crystal.Y = 0.5
-		room.crystal.Z = 0
-		room.crystal.GroundSince = time.Time{}
-		room.crystal.CarriedSince = time.Time{}
-		c := *room.crystal
-		crystalMoved = &c
 	}
-	if room.crystal != nil && room.crystal.State == "carried" && !room.crystal.CarriedSince.IsZero() && now.Sub(room.crystal.CarriedSince) >= 45*time.Second {
-		// A carried shard used to have no timeout: if the carrier stalled (lag,
-		// disconnect race, bot stuck) every later shell spawn was rejected and
-		// the match lost its shard. Drop it where the carrier stands.
-		if carrier := findRoomPlayerLocked(room, room.crystal.CarrierID); carrier != nil && carrier.hasState {
-			room.crystal.X = clampArenaX(carrier.x)
-			room.crystal.Z = clampArenaZ(carrier.z)
-		}
-		room.crystal.State = "ground"
-		room.crystal.CarrierID = 0
-		room.crystal.Y = 0.5
-		room.crystal.GroundSince = now
-		room.crystal.CarriedSince = time.Time{}
-		c := *room.crystal
-		crystalMoved = &c
-	}
+	crystalMoved := h.sweepCrystalLocked(room, now)
 	stateX, stateY, stateZ, stateRot := client.x, client.y, client.z, client.rotation
 	stateHP, stateMaxHP, stateAlive := client.hp, client.maxHP, client.alive
 	roomID := room.id
@@ -2223,7 +2595,7 @@ func (h *wsHub) relayDeath(client *wsClient) {
 	client.hp = 0
 	client.diedAt = time.Now()
 	tick := bumpHPTick(&client.hpTick)
-	crystal := h.dropCrystalForLocked(room, client.id, client.x, client.z)
+	crystal := h.dropCrystalForLocked(room, client.id, client.x, client.z, "death")
 	targets := roomClientsLocked(room, client.id)
 	roomID := room.id
 	h.mu.Unlock()
@@ -2389,11 +2761,25 @@ func (h *wsHub) relayBotStates(client *wsClient, message wsIncoming) {
 				math.Abs(state.Z-bot.z) > 0.01 || math.Abs(state.Rotation-bot.rotation) > 0.01) {
 			bot.movedSinceLog = true
 		}
+		// The shard watchdog reads these: a snapshot proves the bot was
+		// simulated, a displaced snapshot proves it actually played.
+		bot.lastSeen = now
+		if math.Abs(state.X-bot.x) > crystalCarrierMoveEpsilon ||
+			math.Abs(state.Z-bot.z) > crystalCarrierMoveEpsilon {
+			bot.lastMoved = now
+		}
 		bot.x = state.X
 		bot.y = state.Y
 		bot.z = state.Z
 		bot.rotation = state.Rotation
 		bot.animation = truncateText(state.Animation, 24)
+		// A bot carrying the shard must move its carried position with it, or
+		// a fallback drop lands where the bot picked the shard up.
+		if room.crystal != nil && room.crystal.State == "carried" && room.crystal.CarrierID == bot.id {
+			room.crystal.X = clampArenaX(state.X)
+			room.crystal.Z = clampArenaZ(state.Z)
+			room.crystal.Y = 0.5
+		}
 		// Every snapshot below is a fresh HP sample for this bot, so give it
 		// a new revision; a snapshot created before a confirmed hit must lose
 		// against the hit's revision on the client.
@@ -2419,7 +2805,7 @@ func (h *wsHub) relayBotStates(client *wsClient, message wsIncoming) {
 			bot.hp = 0
 			bot.alive = false
 			bot.deadSince = now
-			if crystal := h.dropCrystalForLocked(room, bot.id, bot.x, bot.z); crystal != nil {
+			if crystal := h.dropCrystalForLocked(room, bot.id, bot.x, bot.z, "death"); crystal != nil {
 				crystalOut = crystal
 			}
 			changed = true
@@ -2466,6 +2852,12 @@ func (h *wsHub) relayBotStates(client *wsClient, message wsIncoming) {
 			bot.baseStandSince = now
 			bot.lastRegen = now
 		}
+		changed = true
+	}
+	// The host's snapshots are the only traffic a room of bots produces; run
+	// the shard watchdog here too so a stalled bot carrier still loses it.
+	if swept := h.sweepCrystalLocked(room, now); swept != nil {
+		crystalOut = swept
 		changed = true
 	}
 	if !changed {
@@ -2612,9 +3004,9 @@ func (h *wsHub) handleAttackIntent(client *wsClient, message wsIncoming) {
 	if died {
 		switch {
 		case target.bot != nil:
-			crystal = h.dropCrystalForLocked(room, target.bot.id, target.bot.x, target.bot.z)
+			crystal = h.dropCrystalForLocked(room, target.bot.id, target.bot.x, target.bot.z, "death")
 		case target.client != nil:
-			crystal = h.dropCrystalForLocked(room, target.client.id, target.client.x, target.client.z)
+			crystal = h.dropCrystalForLocked(room, target.client.id, target.client.x, target.client.z, "death")
 		}
 	}
 	h.mu.Unlock()
@@ -2835,7 +3227,7 @@ func (h *wsHub) handleBotDamage(client *wsClient, message wsIncoming) {
 	targetID := bot.id
 	var crystal *wsCrystalState
 	if died {
-		crystal = h.dropCrystalForLocked(room, bot.id, bot.x, bot.z)
+		crystal = h.dropCrystalForLocked(room, bot.id, bot.x, bot.z, "death")
 	}
 	h.mu.Unlock()
 	h.broadcastRoom(roomID, 0, wsOutgoing{
@@ -3075,7 +3467,7 @@ func (h *wsHub) handleWorldDamage(client *wsClient, message wsIncoming) {
 	roomID := room.id
 	var crystal *wsCrystalState
 	if died {
-		crystal = h.dropCrystalForLocked(room, target.id, target.x, target.z)
+		crystal = h.dropCrystalForLocked(room, target.id, target.x, target.z, "death")
 	}
 	h.mu.Unlock()
 	h.broadcastRoom(roomID, 0, wsOutgoing{
@@ -3096,19 +3488,125 @@ func (h *wsHub) handleWorldDamage(client *wsClient, message wsIncoming) {
 	}
 }
 
-func (h *wsHub) dropCrystalForLocked(room *wsRoom, id int64, x float64, z float64) *wsCrystalState {
+// dropCrystalForLocked moves a shard carried by id to the ground at x/z and
+// gives that player the only pickup right for crystalDropPriority, so a bot or
+// an enemy standing on the same point cannot steal it in the same frame.
+// reason is the log reason: death, afk or disconnect. Returns nil when the
+// room's shard is not carried by id, so every repair path can call it
+// unconditionally.
+func (h *wsHub) dropCrystalForLocked(room *wsRoom, id int64, x float64, z float64, reason string) *wsCrystalState {
 	if room.crystal == nil || room.crystal.State != "carried" || room.crystal.CarrierID != id {
 		return nil
 	}
+	now := time.Now()
 	room.crystal.State = "ground"
 	room.crystal.X = clampArenaX(x)
 	room.crystal.Y = 0.5
 	room.crystal.Z = clampArenaZ(z)
 	room.crystal.CarrierID = 0
-	room.crystal.GroundSince = time.Now()
+	room.crystal.GroundSince = now
 	room.crystal.CarriedSince = time.Time{}
+	room.crystal.PriorityID = id
+	room.crystal.PriorityUntil = now.Add(crystalDropPriority)
+	log.Printf("crystal drop room=%d player=%d reason=%s x=%.1f z=%.1f",
+		room.id, id, reason, room.crystal.X, room.crystal.Z)
 	crystal := *room.crystal
 	return &crystal
+}
+
+// sweepCrystalLocked is the single anti-stall repair for a room's shard. A
+// dropped shard nobody takes returns to the altar after 30 s, so the next shell
+// cycle is not blocked. A carried shard is dropped only when its carrier really
+// stopped playing: dead, gone from the room, silent for crystalCarrierSilence,
+// or connected but unmoving for crystalCarrierIdle. A live player running the
+// shard home keeps it no matter how long the delivery takes — the old absolute
+// 45-second timer took the shard from a living carrier, which is exactly the
+// "took the shard without killing me" report.
+func (h *wsHub) sweepCrystalLocked(room *wsRoom, now time.Time) *wsCrystalState {
+	crystal := room.crystal
+	if crystal == nil {
+		return nil
+	}
+	switch crystal.State {
+	case "ground":
+		if crystal.GroundSince.IsZero() || now.Sub(crystal.GroundSince) < 30*time.Second {
+			return nil
+		}
+		crystal.State = "none"
+		crystal.CarrierID = 0
+		crystal.X = 0
+		crystal.Y = 0.5
+		crystal.Z = 0
+		crystal.GroundSince = time.Time{}
+		crystal.CarriedSince = time.Time{}
+		crystal.PriorityID = 0
+		crystal.PriorityUntil = time.Time{}
+		c := *crystal
+		return &c
+	case "carried":
+		reason := crystalCarrierStallReasonLocked(room, crystal, now)
+		if reason == "" {
+			return nil
+		}
+		// The carried X/Z follow the carrier's last state packet, so the
+		// fallback drop lands at the point the carrier actually reached.
+		return h.dropCrystalForLocked(room, crystal.CarrierID, crystal.X, crystal.Z, reason)
+	}
+	return nil
+}
+
+// crystalCarrierStallReasonLocked reports why the current carrier no longer
+// deserves the shard, or "" while it is still playing. A parked (disconnected
+// but resumable) player keeps the shard: his grace expiry runs detachClient,
+// which drops it as a disconnect.
+func crystalCarrierStallReasonLocked(room *wsRoom, crystal *wsCrystalState, now time.Time) string {
+	if carrier := findRoomPlayerLocked(room, crystal.CarrierID); carrier != nil {
+		if !carrier.alive {
+			return "death"
+		}
+		return crystalCarrierIdleReason(now, carrier.lastSeen, carrier.lastMoved, crystal.CarriedSince)
+	}
+	if bot := findRoomBotLocked(room, crystal.CarrierID); bot != nil {
+		if !bot.alive {
+			return "death"
+		}
+		return crystalCarrierIdleReason(now, bot.lastSeen, bot.lastMoved, crystal.CarriedSince)
+	}
+	if ghostInRoomByIDLocked(room, crystal.CarrierID) != nil {
+		return ""
+	}
+	return "disconnect"
+}
+
+// crystalCarrierIdleReason is the AFK rule: no application packet from the
+// carrier for crystalCarrierSilence, or no real movement for
+// crystalCarrierIdle. Timestamps left at zero mean "no proof yet" and never
+// drop the shard on their own.
+func crystalCarrierIdleReason(now time.Time, lastSeen time.Time, lastMoved time.Time, carriedSince time.Time) string {
+	if !lastSeen.IsZero() && now.Sub(lastSeen) >= crystalCarrierSilence {
+		return "afk"
+	}
+	moved := lastMoved
+	if moved.IsZero() {
+		// Before the first state packet the pickup itself is the baseline.
+		moved = carriedSince
+	}
+	if !moved.IsZero() && now.Sub(moved) >= crystalCarrierIdle {
+		return "afk"
+	}
+	return ""
+}
+
+// ghostInRoomByIDLocked finds a parked player by the socket id the other
+// clients know. room.ghosts is keyed by player_id, not by socket id, so the
+// carried-shard watchdog needs its own lookup.
+func ghostInRoomByIDLocked(room *wsRoom, id int64) *wsClient {
+	for _, ghost := range room.ghosts {
+		if ghost != nil && ghost.id == id && !ghost.graceExpired {
+			return ghost
+		}
+	}
+	return nil
 }
 
 func (h *wsHub) handleCrystalPickup(client *wsClient, message wsIncoming) {
@@ -3134,19 +3632,40 @@ func (h *wsHub) handleCrystalPickup(client *wsClient, message wsIncoming) {
 		h.mu.Unlock()
 		return
 	}
+	// The former carrier has the only pickup right for a moment after a drop,
+	// so the neighbour standing on the drop point cannot take it.
+	if room.crystal.PriorityID != 0 && sourceID != room.crystal.PriorityID &&
+		time.Now().Before(room.crystal.PriorityUntil) {
+		h.mu.Unlock()
+		return
+	}
 	if math.Hypot(x-room.crystal.X, z-room.crystal.Z) > 3.2 {
 		h.mu.Unlock()
 		return
 	}
 	_ = team
+	now := time.Now()
 	room.crystal.State = "carried"
 	room.crystal.CarrierID = sourceID
 	room.crystal.GroundSince = time.Time{}
-	room.crystal.CarriedSince = time.Now()
+	room.crystal.CarriedSince = now
+	room.crystal.PriorityID = 0
+	room.crystal.PriorityUntil = time.Time{}
+	// The pickup itself is activity: give the carrier a full idle window even
+	// if he had been standing on the shard for a while before taking it.
+	if carrier := findRoomPlayerLocked(room, sourceID); carrier != nil {
+		carrier.lastSeen = now
+		carrier.lastMoved = now
+	} else if bot := findRoomBotLocked(room, sourceID); bot != nil {
+		bot.lastSeen = now
+		bot.lastMoved = now
+	}
 	crystal := *room.crystal
 	roomID := room.id
 	targets := roomClientsLocked(room, 0)
 	h.mu.Unlock()
+	log.Printf("crystal pickup room=%d player=%d x=%.1f z=%.1f",
+		roomID, sourceID, crystal.X, crystal.Z)
 	h.sendToClients(targets, wsOutgoing{
 		Type:    "crystal_state",
 		RoomID:  roomID,
@@ -3203,11 +3722,15 @@ func (h *wsHub) handleCrystalDeliver(client *wsClient, message wsIncoming) {
 	room.crystal.CarrierID = 0
 	room.crystal.GroundSince = time.Time{}
 	room.crystal.CarriedSince = time.Time{}
+	room.crystal.PriorityID = 0
+	room.crystal.PriorityUntil = time.Time{}
 	crystal := *room.crystal
 	roomID := room.id
 	deliveredBy := sourceID
 	targets := roomClientsLocked(room, 0)
 	h.mu.Unlock()
+	log.Printf("crystal deliver room=%d player=%d reason=deliver x=%.1f z=%.1f",
+		roomID, deliveredBy, clampArenaX(x), clampArenaZ(z))
 	h.sendToClients(targets, wsOutgoing{
 		Type:    "crystal_state",
 		RoomID:  roomID,
@@ -4043,6 +4566,8 @@ func (c *wsClient) readPump() {
 		switch message.Type {
 		case "join":
 			c.hub.joinMatchmaking(c, message)
+		case "start_room":
+			c.hub.startTestRoom(c)
 		case "state":
 			c.hub.updateState(c, message)
 		case "attack":
