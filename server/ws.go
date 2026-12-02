@@ -19,11 +19,29 @@ import (
 )
 
 const (
-	wsWriteWait      = 10 * time.Second
-	wsPongWait       = 60 * time.Second
-	wsPingPeriod     = (wsPongWait * 9) / 10
+	wsWriteWait  = 10 * time.Second
+	wsPongWait   = 60 * time.Second
+	wsPingPeriod = (wsPongWait * 9) / 10
+	// wsMaxMessageSize stays at 16 KiB: every real packet is far below it
+	// (bot_states for six bots measured 1001 B max), and the cap bounds the
+	// work a single socket can hand to json.Unmarshal.
 	wsMaxMessageSize = 16384
-	wsSendBuffer     = 256
+	// wsReadBuffer/wsWriteBuffer cover the largest normal packet. The old
+	// 1 KiB write buffer was below a full six-bot bot_states frame (1001 B
+	// plus the frame header), so every one of them spilled into a second
+	// write buffer. 4 KiB is also gorilla's own default.
+	wsReadBuffer  = 4096
+	wsWriteBuffer = 4096
+	// wsSendBuffer is the per-socket backlog. 64 frames is ~5 s at 12 Hz;
+	// every state packet is a full snapshot, so an older frame beyond that is
+	// useless. 256 would let a stalled client pin 4x more memory (~256 KiB
+	// with 1 KiB frames) for no gain in freshness.
+	wsSendBuffer = 64
+	// wsHotPacketsPerSecond caps the two fan-out-heavy client packets per
+	// connection. A real client sends at most 24/s (state 12 Hz + bot_states
+	// 12 Hz from the host); anything above 60/s is a broken or hostile loop
+	// that would multiply every room's broadcast by its own rate.
+	wsHotPacketsPerSecond = 60
 	// wsCriticalSendWait bounds how long a critical message (match_finished)
 	// waits for room in a congested send buffer before the socket is closed.
 	wsCriticalSendWait = 1 * time.Second
@@ -151,8 +169,8 @@ func noviceAfterMatches(matches, wins int, current bool) bool {
 }
 
 var wsUpgrader = websocket.Upgrader{
-	ReadBufferSize:  1024,
-	WriteBufferSize: 1024,
+	ReadBufferSize:  wsReadBuffer,
+	WriteBufferSize: wsWriteBuffer,
 	// The handshake must come from an allowed origin (same host, the public
 	// host, VK/OK pages or a local test server); an empty Origin is allowed for
 	// same-origin and non-browser clients.
@@ -262,12 +280,17 @@ type wsClient struct {
 	// graceExpired marks a window that ran out. The claim happens under the
 	// hub lock so a resume racing the timer can never pick up a slot that is
 	// already being detached.
-	graceExpired   bool
+	graceExpired bool
 	// lastSeen is the time of the last application-level packet from this
 	// socket. The browser answers websocket pings without the page, so only
 	// these timestamps prove the client — and the host simulation with it —
 	// is actually running.
-	lastSeen       time.Time
+	lastSeen time.Time
+	// hotWindow/hotCount are the per-second budget for the two fan-out
+	// packets (state, bot_states). They are touched by readPump only, so they
+	// need no lock.
+	hotWindow      time.Time
+	hotCount       int
 	name           string
 	class          int
 	team           int
@@ -4007,6 +4030,13 @@ func (c *wsClient) readPump() {
 		if err := json.Unmarshal(data, &message); err != nil {
 			continue
 		}
+		// A state packet is fanned out to five peers and bot_states to the
+		// whole room, so the two hot types carry a per-connection budget. The
+		// legit client peaks at 24/s; a broken loop at 100 Hz used to multiply
+		// every room's broadcast by four.
+		if (message.Type == "state" || message.Type == "bot_states") && !c.allowHotPacket(time.Now()) {
+			continue
+		}
 		// Every packet proves this socket's page is still running; the
 		// heartbeat and the silent-host watchdog hang off that proof.
 		c.hub.noteActivity(c)
@@ -4051,6 +4081,21 @@ func (c *wsClient) readPump() {
 			c.hub.handleMatchEvent(c, message)
 		}
 	}
+}
+
+// allowHotPacket applies the once-per-second budget to state and bot_states.
+// It runs on the read goroutine only. Packets over budget are dropped, never
+// closed: a client that bursts after a lag spike must keep its match.
+func (c *wsClient) allowHotPacket(now time.Time) bool {
+	if now.Sub(c.hotWindow) >= time.Second {
+		c.hotWindow = now
+		c.hotCount = 0
+	}
+	if c.hotCount >= wsHotPacketsPerSecond {
+		return false
+	}
+	c.hotCount++
+	return true
 }
 
 func (c *wsClient) writePump() {
