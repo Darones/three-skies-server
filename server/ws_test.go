@@ -706,26 +706,164 @@ func TestNewShellSpawnsWhileShardActive(t *testing.T) {
 	}
 }
 
-func TestCarriedShardTimesOutInsteadOfBlockingTheMatch(t *testing.T) {
+// A living carrier who keeps running keeps the shard. The old absolute
+// 45-second timer dropped it mid-delivery and produced the "took the shard
+// without killing me" report; the watchdog now reads the carrier's own
+// activity instead of the time since pickup.
+func TestCarriedShardStaysWithRunningCarrier(t *testing.T) {
 	hub := newWebSocketHub(nil)
 	carrier := newTestClient(1, 0, 5, 7)
 	room := newTestRoom(carrier)
 	hub.rooms[room.id] = room
+	// The shard was picked up minutes ago: only current activity matters.
 	room.crystal = &wsCrystalState{
 		State:        "carried",
 		CarrierID:    carrier.id,
-		CarriedSince: time.Now().Add(-time.Minute),
+		X:            5,
+		Y:            0.5,
+		Z:            7,
+		CarriedSince: time.Now().Add(-2 * time.Minute),
 	}
 
-	hub.updateState(carrier, wsIncoming{X: 5, Y: 0.76, Z: 7, Rotation: 0})
+	for step := 0; step < 3; step++ {
+		hub.updateState(carrier, wsIncoming{X: 6 + float64(step), Y: 0.76, Z: 7, Rotation: 0})
+		if room.crystal.State != "carried" || room.crystal.CarrierID != carrier.id {
+			t.Fatalf("running carrier lost the shard on step %d: %+v", step, room.crystal)
+		}
+	}
+	// The carried position follows the carrier, so a fallback drop lands at
+	// the point he actually reached.
+	if room.crystal.X != 8 || room.crystal.Z != 7 {
+		t.Fatalf("carried position did not follow the carrier: %+v", room.crystal)
+	}
+	if !room.crystal.GroundSince.IsZero() || room.crystal.CarriedSince.IsZero() {
+		t.Fatalf("a carried shard must not look like a ground drop: %+v", room.crystal)
+	}
+}
+
+// A second player standing on the carrier cannot take a carried shard: the
+// pickup path only accepts a shard that is on the ground.
+func TestForeignPickupOfCarriedShardIsRejected(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	carrier := newTestClient(1, 0, 0, 0)
+	thief := newTestClient(2, 1, 0, 0)
+	room := newTestRoom(carrier, thief)
+	hub.rooms[room.id] = room
+	room.crystal = &wsCrystalState{State: "carried", CarrierID: carrier.id, X: 0, Y: 0.5, Z: 0}
+
+	hub.handleCrystalPickup(thief, wsIncoming{})
+	if room.crystal.State != "carried" || room.crystal.CarrierID != carrier.id {
+		t.Fatalf("a second player stole a carried shard: %+v", room.crystal)
+	}
+
+	// The real carrier has nothing to pick either while he already holds it.
+	hub.handleCrystalPickup(carrier, wsIncoming{})
+	if room.crystal.State != "carried" || room.crystal.CarrierID != carrier.id {
+		t.Fatalf("a carried shard changed hands on a pickup packet: %+v", room.crystal)
+	}
+}
+
+// After a drop the former carrier is the only one who may pick the shard up
+// for a second; a bot or enemy standing on the drop point waits or loses it.
+func TestDroppedShardPickupPriorityBelongsToFormerCarrier(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	carrier := newTestClient(1, 0, 3, 4)
+	thief := newTestClient(2, 1, 3, 4)
+	room := newTestRoom(carrier, thief)
+	hub.rooms[room.id] = room
+	room.crystal = &wsCrystalState{State: "carried", CarrierID: carrier.id, X: 3, Z: 4, CarriedSince: time.Now()}
+
+	hub.mu.Lock()
+	dropped := hub.dropCrystalForLocked(room, carrier.id, 3, 4, "death")
+	hub.mu.Unlock()
+	if dropped == nil || room.crystal.State != "ground" || room.crystal.CarrierID != 0 {
+		t.Fatalf("drop did not release the shard: %+v", room.crystal)
+	}
+	if room.crystal.PriorityID != carrier.id || !time.Now().Before(room.crystal.PriorityUntil) {
+		t.Fatalf("former carrier got no pickup priority: %+v", room.crystal)
+	}
+
+	hub.handleCrystalPickup(thief, wsIncoming{})
+	if room.crystal.State != "ground" {
+		t.Fatalf("a stranger picked the shard inside the priority window: %+v", room.crystal)
+	}
+
+	hub.handleCrystalPickup(carrier, wsIncoming{})
+	if room.crystal.State != "carried" || room.crystal.CarrierID != carrier.id {
+		t.Fatalf("the former carrier could not reclaim his shard: %+v", room.crystal)
+	}
+	if room.crystal.PriorityID != 0 || !room.crystal.PriorityUntil.IsZero() {
+		t.Fatalf("priority survived the pickup: %+v", room.crystal)
+	}
+
+	// Once the window is over anybody may pick the dropped shard up.
+	hub.mu.Lock()
+	hub.dropCrystalForLocked(room, carrier.id, 3, 4, "death")
+	room.crystal.PriorityUntil = time.Now().Add(-time.Millisecond)
+	hub.mu.Unlock()
+	hub.handleCrystalPickup(thief, wsIncoming{})
+	if room.crystal.State != "carried" || room.crystal.CarrierID != thief.id {
+		t.Fatalf("the shard stayed locked after the priority window: %+v", room.crystal)
+	}
+}
+
+// An AFK carrier (no packets, no movement) still loses the shard, and it lands
+// where the carried shard was last tracked, not where the pickup happened.
+func TestAfkCarrierLosesShard(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	carrier := newTestClient(1, 0, 6, 8)
+	mate := newTestClient(2, 1, 0, 0)
+	room := newTestRoom(carrier, mate)
+	hub.rooms[room.id] = room
+	room.crystal = &wsCrystalState{
+		State:        "carried",
+		CarrierID:    carrier.id,
+		X:            6,
+		Y:            0.5,
+		Z:            8,
+		CarriedSince: time.Now().Add(-2 * time.Minute),
+	}
+	carrier.lastSeen = time.Now().Add(-crystalCarrierSilence - time.Second)
+	carrier.lastMoved = carrier.lastSeen
+
+	// Anybody's state packet runs the watchdog; the carrier itself is silent.
+	hub.updateState(mate, wsIncoming{X: 0, Y: 0.76, Z: 0, Rotation: 0})
+
 	if room.crystal.State != "ground" || room.crystal.CarrierID != 0 {
-		t.Fatalf("stale carried shard was not dropped: %+v", room.crystal)
+		t.Fatalf("AFK carrier kept the shard: %+v", room.crystal)
 	}
-	if room.crystal.X != 5 || room.crystal.Z != 7 {
-		t.Fatalf("shard dropped away from the carrier: %+v", room.crystal)
+	if room.crystal.X != 6 || room.crystal.Z != 8 {
+		t.Fatalf("AFK drop moved the shard away from its tracked point: %+v", room.crystal)
 	}
-	if !room.crystal.CarriedSince.IsZero() || room.crystal.GroundSince.IsZero() {
-		t.Fatalf("shard timers not reset: %+v", room.crystal)
+	if room.crystal.PriorityID != carrier.id || !time.Now().Before(room.crystal.PriorityUntil) {
+		t.Fatalf("AFK drop did not give the carrier his priority: %+v", room.crystal)
+	}
+}
+
+// The AFK rule itself: silence wins over movement, an idle connected carrier
+// loses the shard only after the long window, and missing timestamps never
+// drop it on their own.
+func TestCrystalCarrierIdleRule(t *testing.T) {
+	now := time.Now()
+	pickup := now.Add(-time.Minute)
+	if reason := crystalCarrierIdleReason(now, now, now, pickup); reason != "" {
+		t.Fatalf("an active carrier was marked %q", reason)
+	}
+	if reason := crystalCarrierIdleReason(now, now.Add(-crystalCarrierSilence), now, pickup); reason != "afk" {
+		t.Fatalf("a silent carrier was not marked afk: %q", reason)
+	}
+	if reason := crystalCarrierIdleReason(now, now, now.Add(-crystalCarrierIdle), pickup); reason != "afk" {
+		t.Fatalf("an idle carrier was not marked afk: %q", reason)
+	}
+	if reason := crystalCarrierIdleReason(now, now, now.Add(-crystalCarrierIdle+time.Second), pickup); reason != "" {
+		t.Fatalf("an idle carrier was dropped too early: %q", reason)
+	}
+	// A carrier that never sent a single state starts counting from pickup.
+	if reason := crystalCarrierIdleReason(now, now, time.Time{}, now.Add(-crystalCarrierIdle)); reason != "afk" {
+		t.Fatalf("a carrier that never moved was not marked afk: %q", reason)
+	}
+	if reason := crystalCarrierIdleReason(now, time.Time{}, time.Time{}, time.Time{}); reason != "" {
+		t.Fatalf("missing timestamps dropped the shard: %q", reason)
 	}
 }
 
