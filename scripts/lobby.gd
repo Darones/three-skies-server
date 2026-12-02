@@ -1701,6 +1701,7 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var card := PanelContainer.new()
 	card.name = "ShopCard_%s%d" % [String(item["type"]), int(item["id"])]
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# A 1 px frame in the item's rarity colour plus a rarity gem keeps the plate
 	# from reading as a plain dark rectangle. The art still owns the card.
 	var card_fill := Color(0.075, 0.055, 0.12, 0.98) if is_legend_skin else Color(0.055, 0.07, 0.105, 0.98)
@@ -1718,23 +1719,32 @@ func _make_shop_card(item: Dictionary) -> Control:
 	content.add_theme_constant_override("separation", 4 if mobile else (4 if compact_desktop else 6))
 	card.add_child(content)
 
-	# The image area takes every pixel the card has left after the name, price
-	# and button. A skin card (SkinCatalog.card) is COVERED so the character
-	# fills the whole width instead of sitting in a small letterboxed box; a
-	# weapon icon is CENTERED and keeps its full outline, so it matches the skin
-	# height without cropping or stretching.
+	# The image area takes every pixel the card has left after the caption and
+	# the button. Skin art is always KEEP_ASPECT_CENTERED on a dark backing: the
+	# whole character (head to feet) stays visible, side bands are part of the
+	# plate, never a crop. Weapon icons were already CENTERED and keep their
+	# outline, so nothing changes for them.
 	var card_image := String(item.get("card", ""))
+	var is_skin := String(item["type"]) == "skin"
+	var art_min_y := 132.0 if mobile else (118.0 if compact_desktop else 150.0)
+	if not is_skin:
+		art_min_y = 96.0 if mobile else art_min_y
+	var art_min_x := 120.0 if mobile else 190.0
 	var preview_stack := Control.new()
 	preview_stack.name = "ShopCardImage"
 	preview_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preview_stack.custom_minimum_size = (
-		Vector2(120, 132 if not card_image.is_empty() else 96)
-		if mobile
-		else Vector2(190, 118 if compact_desktop else 150)
-	)
+	preview_stack.custom_minimum_size = Vector2(art_min_x, art_min_y)
 	content.add_child(preview_stack)
+	if is_skin:
+		var art_backing := ColorRect.new()
+		art_backing.name = "ShopCardArtBacking"
+		art_backing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		art_backing.color = Color(0.028, 0.032, 0.052, 1.0)
+		art_backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		preview_stack.add_child(art_backing)
 	var preview := TextureRect.new()
+	preview.name = "ShopCardImageTexture"
 	if not card_image.is_empty():
 		preview.texture = load(card_image) as Texture2D
 	elif item.has("icon"):
@@ -1743,34 +1753,129 @@ func _make_shop_card(item: Dictionary) -> Control:
 		preview.texture = load(String(item["preview"])) as Texture2D
 	preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	preview.stretch_mode = (
-		TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		if not card_image.is_empty() and not mobile
-		else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	)
+	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview_stack.add_child(preview)
 
-	var name_label := _make_label(String(item["name"]), 15 if mobile else 19, PALE)
-	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	name_label.clip_text = true
-	content.add_child(name_label)
-	var rarity := String(item.get("rarity", "Оружие"))
-	var type_name := "Крылья" if String(item["type"]) == "wing" else ("Скин" if String(item["type"]) == "skin" else "Оружие · %s" % rarity)
-	var type_color := GOLD if rarity == "Легендарное" else (Color(0.8, 0.55, 1.0) if String(item["type"]) == "skin" else (Color(1.0, 0.55, 0.4) if rarity == "Редкое" else Color(0.62, 0.68, 0.78)))
-	var type_row := HBoxContainer.new()
-	type_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	type_row.add_theme_constant_override("separation", 4)
-	type_row.add_child(_make_rarity_gem(rarity_color, 10.0 if mobile else 11.0))
-	type_row.add_child(_make_label(type_name, 10 if mobile else 12, type_color))
-	content.add_child(type_row)
+	if is_skin:
+		# Skin caption: «Варвар · Скин · 5000» in one row when the real font
+		# metrics fit, otherwise the name on its own line (ellipsis when even
+		# that is too wide) and «Скин · 5000» under it. Both variants live in
+		# the content; a resized handler shows exactly one and gives the wrapped
+		# variant 10 px less art so the card never grows.
+		var caption_size := 15 if mobile else 16
+		var caption_fs := _fs(caption_size)
+		var caption_name := String(item["name"])
+		var caption_type := "Скин"
+		var caption_price := str(int(item["price"]))
+		var caption_gap := 5.0 if mobile else 6.0
+		var caption_type_color := Color(0.8, 0.55, 1.0)
+		var caption_price_color := Color(0.78, 0.84, 0.94)
+		var caption_dot_color := Color(0.55, 0.6, 0.72)
+		var shard_px := 14 if mobile else 16
+		var dot_w := font.get_string_size("·", HORIZONTAL_ALIGNMENT_LEFT, -1, caption_fs).x
+		var single_w := font.get_string_size(caption_name, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_fs).x
+		single_w += font.get_string_size(caption_type, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_fs).x
+		single_w += font.get_string_size(caption_price, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_fs).x
+		single_w += dot_w * 2.0 + float(shard_px) * 0.7 + caption_gap * 5.0
+		var make_caption_name := func() -> Label:
+			var lb := _make_label(caption_name, caption_size, PALE)
+			lb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			lb.clip_text = true
+			lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			return lb
+		var single_row := HBoxContainer.new()
+		single_row.name = "ShopSkinLine"
+		single_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		single_row.clip_contents = true
+		single_row.add_theme_constant_override("separation", int(caption_gap))
+		var single_name: Label = make_caption_name.call()
+		single_name.name = "ShopSkinLineName"
+		# clip_text makes a Label's minimum width 1 px, so SHRINK_CENTER would
+		# collapse the name: pin the real text width and let the row clip only
+		# if the card is narrower than the measured caption (then the two-line
+		# variant takes over on the next resize).
+		single_name.custom_minimum_size.x = ceilf(
+			font.get_string_size(caption_name, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_fs).x
+		)
+		single_name.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		single_row.add_child(single_name)
+		single_row.add_child(_make_label("·", caption_size, caption_dot_color))
+		single_row.add_child(_make_label(caption_type, caption_size, caption_type_color))
+		single_row.add_child(_make_label("·", caption_size, caption_dot_color))
+		single_row.add_child(_make_label(caption_price, caption_size, caption_price_color))
+		var single_shard := _shard_icon(shard_px)
+		single_shard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		single_row.add_child(single_shard)
+		content.add_child(single_row)
+		var split_box := VBoxContainer.new()
+		split_box.name = "ShopSkinLineSplit"
+		split_box.add_theme_constant_override("separation", 0)
+		split_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var split_name: Label = make_caption_name.call()
+		split_name.name = "ShopSkinLineSplitName"
+		split_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		split_box.add_child(split_name)
+		var meta_row := HBoxContainer.new()
+		meta_row.name = "ShopSkinLineMeta"
+		meta_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		meta_row.add_theme_constant_override("separation", int(caption_gap))
+		meta_row.add_child(_make_label(caption_type, caption_size, caption_type_color))
+		meta_row.add_child(_make_label("·", caption_size, caption_dot_color))
+		meta_row.add_child(_make_label(caption_price, caption_size, caption_price_color))
+		var meta_shard := _shard_icon(shard_px)
+		meta_shard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		meta_row.add_child(meta_shard)
+		split_box.add_child(meta_row)
+		content.add_child(split_box)
+		# Width estimate from the shop panel anchors, so the first frame already
+		# shows the right variant; the resized handler then uses the real width.
+		var viewport_w := get_viewport_rect().size.x
+		var panel_share := 0.96 if mobile else 0.78
+		var side_margin := 8.0 if mobile else 14.0
+		var arrow_w := 28.0 if mobile else 34.0
+		var row_gap := 6.0 if mobile else 10.0
+		var est_row := viewport_w * panel_share - side_margin * 2.0 - arrow_w * 2.0 - row_gap * 2.0
+		var est_content := (est_row - row_gap * 2.0) / 3.0 - 24.0
+		var start_single := single_w + 4.0 <= est_content
+		single_row.visible = start_single
+		split_box.visible = not start_single
+		if not start_single:
+			preview_stack.custom_minimum_size.y = maxf(96.0, art_min_y - 10.0)
+		var apply_caption_mode := func() -> void:
+			if not is_instance_valid(content) or content.size.x <= 1.0:
+				return
+			var fits := single_w + 4.0 <= content.size.x
+			if single_row.visible == fits:
+				return
+			single_row.visible = fits
+			split_box.visible = not fits
+			preview_stack.custom_minimum_size.y = (
+				art_min_y if fits else maxf(96.0, art_min_y - 10.0)
+			)
+		content.resized.connect(apply_caption_mode)
+		apply_caption_mode.call_deferred()
+	else:
+		var name_label := _make_label(String(item["name"]), 15 if mobile else 19, PALE)
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_label.clip_text = true
+		content.add_child(name_label)
+		var rarity := String(item.get("rarity", "Оружие"))
+		var type_name := "Крылья" if String(item["type"]) == "wing" else ("Скин" if String(item["type"]) == "skin" else "Оружие · %s" % rarity)
+		var type_color := GOLD if rarity == "Легендарное" else (Color(0.8, 0.55, 1.0) if String(item["type"]) == "skin" else (Color(1.0, 0.55, 0.4) if rarity == "Редкое" else Color(0.62, 0.68, 0.78)))
+		var type_row := HBoxContainer.new()
+		type_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		type_row.add_theme_constant_override("separation", 4)
+		type_row.add_child(_make_rarity_gem(rarity_color, 10.0 if mobile else 11.0))
+		type_row.add_child(_make_label(type_name, 10 if mobile else 12, type_color))
+		content.add_child(type_row)
 
-	var price_row := HBoxContainer.new()
-	price_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	price_row.add_theme_constant_override("separation", 6)
-	price_row.add_child(_make_label(str(int(item["price"])), 13 if mobile else 16, Color(0.78, 0.84, 0.94)))
-	price_row.add_child(_shard_icon(14 if mobile else 18))
-	content.add_child(price_row)
+		var price_row := HBoxContainer.new()
+		price_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		price_row.add_theme_constant_override("separation", 6)
+		price_row.add_child(_make_label(str(int(item["price"])), 13 if mobile else 16, Color(0.78, 0.84, 0.94)))
+		price_row.add_child(_shard_icon(14 if mobile else 18))
+		content.add_child(price_row)
 
 	var owned := _shop_item_owned(item)
 	var purchase_id := int(item.get("unlock_id", item["id"]))
@@ -3111,7 +3216,13 @@ func _refit_preview_after_layout() -> void:
 	if not is_instance_valid(self) or preview_hero == null or not is_instance_valid(preview_hero):
 		return
 	_frame_preview_camera()
-	if _fit_preview_hero_to_frame():
+	var moved := _fit_preview_hero_to_frame()
+	# The fit rescales the hero, and the in-hand offset is stored in world units:
+	# without a re-seat the grip drifts away from the palm by the scale ratio
+	# (a 19 % fit on the warrior moves a staff several centimetres). Idempotent.
+	if _snap_preview_weapon_to_hand():
+		moved = true
+	if moved:
 		_mark_preview_dirty()
 
 
@@ -3766,6 +3877,14 @@ func _pose_preview_held_weapon() -> void:
 
 const PREVIEW_PLINTH_TOP := 0.025
 const PREVIEW_GEAR_CLEARANCE := 0.02
+## |weapon long axis · camera view| above this means the model is seen almost
+## edge-on in the showcase and only its cross-section is drawn (the gold blob in
+## the mage's fist). The readability turn shrinks that component; 0.55 keeps the
+## already-approached holds (legendary staff 0.42, legendary bow 0.33) untouched.
+const PREVIEW_WEAPON_EDGE_ON := 0.55
+## Never swing the model more than this around the grip: a bigger turn would read
+## as a different hold, not as the same weapon seen from the front.
+const PREVIEW_WEAPON_MAX_TURN_DEG := 60.0
 
 ## Showcase portrait (bug 11). The camera frames a *fixed reference body*, never
 ## the current hero's bounds: before this, the camera height came from the live
@@ -3825,6 +3944,8 @@ func _keep_preview_gear_above_plinth() -> void:
 	if _fit_preview_hero_to_frame():
 		moved = true
 	# The weapon goes last: it follows the hand, which the fit just moved.
+	if _read_preview_weapon_from_camera():
+		moved = true
 	if _snap_preview_weapon_to_hand():
 		moved = true
 	if _lift_external_weapon_above_plinth():
@@ -3832,6 +3953,130 @@ func _keep_preview_gear_above_plinth() -> void:
 	if not moved:
 		return
 	_mark_preview_dirty()
+
+
+## Readability turn for the model in the hand (bug: an equipped weapon "missing"
+## from the hand). The catalogue rotation is tuned for the match camera behind the
+## hero; the showcase looks at the hero's front, and there an axe blade or a staff
+## shaft can lie nearly along the view ray. Only the cross-section is drawn then —
+## a small gold blob at the fist — which reads as "no weapon". The silhouette and
+## the fit deliberately skip the weapon, so nothing else corrects it. This rotates
+## the model around its own grip until its longest axis lies mostly in the screen
+## plane. Preview only: the pose, the showcase scale and the match transform are
+## untouched, and every gear refresh resets the turn.
+func _read_preview_weapon_from_camera() -> bool:
+	if preview_hero == null or not is_instance_valid(preview_hero) or preview_camera == null:
+		return false
+	var weapon := preview_hero.weapon_instance as Node3D
+	if weapon == null or not is_instance_valid(weapon) or not weapon.visible:
+		return false
+	# Measure from the catalogue orientation, never from the previous turn, so
+	# repeated fits and refits converge instead of accumulating rotation.
+	var changed := preview_hero.weapon_preview_turn != Basis.IDENTITY
+	if changed:
+		preview_hero.weapon_preview_turn = Basis.IDENTITY
+		preview_hero.call("_update_weapon_transform")
+	var local_axis := _preview_weapon_long_axis(weapon)
+	if local_axis == Vector3.ZERO:
+		return changed
+	var basis := weapon.global_transform.basis
+	var direction := (basis * local_axis).normalized()
+	var forward := (-preview_camera.global_transform.basis.z).normalized()
+	if absf(direction.dot(forward)) <= PREVIEW_WEAPON_EDGE_ON:
+		return changed
+	# Project the long axis onto the screen plane; the turn must move the model
+	# toward that already-visible direction, so the silhouette stays where the
+	# player expects it and only grows longer.
+	var flat := direction - forward * direction.dot(forward)
+	if flat.length() < 0.05:
+		flat = preview_camera.global_transform.basis.y \
+			- forward * preview_camera.global_transform.basis.y.dot(forward)
+		if flat.length() < 0.05:
+			flat = preview_camera.global_transform.basis.x
+	flat = flat.normalized()
+	var axis := direction.cross(flat)
+	if axis.length() < 0.0001:
+		return changed
+	axis = axis.normalized()
+	var angle := minf(direction.angle_to(flat), deg_to_rad(PREVIEW_WEAPON_MAX_TURN_DEG))
+	var best := Basis(axis, angle)
+	var best_depth := absf((best * direction).dot(forward))
+	var other := Basis(axis, -angle)
+	var other_depth := absf((other * direction).dot(forward))
+	if other_depth < best_depth:
+		best = other
+		best_depth = other_depth
+	preview_hero.weapon_preview_turn = best
+	preview_hero.call("_update_weapon_transform")
+	return true
+
+
+## Longest axis of the held model, in the weapon root's own space: the first
+## principal component of its vertices. A staff is curved and a blade is offset
+## from the grip, so the AABB is a bad guide (the old staff model measured almost
+## square in its own box); PCA follows the shaft. Works for catalogue GLBs and
+## scene models alike and does not trust a tuned rotation.
+func _preview_weapon_long_axis(weapon: Node3D) -> Vector3:
+	var to_weapon := weapon.global_transform.affine_inverse()
+	var points := PackedVector3Array()
+	for node in weapon.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.mesh == null:
+			continue
+		# Glow orbs/halos sit outside the model and must not define its axis.
+		var mesh_name := String(mesh.name)
+		if mesh_name.contains("Glow") or mesh_name.contains("Halo"):
+			continue
+		var xform := to_weapon * mesh.global_transform
+		for surface in mesh.mesh.get_surface_count():
+			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var step := maxi(1, vertices.size() / 2500)
+			for index in range(0, vertices.size(), step):
+				points.append(xform * vertices[index])
+	if points.size() < 8:
+		return Vector3.ZERO
+	var center := Vector3.ZERO
+	for point in points:
+		center += point
+	center /= float(points.size())
+	var xx := 0.0
+	var xy := 0.0
+	var xz := 0.0
+	var yy := 0.0
+	var yz := 0.0
+	var zz := 0.0
+	for point in points:
+		var d := point - center
+		xx += d.x * d.x
+		xy += d.x * d.y
+		xz += d.x * d.z
+		yy += d.y * d.y
+		yz += d.y * d.z
+		zz += d.z * d.z
+	# Seed with the longest box side so power iteration never lands on a
+	# secondary (radial) component of a round shaft.
+	var seed := Vector3.RIGHT
+	if yy >= xx and yy >= zz:
+		seed = Vector3.UP
+	elif zz >= xx:
+		seed = Vector3.BACK
+	var axis := seed
+	for _iteration in 24:
+		var next := Vector3(
+			xx * axis.x + xy * axis.y + xz * axis.z,
+			xy * axis.x + yy * axis.y + yz * axis.z,
+			xz * axis.x + yz * axis.y + zz * axis.z)
+		if next.length() < 0.00001:
+			return Vector3.ZERO
+		axis = next.normalized()
+	var length := sqrt(maxf(xx * axis.x * axis.x + 2.0 * xy * axis.x * axis.y
+		+ 2.0 * xz * axis.x * axis.z + yy * axis.y * axis.y
+		+ 2.0 * yz * axis.y * axis.z + zz * axis.z * axis.z, 0.0))
+	# Under ~2 cm of spread the model has no meaningful axis (a ring, an orb).
+	if length < 0.02:
+		return Vector3.ZERO
+	return axis
 
 
 func _await_preview_pose(frames: int) -> bool:

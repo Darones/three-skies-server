@@ -133,6 +133,8 @@ func _ready() -> void:
 	_check(lobby.get("preview_viewport").render_target_update_mode == SubViewport.UPDATE_ONCE,
 		"preview viewport goes back to UPDATE_ONCE (zero 3D frames at rest)")
 
+	await _check_weapon_in_hand()
+
 	lobby.call("_close_player_menu")
 	await _frames(6)
 	lobby.call("_open_shard_shop")
@@ -367,6 +369,243 @@ func _preview_silhouette(hero: Node3D, camera: Camera3D) -> Dictionary:
 	result["meshes"] = meshes
 	result["vertices"] = vertices
 	return result
+
+
+## Bug (02.12.2026): the equipped weapon did not read on the showcase hero.
+## Guards both halves of the fix: the model is really attached to the hand bone
+## (grip point on the palm), it is drawn (pixel diff with the model culled, not
+## just `visible = true`), it has a usable on-screen size, and its shaft is not
+## pointing at the lens (the old mage staff drew as a gold blob in the fist).
+const WEAPON_MIN_SCREEN_PX := 18.0
+const WEAPON_MIN_DRAWN_PX := 100
+const WEAPON_HAND_TOLERANCE := 0.02
+const WEAPON_MAX_AXIS_DEPTH := 0.60
+const WEAPON_LEGENDARY := {"warrior": 17, "mage": 15, "fairy": 8}
+
+
+func _check_weapon_in_hand() -> void:
+	var viewport := lobby.get("preview_viewport") as SubViewport
+	_check(viewport != null, "weapon check has the showcase viewport")
+	if viewport == null:
+		return
+	var keys := ["warrior", "mage", "fairy"]
+	for cls in keys.size():
+		var key: String = keys[cls]
+		MetaProgression.equipped_skins[key] = 0
+		for variant in [["standard", 0], ["legendary", int(WEAPON_LEGENDARY[key])]]:
+			var kind := String(variant[0])
+			MetaProgression.equipped_weapons[key] = int(variant[1])
+			lobby.set("selected_class", cls)
+			lobby.call("_refresh_selection")
+			lobby.call("_refresh_weapon_shop")
+			lobby.call("_refresh_hero_preview")
+			await _frames(34)
+			var hero := lobby.get("preview_hero") as Node3D
+			var camera := lobby.get("preview_camera") as Camera3D
+			_check(hero != null and camera != null, "%s/%s rig exists" % [key, kind])
+			if hero == null or camera == null:
+				continue
+			var snapshot := await _weapon_snapshot(hero, camera, viewport)
+			var label := "%s/%s" % [key, kind]
+			print("WEAPON_PREVIEW %s external=%s visible=%s attached=%s grip=%.4f size=%.1fx%.1f drawn=%d axis=%.2f model=%s" % [
+				label, str(snapshot["external"]), str(snapshot["visible"]),
+				str(snapshot["attached"]), float(snapshot["grip"]),
+				(snapshot["rect"] as Rect2).size.x, (snapshot["rect"] as Rect2).size.y,
+				int(snapshot["drawn"]), float(snapshot["axis"]), String(snapshot["model"])])
+			_check(bool(snapshot["visible"]), "weapon %s model is visible" % label)
+			_check(bool(snapshot["attached"]), "weapon %s hangs on the hand bone" % label)
+			if bool(snapshot["external"]):
+				_check(float(snapshot["grip"]) <= WEAPON_HAND_TOLERANCE,
+					"weapon %s grip sits in the palm (%.3f m, limit %.2f)"
+					% [label, float(snapshot["grip"]), WEAPON_HAND_TOLERANCE])
+			var rect: Rect2 = snapshot["rect"]
+			_check(rect.size.x >= WEAPON_MIN_SCREEN_PX and rect.size.y >= WEAPON_MIN_SCREEN_PX,
+				"weapon %s has a real on-screen size (%.0fx%.0f px, limit %.0f)"
+				% [label, rect.size.x, rect.size.y, WEAPON_MIN_SCREEN_PX])
+			_check(int(snapshot["drawn"]) >= WEAPON_MIN_DRAWN_PX,
+				"weapon %s is really drawn in the showcase (%d px, limit %d)"
+				% [label, int(snapshot["drawn"]), WEAPON_MIN_DRAWN_PX])
+			if bool(snapshot["external"]):
+				_check(float(snapshot["axis"]) <= WEAPON_MAX_AXIS_DEPTH,
+					"weapon %s reads from the showcase camera (shaft %.2f of the view, limit %.2f)"
+					% [label, float(snapshot["axis"]), WEAPON_MAX_AXIS_DEPTH])
+			if kind == "legendary":
+				await _shot_named("weapon_preview_%s" % key)
+				await _shot_weapon_closeup("weapon_preview_%s_close" % key, viewport)
+			else:
+				await _shot_named("weapon_preview_%s_standard" % key)
+				await _shot_weapon_closeup("weapon_preview_%s_standard_close" % key, viewport)
+	# Leave the wardrobe as the rest of the probe expects it (the shop opens next).
+	MetaProgression.equipped_weapons["warrior"] = 7
+	MetaProgression.equipped_skins["warrior"] = 1
+	lobby.set("selected_class", 0)
+	lobby.call("_refresh_selection")
+	lobby.call("_refresh_weapon_shop")
+	lobby.call("_refresh_hero_preview")
+	await _frames(10)
+
+
+## Everything the weapon check needs, measured on the real preview nodes.
+func _weapon_snapshot(hero: Node3D, camera: Camera3D, viewport: SubViewport) -> Dictionary:
+	var weapon := hero.get("weapon_instance") as Node3D
+	var external := weapon != null and is_instance_valid(weapon)
+	var meshes: Array = []
+	if external:
+		if weapon is MeshInstance3D:
+			meshes.append(weapon)
+		meshes.append_array(weapon.find_children("*", "MeshInstance3D", true, false))
+	else:
+		var gears := hero.get("gear_nodes") as Dictionary
+		for gear_name in gears.keys():
+			var mesh := gears[gear_name] as MeshInstance3D
+			if mesh == null or not mesh.visible:
+				continue
+			var item_name := String(gear_name)
+			# A shield or a mug is not the weapon on display.
+			if item_name.contains("Shield") or item_name.contains("Mug"):
+				continue
+			meshes.append(mesh)
+	var rect := _weapon_screen_rect(meshes, camera)
+	var palm := Vector3.INF
+	var skeleton := hero.get("weapon_skeleton") as Skeleton3D
+	var bone_index := int(hero.get("weapon_bone_index"))
+	if skeleton != null and is_instance_valid(skeleton) and bone_index >= 0:
+		palm = (skeleton.global_transform * skeleton.get_bone_global_pose(bone_index)).origin
+	var grip := -1.0
+	if external and palm.x != INF:
+		var closest = lobby.call("_preview_weapon_closest_point", weapon, palm)
+		if closest != null:
+			grip = palm.distance_to(closest)
+	var axis_depth := -1.0
+	if external:
+		var long_axis: Vector3 = lobby.call("_preview_weapon_long_axis", weapon)
+		if long_axis != Vector3.ZERO:
+			var forward := (-camera.global_transform.basis.z).normalized()
+			var direction := (weapon.global_transform.basis * long_axis).normalized()
+			axis_depth = absf(direction.dot(forward))
+	var attached := false
+	if external:
+		attached = skeleton != null and is_instance_valid(skeleton) and bone_index >= 0
+	elif not meshes.is_empty():
+		var node: Node = (meshes[0] as Node).get_parent()
+		while node != null:
+			if node is BoneAttachment3D:
+				attached = true
+				break
+			node = node.get_parent()
+	var visible := false
+	for node in meshes:
+		if (node as MeshInstance3D).is_visible_in_tree():
+			visible = true
+			break
+	var model := ""
+	if external:
+		model = String(weapon.name)
+	return {
+		"external": external,
+		"visible": visible,
+		"attached": attached,
+		"grip": grip,
+		"rect": rect,
+		"drawn": await _weapon_drawn_pixels(meshes, viewport),
+		"axis": axis_depth,
+		"model": model,
+	}
+
+
+func _weapon_screen_rect(meshes: Array, camera: Camera3D) -> Rect2:
+	var left := INF
+	var top := INF
+	var right := -INF
+	var bottom := -INF
+	for node in meshes:
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.mesh == null or not mesh.is_visible_in_tree():
+			continue
+		var xform := mesh.global_transform
+		for surface in mesh.mesh.get_surface_count():
+			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
+			if arrays.size() <= Mesh.ARRAY_VERTEX:
+				continue
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var step := maxi(1, vertices.size() / 2500)
+			for index in range(0, vertices.size(), step):
+				var world: Vector3 = xform * vertices[index]
+				if camera.is_position_behind(world):
+					continue
+				var point := camera.unproject_position(world)
+				left = minf(left, point.x)
+				top = minf(top, point.y)
+				right = maxf(right, point.x)
+				bottom = maxf(bottom, point.y)
+	if left == INF:
+		return Rect2()
+	return Rect2(Vector2(left, top), Vector2(right - left, bottom - top))
+
+
+## Renders the showcase with the weapon meshes culled and diffs the pixels: the
+## only honest proof that the model is on screen (a `visible` flag is not).
+func _weapon_drawn_pixels(meshes: Array, viewport: SubViewport) -> int:
+	if meshes.is_empty():
+		return 0
+	var saved := {}
+	for node in meshes:
+		var mesh := node as MeshInstance3D
+		if mesh == null:
+			continue
+		saved[mesh] = mesh.layers
+		mesh.layers = 0
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	await _frames(3)
+	await RenderingServer.frame_post_draw
+	var without := viewport.get_texture().get_image()
+	for mesh in saved.keys():
+		(mesh as MeshInstance3D).layers = saved[mesh]
+	await _frames(3)
+	await RenderingServer.frame_post_draw
+	var with_weapon := viewport.get_texture().get_image()
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if without == null or with_weapon == null:
+		return 0
+	var width := mini(without.get_width(), with_weapon.get_width())
+	var height := mini(without.get_height(), with_weapon.get_height())
+	if width <= 0 or height <= 0:
+		return 0
+	var on_data := with_weapon.get_data()
+	var off_data := without.get_data()
+	var stride := on_data.size() / maxi(with_weapon.get_width() * with_weapon.get_height(), 1)
+	var changed := 0
+	for y in height:
+		for x in width:
+			var index := (y * with_weapon.get_width() + x) * stride
+			var difference := 0
+			for channel in mini(stride, 3):
+				difference += absi(int(on_data[index + channel]) - int(off_data[index + channel]))
+			if difference > 12:
+				changed += 1
+	return changed
+
+
+## The showcase alone, 3x nearest-neighbour, so the weapon can be inspected
+## without a 232x213 window. Written next to the other ui_shots frames.
+func _shot_weapon_closeup(base_name: String, viewport: SubViewport) -> void:
+	await RenderingServer.frame_post_draw
+	var image := viewport.get_texture().get_image()
+	if image == null:
+		failures += 1
+		print("SHOT_FAIL ", base_name)
+		return
+	image.resize(image.get_width() * 3, image.get_height() * 3, Image.INTERPOLATE_NEAREST)
+	var directory := ProjectSettings.globalize_path("res://ui_shots")
+	DirAccess.make_dir_recursive_absolute(directory)
+	var suffix := "" if mobile else "_%s" % tag
+	var path := "%s/%s%s.png" % [directory, base_name, suffix]
+	var error := image.save_png(path)
+	if error != OK:
+		failures += 1
+		print("SHOT_FAIL ", base_name, " ", error)
+	else:
+		print("SHOT ", base_name, " ", image.get_size(), " ", path)
 
 
 func _check_cards() -> void:

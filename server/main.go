@@ -1264,6 +1264,10 @@ var playerColumnMigrations = []string{
 	`ALTER TABLE players ADD COLUMN IF NOT EXISTS warnings INTEGER NOT NULL DEFAULT 0`,
 	`ALTER TABLE players ADD COLUMN IF NOT EXISTS last_warning_reason TEXT NOT NULL DEFAULT ''`,
 	`ALTER TABLE players ADD COLUMN IF NOT EXISTS last_warning_at TIMESTAMPTZ`,
+	// created_at separates profiles registered through a platform
+	// (/api/pikabu/session, VK, OK) from old rows: the dashboard's "new
+	// players" counter and the per-platform sources read it.
+	`ALTER TABLE players ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ`,
 }
 
 func createPlayersTable(ctx context.Context, db *sql.DB) error {
@@ -1299,6 +1303,23 @@ func createPlayersTable(ctx context.Context, db *sql.DB) error {
 		if _, err := db.ExecContext(ctx, statement); err != nil {
 			return err
 		}
+	}
+	// created_at is additively migrated above; the two writes below stay out of
+	// playerColumnMigrations because that list is asserted to contain only
+	// idempotent ADD COLUMN IF NOT EXISTS statements. Legacy rows are marked
+	// old first, so the stats dashboard never reports veterans as new players
+	// when the column appears for the first time. Both writes are idempotent:
+	// a row with created_at already set is never touched again.
+	if _, err := db.ExecContext(ctx, `
+		UPDATE players SET created_at = '1970-01-01 00:00:00+00'
+		WHERE created_at IS NULL
+	`); err != nil {
+		return err
+	}
+	if _, err := db.ExecContext(ctx,
+		`ALTER TABLE players ALTER COLUMN created_at SET DEFAULT NOW()`,
+	); err != nil {
+		return err
 	}
 	// Ник — отображаемое имя, а не логин: уникальность не нужна и мешает
 	// игрокам брать понравившиеся имена. Личность определяется по id.

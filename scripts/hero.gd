@@ -408,6 +408,12 @@ var weapon_rotation_offset := Vector3.ZERO
 var weapon_world_offset := Vector3.ZERO
 var weapon_roll := 0.0
 var weapon_lean := 0.0
+# Lobby showcase only: an extra world-space turn around the grip. The catalogue
+# rotation is tuned for the match camera behind the hero; the inventory camera
+# looks at the front, where a shaft can point straight at the lens and read as a
+# blob. `lobby.gd::_read_preview_weapon_from_camera` sets this, every gear
+# refresh resets it, and a match never touches it (identity).
+var weapon_preview_turn := Basis.IDENTITY
 var combat_audio_players: Dictionary = {}
 var health_back: MeshInstance3D
 var health_fill: MeshInstance3D
@@ -516,6 +522,10 @@ func _update_weapon_transform() -> void:
 	if absf(weapon_lean) > 0.01:
 		offset_basis = Basis(Vector3.BACK, deg_to_rad(weapon_lean)) * offset_basis
 	var basis := base * offset_basis
+	# Preview readability turn (see `weapon_preview_turn`): applied in world
+	# space around the grip, so the weapon stays attached to the same hand point.
+	if weapon_preview_turn != Basis.IDENTITY:
+		basis = weapon_preview_turn * basis
 	basis = basis.scaled(Vector3.ONE * weapon_base_scale)
 	# The tuner stores the offset in world space, not in the hand's local axes.
 	weapon_instance.global_transform = Transform3D(basis, bone_world.origin + weapon_world_offset)
@@ -1513,6 +1523,7 @@ func _setup_external_weapon(weapon_id: int) -> void:
 	weapon_world_offset = item.get("offset", Vector3.ZERO)
 	weapon_roll = float(item.get("roll", 0.0))
 	weapon_lean = float(item.get("lean", 0.0))
+	weapon_preview_turn = Basis.IDENTITY
 	weapon_anim_player = null
 	_apply_external_weapon_glow(instance, item)
 	_update_weapon_transform()
@@ -1561,6 +1572,7 @@ func _clear_external_weapon() -> void:
 	weapon_anim_player = null
 	weapon_roll = 0.0
 	weapon_lean = 0.0
+	weapon_preview_turn = Basis.IDENTITY
 	# The crit cast visuals live on the weapon, so a new weapon needs new ones.
 	crit_cast_visuals_ready = false
 	crit_cast_material_restores.clear()

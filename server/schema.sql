@@ -36,6 +36,12 @@ ALTER TABLE players ADD COLUMN IF NOT EXISTS ban_reason TEXT NOT NULL DEFAULT ''
 ALTER TABLE players ADD COLUMN IF NOT EXISTS warnings INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE players ADD COLUMN IF NOT EXISTS last_warning_reason TEXT NOT NULL DEFAULT '';
 ALTER TABLE players ADD COLUMN IF NOT EXISTS last_warning_at TIMESTAMPTZ;
+-- created_at is when the profile was first registered (VK, OK, Pikabu or the
+-- direct build). Existing rows are marked old so the dashboard's per-platform
+-- "new players" never counts veterans after this migration.
+ALTER TABLE players ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ;
+UPDATE players SET created_at = '1970-01-01 00:00:00+00' WHERE created_at IS NULL;
+ALTER TABLE players ALTER COLUMN created_at SET DEFAULT NOW();
 ALTER TABLE players ALTER COLUMN sky_shards SET DEFAULT 0;
 ALTER TABLE players ALTER COLUMN unlocked_wings SET DEFAULT '';
 ALTER TABLE players ALTER COLUMN unlocked_weapons SET DEFAULT '';

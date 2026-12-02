@@ -254,3 +254,166 @@ func TestStatsDataAcceptsTokenAndDays(t *testing.T) {
 		t.Fatalf("data must expose the new fields, got %s", body)
 	}
 }
+
+// TestStatsPlatformKeysMatchStorefronts covers the normalization every
+// aggregation and the dashboard filter share: VK, OK, Pikabu and the direct
+// (standalone) build must map to their own canonical keys.
+func TestStatsPlatformKeysMatchStorefronts(t *testing.T) {
+	cases := map[string]string{
+		"VK/Android":     statsPlatformVK,
+		"VK/Desktop":     statsPlatformVK,
+		"vk":             statsPlatformVK,
+		"OK/Desktop":     statsPlatformOK,
+		"ok":             statsPlatformOK,
+		"Pikabu/Android": statsPlatformPikabu,
+		"Pikabu/iOS":     statsPlatformPikabu,
+		"pikabu":         statsPlatformPikabu,
+		"Web/Desktop":    statsPlatformStandalone,
+		"Web/Android":    statsPlatformStandalone,
+		"standalone":     statsPlatformStandalone,
+		"direct":         statsPlatformStandalone,
+		"":               statsPlatformOther,
+	}
+	for raw, want := range cases {
+		if got := statsPlatformKey(raw); got != want {
+			t.Fatalf("statsPlatformKey(%q) = %q, want %q", raw, got, want)
+		}
+	}
+	if label := statsPlatformLabel(statsPlatformPikabu); label != "Пикабу" {
+		t.Fatalf("pikabu label = %q, want Пикабу", label)
+	}
+	if badge := statsPlatformBadge(statsPlatformPikabu); badge != "pikabu" {
+		t.Fatalf("pikabu badge = %q, want pikabu", badge)
+	}
+	if got := statsPlatformLabel(statsPlatformStandalone); got != "Прямой вход" {
+		t.Fatalf("standalone label = %q, want Прямой вход", got)
+	}
+}
+
+func TestGuessPlatformDetectsPikabuAndKeepsVKOK(t *testing.T) {
+	pikabu := httptest.NewRequest(http.MethodGet, "/game/", nil)
+	pikabu.Header.Set("Referer", "https://games.pikabu.ru/")
+	pikabu.Header.Set("User-Agent", "Mozilla/5.0 (Linux; Android 13)")
+	if got := guessPlatform(pikabu); got != "Pikabu/Android" {
+		t.Fatalf("pikabu referer -> %q, want Pikabu/Android", got)
+	}
+
+	pikabuParam := httptest.NewRequest(http.MethodGet, "/game/?pikabu_player_id=42", nil)
+	if got := guessPlatform(pikabuParam); got != "Pikabu/Desktop" {
+		t.Fatalf("pikabu launch param -> %q, want Pikabu/Desktop", got)
+	}
+
+	vk := httptest.NewRequest(http.MethodGet, "/game/?vk_app_id=1", nil)
+	vk.Header.Set("Referer", "https://vk.com/app1")
+	if got := guessPlatform(vk); got != "VK/Desktop" {
+		t.Fatalf("vk -> %q, want VK/Desktop", got)
+	}
+
+	ok := httptest.NewRequest(http.MethodGet, "/game/", nil)
+	ok.Header.Set("Referer", "https://ok.ru/app/1")
+	if got := guessPlatform(ok); got != "OK/Desktop" {
+		t.Fatalf("ok -> %q, want OK/Desktop", got)
+	}
+}
+
+func TestStatsPlatformFilterParam(t *testing.T) {
+	cases := map[string]string{
+		"":           "",
+		"all":        "",
+		"vk":         statsPlatformVK,
+		"ВКонтакте":  statsPlatformVK,
+		"ok":         statsPlatformOK,
+		"pikabu":     statsPlatformPikabu,
+		"Пикабу":     statsPlatformPikabu,
+		"direct":     statsPlatformStandalone,
+		"standalone": statsPlatformStandalone,
+		"unknown":    "",
+	}
+	for raw, want := range cases {
+		request := httptest.NewRequest(http.MethodGet, "/stats/data?platform="+raw, nil)
+		if got := statsPlatformFilter(request); got != want {
+			t.Fatalf("platform=%q -> %q, want %q", raw, got, want)
+		}
+	}
+}
+
+// TestStatsPlatformSourcesListPikabu checks the panel data without a database:
+// page views are split by storefront and every canonical key is present, with
+// Пикабу next to ВК and ОК.
+func TestStatsPlatformSourcesListPikabu(t *testing.T) {
+	service := &api{}
+	now := statsTestNow()
+	since := statsWindowStart(now, 7)
+	view := func(platform string) statsEvent {
+		return statsEvent{TS: now.Add(-time.Hour), Event: "page_view", Platform: platform}
+	}
+	events := []statsEvent{
+		view("VK/Android"),
+		view("VK/Android"),
+		view("OK/Desktop"),
+		view("Pikabu/Android"),
+		view("Pikabu/Android"),
+		view("Pikabu/iOS"),
+		view("Web/Desktop"),
+		// A bot view is junk, not a real platform view.
+		{TS: now.Add(-time.Hour), Event: "page_view", Platform: "Pikabu/Android", IsBot: true},
+		// A game event from a Pikabu profile with an explicit platform string.
+		{TS: now.Add(-time.Hour), Event: "session_start", PlayerID: 7, Platform: "Pikabu/Android"},
+	}
+
+	sources := service.platformSources(events, since)
+	if len(sources) != len(statsPlatformKeys) {
+		t.Fatalf("sources = %d, want %d", len(sources), len(statsPlatformKeys))
+	}
+	for index, key := range statsPlatformKeys {
+		if sources[index].Key != key {
+			t.Fatalf("source[%d] = %q, want %q (fixed legend order)", index, sources[index].Key, key)
+		}
+	}
+	byKey := map[string]statsPlatformSource{}
+	for _, source := range sources {
+		byKey[source.Key] = source
+	}
+	if got := byKey[statsPlatformPikabu].PageViews; got != 3 {
+		t.Fatalf("pikabu page views = %d, want 3", got)
+	}
+	if got := byKey[statsPlatformPikabu].Players; got != 1 {
+		t.Fatalf("pikabu players = %d, want 1", got)
+	}
+	if byKey[statsPlatformPikabu].Label != "Пикабу" {
+		t.Fatalf("pikabu label = %q", byKey[statsPlatformPikabu].Label)
+	}
+	if got := byKey[statsPlatformVK].PageViews; got != 2 {
+		t.Fatalf("vk page views = %d, want 2", got)
+	}
+	if got := byKey[statsPlatformOK].PageViews; got != 1 {
+		t.Fatalf("ok page views = %d, want 1", got)
+	}
+	if got := byKey[statsPlatformStandalone].PageViews; got != 1 {
+		t.Fatalf("standalone page views = %d, want 1", got)
+	}
+	if byKey[statsPlatformPikabu].PageViews != 3 {
+		t.Fatal("the bot view must not be added to pikabu")
+	}
+}
+
+func TestStatsDashboardShowsPikabuNextToVKOK(t *testing.T) {
+	t.Setenv("STATS_TOKEN", "test-token")
+	service := &api{}
+
+	recorder := httptest.NewRecorder()
+	service.handleStatsDashboard(recorder, httptest.NewRequest(http.MethodGet, "/stats/dashboard?token=test-token", nil))
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("dashboard = %d, want 200", recorder.Code)
+	}
+	body := recorder.Body.String()
+	for _, marker := range []string{
+		"Пикабу", "ВКонтакте", "Одноклассники", "Прямой вход",
+		`data-platform="pikabu"`, `data-platform="vk"`, `data-platform="ok"`,
+		"renderPlatforms", "platform_sources", "new_players_by_platform",
+	} {
+		if !strings.Contains(body, marker) {
+			t.Fatalf("dashboard HTML is missing %q", marker)
+		}
+	}
+}
