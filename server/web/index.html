@@ -897,7 +897,93 @@ body {
 		<script src="vk_perf_diag.js"></script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":29362720,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		/* TS_BOOT_SINGLE_BAR: one loader bar from the first paint to the lobby. */
+		(function () {
+			var boot = window.__tsBoot || (window.__tsBoot = {
+				pck: 0, pckTotal: 0, wasm: 0, wasmTotal: 0, shown: 0, ready: false, seeded: false
+			});
+			var CAP = 0.92;
+
+			function seed() {
+				if (boot.seeded) {
+					return;
+				}
+				boot.seeded = true;
+				try {
+					if (typeof GODOT_CONFIG === 'undefined') {
+						return;
+					}
+					var sizes = GODOT_CONFIG.fileSizes || {};
+					boot.pckTotal = sizes[GODOT_CONFIG.mainPack] || 0;
+					boot.wasmTotal = sizes[(GODOT_CONFIG.executable || 'index') + '.wasm'] || 0;
+				} catch (err) {}
+			}
+
+			window.__tsBootProgress = function (kind, loaded, total) {
+				if (boot.ready) {
+					return;
+				}
+				seed();
+				var bytes = Number(loaded) || 0;
+				var size = Number(total) || 0;
+				if (bytes < 0 || size <= 0) {
+					return;
+				}
+				if (kind === 'pck') {
+					boot.pckTotal = size;
+					boot.pck = Math.max(boot.pck, Math.min(bytes, size));
+				} else if (kind === 'wasm') {
+					boot.wasmTotal = size;
+					boot.wasm = Math.max(boot.wasm, Math.min(bytes, size));
+				} else {
+					return;
+				}
+				var totalAll = boot.pckTotal + boot.wasmTotal;
+				if (totalAll <= 0) {
+					return;
+				}
+				// Two parallel downloads: the sum of their bytes is the only
+				// number that never jumps backwards. The shown value is clamped
+				// on top of it (a Content-Range correction can shrink a total),
+				// so the bar can never restart half way.
+				var ratio = (boot.pck + boot.wasm) / totalAll;
+				boot.shown = Math.max(boot.shown, Math.min(1, ratio));
+				var bar = document.getElementById('status-progress');
+				if (bar) {
+					bar.max = 1000;
+					bar.value = Math.round(Math.min(boot.shown, CAP) * 1000);
+				}
+			};
+
+			window.__tsGameReady = function () {
+				if (boot.ready) {
+					return;
+				}
+				boot.ready = true;
+				boot.pck = boot.pckTotal;
+				boot.wasm = boot.wasmTotal;
+				boot.shown = 1;
+				var bar = document.getElementById('status-progress');
+				if (bar) {
+					bar.max = 1000;
+					bar.value = 1000;
+				}
+				var overlay = document.getElementById('status');
+				if (!overlay) {
+					return;
+				}
+				overlay.style.transition = 'opacity 180ms linear';
+				overlay.style.opacity = '0';
+				setTimeout(function () {
+					overlay.style.display = 'none';
+				}, 200);
+			};
+			window.__tsBootSingleBar = 'patched';
+		})();
+		</script>
+
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":29369312,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -911,6 +997,21 @@ const engine = new Engine(GODOT_CONFIG);
 			}
 			const mainPack = GODOT_CONFIG.mainPack;
 			const originalPreloadFile = engine.preloadFile.bind(engine);
+			// TS_BOOT_SINGLE_BAR: the shell owns the one progress bar and blends
+			// this pack with the engine's own wasm download (see
+			// tools/web_export.py). Without that helper this patch still drives
+			// the raw <progress> element.
+			const bootBar = function (loaded, total) {
+				if (typeof window.__tsBootProgress === 'function') {
+					window.__tsBootProgress('pck', loaded, total);
+					return;
+				}
+				const bar = document.getElementById('status-progress');
+				if (bar) {
+					bar.max = total;
+					bar.value = loaded;
+				}
+			};
 			function showPackError(message) {
 				try {
 					let box = document.getElementById('pack-load-error');
@@ -962,11 +1063,7 @@ const engine = new Engine(GODOT_CONFIG);
 				if (!total) {
 					return originalPreloadFile(file, path);
 				}
-				const bar = document.getElementById('status-progress');
-				if (bar) {
-					bar.max = total;
-					bar.value = 0;
-				}
+				bootBar(0, total);
 				let merged = new Uint8Array(total);
 				let filled = 0;
 				let next = 0;
@@ -998,10 +1095,7 @@ const engine = new Engine(GODOT_CONFIG);
 									filled = merged.byteLength;
 									total = filled;
 									next = total;
-									if (bar) {
-										bar.max = total;
-										bar.value = total;
-									}
+									bootBar(total, total);
 								});
 							}
 							if (response.status !== 206) {
@@ -1016,9 +1110,7 @@ const engine = new Engine(GODOT_CONFIG);
 									resized.set(merged.subarray(0, filled));
 									merged = resized;
 									total = real;
-									if (bar) {
-										bar.max = total;
-									}
+									bootBar(filled, total);
 								}
 							}
 							return response.arrayBuffer();
@@ -1037,10 +1129,7 @@ const engine = new Engine(GODOT_CONFIG);
 							merged.set(chunk, filled);
 							filled += chunk.byteLength;
 							next = end + 1;
-							if (bar) {
-								bar.max = total;
-								bar.value = Math.min(filled, total);
-							}
+							bootBar(filled, total);
 						}).catch(function (err) {
 							if (attempt < 3) {
 								return new Promise(function (resolve) {
@@ -1156,17 +1245,22 @@ const engine = new Engine(GODOT_CONFIG);
 	} else {
 		setStatusMode('progress');
 		engine.startGame({
+			// TS_BOOT_SINGLE_BAR: the wasm download feeds the same one bar.
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+					window.__tsBootProgress('wasm', current, total);
 				}
 			},
 		}).then(() => {
-			setStatusMode('hidden');
+			// TS_BOOT_SINGLE_BAR: the splash overlay stays on top of the canvas
+			// until the lobby reports its first drawn frame
+			// (window.__tsGameReady). Hiding it here started the second bar and
+			// then showed the bare canvas while the engine initialized.
+			setTimeout(function () {
+				if (window.__tsGameReady) {
+					window.__tsGameReady();
+				}
+			}, 25000);
 		}, displayFailureNotice);
 	}
 }());
