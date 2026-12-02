@@ -1,0 +1,630 @@
+{
+  "ГостьМаг": [
+    {
+      "alive": false,
+      "class": 0,
+      "match_players": [
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 0,
+          "hp": 0,
+          "id": 1,
+          "max_hp": 0,
+          "name": "ХостВоин",
+          "slot": 0,
+          "team": 0
+        },
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 1,
+          "hp": 0,
+          "id": 2,
+          "max_hp": 0,
+          "name": "ГостьМаг",
+          "slot": 3,
+          "team": 1
+        }
+      ],
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "starts_in_ms": 30000,
+      "team": 0,
+      "type": "lobby_state",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "alive": false,
+      "class": 0,
+      "match_players": [
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 0,
+          "hp": 0,
+          "id": 1,
+          "max_hp": 0,
+          "name": "ХостВоин",
+          "slot": 0,
+          "team": 0
+        },
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 2,
+          "hp": 0,
+          "id": 3,
+          "max_hp": 0,
+          "name": "ГостьФея",
+          "slot": 1,
+          "team": 0
+        },
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 1,
+          "hp": 0,
+          "id": 2,
+          "max_hp": 0,
+          "name": "ГостьМаг",
+          "slot": 3,
+          "team": 1
+        }
+      ],
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "starts_in_ms": 30000,
+      "team": 0,
+      "type": "lobby_state",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "alive": false,
+      "bot_difficulty": "normal",
+      "class": 0,
+      "host_id": 1,
+      "match_players": [
+        {
+          "attack_damage": 44,
+          "bot": false,
+          "class": 0,
+          "hp": 1050,
+          "id": 1,
+          "max_hp": 1050,
+          "name": "ХостВоин",
+          "slot": 0,
+          "team": 0
+        },
+        {
+          "attack_damage": 60,
+          "bot": false,
+          "class": 2,
+          "hp": 950,
+          "id": 3,
+          "max_hp": 950,
+          "name": "ГостьФея",
+          "slot": 1,
+          "team": 0
+        },
+        {
+          "attack_damage": 31.200000000000003,
+          "bot": true,
+          "class": 1,
+          "hp": 1000,
+          "id": -3,
+          "max_hp": 1000,
+          "name": "БОТ 3251",
+          "slot": 2,
+          "team": 0
+        },
+        {
+          "attack_damage": 39,
+          "bot": false,
+          "class": 1,
+          "hp": 1000,
+          "id": 2,
+          "max_hp": 1000,
+          "name": "ГостьМаг",
+          "slot": 3,
+          "team": 1
+        },
+        {
+          "attack_damage": 35.2,
+          "bot": true,
+          "class": 0,
+          "hp": 1050,
+          "id": -5,
+          "max_hp": 1050,
+          "name": "БОТ 3673",
+          "slot": 4,
+          "team": 1
+        },
+        {
+          "attack_damage": 48,
+          "bot": true,
+          "class": 2,
+          "hp": 950,
+          "id": -6,
+          "max_hp": 950,
+          "name": "БОТ 3884",
+          "slot": 5,
+          "team": 1
+        }
+      ],
+      "match_time_left_ms": 600000,
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "team": 0,
+      "type": "match_start",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "alive": true,
+      "class": 0,
+      "hp": 1050,
+      "id": 1,
+      "max_hp": 1050,
+      "room_id": 7184924620251617,
+      "rotation": 0.5,
+      "team": 0,
+      "tick": 1,
+      "type": "state",
+      "x": 0,
+      "y": 0.76,
+      "z": 19
+    },
+    {
+      "alive": true,
+      "class": 2,
+      "hp": 950,
+      "id": 3,
+      "max_hp": 950,
+      "room_id": 7184924620251617,
+      "rotation": 0.5,
+      "team": 0,
+      "tick": 1,
+      "type": "state",
+      "x": 2,
+      "y": 0.76,
+      "z": 19
+    },
+    {
+      "alive": true,
+      "class": 0,
+      "hp": 1000,
+      "id": 2,
+      "match_time_left_ms": 599399,
+      "max_hp": 1000,
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "team": 0,
+      "tick": 2,
+      "type": "sync",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  ],
+  "ГостьФея": [
+    {
+      "alive": false,
+      "class": 0,
+      "match_players": [
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 0,
+          "hp": 0,
+          "id": 1,
+          "max_hp": 0,
+          "name": "ХостВоин",
+          "slot": 0,
+          "team": 0
+        },
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 2,
+          "hp": 0,
+          "id": 3,
+          "max_hp": 0,
+          "name": "ГостьФея",
+          "slot": 1,
+          "team": 0
+        },
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 1,
+          "hp": 0,
+          "id": 2,
+          "max_hp": 0,
+          "name": "ГостьМаг",
+          "slot": 3,
+          "team": 1
+        }
+      ],
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "starts_in_ms": 30000,
+      "team": 0,
+      "type": "lobby_state",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "alive": false,
+      "bot_difficulty": "normal",
+      "class": 0,
+      "host_id": 1,
+      "match_players": [
+        {
+          "attack_damage": 44,
+          "bot": false,
+          "class": 0,
+          "hp": 1050,
+          "id": 1,
+          "max_hp": 1050,
+          "name": "ХостВоин",
+          "slot": 0,
+          "team": 0
+        },
+        {
+          "attack_damage": 60,
+          "bot": false,
+          "class": 2,
+          "hp": 950,
+          "id": 3,
+          "max_hp": 950,
+          "name": "ГостьФея",
+          "slot": 1,
+          "team": 0
+        },
+        {
+          "attack_damage": 31.200000000000003,
+          "bot": true,
+          "class": 1,
+          "hp": 1000,
+          "id": -3,
+          "max_hp": 1000,
+          "name": "БОТ 3251",
+          "slot": 2,
+          "team": 0
+        },
+        {
+          "attack_damage": 39,
+          "bot": false,
+          "class": 1,
+          "hp": 1000,
+          "id": 2,
+          "max_hp": 1000,
+          "name": "ГостьМаг",
+          "slot": 3,
+          "team": 1
+        },
+        {
+          "attack_damage": 35.2,
+          "bot": true,
+          "class": 0,
+          "hp": 1050,
+          "id": -5,
+          "max_hp": 1050,
+          "name": "БОТ 3673",
+          "slot": 4,
+          "team": 1
+        },
+        {
+          "attack_damage": 48,
+          "bot": true,
+          "class": 2,
+          "hp": 950,
+          "id": -6,
+          "max_hp": 950,
+          "name": "БОТ 3884",
+          "slot": 5,
+          "team": 1
+        }
+      ],
+      "match_time_left_ms": 600000,
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "team": 0,
+      "type": "match_start",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "alive": true,
+      "class": 0,
+      "hp": 1050,
+      "id": 1,
+      "max_hp": 1050,
+      "room_id": 7184924620251617,
+      "rotation": 0.5,
+      "team": 0,
+      "tick": 1,
+      "type": "state",
+      "x": 0,
+      "y": 0.76,
+      "z": 19
+    },
+    {
+      "alive": true,
+      "class": 1,
+      "hp": 1000,
+      "id": 2,
+      "max_hp": 1000,
+      "room_id": 7184924620251617,
+      "rotation": 0.5,
+      "team": 1,
+      "tick": 1,
+      "type": "state",
+      "x": 1,
+      "y": 0.76,
+      "z": 19
+    },
+    {
+      "alive": true,
+      "class": 0,
+      "hp": 950,
+      "id": 3,
+      "match_time_left_ms": 599399,
+      "max_hp": 950,
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "team": 0,
+      "tick": 2,
+      "type": "sync",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  ],
+  "ХостВоин": [
+    {
+      "alive": false,
+      "class": 0,
+      "match_players": [
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 0,
+          "hp": 0,
+          "id": 1,
+          "max_hp": 0,
+          "name": "ХостВоин",
+          "slot": 0,
+          "team": 0
+        }
+      ],
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "starts_in_ms": 30000,
+      "team": 0,
+      "type": "lobby_state",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "alive": false,
+      "class": 0,
+      "match_players": [
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 0,
+          "hp": 0,
+          "id": 1,
+          "max_hp": 0,
+          "name": "ХостВоин",
+          "slot": 0,
+          "team": 0
+        },
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 1,
+          "hp": 0,
+          "id": 2,
+          "max_hp": 0,
+          "name": "ГостьМаг",
+          "slot": 3,
+          "team": 1
+        }
+      ],
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "starts_in_ms": 30000,
+      "team": 0,
+      "type": "lobby_state",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "alive": false,
+      "class": 0,
+      "match_players": [
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 0,
+          "hp": 0,
+          "id": 1,
+          "max_hp": 0,
+          "name": "ХостВоин",
+          "slot": 0,
+          "team": 0
+        },
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 2,
+          "hp": 0,
+          "id": 3,
+          "max_hp": 0,
+          "name": "ГостьФея",
+          "slot": 1,
+          "team": 0
+        },
+        {
+          "attack_damage": 0,
+          "bot": false,
+          "class": 1,
+          "hp": 0,
+          "id": 2,
+          "max_hp": 0,
+          "name": "ГостьМаг",
+          "slot": 3,
+          "team": 1
+        }
+      ],
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "starts_in_ms": 30000,
+      "team": 0,
+      "type": "lobby_state",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "alive": false,
+      "bot_difficulty": "normal",
+      "class": 0,
+      "host_id": 1,
+      "match_players": [
+        {
+          "attack_damage": 44,
+          "bot": false,
+          "class": 0,
+          "hp": 1050,
+          "id": 1,
+          "max_hp": 1050,
+          "name": "ХостВоин",
+          "slot": 0,
+          "team": 0
+        },
+        {
+          "attack_damage": 60,
+          "bot": false,
+          "class": 2,
+          "hp": 950,
+          "id": 3,
+          "max_hp": 950,
+          "name": "ГостьФея",
+          "slot": 1,
+          "team": 0
+        },
+        {
+          "attack_damage": 31.200000000000003,
+          "bot": true,
+          "class": 1,
+          "hp": 1000,
+          "id": -3,
+          "max_hp": 1000,
+          "name": "БОТ 3251",
+          "slot": 2,
+          "team": 0
+        },
+        {
+          "attack_damage": 39,
+          "bot": false,
+          "class": 1,
+          "hp": 1000,
+          "id": 2,
+          "max_hp": 1000,
+          "name": "ГостьМаг",
+          "slot": 3,
+          "team": 1
+        },
+        {
+          "attack_damage": 35.2,
+          "bot": true,
+          "class": 0,
+          "hp": 1050,
+          "id": -5,
+          "max_hp": 1050,
+          "name": "БОТ 3673",
+          "slot": 4,
+          "team": 1
+        },
+        {
+          "attack_damage": 48,
+          "bot": true,
+          "class": 2,
+          "hp": 950,
+          "id": -6,
+          "max_hp": 950,
+          "name": "БОТ 3884",
+          "slot": 5,
+          "team": 1
+        }
+      ],
+      "match_time_left_ms": 600000,
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "team": 0,
+      "type": "match_start",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "alive": true,
+      "class": 0,
+      "hp": 1050,
+      "id": 1,
+      "match_time_left_ms": 599399,
+      "max_hp": 1050,
+      "room_id": 7184924620251617,
+      "rotation": 0,
+      "team": 0,
+      "tick": 2,
+      "type": "sync",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "alive": true,
+      "class": 1,
+      "hp": 1000,
+      "id": 2,
+      "max_hp": 1000,
+      "room_id": 7184924620251617,
+      "rotation": 0.5,
+      "team": 1,
+      "tick": 1,
+      "type": "state",
+      "x": 1,
+      "y": 0.76,
+      "z": 19
+    },
+    {
+      "alive": true,
+      "class": 2,
+      "hp": 950,
+      "id": 3,
+      "max_hp": 950,
+      "room_id": 7184924620251617,
+      "rotation": 0.5,
+      "team": 0,
+      "tick": 1,
+      "type": "state",
+      "x": 2,
+      "y": 0.76,
+      "z": 19
+    }
+  ]
+}

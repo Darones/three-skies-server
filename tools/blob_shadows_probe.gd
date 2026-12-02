@@ -104,7 +104,7 @@ func _run_battle() -> void:
 	_structural_checks("battle")
 	await _shot_and_measure("blob_shadows_1168x540.png", "battle")
 	await _closeup_shot()
-	_remote_checks()
+	await _remote_checks()
 	_occlusion_and_death_checks()
 	game.queue_free()
 	for _i in 5:
@@ -364,7 +364,6 @@ func _remote_checks() -> void:
 		"name": "R901", "bot": false, "class": 0, "team": 1, "slot": 3,
 		"hp": 1000.0, "max_hp": 1000.0, "attack_damage": 40.0, "alive": true,
 	})
-	add_child(remote)
 	var blob := remote.get_node_or_null("BlobShadow") as MeshInstance3D
 	_check(blob != null, "remote: blob created")
 	if blob == null:
@@ -378,7 +377,14 @@ func _remote_checks() -> void:
 	remote.set_occluded_from_player(false)
 	_check(blob.is_visible_in_tree(), "remote: blob back after occlusion")
 	remote.apply_network_death()
-	_check(not blob.is_visible_in_tree(), "remote: death hides the blob")
+	# The death clip plays with the body (and its blob) on screen; the corpse is
+	# released only after Death_A plus the pose hold.
+	_check(blob.is_visible_in_tree(), "remote: death keeps the blob while Death_A plays")
+	for _i in 240:
+		await get_tree().process_frame
+		if not blob.is_visible_in_tree():
+			break
+	_check(not blob.is_visible_in_tree(), "remote: death hides the blob after the clip")
 	remote.apply_network_respawn(remote.global_position, remote.rotation.y)
 	_check(blob.is_visible_in_tree(), "remote: respawn shows the blob")
 	remote.queue_free()

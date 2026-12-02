@@ -1,0 +1,1781 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: http://127.0.0.1:8091
+[NET] WebSocket URL: ws://127.0.0.1:8091/ws
+[PlatformBridge] platform=none provider=bridge_none ready=true player=1
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6572
+[MCPRegistry] runtime port 6572 registered for c:/mygames3d/three-skies
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8091/ws
+[NET] Подключено
+[NET] room=7184926976423261 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[WarmupFlow] pacing total=23.46s work=11.77s pauses=11.69s frames=697 avg=33.7ms p95=33.4ms max=141.4ms first2s_max=124.7ms(settled 33.5ms) target=21.0s truncated=false
+[LoadingScreen] battle assets kept=47 keep=8s
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7184926976423261 host=true team=0 players=6 bots=easy
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=6/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=900000 class=0 name=Warm 0 model=res://art/generated/warrior/character.tscn
+[NET] peer=900001 class=1 name=Warm 1 model=res://art/generated/mage/character.tscn
+[NET] peer=900002 class=2 name=Warm 2 model=res://art/generated/fairy/character.tscn
+[BOT] id=-2 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[SCORE] server=0:0 local=0:0
+[BOT] id=-2 ai=on host=1 moved=4.22m
+[BOT] id=-3 ai=on host=1 moved=5.81m
+[BOT] id=-4 ai=on host=1 moved=6.86m
+[BOT] id=-5 ai=on host=1 moved=8.34m
+[BOT] id=-6 ai=on host=1 moved=6.17m
+[BOT] id=-2 ai=on host=1 moved=0.72m
+[BOT] id=-3 ai=on host=1 moved=5.70m
+[BOT] id=-4 ai=on host=1 moved=1.18m
+[BOT] id=-5 ai=on host=1 moved=5.88m
+[BOT] id=-6 ai=on host=1 moved=2.15m
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=5.12m
+[BOT] id=-3 ai=on host=1 moved=4.60m
+[BOT] id=-4 ai=on host=1 moved=3.98m
+[BOT] id=-5 ai=on host=1 moved=5.00m
+[BOT] id=-6 ai=on host=1 moved=6.12m
+[BOT] id=-2 ai=on host=1 moved=7.96m
+[BOT] id=-3 ai=on host=1 moved=5.65m
+[BOT] id=-4 ai=on host=1 moved=2.69m
+[BOT] id=-5 ai=on host=1 moved=4.40m
+[BOT] id=-6 ai=on host=1 moved=4.69m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=7.51m
+[BOT] id=-3 ai=on host=1 moved=7.44m
+[BOT] id=-4 ai=on host=1 moved=8.54m
+[BOT] id=-5 ai=on host=1 moved=1.75m
+[BOT] id=-6 ai=on host=1 moved=0.81m
+[BOT] id=-2 ai=on host=1 moved=4.86m dead=1
+[BOT] id=-3 ai=on host=1 moved=3.19m
+[BOT] id=-4 ai=on host=1 moved=0.76m
+[BOT] id=-5 ai=on host=1 moved=5.46m
+[BOT] id=-6 ai=on host=1 moved=3.32m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=1.51m
+[BOT] id=-4 ai=on host=1 moved=12.85m
+[BOT] id=-5 ai=on host=1 moved=7.18m
+[BOT] id=-6 ai=on host=1 moved=5.49m
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=5.38m
+[BOT] id=-4 ai=on host=1 moved=12.64m
+[BOT] id=-5 ai=on host=1 moved=4.22m
+[BOT] id=-6 ai=on host=1 moved=4.07m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=2.67m
+[BOT] id=-4 ai=on host=1 moved=6.04m
+[BOT] id=-5 ai=on host=1 moved=3.56m
+[BOT] id=-6 ai=on host=1 moved=3.14m
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-4 ai=on host=1 moved=7.04m
+[BOT] id=-5 ai=on host=1 moved=6.98m
+[BOT] id=-6 ai=on host=1 moved=2.62m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=4.92m
+[BOT] id=-5 ai=on host=1 moved=4.10m
+[BOT] id=-6 ai=on host=1 moved=5.92m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=9.41m
+[BOT] id=-5 ai=on host=1 moved=1.46m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=36.61m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=7.83m
+[BOT] id=-5 ai=on host=1 moved=11.78m
+[BOT] id=-6 ai=on host=1 moved=8.93m
+[BOT] id=-2 ai=on host=1 moved=9.36m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=4.59m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=9.10m
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=10.05m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=6.89m
+[BOT] id=-5 ai=on host=1 moved=3.56m
+[BOT] id=-6 ai=on host=1 moved=0.54m
+[BOT] id=-2 ai=on host=1 moved=4.62m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=8.42m
+[BOT] id=-5 ai=on host=1 moved=4.49m
+[BOT] id=-6 ai=on host=1 moved=2.86m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=11.87m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=8.08m
+[BOT] id=-5 ai=on host=1 moved=3.60m
+[BOT] id=-6 ai=on host=1 moved=6.30m
+[BOT] id=-2 ai=on host=1 moved=8.52m
+[BOT] id=-3 ai=on host=1 moved=22.42m
+[BOT] id=-4 ai=on host=1 moved=7.67m
+[BOT] id=-5 ai=on host=1 moved=7.39m
+[BOT] id=-6 ai=on host=1 moved=2.05m
+[BOT] id=-2 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=1.10m
+[BOT] id=-5 ai=on host=1 moved=7.60m
+[BOT] id=-6 ai=on host=1 moved=7.26m
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=2.66m
+[BOT] id=-3 ai=on host=1 moved=9.13m
+[BOT] id=-4 ai=on host=1 moved=0.58m
+[BOT] id=-5 ai=on host=1 moved=2.19m
+[BOT] id=-6 ai=on host=1 moved=3.57m
+[BOT] id=-2 ai=on host=1 moved=5.07m
+[BOT] id=-3 ai=on host=1 moved=9.13m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=7.34m
+[BOT] id=-6 ai=on host=1 moved=4.64m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=8.75m
+[BOT] id=-3 ai=on host=1 moved=2.70m
+[BOT] id=-4 ai=on host=1 moved=4.92m
+[BOT] id=-5 ai=on host=1 moved=6.22m
+[BOT] id=-6 ai=on host=1 moved=1.08m
+[BOT] id=-2 ai=on host=1 moved=5.96m
+[BOT] id=-3 ai=on host=1 moved=4.69m
+[BOT] id=-4 ai=on host=1 moved=1.80m
+[BOT] id=-5 ai=on host=1 moved=6.85m
+[BOT] id=-6 ai=on host=1 moved=1.28m
+[NET] denied reason=invalid_source x1
+[BOT] id=-2 ai=on host=1 moved=0.51m dead=1
+[BOT] id=-3 ai=on host=1 moved=6.16m
+[BOT] id=-4 ai=on host=1 moved=3.41m
+[BOT] id=-5 ai=on host=1 moved=3.23m
+[BOT] id=-6 ai=on host=1 moved=2.42m dead=1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=3.80m
+[BOT] id=-4 ai=on host=1 moved=3.55m
+[BOT] id=-5 ai=on host=1 moved=6.57m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=3.69m
+[BOT] id=-4 ai=on host=1 moved=3.40m
+[BOT] id=-5 ai=on host=1 moved=6.21m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=4.19m
+[BOT] id=-4 ai=on host=1 moved=0.53m
+[BOT] id=-5 ai=on host=1 moved=8.74m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=6.70m
+[BOT] id=-4 ai=on host=1 moved=1.72m
+[BOT] id=-5 ai=on host=1 moved=6.10m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=5.82m
+[BOT] id=-4 ai=on host=1 moved=2.97m
+[BOT] id=-5 ai=on host=1 moved=3.67m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[AFK] Игрок неактивен 60 секунд — управление передано ИИ.
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=1.78m dead=1
+[BOT] id=-4 ai=on host=1 moved=9.25m
+[BOT] id=-5 ai=on host=1 moved=4.08m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=41.31m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=3.80m
+[BOT] id=-5 ai=on host=1 moved=11.75m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=11.23m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=6.61m
+[BOT] id=-5 ai=on host=1 moved=11.96m
+[BOT] id=-6 ai=on host=1 moved=40.07m
+[BOT] id=-2 ai=on host=1 moved=11.96m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=1.54m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=9.13m
+[BOT] id=-2 ai=on host=1 moved=12.00m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=8.29m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=9.09m
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=11.47m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=2.63m
+[BOT] id=-5 ai=on host=1 moved=6.94m
+[BOT] id=-6 ai=on host=1 moved=8.73m
+[BOT] id=-2 ai=on host=1 moved=4.03m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=0.71m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=7.91m
+[BOT-STALL] БОТ 7501 forced rescan: no target, no movement for 3 s, goal=(-0.5, -29.5)
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=5.51m
+[BOT] id=-3 ai=on host=1 moved=40.10m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=1.75m
+[BOT] id=-6 ai=on host=1 moved=3.56m
+[BOT] id=-2 ai=on host=1 moved=8.31m
+[BOT] id=-3 ai=on host=1 moved=9.12m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=11.87m
+[BOT] id=-6 ai=on host=1 moved=3.77m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=4.65m
+[BOT] id=-3 ai=on host=1 moved=9.14m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=11.90m
+[BOT] id=-6 ai=on host=1 moved=0.97m
+[NET] tx rate=33/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=3.37m
+[BOT] id=-3 ai=on host=1 moved=9.01m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=8.70m
+[BOT] id=-6 ai=on host=1 moved=3.91m dead=1
+[BOT] id=-2 ai=on host=1 moved=1.10m
+[BOT] id=-3 ai=on host=1 moved=7.59m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=3.35m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=10.05m
+[BOT] id=-3 ai=on host=1 moved=4.51m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=4.04m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=6.95m
+[BOT] id=-3 ai=on host=1 moved=4.90m
+[BOT] id=-4 ai=on host=1 moved=47.41m
+[BOT] id=-5 ai=on host=1 moved=3.34m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=11.33m
+[BOT] id=-3 ai=on host=1 moved=8.98m
+[BOT] id=-4 ai=on host=1 moved=0.02m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=5.79m
+[BOT] id=-3 ai=on host=1 moved=3.27m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=7.54m
+[BOT] id=-3 ai=on host=1 moved=8.03m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=4.10m
+[BOT] id=-3 ai=on host=1 moved=4.31m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=1.87m
+[BOT] id=-3 ai=on host=1 moved=1.27m
+[BOT] id=-4 ai=on host=1 moved=3.59m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=39.89m
+[BOT] id=-2 ai=on host=1 moved=5.90m
+[BOT] id=-3 ai=on host=1 moved=0.04m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=8.59m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT-STALL] БОТ 7079 forced rescan: no target, no movement for 3 s, goal=(36.3, -5.3)
+[BOT] id=-2 ai=on host=1 moved=8.50m
+[BOT] id=-3 ai=on host=1 moved=6.55m
+[BOT] id=-4 ai=on host=1 moved=7.57m
+[BOT] id=-5 ai=on host=1 moved=21.70m
+[BOT] id=-6 ai=on host=1 moved=4.53m
+[BOT] id=-2 ai=on host=1 moved=2.44m
+[BOT] id=-3 ai=on host=1 moved=3.34m
+[BOT] id=-4 ai=on host=1 moved=9.72m
+[BOT] id=-5 ai=on host=1 moved=5.44m
+[BOT] id=-6 ai=on host=1 moved=8.92m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=4.04m
+[BOT] id=-3 ai=on host=1 moved=3.65m
+[BOT] id=-4 ai=on host=1 moved=0.02m
+[BOT] id=-5 ai=on host=1 moved=11.96m
+[BOT] id=-6 ai=on host=1 moved=6.38m
+[BOT] id=-2 ai=on host=1 moved=3.76m
+[BOT] id=-3 ai=on host=1 moved=3.21m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=10.12m
+[BOT] id=-6 ai=on host=1 moved=1.68m
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=7.96m
+[BOT] id=-3 ai=on host=1 moved=8.91m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.52m
+[BOT] id=-6 ai=on host=1 moved=5.54m
+[BOT] id=-2 ai=on host=1 moved=7.66m
+[BOT] id=-3 ai=on host=1 moved=7.13m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=3.71m
+[BOT] id=-6 ai=on host=1 moved=5.69m
+[BOT] id=-2 ai=on host=1 moved=6.03m
+[BOT] id=-3 ai=on host=1 moved=4.34m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=3.21m
+[BOT] id=-6 ai=on host=1 moved=5.43m
+[NET] denied reason=cooldown x1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=8.88m
+[BOT] id=-3 ai=on host=1 moved=5.80m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=2.49m
+[BOT] id=-6 ai=on host=1 moved=4.81m
+[BOT] id=-2 ai=on host=1 moved=11.71m
+[BOT] id=-3 ai=on host=1 moved=7.65m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=11.67m
+[BOT] id=-6 ai=on host=1 moved=8.77m
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=8.05m
+[BOT] id=-3 ai=on host=1 moved=5.62m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=8.14m
+[BOT] id=-6 ai=on host=1 moved=9.12m
+[BOT] id=-2 ai=on host=1 moved=9.83m
+[BOT] id=-3 ai=on host=1 moved=7.71m
+[BOT] id=-4 ai=on host=1 moved=33.14m
+[BOT] id=-5 ai=on host=1 moved=4.30m
+[BOT] id=-6 ai=on host=1 moved=7.10m
+[BOT] id=-2 ai=on host=1 moved=2.65m
+[BOT] id=-3 ai=on host=1 moved=2.99m
+[BOT] id=-4 ai=on host=1 moved=11.37m
+[BOT] id=-5 ai=on host=1 moved=1.15m
+[BOT] id=-6 ai=on host=1 moved=3.35m
+[NET] tx rate=34/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=3.05m dead=1
+[BOT] id=-3 ai=on host=1 moved=2.34m
+[BOT] id=-4 ai=on host=1 moved=12.95m
+[BOT] id=-5 ai=on host=1 moved=7.18m
+[BOT] id=-6 ai=on host=1 moved=0.85m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=1.28m
+[BOT] id=-4 ai=on host=1 moved=4.32m
+[BOT] id=-5 ai=on host=1 moved=8.16m
+[BOT] id=-6 ai=on host=1 moved=3.67m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=7.96m
+[BOT] id=-4 ai=on host=1 moved=5.44m
+[BOT] id=-5 ai=on host=1 moved=2.58m
+[BOT] id=-6 ai=on host=1 moved=8.11m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=4.52m
+[BOT] id=-5 ai=on host=1 moved=2.89m
+[BOT] id=-6 ai=on host=1 moved=6.61m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=8.25m
+[BOT] id=-4 ai=on host=1 moved=3.96m
+[BOT] id=-5 ai=on host=1 moved=6.87m
+[BOT] id=-6 ai=on host=1 moved=6.30m
+[NET] tx rate=26/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=4.09m
+[BOT] id=-4 ai=on host=1 moved=6.47m
+[BOT] id=-5 ai=on host=1 moved=2.77m
+[BOT] id=-6 ai=on host=1 moved=2.06m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=6.41m
+[BOT] id=-5 ai=on host=1 moved=9.53m
+[BOT] id=-6 ai=on host=1 moved=7.12m
+[NET] tx rate=18/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=6.51m
+[BOT] id=-5 ai=on host=1 moved=7.01m
+[BOT] id=-6 ai=on host=1 moved=5.64m
+[BOT] id=-2 ai=on host=1 moved=30.80m
+[BOT] id=-3 ai=on host=1 moved=1.30m
+[BOT] id=-4 ai=on host=1 moved=6.51m
+[BOT] id=-5 ai=on host=1 moved=7.69m
+[BOT] id=-6 ai=on host=1 moved=8.06m
+[SCORE] server=0:1 local=0:0
+[BOT] id=-2 ai=on host=1 moved=10.34m
+[BOT] id=-3 ai=on host=1 moved=8.55m
+[BOT] id=-4 ai=on host=1 moved=6.03m
+[BOT] id=-5 ai=on host=1 moved=8.40m
+[BOT] id=-6 ai=on host=1 moved=7.30m
+[NET] tx rate=19/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=10.58m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=12.73m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=4.03m
+[BOT] id=-2 ai=on host=1 moved=11.89m
+[BOT] id=-3 ai=on host=1 moved=9.11m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[BOT-STALL] БОТ 7712 forced rescan: no target, no movement for 3 s, goal=(1.1, -26.5)
+[NET] tx rate=23/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=8.10m
+[BOT] id=-3 ai=on host=1 moved=6.81m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=3.45m
+[BOT] id=-6 ai=on host=1 moved=2.85m
+[BOT] id=-2 ai=on host=1 moved=0.57m
+[BOT] id=-3 ai=on host=1 moved=6.00m
+[BOT] id=-4 ai=on host=1 moved=6.06m
+[BOT] id=-5 ai=on host=1 moved=7.05m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT] id=-2 ai=on host=1 moved=7.16m
+[BOT] id=-3 ai=on host=1 moved=3.28m
+[BOT] id=-4 ai=on host=1 moved=12.97m
+[BOT] id=-5 ai=on host=1 moved=5.25m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=invalid_source x1
+[BOT] id=-2 ai=on host=1 moved=4.02m
+[BOT] id=-3 ai=on host=1 moved=7.50m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=0.27m dead=1
+[BOT] id=-6 ai=on host=1 moved=7.16m
+[BOT] id=-2 ai=on host=1 moved=9.36m
+[BOT] id=-3 ai=on host=1 moved=3.85m
+[BOT] id=-4 ai=on host=1 moved=10.63m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=3.99m
+[NET] denied reason=cooldown x1
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=7.28m
+[BOT] id=-3 ai=on host=1 moved=4.93m
+[BOT] id=-4 ai=on host=1 moved=11.39m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=2.45m
+[BOT] id=-2 ai=on host=1 moved=3.09m
+[BOT] id=-3 ai=on host=1 moved=5.83m
+[BOT] id=-4 ai=on host=1 moved=8.01m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=1.50m dead=1
+[BOT] id=-2 ai=on host=1 moved=11.97m
+[BOT] id=-3 ai=on host=1 moved=8.98m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=11.96m
+[BOT] id=-3 ai=on host=1 moved=9.12m
+[BOT] id=-4 ai=on host=1 moved=6.45m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=5.43m
+[BOT] id=-3 ai=on host=1 moved=4.61m
+[BOT] id=-4 ai=on host=1 moved=0.56m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=2.80m
+[BOT] id=-3 ai=on host=1 moved=2.06m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=36.13m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] denied reason=base_shield x1
+[BOT] id=-2 ai=on host=1 moved=8.86m
+[BOT] id=-3 ai=on host=1 moved=2.83m
+[BOT] id=-4 ai=on host=1 moved=6.34m
+[BOT] id=-5 ai=on host=1 moved=8.50m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=9.91m
+[BOT] id=-3 ai=on host=1 moved=4.16m
+[BOT] id=-4 ai=on host=1 moved=0.41m
+[BOT] id=-5 ai=on host=1 moved=1.52m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=5.72m
+[BOT] id=-3 ai=on host=1 moved=3.83m
+[BOT] id=-4 ai=on host=1 moved=1.10m
+[BOT] id=-5 ai=on host=1 moved=7.52m
+[BOT] id=-6 ai=on host=1 moved=31.18m
+[BOT] id=-2 ai=on host=1 moved=7.05m
+[BOT] id=-3 ai=on host=1 moved=4.63m
+[BOT] id=-4 ai=on host=1 moved=0.34m
+[BOT] id=-5 ai=on host=1 moved=5.57m
+[BOT] id=-6 ai=on host=1 moved=8.12m
+[NET] denied reason=cooldown x1
+[NET] tx rate=34/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.66m
+[BOT] id=-3 ai=on host=1 moved=5.84m
+[BOT] id=-4 ai=on host=1 moved=0.48m dead=1
+[BOT] id=-5 ai=on host=1 moved=4.21m
+[BOT] id=-6 ai=on host=1 moved=1.08m
+[BOT] id=-2 ai=on host=1 moved=3.97m
+[BOT] id=-3 ai=on host=1 moved=0.12m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=8.67m
+[BOT] id=-6 ai=on host=1 moved=7.27m
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=6.46m
+[BOT] id=-3 ai=on host=1 moved=2.79m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=5.09m
+[BOT] id=-6 ai=on host=1 moved=1.57m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=8.28m
+[BOT] id=-3 ai=on host=1 moved=4.61m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=4.84m
+[BOT] id=-6 ai=on host=1 moved=2.01m
+[BOT] id=-2 ai=on host=1 moved=3.68m
+[BOT] id=-3 ai=on host=1 moved=5.42m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=4.90m dead=1
+[BOT] id=-6 ai=on host=1 moved=1.26m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=2.44m
+[BOT] id=-3 ai=on host=1 moved=4.64m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.42m
+[BOT] id=-2 ai=on host=1 moved=0.36m
+[BOT] id=-3 ai=on host=1 moved=1.90m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=3.38m
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.03m
+[BOT] id=-3 ai=on host=1 moved=1.78m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=4.12m
+[BOT] id=-2 ai=on host=1 moved=0.50m
+[BOT] id=-3 ai=on host=1 moved=6.34m
+[BOT] id=-4 ai=on host=1 moved=6.78m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=1.49m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=1.75m
+[BOT] id=-3 ai=on host=1 moved=2.31m
+[BOT] id=-4 ai=on host=1 moved=8.38m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=4.25m
+[NET] tx rate=26/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=2.41m
+[BOT] id=-3 ai=on host=1 moved=2.98m
+[BOT] id=-4 ai=on host=1 moved=9.92m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=5.25m
+[BOT] id=-2 ai=on host=1 moved=3.63m
+[BOT] id=-3 ai=on host=1 moved=3.94m
+[BOT] id=-4 ai=on host=1 moved=0.26m
+[BOT] id=-5 ai=on host=1 moved=9.93m
+[BOT] id=-6 ai=on host=1 moved=2.63m
+[NET] tx rate=21/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=2.84m dead=1
+[BOT] id=-3 ai=on host=1 moved=6.40m
+[BOT] id=-4 ai=on host=1 moved=5.86m
+[BOT] id=-5 ai=on host=1 moved=10.03m
+[BOT] id=-6 ai=on host=1 moved=8.22m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.14m
+[BOT] id=-4 ai=on host=1 moved=12.23m
+[BOT] id=-5 ai=on host=1 moved=6.08m
+[BOT] id=-6 ai=on host=1 moved=0.55m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[NET] tx rate=19/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=8.88m
+[BOT] id=-4 ai=on host=1 moved=5.98m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=3.23m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=6.01m
+[BOT] id=-5 ai=on host=1 moved=10.95m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[NET] tx rate=20/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=5.20m
+[BOT] id=-4 ai=on host=1 moved=8.54m
+[BOT] id=-5 ai=on host=1 moved=8.92m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.13m
+[BOT] id=-4 ai=on host=1 moved=6.95m
+[BOT] id=-5 ai=on host=1 moved=3.38m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT-STALL] БОТ 7501 forced rescan: no target, no movement for 3 s, goal=(0.0, 0.0)
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.14m
+[BOT] id=-4 ai=on host=1 moved=1.54m
+[BOT] id=-5 ai=on host=1 moved=0.17m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=53.35m
+[BOT] id=-3 ai=on host=1 moved=5.68m
+[BOT] id=-4 ai=on host=1 moved=5.40m
+[BOT] id=-5 ai=on host=1 moved=5.09m
+[BOT] id=-6 ai=on host=1 moved=2.11m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=11.99m
+[BOT] id=-3 ai=on host=1 moved=1.65m
+[BOT] id=-4 ai=on host=1 moved=4.14m
+[BOT] id=-5 ai=on host=1 moved=11.13m
+[BOT] id=-6 ai=on host=1 moved=2.94m
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=11.39m
+[BOT] id=-3 ai=on host=1 moved=0.08m
+[BOT] id=-4 ai=on host=1 moved=5.40m
+[BOT] id=-5 ai=on host=1 moved=1.68m
+[BOT] id=-6 ai=on host=1 moved=3.97m
+[BOT] id=-2 ai=on host=1 moved=5.47m
+[BOT] id=-3 ai=on host=1 moved=8.63m
+[BOT] id=-4 ai=on host=1 moved=5.94m
+[BOT] id=-5 ai=on host=1 moved=6.16m
+[BOT] id=-6 ai=on host=1 moved=4.01m dead=1
+[BOT] id=-2 ai=on host=1 moved=9.35m
+[BOT] id=-3 ai=on host=1 moved=2.66m
+[BOT] id=-4 ai=on host=1 moved=4.97m
+[BOT] id=-5 ai=on host=1 moved=2.20m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=invalid_source x1
+[BOT] id=-2 ai=on host=1 moved=4.61m
+[BOT] id=-3 ai=on host=1 moved=3.95m dead=1
+[BOT] id=-4 ai=on host=1 moved=7.93m
+[BOT] id=-5 ai=on host=1 moved=8.19m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=9.85m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=0.03m
+[BOT] id=-5 ai=on host=1 moved=1.77m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=6.15m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=4.77m
+[BOT] id=-5 ai=on host=1 moved=7.08m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=2.84m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=5.70m
+[BOT] id=-5 ai=on host=1 moved=4.44m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=12.99m
+[BOT] id=-5 ai=on host=1 moved=5.19m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=9.82m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=5.33m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=12.00m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=1.10m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=44.68m
+[NET] tx rate=33/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=11.56m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=0.47m
+[BOT] id=-5 ai=on host=1 moved=11.99m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT] id=-2 ai=on host=1 moved=1.87m
+[BOT] id=-3 ai=on host=1 moved=40.24m
+[BOT] id=-4 ai=on host=1 moved=4.40m dead=1
+[BOT] id=-5 ai=on host=1 moved=7.14m
+[BOT] id=-6 ai=on host=1 moved=8.78m
+[NET] tx rate=34/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=9.10m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=1.67m
+[BOT] id=-6 ai=on host=1 moved=2.40m
+[BOT] id=-2 ai=on host=1 moved=3.40m
+[BOT] id=-3 ai=on host=1 moved=8.35m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=2.93m
+[BOT] id=-6 ai=on host=1 moved=1.89m
+[NET] denied reason=invalid_source x1
+[NET] denied reason=invalid_source x1
+[BOT] id=-2 ai=on host=1 moved=1.74m dead=1
+[BOT] id=-3 ai=on host=1 moved=5.65m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=2.18m dead=1
+[BOT] id=-6 ai=on host=1 moved=8.02m
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.98m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=3.94m
+[BOT-STALL] БОТ 7079 forced rescan: no target, no movement for 3 s, goal=(4.7, 2.3)
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[BOT-STALL] БОТ 7079 forced rescan: no target, no movement for 3 s, goal=(4.7, 2.3)
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-4 ai=on host=1 moved=23.96m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.01m
+[BOT-STALL] БОТ 7079 forced rescan: no target, no movement for 3 s, goal=(4.7, 2.3)
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-4 ai=on host=1 moved=12.04m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=8.54m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=4.01m
+[BOT] id=-4 ai=on host=1 moved=17.76m
+[BOT] id=-5 ai=on host=1 moved=24.68m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[NET] denied reason=cooldown x1
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=23.86m
+[BOT] id=-3 ai=on host=1 moved=3.60m
+[BOT] id=-4 ai=on host=1 moved=1.83m
+[BOT] id=-5 ai=on host=1 moved=11.00m
+[BOT] id=-6 ai=on host=1 moved=2.64m
+[BOT] id=-2 ai=on host=1 moved=11.88m
+[BOT] id=-3 ai=on host=1 moved=7.99m
+[BOT] id=-4 ai=on host=1 moved=3.87m
+[BOT] id=-5 ai=on host=1 moved=11.99m
+[BOT] id=-6 ai=on host=1 moved=8.50m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=2.37m
+[BOT] id=-3 ai=on host=1 moved=7.06m
+[BOT] id=-4 ai=on host=1 moved=0.94m
+[BOT] id=-5 ai=on host=1 moved=9.34m
+[BOT] id=-6 ai=on host=1 moved=7.48m
+[NET] tx rate=33/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=1.65m
+[BOT] id=-3 ai=on host=1 moved=6.86m
+[BOT] id=-4 ai=on host=1 moved=1.38m
+[BOT] id=-5 ai=on host=1 moved=3.93m
+[BOT] id=-6 ai=on host=1 moved=2.16m
+[BOT] id=-2 ai=on host=1 moved=7.21m
+[BOT] id=-3 ai=on host=1 moved=4.65m
+[BOT] id=-4 ai=on host=1 moved=4.61m
+[BOT] id=-5 ai=on host=1 moved=8.78m
+[BOT] id=-6 ai=on host=1 moved=4.75m
+[NET] tx rate=24/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=7.39m
+[BOT] id=-3 ai=on host=1 moved=1.69m
+[BOT] id=-4 ai=on host=1 moved=6.29m dead=1
+[BOT] id=-5 ai=on host=1 moved=1.58m
+[BOT] id=-6 ai=on host=1 moved=6.94m
+[BOT] id=-2 ai=on host=1 moved=1.20m
+[BOT] id=-3 ai=on host=1 moved=2.52m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=3.23m
+[BOT] id=-6 ai=on host=1 moved=6.18m
+[BOT] id=-2 ai=on host=1 moved=5.84m
+[BOT] id=-3 ai=on host=1 moved=5.07m dead=1
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=7.74m
+[BOT] id=-6 ai=on host=1 moved=2.33m
+[NET] tx rate=22/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=5.95m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=3.76m
+[BOT] id=-6 ai=on host=1 moved=4.99m
+[BOT] id=-2 ai=on host=1 moved=1.47m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=5.60m
+[BOT] id=-6 ai=on host=1 moved=6.43m
+[NET] tx rate=19/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=5.49m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=7.37m
+[BOT] id=-6 ai=on host=1 moved=4.79m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=4.26m
+[BOT] id=-6 ai=on host=1 moved=6.50m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=5.68m
+[BOT] id=-6 ai=on host=1 moved=7.01m
+[NET] denied reason=out_of_range x1
+[NET] tx rate=24/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=6.00m
+[BOT] id=-6 ai=on host=1 moved=1.51m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=14.42m
+[BOT] id=-5 ai=on host=1 moved=5.84m
+[BOT] id=-6 ai=on host=1 moved=1.93m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=29.35m
+[BOT] id=-4 ai=on host=1 moved=12.21m
+[BOT] id=-5 ai=on host=1 moved=6.00m
+[BOT] id=-6 ai=on host=1 moved=8.65m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=9.23m
+[BOT] id=-5 ai=on host=1 moved=6.00m
+[BOT] id=-6 ai=on host=1 moved=4.98m
+[NET] denied reason=cooldown x1
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=5.25m
+[BOT] id=-5 ai=on host=1 moved=6.00m
+[BOT] id=-6 ai=on host=1 moved=6.47m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[SCORE] server=0:2 local=0:1
+[BOT] id=-2 ai=on host=1 moved=11.05m
+[BOT] id=-3 ai=on host=1 moved=4.01m
+[BOT] id=-4 ai=on host=1 moved=1.73m
+[BOT] id=-5 ai=on host=1 moved=9.08m
+[BOT] id=-6 ai=on host=1 moved=1.54m
+[BOT] id=-2 ai=on host=1 moved=11.99m
+[BOT] id=-3 ai=on host=1 moved=2.50m
+[BOT] id=-4 ai=on host=1 moved=10.74m
+[BOT] id=-5 ai=on host=1 moved=9.95m
+[BOT] id=-6 ai=on host=1 moved=6.55m
+[NET] tx rate=24/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=12.00m
+[BOT] id=-3 ai=on host=1 moved=9.05m
+[BOT] id=-4 ai=on host=1 moved=6.34m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT] id=-2 ai=on host=1 moved=12.00m
+[BOT] id=-3 ai=on host=1 moved=8.99m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=7.10m
+[NET] tx rate=19/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=4.39m
+[BOT] id=-3 ai=on host=1 moved=3.80m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=7.10m
+[BOT] id=-6 ai=on host=1 moved=0.39m
+[BOT] id=-2 ai=on host=1 moved=13.78m
+[BOT] id=-3 ai=on host=1 moved=9.03m
+[BOT] id=-4 ai=on host=1 moved=0.57m
+[BOT] id=-5 ai=on host=1 moved=4.31m
+[BOT] id=-6 ai=on host=1 moved=4.19m
+[BOT] id=-2 ai=on host=1 moved=13.80m
+[BOT] id=-3 ai=on host=1 moved=7.08m
+[BOT] id=-4 ai=on host=1 moved=0.06m
+[BOT] id=-5 ai=on host=1 moved=6.44m
+[BOT] id=-6 ai=on host=1 moved=2.32m
+[NET] tx rate=18/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=12.76m
+[BOT] id=-3 ai=on host=1 moved=3.68m
+[BOT] id=-4 ai=on host=1 moved=11.82m
+[BOT] id=-5 ai=on host=1 moved=7.80m
+[BOT] id=-6 ai=on host=1 moved=5.51m
+[BOT] id=-2 ai=on host=1 moved=13.80m
+[BOT] id=-3 ai=on host=1 moved=0.37m dead=1
+[BOT] id=-4 ai=on host=1 moved=0.69m
+[BOT] id=-5 ai=on host=1 moved=5.30m
+[BOT] id=-6 ai=on host=1 moved=2.95m
+[NET] tx rate=25/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=9.27m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=6.02m
+[BOT] id=-5 ai=on host=1 moved=8.50m
+[BOT] id=-6 ai=on host=1 moved=7.70m
+[BOT] id=-2 ai=on host=1 moved=0.68m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=6.24m
+[BOT] id=-5 ai=on host=1 moved=1.28m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT] id=-2 ai=on host=1 moved=3.90m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=12.99m
+[BOT] id=-5 ai=on host=1 moved=2.98m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=1.73m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=12.98m
+[BOT] id=-5 ai=on host=1 moved=6.82m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=9.51m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=11.10m
+[BOT] id=-5 ai=on host=1 moved=2.36m
+[BOT] id=-6 ai=on host=1 moved=8.13m
+[NET] tx rate=33/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=10.28m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=1.53m
+[BOT] id=-5 ai=on host=1 moved=6.81m
+[BOT] id=-6 ai=on host=1 moved=8.77m
+[BOT] id=-2 ai=on host=1 moved=7.50m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=6.82m
+[BOT] id=-5 ai=on host=1 moved=5.63m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT] id=-2 ai=on host=1 moved=10.16m
+[BOT] id=-3 ai=on host=1 moved=45.13m
+[BOT] id=-4 ai=on host=1 moved=3.53m
+[BOT] id=-5 ai=on host=1 moved=3.44m dead=1
+[BOT] id=-6 ai=on host=1 moved=8.91m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=5.10m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=4.13m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT] id=-2 ai=on host=1 moved=6.66m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=2.42m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=8.70m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=9.41m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=7.60m
+[BOT] id=-2 ai=on host=1 moved=8.60m
+[BOT] id=-3 ai=on host=1 moved=8.17m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT] id=-2 ai=on host=1 moved=7.57m
+[BOT] id=-3 ai=on host=1 moved=7.30m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=8.95m
+[BOT] id=-3 ai=on host=1 moved=3.95m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=1.53m
+[BOT] id=-2 ai=on host=1 moved=9.25m
+[BOT] id=-3 ai=on host=1 moved=5.97m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=7.81m
+[BOT] id=-3 ai=on host=1 moved=0.50m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=40.62m
+[BOT] id=-6 ai=on host=1 moved=6.13m
+[BOT] id=-2 ai=on host=1 moved=2.58m
+[BOT] id=-3 ai=on host=1 moved=5.85m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=10.86m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT] id=-2 ai=on host=1 moved=3.79m
+[BOT] id=-3 ai=on host=1 moved=8.96m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=6.62m
+[BOT] id=-6 ai=on host=1 moved=9.05m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=9.24m
+[BOT] id=-3 ai=on host=1 moved=0.52m
+[BOT] id=-4 ai=on host=1 moved=44.97m
+[BOT] id=-5 ai=on host=1 moved=0.50m
+[BOT] id=-6 ai=on host=1 moved=6.56m
+[BOT] id=-2 ai=on host=1 moved=7.72m
+[BOT] id=-3 ai=on host=1 moved=1.41m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=1.01m
+[BOT] id=-6 ai=on host=1 moved=5.15m
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=0.42m
+[BOT] id=-3 ai=on host=1 moved=5.20m
+[BOT] id=-4 ai=on host=1 moved=7.70m
+[BOT] id=-5 ai=on host=1 moved=5.74m
+[BOT] id=-6 ai=on host=1 moved=2.25m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=0.82m
+[BOT] id=-3 ai=on host=1 moved=5.61m
+[BOT] id=-4 ai=on host=1 moved=0.67m
+[BOT] id=-5 ai=on host=1 moved=4.88m
+[BOT] id=-6 ai=on host=1 moved=4.02m
+[NET] denied reason=cooldown x2
+[BOT] id=-2 ai=on host=1 moved=1.85m
+[BOT] id=-3 ai=on host=1 moved=8.13m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=4.83m
+[BOT] id=-6 ai=on host=1 moved=1.05m
+[NET] tx rate=35/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=1.82m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=3.14m
+[BOT] id=-6 ai=on host=1 moved=6.69m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=3.98m
+[BOT] id=-4 ai=on host=1 moved=7.93m
+[BOT] id=-5 ai=on host=1 moved=5.06m
+[BOT] id=-6 ai=on host=1 moved=2.79m
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=invalid_source x1
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=7.59m
+[BOT] id=-4 ai=on host=1 moved=7.27m
+[BOT] id=-5 ai=on host=1 moved=10.42m
+[BOT] id=-6 ai=on host=1 moved=2.73m dead=1
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=8.90m
+[BOT] id=-4 ai=on host=1 moved=6.00m
+[BOT] id=-5 ai=on host=1 moved=6.94m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[SCORE] server=1:2 local=0:2
+[NET] denied reason=cooldown x1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=5.22m
+[BOT] id=-4 ai=on host=1 moved=0.27m
+[BOT] id=-5 ai=on host=1 moved=4.09m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=1.84m
+[BOT] id=-4 ai=on host=1 moved=9.57m
+[BOT] id=-5 ai=on host=1 moved=7.54m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=6.55m
+[BOT] id=-4 ai=on host=1 moved=12.99m
+[BOT] id=-5 ai=on host=1 moved=7.29m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.14m
+[BOT] id=-4 ai=on host=1 moved=12.85m
+[BOT] id=-5 ai=on host=1 moved=8.36m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=24.63m
+[BOT] id=-3 ai=on host=1 moved=4.16m
+[BOT] id=-4 ai=on host=1 moved=9.68m
+[BOT] id=-5 ai=on host=1 moved=7.92m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=13.80m
+[BOT] id=-3 ai=on host=1 moved=7.22m
+[BOT] id=-4 ai=on host=1 moved=9.07m
+[BOT] id=-5 ai=on host=1 moved=8.41m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=13.80m
+[BOT] id=-3 ai=on host=1 moved=1.06m
+[BOT] id=-4 ai=on host=1 moved=0.93m
+[BOT] id=-5 ai=on host=1 moved=3.49m
+[BOT] id=-6 ai=on host=1 moved=33.88m
+[BOT] id=-2 ai=on host=1 moved=12.17m
+[BOT] id=-3 ai=on host=1 moved=6.80m
+[BOT] id=-4 ai=on host=1 moved=2.93m
+[BOT] id=-5 ai=on host=1 moved=4.14m
+[BOT] id=-6 ai=on host=1 moved=6.04m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=4.90m
+[BOT] id=-3 ai=on host=1 moved=3.91m
+[BOT] id=-4 ai=on host=1 moved=3.11m
+[BOT] id=-5 ai=on host=1 moved=6.46m
+[BOT] id=-6 ai=on host=1 moved=6.03m
+[BOT] id=-2 ai=on host=1 moved=6.24m
+[BOT] id=-3 ai=on host=1 moved=0.36m
+[BOT] id=-4 ai=on host=1 moved=6.11m
+[BOT] id=-5 ai=on host=1 moved=2.69m
+[BOT] id=-6 ai=on host=1 moved=4.67m
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=5.30m
+[BOT] id=-3 ai=on host=1 moved=2.98m
+[BOT] id=-4 ai=on host=1 moved=0.55m
+[BOT] id=-5 ai=on host=1 moved=4.89m
+[BOT] id=-6 ai=on host=1 moved=5.26m
+[BOT] id=-2 ai=on host=1 moved=6.33m
+[BOT] id=-3 ai=on host=1 moved=6.67m
+[BOT] id=-4 ai=on host=1 moved=4.40m
+[BOT] id=-5 ai=on host=1 moved=4.04m dead=1
+[BOT] id=-6 ai=on host=1 moved=3.29m
+[BOT] id=-2 ai=on host=1 moved=6.62m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=5.72m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=6.87m
+[NET] tx rate=24/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=6.06m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=5.90m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[BOT] id=-2 ai=on host=1 moved=4.05m
+[BOT] id=-3 ai=on host=1 moved=2.19m
+[BOT] id=-4 ai=on host=1 moved=12.99m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=9.14m
+[NET] tx rate=18/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT-STALL] БОТ 7079 forced rescan: no target, no movement for 3 s, goal=(2.7, 26.5)
+[BOT] id=-2 ai=on host=1 moved=2.71m
+[BOT] id=-3 ai=on host=1 moved=0.43m
+[BOT] id=-4 ai=on host=1 moved=13.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=9.13m
+[BOT] id=-2 ai=on host=1 moved=4.46m
+[BOT] id=-3 ai=on host=1 moved=9.04m
+[BOT] id=-4 ai=on host=1 moved=5.15m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=5.91m
+[BOT] id=-2 ai=on host=1 moved=10.12m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=0.55m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=5.59m
+[NET] tx rate=20/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=1.77m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=8.83m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=4.97m
+[BOT] id=-2 ai=on host=1 moved=2.84m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=7.49m
+[BOT] id=-5 ai=on host=1 moved=26.17m
+[BOT] id=-6 ai=on host=1 moved=4.39m
+[NET] tx rate=21/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=1.25m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=11.16m
+[BOT] id=-5 ai=on host=1 moved=11.98m
+[BOT] id=-6 ai=on host=1 moved=4.22m
+[BOT] id=-2 ai=on host=1 moved=8.57m
+[BOT] id=-3 ai=on host=1 moved=5.68m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=11.70m
+[BOT] id=-6 ai=on host=1 moved=8.30m
+[NET] denied reason=invalid_source x1
+[BOT] id=-2 ai=on host=1 moved=6.16m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=10.85m
+[BOT] id=-6 ai=on host=1 moved=3.55m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=8.64m
+[BOT] id=-5 ai=on host=1 moved=5.38m
+[BOT] id=-6 ai=on host=1 moved=4.07m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.14m
+[BOT] id=-4 ai=on host=1 moved=0.18m
+[BOT] id=-5 ai=on host=1 moved=1.39m
+[BOT] id=-6 ai=on host=1 moved=9.11m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=8.97m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=4.17m
+[BOT] id=-6 ai=on host=1 moved=8.82m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.13m
+[BOT] id=-4 ai=on host=1 moved=5.18m
+[BOT] id=-5 ai=on host=1 moved=1.64m
+[BOT] id=-6 ai=on host=1 moved=3.23m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=5.21m
+[BOT] id=-4 ai=on host=1 moved=12.91m
+[BOT] id=-5 ai=on host=1 moved=3.54m
+[BOT] id=-6 ai=on host=1 moved=6.44m
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=2.86m
+[BOT] id=-4 ai=on host=1 moved=3.84m
+[BOT] id=-5 ai=on host=1 moved=5.76m
+[BOT] id=-6 ai=on host=1 moved=7.47m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.72m
+[BOT] id=-4 ai=on host=1 moved=7.69m
+[BOT] id=-5 ai=on host=1 moved=9.77m
+[BOT] id=-6 ai=on host=1 moved=6.91m
+[NET] denied reason=cooldown x1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=39.68m
+[BOT] id=-3 ai=on host=1 moved=5.86m
+[BOT] id=-4 ai=on host=1 moved=5.74m
+[BOT] id=-5 ai=on host=1 moved=5.65m
+[BOT] id=-6 ai=on host=1 moved=8.87m
+[BOT] id=-2 ai=on host=1 moved=12.47m
+[BOT] id=-3 ai=on host=1 moved=4.37m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=9.86m
+[BOT] id=-6 ai=on host=1 moved=0.50m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=13.70m
+[BOT] id=-3 ai=on host=1 moved=4.27m
+[BOT] id=-4 ai=on host=1 moved=1.71m dead=1
+[BOT] id=-5 ai=on host=1 moved=7.27m
+[BOT] id=-6 ai=on host=1 moved=8.34m
+[BOT] id=-2 ai=on host=1 moved=13.80m
+[BOT] id=-3 ai=on host=1 moved=2.40m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=7.59m
+[BOT] id=-6 ai=on host=1 moved=2.37m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=10.38m
+[BOT] id=-3 ai=on host=1 moved=7.67m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=1.94m
+[BOT] id=-6 ai=on host=1 moved=2.85m
+[NET] denied reason=cooldown x1
+[NET] tx rate=33/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=4.58m
+[BOT] id=-3 ai=on host=1 moved=6.04m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=3.79m
+[BOT] id=-6 ai=on host=1 moved=5.09m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=11.41m
+[BOT] id=-3 ai=on host=1 moved=5.76m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=1.19m
+[BOT] id=-6 ai=on host=1 moved=3.09m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=2.40m
+[BOT] id=-3 ai=on host=1 moved=8.61m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=3.15m
+[BOT] id=-6 ai=on host=1 moved=3.81m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=8.86m
+[BOT] id=-3 ai=on host=1 moved=2.53m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=9.85m
+[BOT] id=-6 ai=on host=1 moved=1.13m dead=1
+[BOT] id=-2 ai=on host=1 moved=4.23m
+[BOT] id=-3 ai=on host=1 moved=8.88m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=13.79m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=8.15m
+[BOT] id=-5 ai=on host=1 moved=11.99m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=2.81m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=5.34m
+[BOT] id=-5 ai=on host=1 moved=1.84m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] denied reason=cooldown x1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=2.84m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=1.69m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=0.11m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=3.35m
+[BOT] id=-5 ai=on host=1 moved=0.43m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=3.06m
+[BOT] id=-3 ai=on host=1 moved=7.69m
+[BOT] id=-4 ai=on host=1 moved=2.39m
+[BOT] id=-5 ai=on host=1 moved=4.09m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.21m
+[BOT] id=-3 ai=on host=1 moved=0.07m
+[BOT] id=-4 ai=on host=1 moved=9.04m
+[BOT] id=-5 ai=on host=1 moved=4.46m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] denied reason=cooldown x1
+[BOT-STALL] БОТ 7079 forced rescan: no target, no movement for 3 s, goal=(2.7, 26.5)
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=0.10m
+[BOT] id=-3 ai=on host=1 moved=0.02m
+[BOT] id=-4 ai=on host=1 moved=5.18m
+[BOT] id=-5 ai=on host=1 moved=3.85m
+[BOT] id=-6 ai=on host=1 moved=22.60m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=7.89m
+[BOT] id=-3 ai=on host=1 moved=8.22m
+[BOT] id=-4 ai=on host=1 moved=5.05m
+[BOT] id=-5 ai=on host=1 moved=1.71m
+[BOT] id=-6 ai=on host=1 moved=5.43m
+[BOT] id=-2 ai=on host=1 moved=12.08m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=13.00m
+[BOT] id=-5 ai=on host=1 moved=1.95m
+[BOT] id=-6 ai=on host=1 moved=8.78m
+[BOT] id=-2 ai=on host=1 moved=1.50m
+[BOT] id=-3 ai=on host=1 moved=8.86m
+[BOT] id=-4 ai=on host=1 moved=12.96m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=8.96m
+[NET] tx rate=20/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=1.58m
+[BOT] id=-4 ai=on host=1 moved=3.46m
+[BOT] id=-5 ai=on host=1 moved=11.22m
+[BOT] id=-6 ai=on host=1 moved=1.66m
+[BOT] id=-2 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=1.90m
+[BOT] id=-4 ai=on host=1 moved=4.09m
+[BOT] id=-5 ai=on host=1 moved=9.97m
+[BOT] id=-6 ai=on host=1 moved=1.52m
+[NET] tx rate=22/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=5.69m
+[BOT] id=-4 ai=on host=1 moved=10.11m
+[BOT] id=-5 ai=on host=1 moved=3.89m
+[BOT] id=-6 ai=on host=1 moved=2.26m
+[BOT] id=-2 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=5.00m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=4.76m
+[BOT] id=-6 ai=on host=1 moved=2.75m
+[BOT] id=-2 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=0.54m
+[BOT] id=-4 ai=on host=1 moved=1.71m
+[BOT] id=-5 ai=on host=1 moved=8.12m
+[BOT] id=-6 ai=on host=1 moved=1.87m
+[NET] tx rate=22/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=2.82m
+[BOT] id=-3 ai=on host=1 moved=4.07m
+[BOT] id=-4 ai=on host=1 moved=0.33m
+[BOT] id=-5 ai=on host=1 moved=11.96m
+[BOT] id=-6 ai=on host=1 moved=1.76m
+[BOT] id=-2 ai=on host=1 moved=4.46m
+[BOT] id=-3 ai=on host=1 moved=5.90m
+[BOT] id=-4 ai=on host=1 moved=3.54m
+[BOT] id=-5 ai=on host=1 moved=1.59m
+[BOT] id=-6 ai=on host=1 moved=2.23m
+[NET] tx rate=25/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=6.84m
+[BOT] id=-3 ai=on host=1 moved=5.08m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=11.26m
+[BOT] id=-6 ai=on host=1 moved=3.75m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=6.90m
+[BOT] id=-3 ai=on host=1 moved=2.53m dead=1
+[BOT] id=-4 ai=on host=1 moved=11.83m
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=6.18m dead=1
+[BOT] id=-2 ai=on host=1 moved=6.90m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=6.45m
+[BOT] id=-5 ai=on host=1 moved=11.90m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[SCORE] server=2:2 local=1:2
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=3.57m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=2.83m
+[BOT] id=-5 ai=on host=1 moved=4.76m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=12.49m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=9.90m
+[BOT] id=-5 ai=on host=1 moved=4.45m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] denied reason=cooldown x1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=4.16m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=3.72m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=8.53m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=4.30m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=11.94m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=12.60m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=8.34m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=2.35m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=8.92m
+[BOT] id=-3 ai=on host=1 moved=19.02m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=13.80m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=30.84m
+[BOT] id=-2 ai=on host=1 moved=3.10m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.29m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=13.80m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=36.23m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[BOT] id=-2 ai=on host=1 moved=13.78m
+[BOT] id=-3 ai=on host=1 moved=7.87m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=8.27m
+[BOT] id=-2 ai=on host=1 moved=13.41m
+[BOT] id=-3 ai=on host=1 moved=4.94m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=9.12m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=6.85m
+[BOT] id=-3 ai=on host=1 moved=5.69m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=12.00m
+[BOT] id=-6 ai=on host=1 moved=3.64m
+[BOT] id=-2 ai=on host=1 moved=7.64m
+[BOT] id=-3 ai=on host=1 moved=4.29m
+[BOT] id=-4 ai=on host=1 moved=23.10m
+[BOT] id=-5 ai=on host=1 moved=8.64m
+[BOT] id=-6 ai=on host=1 moved=3.26m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=1.39m
+[BOT] id=-3 ai=on host=1 moved=6.77m
+[BOT] id=-4 ai=on host=1 moved=5.73m
+[BOT] id=-5 ai=on host=1 moved=13.52m
+[BOT] id=-6 ai=on host=1 moved=0.92m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=5.95m
+[BOT] id=-3 ai=on host=1 moved=6.89m
+[BOT] id=-4 ai=on host=1 moved=11.83m
+[BOT] id=-5 ai=on host=1 moved=13.78m
+[BOT] id=-6 ai=on host=1 moved=2.26m
+[BOT] id=-2 ai=on host=1 moved=6.39m
+[BOT] id=-3 ai=on host=1 moved=4.43m
+[BOT] id=-4 ai=on host=1 moved=8.67m
+[BOT] id=-5 ai=on host=1 moved=11.66m
+[BOT] id=-6 ai=on host=1 moved=6.64m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=6.23m
+[BOT] id=-3 ai=on host=1 moved=4.75m
+[BOT] id=-4 ai=on host=1 moved=3.29m
+[BOT] id=-5 ai=on host=1 moved=1.80m
+[BOT] id=-6 ai=on host=1 moved=4.85m
+[BOT] id=-2 ai=on host=1 moved=7.50m
+[BOT] id=-3 ai=on host=1 moved=4.02m
+[BOT] id=-4 ai=on host=1 moved=2.65m
+[BOT] id=-5 ai=on host=1 moved=2.37m
+[BOT] id=-6 ai=on host=1 moved=6.68m dead=1
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=4.11m
+[BOT] id=-3 ai=on host=1 moved=6.52m
+[BOT] id=-4 ai=on host=1 moved=4.11m
+[BOT] id=-5 ai=on host=1 moved=4.15m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=5.20m
+[BOT] id=-3 ai=on host=1 moved=7.50m
+[BOT] id=-4 ai=on host=1 moved=1.09m
+[BOT] id=-5 ai=on host=1 moved=6.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] denied reason=cooldown x1
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=8.80m
+[BOT] id=-3 ai=on host=1 moved=6.98m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=8.87m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=33/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=6.56m
+[BOT] id=-3 ai=on host=1 moved=3.28m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=7.51m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=8.27m
+[BOT] id=-3 ai=on host=1 moved=2.84m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=8.66m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=9.34m
+[BOT] id=-3 ai=on host=1 moved=6.17m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=7.46m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=3.12m
+[BOT] id=-3 ai=on host=1 moved=2.80m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=7.34m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=7.26m
+[BOT] id=-3 ai=on host=1 moved=6.42m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=2.65m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=8.21m
+[BOT] id=-3 ai=on host=1 moved=5.94m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=9.12m
+[BOT] id=-2 ai=on host=1 moved=13.11m
+[BOT] id=-3 ai=on host=1 moved=7.39m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=13.75m
+[BOT] id=-3 ai=on host=1 moved=3.71m
+[BOT] id=-4 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[BOT] id=-2 ai=on host=1 moved=0.88m
+[BOT] id=-3 ai=on host=1 moved=2.30m
+[BOT] id=-4 ai=on host=1 moved=11.20m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[BOT] id=-2 ai=on host=1 moved=5.05m
+[BOT] id=-3 ai=on host=1 moved=8.18m
+[BOT] id=-4 ai=on host=1 moved=9.91m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=5.40m
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=4.73m
+[BOT] id=-3 ai=on host=1 moved=3.30m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=9.11m
+[BOT] id=-2 ai=on host=1 moved=6.94m
+[BOT] id=-3 ai=on host=1 moved=7.14m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=9.12m
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=3.67m
+[BOT] id=-3 ai=on host=1 moved=4.92m
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=18.22m
+[BOT] id=-6 ai=on host=1 moved=8.67m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=1.70m
+[BOT] id=-3 ai=on host=1 moved=0.38m
+[BOT] id=-4 ai=on host=1 moved=8.81m
+[BOT] id=-5 ai=on host=1 moved=13.79m
+[BOT] id=-6 ai=on host=1 moved=3.31m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=1.29m
+[BOT] id=-3 ai=on host=1 moved=4.15m
+[BOT] id=-4 ai=on host=1 moved=14.93m
+[BOT] id=-5 ai=on host=1 moved=13.44m
+[BOT] id=-6 ai=on host=1 moved=1.49m
+[NET] tx rate=33/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=10.97m
+[BOT] id=-3 ai=on host=1 moved=2.00m
+[BOT] id=-4 ai=on host=1 moved=14.88m
+[BOT] id=-5 ai=on host=1 moved=11.33m
+[BOT] id=-6 ai=on host=1 moved=0.17m
+[NET] denied reason=out_of_range x1
+[BOT] id=-2 ai=on host=1 moved=8.33m
+[BOT] id=-3 ai=on host=1 moved=5.49m
+[BOT] id=-4 ai=on host=1 moved=18.43m
+[BOT] id=-5 ai=on host=1 moved=7.39m
+[BOT] id=-6 ai=on host=1 moved=0.55m dead=1
+[NET] denied reason=cooldown x1
+[NET] tx rate=34/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=5.87m
+[BOT] id=-3 ai=on host=1 moved=5.28m
+[BOT] id=-4 ai=on host=1 moved=3.97m
+[BOT] id=-5 ai=on host=1 moved=7.63m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=1 moved=6.26m
+[BOT] id=-3 ai=on host=1 moved=8.26m
+[BOT] id=-4 ai=on host=1 moved=2.76m
+[BOT] id=-5 ai=on host=1 moved=6.11m
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] denied reason=invalid_source x1
+[BOT] id=-2 ai=on host=1 moved=5.32m
+[BOT] id=-3 ai=on host=1 moved=5.66m
+[BOT] id=-4 ai=on host=1 moved=9.18m
+[BOT] id=-5 ai=on host=1 moved=3.87m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=5.78m
+[BOT] id=-3 ai=on host=1 moved=2.85m
+[BOT] id=-4 ai=on host=1 moved=14.97m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=13.67m
+[BOT] id=-3 ai=on host=1 moved=6.48m
+[BOT] id=-4 ai=on host=1 moved=14.31m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=3.23m
+[BOT] id=-3 ai=on host=1 moved=9.15m
+[BOT] id=-4 ai=on host=1 moved=0.97m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-2 ai=on host=1 moved=3.98m
+[BOT] id=-3 ai=on host=1 moved=8.98m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=0.00m dead=1
+[SCORE] server=2:2 local=2:2
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.73m
+[BOT] id=-3 ai=on host=1 moved=8.90m
+[BOT] id=-4 ai=on host=1 moved=3.60m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=35.99m
+[BOT] id=-2 ai=on host=1 moved=2.01m
+[BOT] id=-3 ai=on host=1 moved=5.60m
+[BOT] id=-4 ai=on host=1 moved=8.96m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=2.84m
+[BOT] id=-2 ai=on host=1 moved=7.69m
+[BOT] id=-3 ai=on host=1 moved=6.20m
+[BOT] id=-4 ai=on host=1 moved=6.02m
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=6.35m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=4.88m
+[BOT] id=-3 ai=on host=1 moved=4.93m
+[BOT] id=-4 ai=on host=1 moved=11.14m
+[BOT] id=-5 ai=on host=1 moved=22.01m
+[BOT] id=-6 ai=on host=1 moved=1.28m
+[BOT] id=-2 ai=on host=1 moved=3.55m
+[BOT] id=-3 ai=on host=1 moved=3.17m
+[BOT] id=-4 ai=on host=1 moved=1.44m
+[BOT] id=-5 ai=on host=1 moved=7.98m
+[BOT] id=-6 ai=on host=1 moved=1.76m
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=7.48m
+[BOT] id=-3 ai=on host=1 moved=6.57m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=9.40m
+[BOT] id=-6 ai=on host=1 moved=4.98m
+[BOT] id=-2 ai=on host=1 moved=11.10m
+[BOT] id=-3 ai=on host=1 moved=2.48m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=2.00m
+[BOT] id=-6 ai=on host=1 moved=5.06m
+[BOT] id=-2 ai=on host=1 moved=2.42m
+[BOT] id=-3 ai=on host=1 moved=2.14m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=6.69m
+[BOT] id=-6 ai=on host=1 moved=8.61m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=3.43m
+[BOT] id=-3 ai=on host=1 moved=9.02m
+[BOT] id=-4 ai=on host=1 moved=1.85m
+[BOT] id=-5 ai=on host=1 moved=10.07m
+[BOT] id=-6 ai=on host=1 moved=4.15m
+[BOT] id=-2 ai=on host=1 moved=4.64m
+[BOT] id=-3 ai=on host=1 moved=5.93m
+[BOT] id=-4 ai=on host=1 moved=0.68m
+[BOT] id=-5 ai=on host=1 moved=11.91m
+[BOT] id=-6 ai=on host=1 moved=2.98m
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=4.51m
+[BOT] id=-3 ai=on host=1 moved=3.10m
+[BOT] id=-4 ai=on host=1 moved=1.72m
+[BOT] id=-5 ai=on host=1 moved=5.66m
+[BOT] id=-6 ai=on host=1 moved=5.71m
+[BOT] id=-2 ai=on host=1 moved=0.78m
+[BOT] id=-3 ai=on host=1 moved=3.18m
+[BOT] id=-4 ai=on host=1 moved=0.81m
+[BOT] id=-5 ai=on host=1 moved=3.13m
+[BOT] id=-6 ai=on host=1 moved=1.28m
+[BOT] id=-2 ai=on host=1 moved=4.44m dead=1
+[BOT] id=-3 ai=on host=1 moved=1.99m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=6.27m
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=1.28m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.69m
+[BOT] id=-6 ai=on host=1 moved=6.34m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=8.78m
+[BOT] id=-4 ai=on host=1 moved=6.75m
+[BOT] id=-5 ai=on host=1 moved=0.98m
+[BOT] id=-6 ai=on host=1 moved=5.96m
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=9.06m
+[BOT] id=-4 ai=on host=1 moved=7.48m
+[BOT] id=-5 ai=on host=1 moved=6.06m
+[BOT] id=-6 ai=on host=1 moved=1.39m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=4.15m
+[BOT] id=-4 ai=on host=1 moved=7.48m
+[BOT] id=-5 ai=on host=1 moved=5.20m
+[BOT] id=-6 ai=on host=1 moved=1.82m
+[SCORE] server=2:3 local=2:2
+[SCORE] server=2:3 local=2:3
+[NET] tx rate=23/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[ADS] results x2 visible=false reason=legacy_unavailable
+[REWARD] confirmed room=7184926976423261 bonus=false

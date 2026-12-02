@@ -141,6 +141,16 @@ const GEAR_1H_CROSSBOW_ICON: Texture2D = preload("res://ui/icons/gear_1h_crossbo
 # The mage's card art is a wooden staff, so the standard weapon card uses the
 # same model's icon as the preview (not the old pink wand icon).
 const GEAR_WOODEN_STAFF_ICON: Texture2D = preload("res://ui/shop/weapons/staff_wizard.png")
+## Weapon card art ships as a 512x512 render with the model somewhere in the
+## middle, and the standard mage staff (ids 6/11 and the mage's base weapon) was
+## rendered almost edge-on: 31x450 px of dark wood. Fitted into the 72x86
+## wardrobe thumb that is a ~5 px line on a #04060a plate — the card read as an
+## empty square ("у оружия нет иконки"). Card art goes through
+## `_weapon_card_icon()`: when the catalogue icon is that thin it renders the
+## weapon model itself at 3/4 and caches it, so every class has a readable thumb.
+const WEAPON_ICON_MIN_THUMB_WIDTH := 9.0
+const WEAPON_ICON_MIN_THUMB_HEIGHT := 86.0
+const WEAPON_ICON_RENDER_SIZE := 256
 const SHOP_HERO_TABS := [
 	{"key": "fairy", "class": 2, "name": "Охотница", "portrait": "res://assets/ui/heroes/archer_face.webp"},
 	{"key": "mage", "class": 1, "name": "Маг", "portrait": "res://assets/ui/heroes/mage_face.webp"},
@@ -254,6 +264,11 @@ var default_weapon_icon: TextureRect
 var default_weapon_name_label: Label
 var default_weapon_status: Label
 var default_weapon_button: Button
+# Weapon card art resolved at runtime (see `_weapon_card_icon`). Keyed by
+# "<item id>:<class>" so the class-specific "Стандарт" thumb cannot collide with
+# a catalogue id; the pending set keeps one render per key alive.
+var weapon_icon_cache: Dictionary = {}
+var weapon_icon_pending: Dictionary = {}
 var vk_auth_overlay: ColorRect
 var vk_auth_status_label: Label
 var vk_auth_retry_button: Button
@@ -417,12 +432,30 @@ func _ready() -> void:
 	_register_ui_layout()
 	_layout_lobby_layout()
 	call_deferred("_layout_lobby_layout")
+	# First web entry: one loader bar. The HTML splash with its progress bar
+	# stays on top of the canvas until this scene has drawn a frame (see
+	# tools/web_export.py, TS_BOOT_SINGLE_BAR).
+	_notify_web_lobby_ready.call_deferred()
 	if DeviceProfile.edit_mode and DeviceProfile.auto_battle:
 		_editor_start_battle()
 	elif DeviceProfile.edit_mode and DeviceProfile.edit_screen == "inventory":
 		_editor_open_inventory()
 	elif DeviceProfile.edit_mode and DeviceProfile.edit_screen == "shop":
 		_editor_open_shop()
+
+
+## Tells the HTML loader that the lobby's first frame is on screen. The splash
+## overlay with the single progress bar fades out only now, so the player never
+## sees the engine boot splash (a second loader) or a bare canvas while the
+## engine initializes. No-op outside the web build.
+func _notify_web_lobby_ready() -> void:
+	if not OS.has_feature("web") or not Engine.has_singleton("JavaScriptBridge"):
+		return
+	# One process frame for the deferred layout and the first draw of the scene,
+	# then the end of that frame's draw.
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	JavaScriptBridge.eval("window.__tsGameReady && window.__tsGameReady()", true)
 
 
 func _register_ui_layout() -> void:
@@ -1594,7 +1627,7 @@ func _shop_items_for(hero_index: int) -> Array:
 			"id": int(item["id"]),
 			"name": String(item["name"]),
 			"price": int(item["price"]),
-			"icon": load(String(item["icon"])) as Texture2D,
+			"icon": _weapon_card_icon(int(item["id"])),
 			"rarity": String(item.get("rarity", "Оружие")),
 			"description": String(item.get("description", "")),
 		})
@@ -1680,7 +1713,12 @@ func _refresh_shop() -> void:
 			shop_cards_row.add_child(spacer)
 	else:
 		for i in range(start, mini(items.size(), start + 3)):
-			shop_cards_row.add_child(_make_shop_card(items[i]))
+			var shop_card := _make_shop_card(items[i])
+			if String(items[i]["type"]) == "weapon":
+				var shop_class := int(SHOP_HERO_TABS[shop_selected_hero]["class"])
+				shop_card.set_meta("weapon_icon_key",
+					_weapon_icon_key(int(items[i]["id"]), shop_class))
+			shop_cards_row.add_child(shop_card)
 			shown += 1
 		for i in range(3 - shown):
 			var spacer := Control.new()
@@ -2598,7 +2636,9 @@ func _refresh_weapon_shop() -> void:
 		_apply_inventory_card_state(weapon_inventory_cards.get(weapon_id) as PanelContainer, equipped, owned)
 	var default_active := equipped_id == 0
 	if default_weapon_icon != null:
-		default_weapon_icon.texture = [GEAR_1H_SWORD_ICON, GEAR_WOODEN_STAFF_ICON, GEAR_1H_CROSSBOW_ICON][selected_class]
+		default_weapon_icon.texture = _weapon_card_icon(0)
+		if default_weapon_card != null:
+			default_weapon_card.set_meta("weapon_icon_key", _weapon_icon_key(0, selected_class))
 	if default_weapon_status != null:
 		default_weapon_status.text = "Надето"
 		var default_weapon_ribbon := default_weapon_status.get_parent() as Control
@@ -2891,6 +2931,7 @@ func _make_inventory_card(
 	art_frame.add_theme_stylebox_override("panel", _inventory_art_style(rarity_color))
 	row.add_child(art_frame)
 	var image := TextureRect.new()
+	image.name = "Thumb"
 	image.texture = art
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -3007,6 +3048,251 @@ func _inventory_art_style(rarity_color: Color) -> StyleBoxFlat:
 	style.content_margin_top = 4.0
 	style.content_margin_bottom = 4.0
 	return style
+
+
+## Card art for a weapon: the catalogue icon, unless it is unreadable at thumb
+## size (see WEAPON_ICON_MIN_THUMB_WIDTH). Then the weapon model is rendered at
+## 3/4 once and cached, and the catalogue icon stays as the placeholder until the
+## render lands. `weapon_id <= 0` is the class's base weapon, which has no
+## catalogue entry of its own.
+func _weapon_card_icon(weapon_id: int) -> Texture2D:
+	var hero_class := clampi(selected_class, 0, 2)
+	var cache_key := _weapon_icon_key(weapon_id, hero_class)
+	if weapon_icon_cache.has(cache_key):
+		return weapon_icon_cache[cache_key] as Texture2D
+	var source: Texture2D = null
+	if weapon_id <= 0:
+		source = [GEAR_1H_SWORD_ICON, GEAR_WOODEN_STAFF_ICON, GEAR_1H_CROSSBOW_ICON][hero_class]
+	else:
+		var item := WeaponCatalog.get_item(weapon_id)
+		if item.is_empty():
+			return null
+		source = load(String(item.get("icon", ""))) as Texture2D
+	if not _weapon_icon_reads(source):
+		# Too thin (or empty) to be recognised in a thumb: ask for a render of the
+		# real model. Returns immediately; `_apply_weapon_icon_textures()` swaps
+		# the art in when it is ready.
+		weapon_icon_cache[cache_key] = source
+		_queue_weapon_icon_render(weapon_id, hero_class, cache_key)
+		return source
+	weapon_icon_cache[cache_key] = source
+	return source
+
+
+func _weapon_icon_key(weapon_id: int, hero_class: int) -> String:
+	if weapon_id > 0:
+		return "%d:0" % weapon_id
+	return "0:%d" % clampi(hero_class, 0, 2)
+
+
+## Would the player see a weapon in this icon at wardrobe thumb size? The art is
+## drawn with STRETCH_KEEP_ASPECT_CENTERED into a 72x86 (48x64 mobile) frame, so
+## the visible width is the content width scaled by the frame height. A 512-wide
+## canvas with 31 px of content gives 5 px — a black square in practice.
+func _weapon_icon_reads(texture: Texture2D) -> bool:
+	if texture == null:
+		return false
+	var image := texture.get_image()
+	if image == null:
+		return true
+	if image.is_empty():
+		return false
+	var used := image.get_used_rect()
+	if used.size.x <= 0 or used.size.y <= 0:
+		return false
+	var fitted_width := float(used.size.x) * WEAPON_ICON_MIN_THUMB_HEIGHT / float(used.size.y)
+	return fitted_width >= WEAPON_ICON_MIN_THUMB_WIDTH
+
+
+## The model to render for an unreadable card: the catalogue model, and for the
+## mage's base weapon the wooden staff hero.gd puts in the preview hand
+## (`MAGE_STANDARD_STAFF_ID`). The warrior and huntress base weapons are rig
+## meshes with no standalone file; their icons already read.
+func _weapon_icon_model_path(weapon_id: int, hero_class: int) -> String:
+	var resolved_id := weapon_id
+	if resolved_id <= 0:
+		if hero_class != 1:
+			return ""
+		resolved_id = 6
+	return String(WeaponCatalog.get_item(resolved_id).get("model", ""))
+
+
+func _queue_weapon_icon_render(weapon_id: int, hero_class: int, cache_key: String) -> void:
+	if weapon_icon_pending.has(cache_key):
+		return
+	var model_path := _weapon_icon_model_path(weapon_id, hero_class)
+	if model_path.is_empty():
+		return
+	weapon_icon_pending[cache_key] = true
+	_render_weapon_icon(model_path, cache_key)
+
+
+## Renders one weapon into a transparent square at a 3/4 angle, framed by its own
+## silhouette: the same look as the hand-made shop icons, but generated, so a card
+## can never be empty. Runs in its own SubViewport world and frees it afterwards.
+func _render_weapon_icon(model_path: String, cache_key: String) -> void:
+	var packed := load(model_path) as PackedScene
+	if packed == null:
+		weapon_icon_pending.erase(cache_key)
+		return
+	var viewport := SubViewport.new()
+	viewport.name = "WeaponIconRender"
+	viewport.size = Vector2i(WEAPON_ICON_RENDER_SIZE, WEAPON_ICON_RENDER_SIZE)
+	viewport.transparent_bg = true
+	viewport.own_world_3d = true
+	viewport.msaa_3d = Viewport.MSAA_2X
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+	var holder := Node3D.new()
+	viewport.add_child(holder)
+	var weapon := packed.instantiate() as Node3D
+	holder.add_child(weapon)
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_CLEAR_COLOR
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.62, 0.7, 0.85)
+	environment.ambient_light_energy = 0.95
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	var world := WorldEnvironment.new()
+	world.environment = environment
+	viewport.add_child(world)
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-34.0, 28.0, 0.0)
+	key.light_energy = 1.6
+	viewport.add_child(key)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-8.0, -138.0, 0.0)
+	fill.light_energy = 0.75
+	fill.light_color = Color(0.7, 0.82, 1.0)
+	viewport.add_child(fill)
+	var camera := Camera3D.new()
+	camera.fov = 30.0
+	camera.near = 0.01
+	camera.far = 60.0
+	viewport.add_child(camera)
+	camera.current = true
+	# The AABB exists before the first draw; wait a frame so the imported meshes
+	# are bound, then turn the model's longest axis up-right like a shop icon.
+	await get_tree().process_frame
+	var aabb := _weapon_model_aabb(weapon)
+	var center := aabb.get_center()
+	holder.position = -center
+	var axis := _preview_weapon_long_axis(weapon)
+	if axis == Vector3.ZERO:
+		axis = Vector3.UP
+	var target := Vector3(0.5, 0.86, 0.0).normalized()
+	var turn := axis.cross(target)
+	if turn.length() > 0.001:
+		holder.basis = Basis(turn.normalized(), axis.angle_to(target))
+	var radius := maxf(aabb.size.length() * 0.5, 0.05)
+	var distance := radius / tan(deg_to_rad(15.0)) * 1.42
+	camera.look_at_from_position(Vector3(0.0, 0.0, distance), Vector3.ZERO, Vector3.UP)
+	for _frame in 3:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var image: Image = null
+	if is_instance_valid(viewport):
+		image = viewport.get_texture().get_image() if viewport.get_texture() != null else null
+	if is_instance_valid(viewport):
+		viewport.queue_free()
+	weapon_icon_pending.erase(cache_key)
+	if image == null or image.is_empty():
+		return
+	image.convert(Image.FORMAT_RGBA8)
+	# A long thin prop is still a thin line at 5 % of the frame: keep the head
+	# (crystal / blade / guard) and the shaft under it, so the thumb shows what
+	# the item is instead of a thread across an empty plate.
+	if _weapon_icon_wants_head_crop(image):
+		var head := _weapon_icon_head_crop(image)
+		if head != null:
+			image = head
+	weapon_icon_cache[cache_key] = ImageTexture.create_from_image(image)
+	_apply_weapon_icon_textures()
+
+
+## True when the render is a long, thin diagonal: a staff covers a few percent of
+## its own bounding box, while an axe or a bow fills a third of it. Only the thin
+## ones trade their silhouette for a head zoom.
+func _weapon_icon_wants_head_crop(image: Image) -> bool:
+	var used := image.get_used_rect()
+	if used.size.x < 8 or used.size.y < 8:
+		return false
+	var region := image.get_region(used)
+	if region == null:
+		return false
+	region.convert(Image.FORMAT_RGBA8)
+	var opaque := 0
+	for y in region.get_height():
+		for x in region.get_width():
+			if region.get_pixel(x, y).a > 0.05:
+				opaque += 1
+	var coverage := float(opaque) / float(maxi(used.size.x * used.size.y, 1))
+	return coverage < 0.10
+
+
+## Square around the top end of the silhouette (the blade/head, because the model
+## is always turned up-right), centred on the pixels of the top band.
+func _weapon_icon_head_crop(image: Image) -> Image:
+	var used := image.get_used_rect()
+	var side := clampi(int(float(maxi(used.size.x, used.size.y)) * 0.62), 8,
+		mini(image.get_width(), image.get_height()))
+	var band := maxi(4, int(used.size.y * 0.3))
+	var agent := image.get_region(Rect2i(used.position, Vector2i(used.size.x, band)))
+	var centre := Vector2(used.get_center().x, used.position.y + band * 0.5)
+	if agent != null:
+		agent.convert(Image.FORMAT_RGBA8)
+		var sum := 0.0
+		var weight := 0
+		for y in agent.get_height():
+			for x in agent.get_width():
+				if agent.get_pixel(x, y).a > 0.05:
+					sum += float(x)
+					weight += 1
+		if weight > 0:
+			centre.x = used.position.x + sum / float(weight)
+	var origin := Vector2i(
+		clampi(int(centre.x - side * 0.5), 0, image.get_width() - side),
+		clampi(int(centre.y - side * 0.5), 0, image.get_height() - side))
+	return image.get_region(Rect2i(origin, Vector2i(side, side)))
+
+
+## Smallest box that holds every mesh of a model, in world space.
+func _weapon_model_aabb(node: Node3D) -> AABB:
+	var result := AABB()
+	var first := true
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		if mesh == null or mesh.mesh == null:
+			continue
+		var box: AABB = mesh.global_transform * mesh.mesh.get_aabb()
+		if first:
+			result = box
+			first = false
+		else:
+			result = result.merge(box)
+	return result
+
+
+## Pushes a freshly rendered icon into whatever cards are on screen. Cards carry
+## the icon key, so nothing has to be rebuilt (and no scroll position is lost).
+func _apply_weapon_icon_textures() -> void:
+	if default_weapon_icon != null and is_instance_valid(default_weapon_icon):
+		var key := String(default_weapon_card.get_meta("weapon_icon_key", "")) \
+			if default_weapon_card != null else ""
+		if weapon_icon_cache.has(key):
+			default_weapon_icon.texture = weapon_icon_cache[key] as Texture2D
+	for container in [player_menu_wardrobe, shop_cards_row]:
+		if container == null or not is_instance_valid(container):
+			continue
+		for card in container.find_children("*", "PanelContainer", true, false):
+			var icon_key := String(card.get_meta("weapon_icon_key", ""))
+			if icon_key.is_empty() or not weapon_icon_cache.has(icon_key):
+				continue
+			var thumb := card.find_child("Thumb", true, false) as TextureRect
+			if thumb == null:
+				thumb = card.find_child("ShopCardImageTexture", true, false) as TextureRect
+			if thumb != null:
+				thumb.texture = weapon_icon_cache[icon_key] as Texture2D
 
 
 func _inventory_ribbon_style() -> StyleBoxFlat:
@@ -3605,8 +3891,9 @@ func _build_player_menu() -> void:
 		skin_card.tooltip_text = String(skin_item["name"])
 	# Оружие: стандартное + купленные классовые предметы.
 	var default_weapon_entry := _make_inventory_card(
-		"DefaultWeaponCard", GEAR_1H_SWORD_ICON, "Стандарт", "Базовое", Color(0.62, 0.68, 0.78)
+		"DefaultWeaponCard", _weapon_card_icon(0), "Стандарт", "Базовое", Color(0.62, 0.68, 0.78)
 	)
+	default_weapon_entry["card"].set_meta("weapon_icon_key", _weapon_icon_key(0, selected_class))
 	weapons_grid.add_child(default_weapon_entry["card"])
 	default_weapon_card = default_weapon_entry["card"]
 	default_weapon_icon = default_weapon_entry["image"]
@@ -3621,12 +3908,13 @@ func _build_player_menu() -> void:
 		var weapon_name_full := String(weapon_item["name"])
 		var weapon_entry := _make_inventory_card(
 			"LegendaryWeapon%d" % weapon_id,
-			load(String(weapon_item["icon"])) as Texture2D,
+			_weapon_card_icon(weapon_id),
 			String(SHORT_ITEM_NAMES.get(weapon_name_full, weapon_name_full)),
 			String(SHORT_RARITY.get(String(weapon_item.get("rarity", "")), weapon_item.get("rarity", "Оружие"))),
 			_rarity_color(String(weapon_item.get("rarity", "")))
 		)
 		var weapon_card: PanelContainer = weapon_entry["card"]
+		weapon_card.set_meta("weapon_icon_key", _weapon_icon_key(weapon_id, selected_class))
 		weapons_grid.add_child(weapon_card)
 		var weapon_button: Button = weapon_entry["button"]
 		weapon_button.name = "WeaponInventoryButton%d" % weapon_id
@@ -3877,14 +4165,26 @@ func _pose_preview_held_weapon() -> void:
 
 const PREVIEW_PLINTH_TOP := 0.025
 const PREVIEW_GEAR_CLEARANCE := 0.02
-## |weapon long axis · camera view| above this means the model is seen almost
-## edge-on in the showcase and only its cross-section is drawn (the gold blob in
-## the mage's fist). The readability turn shrinks that component; 0.55 keeps the
-## already-approached holds (legendary staff 0.42, legendary bow 0.33) untouched.
-const PREVIEW_WEAPON_EDGE_ON := 0.55
-## Never swing the model more than this around the grip: a bigger turn would read
-## as a different hold, not as the same weapon seen from the front.
-const PREVIEW_WEAPON_MAX_TURN_DEG := 60.0
+## Showcase hold. The catalogue rotation is tuned for the match camera behind the
+## hero; the inventory camera looks at the front, and there an axe blade lands on
+## the face while a staff shaft points at the lens (its cross-section is a gold
+## blob in the fist). The preview therefore aims the model's long axis up and
+## *outward from the body* — the direction from the hero's centre to the grip —
+## so the silhouette leaves the head instead of crossing it, and tilts it this
+## far from vertical so a held prop reads as a 3/4 view rather than a stick.
+const PREVIEW_WEAPON_TILT_DEG := 34.0
+## Small lean toward the lens so the weapon is not perfectly flat: it keeps the
+## lit side visible without shrinking the silhouette.
+const PREVIEW_WEAPON_LEAN_TO_CAMERA := 0.10
+## On-screen height the weapon should take in the showcase (share of the frame):
+## the catalogue scale factors differ 3x (staff 0.62, bow 1.43) and the old hold
+## left the standard mage staff at 59 px, which read as "no weapon".
+const PREVIEW_WEAPON_HEIGHT_SHARE := 0.60
+const PREVIEW_WEAPON_MIN_SCALE := 0.85
+const PREVIEW_WEAPON_MAX_SCALE := 1.85
+## The weapon must stay this many pixels inside the showcase frame: a tip that
+## leaves the window reads as a cropped model.
+const PREVIEW_WEAPON_FRAME_MARGIN := 6.0
 
 ## Showcase portrait (bug 11). The camera frames a *fixed reference body*, never
 ## the current hero's bounds: before this, the camera height came from the live
@@ -3944,10 +4244,19 @@ func _keep_preview_gear_above_plinth() -> void:
 	if _fit_preview_hero_to_frame():
 		moved = true
 	# The weapon goes last: it follows the hand, which the fit just moved.
-	if _read_preview_weapon_from_camera():
+	if _pose_preview_weapon_for_showcase():
+		moved = true
+	if _pose_preview_builtin_weapon_for_showcase():
 		moved = true
 	if _snap_preview_weapon_to_hand():
 		moved = true
+	if _size_preview_weapon_for_showcase():
+		moved = true
+	# Scaling is about the model origin, which the snap had put in the palm; snap
+	# once more so a catalogue offset cannot slide the grip out of the fist.
+	if _snap_preview_weapon_to_hand():
+		moved = true
+	preview_hero.call("_update_weapon_transform")
 	if _lift_external_weapon_above_plinth():
 		moved = true
 	if not moved:
@@ -3955,16 +4264,20 @@ func _keep_preview_gear_above_plinth() -> void:
 	_mark_preview_dirty()
 
 
-## Readability turn for the model in the hand (bug: an equipped weapon "missing"
-## from the hand). The catalogue rotation is tuned for the match camera behind the
-## hero; the showcase looks at the hero's front, and there an axe blade or a staff
-## shaft can lie nearly along the view ray. Only the cross-section is drawn then —
-## a small gold blob at the fist — which reads as "no weapon". The silhouette and
-## the fit deliberately skip the weapon, so nothing else corrects it. This rotates
-## the model around its own grip until its longest axis lies mostly in the screen
-## plane. Preview only: the pose, the showcase scale and the match transform are
-## untouched, and every gear refresh resets the turn.
-func _read_preview_weapon_from_camera() -> bool:
+## Showcase hold for the model in the hand (bug: the weapon "did not display" in
+## the inventory). Two things went wrong in the portrait: the catalogue rotation
+## is tuned for the match camera *behind* the hero, so from the front an axe blade
+## landed on the face and a staff shaft pointed at the lens (cross-section = a
+## small gold blob in the fist), and the catalogue scale factors differ 3x, which
+## left the standard mage staff 59 px tall. The silhouette fit and the camera
+## deliberately measure the body without the weapon, so nothing else corrects it.
+##
+## This aims the model's long axis up and *outward from the body* — the screen
+## direction from the hero's centre to the grip — tilted PREVIEW_WEAPON_TILT_DEG
+## from vertical and leaning slightly toward the lens. The weapon keeps hanging on
+## the same hand bone: only its orientation about the grip changes. Preview only;
+## every gear refresh resets the turn and a match never sees it.
+func _pose_preview_weapon_for_showcase() -> bool:
 	if preview_hero == null or not is_instance_valid(preview_hero) or preview_camera == null:
 		return false
 	var weapon := preview_hero.weapon_instance as Node3D
@@ -3973,42 +4286,211 @@ func _read_preview_weapon_from_camera() -> bool:
 	# Measure from the catalogue orientation, never from the previous turn, so
 	# repeated fits and refits converge instead of accumulating rotation.
 	var changed := preview_hero.weapon_preview_turn != Basis.IDENTITY
-	if changed:
-		preview_hero.weapon_preview_turn = Basis.IDENTITY
-		preview_hero.call("_update_weapon_transform")
-	var local_axis := _preview_weapon_long_axis(weapon)
+	preview_hero.weapon_preview_turn = Basis.IDENTITY
+	preview_hero.call("_update_weapon_transform")
+	var axes := _preview_weapon_axes(weapon)
+	var local_axis: Vector3 = axes.get("long", Vector3.ZERO)
 	if local_axis == Vector3.ZERO:
 		return changed
-	var basis := weapon.global_transform.basis
-	var direction := (basis * local_axis).normalized()
-	var forward := (-preview_camera.global_transform.basis.z).normalized()
-	if absf(direction.dot(forward)) <= PREVIEW_WEAPON_EDGE_ON:
-		return changed
-	# Project the long axis onto the screen plane; the turn must move the model
-	# toward that already-visible direction, so the silhouette stays where the
-	# player expects it and only grows longer.
-	var flat := direction - forward * direction.dot(forward)
-	if flat.length() < 0.05:
-		flat = preview_camera.global_transform.basis.y \
-			- forward * preview_camera.global_transform.basis.y.dot(forward)
-		if flat.length() < 0.05:
-			flat = preview_camera.global_transform.basis.x
-	flat = flat.normalized()
-	var axis := direction.cross(flat)
-	if axis.length() < 0.0001:
-		return changed
-	axis = axis.normalized()
-	var angle := minf(direction.angle_to(flat), deg_to_rad(PREVIEW_WEAPON_MAX_TURN_DEG))
-	var best := Basis(axis, angle)
-	var best_depth := absf((best * direction).dot(forward))
-	var other := Basis(axis, -angle)
-	var other_depth := absf((other * direction).dot(forward))
-	if other_depth < best_depth:
-		best = other
-		best_depth = other_depth
-	preview_hero.weapon_preview_turn = best
+	var direction := (weapon.global_transform.basis * local_axis).normalized()
+	var grip := weapon.global_position
+	var target := _showcase_weapon_direction(grip, direction)
+	var turn := direction.cross(target)
+	if turn.length() > 0.0001:
+		var aligned := Basis(turn.normalized(), direction.angle_to(target))
+		preview_hero.weapon_preview_turn = aligned
+		preview_hero.call("_update_weapon_transform")
+		var aligned_area := _preview_weapon_screen_rect(weapon).get_area()
+		# A blade or a bow is flat: the turn above only fixes the long axis, so the
+		# prop can still show its edge (the battle axe read as a white pennant).
+		# Try the flat-face roll too and keep whichever pose fills the frame more:
+		# on some models (the short bow) rolling makes the silhouette smaller.
+		var wide_world := (weapon.global_transform.basis
+			* (axes.get("wide", Vector3.ZERO) as Vector3)).normalized()
+		var rolled := _showcase_weapon_roll(aligned, target, wide_world)
+		preview_hero.weapon_preview_turn = rolled
+		preview_hero.call("_update_weapon_transform")
+		var rolled_area := _preview_weapon_screen_rect(weapon).get_area()
+		if rolled_area <= aligned_area * 1.10:
+			preview_hero.weapon_preview_turn = aligned
 	preview_hero.call("_update_weapon_transform")
 	return true
+
+
+## Where the weapon should point in the showcase: up, tilted away from the body
+## (the hand is off-centre, so "away" is the sign of the grip's screen x against
+## the hero's) and a touch toward the camera.
+func _showcase_weapon_direction(grip: Vector3, current_axis: Vector3) -> Vector3:
+	var camera_basis := preview_camera.global_transform.basis
+	var up := camera_basis.y.normalized()
+	var right := camera_basis.x.normalized()
+	var forward := -camera_basis.z.normalized()
+	var hero_centre := preview_hero.global_transform.origin + Vector3(0.0, 1.0, 0.0)
+	var grip_screen := preview_camera.unproject_position(grip)
+	var hero_screen := preview_camera.unproject_position(hero_centre)
+	var outward_sign := 1.0 if grip_screen.x >= hero_screen.x else -1.0
+	var outward := right * outward_sign
+	# If the hand is almost dead-centre, tilt to the side the weapon already
+	# leans to so the turn stays the smallest one.
+	if absf(grip_screen.x - hero_screen.x) < 4.0:
+		if current_axis.dot(right) < 0.0:
+			outward = -right
+	return (up * cos(deg_to_rad(PREVIEW_WEAPON_TILT_DEG))
+		+ outward * sin(deg_to_rad(PREVIEW_WEAPON_TILT_DEG))
+		+ forward * PREVIEW_WEAPON_LEAN_TO_CAMERA).normalized()
+
+
+## Built-in rig weapons (the warrior's sword/axe, the huntress's crossbow) are
+## not catalogue models: they are meshes the character rig ships, parented to the
+## hand bone. The same showcase problem applies — the stock hold points the blade
+## straight out to the side and half of it leaves the portrait — so they get the
+## same turn, applied about the palm (the bone origin), which keeps the hilt in
+## the fist. The original transform is cached, so re-entering the wardrobe does
+## not accumulate rotation. Preview only.
+func _pose_preview_builtin_weapon_for_showcase() -> bool:
+	if preview_hero == null or not is_instance_valid(preview_hero) or preview_camera == null:
+		return false
+	var gear := preview_hero.weapon_attachment as Node3D
+	if gear == null or not is_instance_valid(gear) or not gear.visible:
+		return false
+	if gear == preview_hero.weapon_instance:
+		return false
+	if not gear.has_meta("preview_base_global"):
+		gear.set_meta("preview_base_global", gear.global_transform)
+	var base: Transform3D = gear.get_meta("preview_base_global")
+	var hand := gear.get_parent() as Node3D
+	if hand == null:
+		return false
+	var palm := hand.global_position
+	var axes := _preview_weapon_axes(gear)
+	var axis: Vector3 = axes.get("long", Vector3.ZERO)
+	if axis == Vector3.ZERO:
+		return false
+	var direction := (base.basis * axis).normalized()
+	var target := _showcase_weapon_direction(palm, direction)
+	var rotation := Basis.IDENTITY
+	var turn := direction.cross(target)
+	if turn.length() > 0.0001:
+		rotation = Basis(turn.normalized(), direction.angle_to(target))
+		var wide_world := (base.basis * (axes.get("wide", Vector3.ZERO) as Vector3)).normalized()
+		var aligned := rotation
+		var rolled := _showcase_weapon_roll(aligned, target, wide_world)
+		gear.global_transform = _rotate_about(base, palm, aligned)
+		var aligned_area := _preview_weapon_screen_rect(gear).get_area()
+		gear.global_transform = _rotate_about(base, palm, rolled)
+		var rolled_area := _preview_weapon_screen_rect(gear).get_area()
+		if rolled_area > aligned_area * 1.10:
+			rotation = rolled
+		else:
+			rotation = aligned
+	gear.global_transform = _rotate_about(base, palm, rotation)
+	return true
+
+
+## Roll about the weapon's own long axis so its widest cross direction (blade
+## width, bow arc) lies in the screen plane: a flat prop shown edge-on reads as a
+## stick even when its silhouette is big enough. `wide_world` is that direction in
+## world space *before* the turn; the roll is applied on top of `aligned`.
+func _showcase_weapon_roll(aligned: Basis, target: Vector3, wide_world: Vector3) -> Basis:
+	if wide_world == Vector3.ZERO:
+		return aligned
+	var forward := -preview_camera.global_transform.basis.z.normalized()
+	var flat_target := target.cross(forward)
+	if flat_target.length() < 0.05:
+		return aligned
+	flat_target = flat_target.normalized()
+	var wide_after := (aligned * wide_world).normalized()
+	var roll := atan2(wide_after.cross(flat_target).dot(target), wide_after.dot(flat_target))
+	return Basis(target, roll) * aligned
+
+
+## Sizes the held model so it reads in the portrait: grows it until it covers
+## PREVIEW_WEAPON_HEIGHT_SHARE of the frame, but never past the frame edge and
+## never past PREVIEW_WEAPON_MAX_SCALE (a legendary greatsword would otherwise
+## swallow the hero). The grip stays on the palm: the scale is about the model
+## origin, which `_snap_preview_weapon_to_hand` has just put in the hand.
+func _size_preview_weapon_for_showcase() -> bool:
+	if preview_hero == null or not is_instance_valid(preview_hero) or preview_camera == null:
+		return false
+	var weapon := preview_hero.weapon_instance as Node3D
+	if weapon == null or not is_instance_valid(weapon) or not weapon.visible:
+		return false
+	var frame := Vector2(_preview_frame_width_px(), _preview_frame_height_px())
+	if frame.x < 8.0 or frame.y < 8.0:
+		return false
+	# Always start from the catalogue scale: the loop has to converge to the same
+	# size every time the wardrobe is reopened, not drift pass after pass.
+	preview_hero.weapon_preview_scale = 1.0
+	preview_hero.call("_update_weapon_transform")
+	var scale := 1.0
+	var floor_y := PREVIEW_PLINTH_TOP + PREVIEW_GEAR_CLEARANCE
+	var changed := false
+	for _pass in 8:
+		var rect := _preview_weapon_screen_rect(weapon)
+		if rect.size.y < 1.0:
+			break
+		var fits := rect.position.x >= PREVIEW_WEAPON_FRAME_MARGIN \
+			and rect.position.y >= PREVIEW_WEAPON_FRAME_MARGIN \
+			and rect.end.x <= frame.x - PREVIEW_WEAPON_FRAME_MARGIN \
+			and rect.end.y <= frame.y - PREVIEW_WEAPON_FRAME_MARGIN
+		var factor := 1.0
+		# A prop that grows through the plinth would be lifted out of the hand by
+		# `_lift_external_weapon_above_plinth`; shrink it instead, so the grip
+		# stays on the palm.
+		if _preview_weapon_shaft_min_y(weapon) < floor_y:
+			factor = 0.88
+		elif not fits:
+			factor = 0.9
+		else:
+			var share := rect.size.y / frame.y
+			if share < PREVIEW_WEAPON_HEIGHT_SHARE:
+				factor = minf(PREVIEW_WEAPON_HEIGHT_SHARE / maxf(share, 0.01), 1.12)
+		if absf(factor - 1.0) < 0.02:
+			break
+		scale = clampf(scale * factor, PREVIEW_WEAPON_MIN_SCALE, PREVIEW_WEAPON_MAX_SCALE)
+		preview_hero.weapon_preview_scale = scale
+		preview_hero.call("_update_weapon_transform")
+		changed = true
+	return changed
+
+
+func _preview_weapon_screen_rect(weapon: Node3D) -> Rect2:
+	var left := INF
+	var top := INF
+	var right := -INF
+	var bottom := -INF
+	var found := false
+	var nodes: Array = []
+	if weapon is MeshInstance3D:
+		nodes.append(weapon)
+	nodes.append_array(weapon.find_children("*", "MeshInstance3D", true, false))
+	for node in nodes:
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.mesh == null or not mesh.visible:
+			continue
+		var mesh_name := String(mesh.name)
+		if mesh_name.contains("Glow") or mesh_name.contains("Halo"):
+			continue
+		var xform := mesh.global_transform
+		for surface in mesh.mesh.get_surface_count():
+			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
+			if arrays.size() <= Mesh.ARRAY_VERTEX:
+				continue
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var step := maxi(1, vertices.size() / 2000)
+			for index in range(0, vertices.size(), step):
+				var world: Vector3 = xform * vertices[index]
+				if preview_camera.is_position_behind(world):
+					continue
+				var screen := preview_camera.unproject_position(world)
+				left = minf(left, screen.x)
+				top = minf(top, screen.y)
+				right = maxf(right, screen.x)
+				bottom = maxf(bottom, screen.y)
+				found = true
+	if not found:
+		return Rect2()
+	return Rect2(Vector2(left, top), Vector2(right - left, bottom - top))
 
 
 ## Longest axis of the held model, in the weapon root's own space: the first
@@ -4017,9 +4499,24 @@ func _read_preview_weapon_from_camera() -> bool:
 ## square in its own box); PCA follows the shaft. Works for catalogue GLBs and
 ## scene models alike and does not trust a tuned rotation.
 func _preview_weapon_long_axis(weapon: Node3D) -> Vector3:
+	return _preview_weapon_axes(weapon).get("long", Vector3.ZERO)
+
+
+## The two widest directions of the model in its own space: x = long axis (the
+## shaft / blade length), y = the widest direction across it (the blade width, the
+## bow's arc). The showcase needs both: the long axis goes up-and-out and the
+## cross axis is turned to face the camera, otherwise a flat axe shows its edge
+## and reads as a flag. z is the thin direction.
+func _preview_weapon_axes(weapon: Node3D) -> Dictionary:
 	var to_weapon := weapon.global_transform.affine_inverse()
 	var points := PackedVector3Array()
-	for node in weapon.find_children("*", "MeshInstance3D", true, false):
+	var nodes: Array = []
+	# A built-in rig weapon is a MeshInstance3D itself, and `find_children` never
+	# returns the root.
+	if weapon is MeshInstance3D:
+		nodes.append(weapon)
+	nodes.append_array(weapon.find_children("*", "MeshInstance3D", true, false))
+	for node in nodes:
 		var mesh := node as MeshInstance3D
 		if mesh == null or mesh.mesh == null:
 			continue
@@ -4035,7 +4532,7 @@ func _preview_weapon_long_axis(weapon: Node3D) -> Vector3:
 			for index in range(0, vertices.size(), step):
 				points.append(xform * vertices[index])
 	if points.size() < 8:
-		return Vector3.ZERO
+		return {}
 	var center := Vector3.ZERO
 	for point in points:
 		center += point
@@ -4068,15 +4565,31 @@ func _preview_weapon_long_axis(weapon: Node3D) -> Vector3:
 			xy * axis.x + yy * axis.y + yz * axis.z,
 			xz * axis.x + yz * axis.y + zz * axis.z)
 		if next.length() < 0.00001:
-			return Vector3.ZERO
+			return {}
 		axis = next.normalized()
 	var length := sqrt(maxf(xx * axis.x * axis.x + 2.0 * xy * axis.x * axis.y
 		+ 2.0 * xz * axis.x * axis.z + yy * axis.y * axis.y
 		+ 2.0 * yz * axis.y * axis.z + zz * axis.z * axis.z, 0.0))
 	# Under ~2 cm of spread the model has no meaningful axis (a ring, an orb).
 	if length < 0.02:
-		return Vector3.ZERO
-	return axis
+		return {}
+	# Second component: the same matrix with the long axis removed, seeded across
+	# it. That is the blade width / bow arc, the direction to face the camera.
+	var wide_seed := Vector3.UP
+	if absf(wide_seed.dot(axis)) > 0.9:
+		wide_seed = Vector3.RIGHT
+	wide_seed = (wide_seed - axis * wide_seed.dot(axis)).normalized()
+	var wide := wide_seed
+	for _iteration in 24:
+		var full := Vector3(
+			xx * wide.x + xy * wide.y + xz * wide.z,
+			xy * wide.x + yy * wide.y + yz * wide.z,
+			xz * wide.x + yz * wide.y + zz * wide.z)
+		var next := full - axis * full.dot(axis)
+		if next.length() < 0.00001:
+			break
+		wide = next.normalized()
+	return {"long": axis, "wide": wide}
 
 
 func _await_preview_pose(frames: int) -> bool:
@@ -4225,7 +4738,10 @@ func _preview_weapon_shaft_min_y(weapon: Node3D) -> float:
 
 
 func _tilt_about(base: Transform3D, pivot: Vector3, axis: Vector3, angle: float) -> Transform3D:
-	var turn := Basis(axis, angle)
+	return _rotate_about(base, pivot, Basis(axis, angle))
+
+
+func _rotate_about(base: Transform3D, pivot: Vector3, turn: Basis) -> Transform3D:
 	return Transform3D(turn * base.basis, pivot + turn * (base.origin - pivot))
 
 
@@ -4375,6 +4891,14 @@ func _preview_body_silhouette() -> Dictionary:
 	var attachment := preview_hero.weapon_attachment as Node
 	if attachment != null and is_instance_valid(attachment):
 		skip.append(attachment)
+	# The showcase scales the prop to read in the portrait, so the whole weapon
+	# subtree has to stay out of the body measurement: a 2x staff would otherwise
+	# make the stand believe the hero grew.
+	var skipped_meshes: Array[Node] = []
+	for root in skip:
+		if root is MeshInstance3D:
+			skipped_meshes.append(root)
+		skipped_meshes.append_array(root.find_children("*", "MeshInstance3D", true, false))
 	var top := INF
 	var bottom := -INF
 	var left := INF
@@ -4383,7 +4907,7 @@ func _preview_body_silhouette() -> Dictionary:
 	var lowest := Vector3.ZERO
 	for node in preview_hero.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
-		if mesh == null or mesh.mesh == null or not mesh.visible or skip.has(mesh):
+		if mesh == null or mesh.mesh == null or not mesh.visible or skipped_meshes.has(mesh):
 			continue
 		var xform := mesh.global_transform
 		for surface in mesh.mesh.get_surface_count():

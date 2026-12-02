@@ -295,9 +295,22 @@ func main() {
 		log.Fatalf("open database: %v", err)
 	}
 	defer db.Close()
-	db.SetMaxOpenConns(10)
-	db.SetMaxIdleConns(5)
-	db.SetConnMaxLifetime(30 * time.Minute)
+	// One instance serves the whole game, so the pool has to absorb every
+	// player join at once (each join does up to three short queries) without
+	// queueing past the 2-3 s query contexts: a timed-out session check is
+	// treated as "allowed", which is the wrong failure mode for a ban check.
+	// 25 connections is well under a default PostgreSQL max_connections=100
+	// and can be tuned per host with the DB_* variables.
+	dbMaxOpen := envInt("DB_MAX_OPEN_CONNS", 25, 2, 100)
+	dbMaxIdle := envInt("DB_MAX_IDLE_CONNS", dbMaxOpen, 1, dbMaxOpen)
+	dbLifetime := time.Duration(envInt("DB_CONN_MAX_LIFETIME_SECONDS", 1800, 60, 86400)) * time.Second
+	dbIdleTime := time.Duration(envInt("DB_CONN_MAX_IDLE_SECONDS", 300, 30, 86400)) * time.Second
+	db.SetMaxOpenConns(dbMaxOpen)
+	db.SetMaxIdleConns(dbMaxIdle)
+	db.SetConnMaxLifetime(dbLifetime)
+	db.SetConnMaxIdleTime(dbIdleTime)
+	log.Printf("database pool: max_open=%d max_idle=%d lifetime=%s idle_time=%s",
+		dbMaxOpen, dbMaxIdle, dbLifetime, dbIdleTime)
 
 	service := &api{db: db, dbHost: databaseHost(databaseURL)}
 	hub := newWebSocketHub(db)
@@ -367,6 +380,25 @@ func main() {
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}
+}
+
+// envInt reads a bounded integer setting. A bad or out-of-range value falls
+// back to the default instead of stopping the server from starting.
+func envInt(name string, def, minValue, maxValue int) int {
+	raw := strings.TrimSpace(os.Getenv(name))
+	if raw == "" {
+		return def
+	}
+	value, err := strconv.Atoi(raw)
+	if err != nil {
+		log.Printf("%s=%q is not an integer, using %d", name, raw, def)
+		return def
+	}
+	if value < minValue || value > maxValue {
+		log.Printf("%s=%d is outside %d..%d, using %d", name, value, minValue, maxValue, def)
+		return def
+	}
+	return value
 }
 
 // normalizeDatabaseURL makes the managed PostgreSQL connection work with

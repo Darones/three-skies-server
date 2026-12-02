@@ -43,6 +43,15 @@ const BASE_SHIELD_RADIUS := 4.9
 const BASE_RESPAWN_PLAYER_CLEARANCE := 2.6
 const BASE_RESPAWN_RADIUS := 4.4
 const BUSH_REVEAL_DURATION := 3.0
+# Death presentation. `Death_A` is a 0.8 s drop-dead clip; hiding the body on
+# its exact last frame made the death read as "the hero blinked out", so the
+# fallen pose is held for another second. A respawn still overrides it.
+const DEATH_POSE_HOLD_SECONDS := 1.0
+# The server syncs HP/alive at 1 Hz. A sync that was already in flight when the
+# death packet landed says alive=true and used to call _respawn() on the first
+# frame of Death_A (hero stood up at the base, server still had them dead).
+# Ignore alive=true for longer than one sync period after the death.
+const DEATH_SYNC_LOCK_MSEC := 1500
 # Only a body brushing the leaves reveals a hidden hero: an enemy 2 m away
 # (about one character width) sees through the bush, 2.1 m does not.
 const BUSH_PROXIMITY_REVEAL := 2.0
@@ -318,6 +327,16 @@ var ranged := false
 
 var carrying := false
 var dead := false
+# True from _die() until the Death_A clip (plus its hold) has played out. The
+# body and the weapon must stay on screen for that whole time: hiding on the
+# very last frame turned the fall into a teleport-out.
+var death_anim_active := false
+# Whether the body was actually on screen when the hero died. A death in the
+# fog must not pop into view for the death clip.
+var death_body_visible := false
+# Time.get_ticks_msec() of the death. A 1 Hz server sync that was already in
+# flight when the death packet arrived used to respawn the hero on frame one.
+var dead_since_msec := 0
 var tutorial_dummy := false
 var tutorial_hold := false
 var tutorial_stationary := false
@@ -411,9 +430,14 @@ var weapon_lean := 0.0
 # Lobby showcase only: an extra world-space turn around the grip. The catalogue
 # rotation is tuned for the match camera behind the hero; the inventory camera
 # looks at the front, where a shaft can point straight at the lens and read as a
-# blob. `lobby.gd::_read_preview_weapon_from_camera` sets this, every gear
+# blob. `lobby.gd::_pose_preview_weapon_for_showcase` sets this, every gear
 # refresh resets it, and a match never touches it (identity).
 var weapon_preview_turn := Basis.IDENTITY
+# Lobby showcase only: a uniform scale about the grip, applied on top of the
+# catalogue scale. The catalogue factors differ 3x (staff 0.62, bow 1.43) and the
+# showcase camera is much closer than the match one, so lobby.gd sizes the prop
+# to read in the portrait. Matches always see 1.0.
+var weapon_preview_scale := 1.0
 var combat_audio_players: Dictionary = {}
 var health_back: MeshInstance3D
 var health_fill: MeshInstance3D
@@ -526,11 +550,13 @@ func _update_weapon_transform() -> void:
 	# space around the grip, so the weapon stays attached to the same hand point.
 	if weapon_preview_turn != Basis.IDENTITY:
 		basis = weapon_preview_turn * basis
-	basis = basis.scaled(Vector3.ONE * weapon_base_scale)
+	basis = basis.scaled(Vector3.ONE * weapon_base_scale * weapon_preview_scale)
 	# The tuner stores the offset in world space, not in the hand's local axes.
 	weapon_instance.global_transform = Transform3D(basis, bone_world.origin + weapon_world_offset)
-	# The weapon must disappear with the hero (death, bush stealth, fog).
-	weapon_instance.visible = not dead and (visual == null or visual.visible)
+	# The weapon must disappear with the hero (death, bush stealth, fog), but
+	# only after the death clip has played: a sword that vanishes a frame
+	# before the body falls reads as a glitch.
+	weapon_instance.visible = (not dead or death_anim_active) and (visual == null or visual.visible)
 
 
 func _process(delta: float) -> void:
@@ -1524,6 +1550,7 @@ func _setup_external_weapon(weapon_id: int) -> void:
 	weapon_roll = float(item.get("roll", 0.0))
 	weapon_lean = float(item.get("lean", 0.0))
 	weapon_preview_turn = Basis.IDENTITY
+	weapon_preview_scale = 1.0
 	weapon_anim_player = null
 	_apply_external_weapon_glow(instance, item)
 	_update_weapon_transform()
@@ -1573,6 +1600,7 @@ func _clear_external_weapon() -> void:
 	weapon_roll = 0.0
 	weapon_lean = 0.0
 	weapon_preview_turn = Basis.IDENTITY
+	weapon_preview_scale = 1.0
 	# The crit cast visuals live on the weapon, so a new weapon needs new ones.
 	crit_cast_visuals_ready = false
 	crit_cast_material_restores.clear()
@@ -3299,7 +3327,11 @@ func set_occluded_from_player(occluded: bool) -> void:
 		return
 	occluded_from_player = occluded
 	if visual != null:
-		visual.visible = not dead and not occluded_from_player
+		# Fog must not cut a death that is still playing: the body stays on
+		# screen until the Death_A clip and its hold are over, and a hero who
+		# died out of sight stays out of sight.
+		var show_death := death_anim_active and death_body_visible
+		visual.visible = (not dead or show_death) and not occluded_from_player
 	_update_health_display()
 
 
@@ -3379,6 +3411,12 @@ func apply_network_sync(hp: float, max_hp: float, alive: bool) -> void:
 			_die()
 		return
 	if dead:
+		# A 1 Hz sync that was already in flight when the death packet landed
+		# still says alive=true. Respawning on it cut Death_A on its first
+		# frame (the hero stood at the base while the server had them dead),
+		# so a fresh death ignores the alive flag for one sync period.
+		if Time.get_ticks_msec() - dead_since_msec < DEATH_SYNC_LOCK_MSEC:
+			return
 		_respawn()
 	# The server owns HP in network play. Apply the value in both directions:
 	# a higher value means local regen lagged behind, a lower one means a
@@ -3598,7 +3636,12 @@ func _die() -> void:
 	slow_factor = 0.0
 	set_collision_layer_value(1, false)
 	set_collision_mask_value(1, false)
+	death_anim_active = true
+	death_body_visible = visual != null and visual.visible
+	dead_since_msec = Time.get_ticks_msec()
 	_play_anim("death", true)
+	print("[DEATH] player=%d anim=%s t=%.3f" % [
+		_death_peer_id(), _death_anim_name(), Time.get_ticks_msec() / 1000.0])
 	_hide_after_death()
 	if health_label != null:
 		health_label.visible = false
@@ -3621,19 +3664,42 @@ func _die() -> void:
 			queue_free()
 
 
+## Peer id used by the [DEATH] log. Bots carry a negative server id, the local
+## hero has 0, so network play logs the real peer id instead of "player=0".
+func _death_peer_id() -> int:
+	if network_id != 0:
+		return network_id
+	if is_player and game != null and bool(game.get("network_play")):
+		return NetworkManager.local_peer_id
+	return 0
+
+
+## Clip actually handed to the AnimationPlayer ("" when the rig has none).
+func _death_anim_name() -> String:
+	if anim_player == null:
+		return ""
+	return String(anim_player.current_animation)
+
+
 func _hide_after_death() -> void:
-	var delay := 3.0
+	var clip_length := 0.0
 	if anim_player != null and anim_player.current_animation != "":
-		delay = maxf(anim_player.current_animation_length, 0.8)
+		clip_length = maxf(anim_player.current_animation_length, 0.8)
+	# A rig without Death_A keeps the old 3 s window (2.0 + the hold).
+	var delay := (clip_length if clip_length > 0.0 else 2.0) + DEATH_POSE_HOLD_SECONDS
 	await get_tree().create_timer(delay).timeout
 	if not is_inside_tree():
 		return
+	death_anim_active = false
+	# A respawn that already happened (or a tutorial bot freed above) owns the
+	# body now: never hide a living hero.
 	if dead and visual != null and is_instance_valid(visual):
 		visual.visible = false
 
 
 func _respawn() -> void:
 	dead = false
+	death_anim_active = false
 	health = max_health
 	seconds_since_damage = 0.0
 	base_stand_timer = 0.0

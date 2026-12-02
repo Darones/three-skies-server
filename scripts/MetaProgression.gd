@@ -482,12 +482,13 @@ func _save_meta() -> void:
 	config.set_value("progression", "welcome_seen", welcome_seen)
 	config.set_value("progression", "account_level", account_level)
 	config.set_value("pending", "match_rewards", pending_match_rewards)
-	# Before the first successful server save, keep the legacy local values so
-	# a failed upload does not lose them. Once the server owns progress they
-	# are not written to user:// anymore.
-	if not progress_initialized:
-		config.set_value("progression", "char_levels", char_levels)
-		config.set_value("progression", "char_xps", char_xps)
+	# levels/XP are always written as a local cache of the last known state.
+	# The server profile stays the source of truth and replaces them on every
+	# load, but skipping them once progress_initialized was true meant a cold
+	# start showed «Уровень 1, 0 XP» in the lobby until /profile answered (and
+	# for the whole offline session).
+	config.set_value("progression", "char_levels", char_levels)
+	config.set_value("progression", "char_xps", char_xps)
 	config.save(META_PATH)
 	_mirror_cloud_progress()
 	_meta_save_in_progress = false

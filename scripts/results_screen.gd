@@ -118,8 +118,11 @@ func _make_player_row(entry: Dictionary, best_damage: int) -> Control:
 	style.set_corner_radius_all(5)
 	style.content_margin_left = 6.0
 	style.content_margin_right = 6.0
-	# Desktop has the room: taller rows read better and fill the panel.
-	var row_pad := 3.0 if DeviceProfile.mobile_ui else 9.0
+	# Row density is set by the sixth row: at 1440x734 the players viewport is
+	# 310 px for the header, two team captions, six rows and the margins. A
+	# 9 px pad made the table 356 px, so the last row was cut and a scrollbar
+	# appeared. 5 px keeps a full 3v3 at 299 px.
+	var row_pad := 3.0 if DeviceProfile.mobile_ui else 5.0
 	style.content_margin_top = row_pad
 	style.content_margin_bottom = row_pad
 	row_panel.add_theme_stylebox_override("panel", style)
@@ -387,7 +390,9 @@ func _build_content() -> void:
 	# The lobby button now lives at the bottom of the left column, so the
 	# content can use the strip it used to reserve for the button. That extra
 	# height is what lets the players table show a full 3v3 without scrolling.
-	content.anchor_bottom = 0.96 if mobile else 0.94
+	# 0.955 on desktop: the sixth players row needs the last few pixels, and
+	# the lobby button under the portrait still clears the screen bottom.
+	content.anchor_bottom = 0.96 if mobile else 0.955
 	content.add_theme_constant_override("separation", 16 if mobile else 30)
 	add_child(content)
 
@@ -577,7 +582,7 @@ func _build_content() -> void:
 	var players_body := VBoxContainer.new()
 	players_body.name = "PlayersContent"
 	players_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	players_body.add_theme_constant_override("separation", 3 if mobile else 4)
+	players_body.add_theme_constant_override("separation", 3)
 	players_margin.add_child(players_body)
 	_build_players_table(players_body)
 	_refresh_reward_ui()

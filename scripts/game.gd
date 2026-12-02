@@ -5305,12 +5305,24 @@ func _setup_network_play() -> void:
 func _on_remote_player_joined(player_id: int, info: Dictionary) -> void:
 	if not network_play or remote_root == null:
 		return
+	if player_id == 0:
+		# No id, no body. A zero/absent roster id used to create
+		# "RemotePlayer_0" with the invented nickname "Игрок 0" (warrior).
+		# Negative ids are server bots and stay valid.
+		print("[NET] remote join without id ignored name='%s'" % String(info.get("name", "")))
+		return
 	if player_id == NetworkManager.local_peer_id:
 		return
 	if remote_players.has(player_id):
 		var existing = remote_players[player_id]
 		if existing != null and is_instance_valid(existing):
-			existing.update_info(info)
+			# The roster packet can arrive after a state packet built the body:
+			# apply the nickname AND the class (the body is rebuilt if the class
+			# changed), not just the name.
+			if existing.has_method("apply_identity"):
+				existing.apply_identity(info)
+			else:
+				existing.update_info(info)
 			if info.has("alive") and not bool(info.get("alive", true)):
 				existing.apply_network_death()
 			if bool(info.get("has_state", false)):
@@ -5328,15 +5340,22 @@ func _on_remote_player_joined(player_id: int, info: Dictionary) -> void:
 
 
 func _on_remote_player_state(player_id: int, position: Vector3, rotation_y: float) -> void:
-	if not network_play:
+	if not network_play or player_id <= 0:
 		return
 	var remote = remote_players.get(player_id)
 	if remote == null or not is_instance_valid(remote):
+		# The match scene did not see the join (it was still loading). Build the
+		# body from the identity NetworkManager already synced: class -1 means
+		# "not received yet" and shows a neutral placeholder, never a warrior.
+		var known: Dictionary = NetworkManager.get_remote_info(player_id)
 		_on_remote_player_joined(player_id, {
 			"id": player_id,
-			"name": "Игрок %d" % player_id,
-			"class": 0,
-			"team": 0,
+			"name": String(known.get("name", "")),
+			"name_known": bool(known.get("name_known", false)),
+			"class": int(known.get("class", -1)),
+			"class_known": bool(known.get("class_known", false)),
+			"team": int(known.get("team", 0)),
+			"bot": bool(known.get("bot", false)),
 			"has_state": true,
 			"position": position,
 			"rotation": rotation_y,
@@ -5949,7 +5968,10 @@ func _queue_known_bots_for_adoption() -> void:
 			puppet_info = {"id": int(bot_id), "bot": true}
 		puppet_info = puppet_info.duplicate(true)
 		puppet_info["name"] = String(remote.get("display_name"))
-		puppet_info["class"] = int(remote.get("hero_class"))
+		# Bots always arrive with a class; clamp so a missing one can never index
+		# HeroUnit.CLASS_DATA with -1. Identity of human remotes is validated
+		# separately and never reaches this adoption path.
+		puppet_info["class"] = clampi(int(remote.get("hero_class")), 0, 2)
 		puppet_info["team"] = int(remote.get("team"))
 		var target_position: Vector3 = remote.get("target_position")
 		puppet_info["x"] = target_position.x

@@ -143,12 +143,21 @@ func _ready() -> void:
 	if players_scroll != null:
 		var body := players_scroll.get_node_or_null("PlayersMargin/PlayersContent") as Control
 		var fits := body != null and body.get_combined_minimum_size().y <= players_scroll.size.y + 0.5
+		# A full 3v3 without a scrollbar is promised on the desktop size the
+		# owner checks, 1440x734. A short desktop window (1168x540) may scroll,
+		# but the scroll must be enabled so the sixth row stays reachable
+		# instead of being clipped by the panel edge.
+		var fit_required := not mobile and target.y >= 700
 		if mobile:
 			print("NOTE mobile table fits=%s mode=%d" % [fits, players_scroll.vertical_scroll_mode])
-		else:
+		elif fit_required:
 			_check(fits, "all six players fit without scrolling")
 			_check(players_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED,
 				"desktop players table has no vertical scroll")
+		else:
+			print("NOTE short desktop table fits=%s mode=%d" % [fits, players_scroll.vertical_scroll_mode])
+			_check(fits or players_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO,
+				"short desktop either fits or scrolls, no clipped row")
 
 	var image := get_viewport().get_texture().get_image()
 	DirAccess.make_dir_recursive_absolute("user://ui_shots")

@@ -9,46 +9,38 @@
   html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--pale); font-family:"Segoe UI",system-ui,sans-serif; }
   #bar {
     position:absolute; top:0; left:0; right:0; z-index:10;
-    display:flex; flex-wrap:wrap; align-items:center; gap:12px;
-    padding:10px 16px;
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    padding:8px 14px;
     background:linear-gradient(180deg, rgba(8,10,15,.96), rgba(8,10,15,.82));
     border-bottom:1px solid #232a3a;
     backdrop-filter: blur(6px);
   }
-  #bar .title { font-family:Georgia,serif; color:var(--gold); letter-spacing:1.5px; font-size:19px; margin-right:6px; }
+  #bar .title { font-family:Georgia,serif; color:var(--gold); letter-spacing:1.3px; font-size:16px; margin-right:4px; white-space:nowrap; }
   label { font-size:11px; color:var(--muted); display:flex; flex-direction:column; gap:2px; }
   select, button, input[type=number] {
     background:#151a25; color:var(--pale); border:1px solid #2c3446; border-radius:7px;
-    padding:6px 9px; font-size:13px; font-family:inherit; outline:none;
+    padding:5px 8px; font-size:12px; font-family:inherit; outline:none;
   }
   select:focus, button:hover, input[type=number]:focus { border-color:#55617a; }
   button { cursor:pointer; }
   button.primary { border-color:var(--gold); color:var(--gold); }
-  #speed { width:100px; accent-color:var(--gold); }
+  #weapon { max-width:210px; }
+  #speed { width:80px; accent-color:var(--gold); }
+  .check { flex-direction:row; align-items:center; gap:6px; font-size:12px; color:var(--pale); }
+  .check input { accent-color:var(--gold); }
   #status {
     position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-    color:var(--gold); font-size:16px; letter-spacing:1px; z-index:9;
+    color:var(--gold); font-size:16px; letter-spacing:1px; z-index:9; max-width:70vw; text-align:center;
     text-shadow:0 2px 8px #000; pointer-events:none;
   }
   canvas { display:block; width:100%; height:100%; }
   #hint {
     position:absolute; left:16px; bottom:12px; z-index:9;
-    font-size:12px; color:#6f7688; line-height:1.5;
+    font-size:12px; color:#6f7688; line-height:1.6; pointer-events:none;
   }
   #hint b { color:#9aa3b8; font-weight:400; }
-  #marks {
-    position:absolute; left:14px; bottom:46px; width:300px; z-index:11;
-    background:linear-gradient(180deg, rgba(18,22,32,.97), rgba(11,14,21,.97));
-    border:1px solid #2a3142; border-radius:12px;
-    padding:12px 14px; box-shadow:0 18px 50px rgba(0,0,0,.45);
-  }
-  .marks-title { font-family:Georgia,serif; color:var(--gold); letter-spacing:1.1px; font-size:14px; }
-  .marks-toggle { display:flex; flex-direction:row; align-items:center; gap:8px; font-size:12px; color:var(--pale); margin:9px 0 7px; }
-  .marks-toggle input { accent-color:var(--gold); }
-  .marks-count { font-size:11px; color:var(--muted); margin:7px 0 0; }
-  .marks-hint { font-size:10px; color:#5f6678; line-height:1.45; margin-top:7px; }
   #tune {
-    position:absolute; top:74px; right:14px; bottom:14px; width:296px; z-index:11;
+    position:absolute; top:74px; right:14px; bottom:14px; width:300px; z-index:11;
     background:linear-gradient(180deg, rgba(18,22,32,.97), rgba(11,14,21,.97));
     border:1px solid #2a3142; border-radius:12px;
     padding:14px; overflow-y:auto;
@@ -56,7 +48,7 @@
   }
   #tune.hidden { display:none; }
   .tune-title { font-family:Georgia,serif; color:var(--gold); letter-spacing:1.2px; font-size:17px; }
-  .tune-sub { color:var(--muted); font-size:12px; margin:3px 0 12px; }
+  .tune-sub { color:var(--muted); font-size:12px; margin:3px 0 12px; line-height:1.45; word-break:break-word; }
   .tune-group { border-top:1px solid #232a3a; padding-top:9px; margin-top:9px; }
   .tune-group-title { font-size:10px; letter-spacing:1.4px; color:#6f7688; margin-bottom:7px; }
   .row { display:grid; grid-template-columns:64px 1fr 64px; gap:7px; align-items:center; margin-bottom:6px; }
@@ -68,6 +60,24 @@
   .tune-status { margin-top:8px; font-size:11px; color:#6f7688; min-height:16px; }
   .tune-status.ok { color:#7ee08a; }
   .tune-status.err { color:#ff8a80; }
+  #export {
+    position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    background:rgba(4,6,10,.78); backdrop-filter: blur(3px);
+  }
+  #export.hidden { display:none; }
+  .export-box {
+    width:min(760px, 92vw); max-height:86vh; display:flex; flex-direction:column;
+    background:linear-gradient(180deg, #121620, #0b0e15);
+    border:1px solid #2a3142; border-radius:14px; padding:16px;
+    box-shadow:0 30px 90px rgba(0,0,0,.7);
+  }
+  #exportText {
+    flex:1; min-height:320px; margin-top:10px; resize:vertical;
+    background:#0a0d14; color:#c9d2e4; border:1px solid #232a3a; border-radius:9px;
+    padding:10px; font-family:Consolas,"Courier New",monospace; font-size:12px; line-height:1.5;
+  }
+  .export-actions { display:flex; gap:8px; margin-top:10px; }
+  .export-actions button { flex:1; padding:9px; }
 </style>
 <script type="importmap">
 {
@@ -80,43 +90,47 @@
 </head>
 <body>
 <div id="bar">
-  <span class="title">ГЕРОИ</span>
+  <span class="title">ТЮНЕР ГЕРОЕВ</span>
   <label>Герой<select id="hero">
     <option value="warrior">Воин</option>
     <option value="mage">Маг</option>
-    <option value="fairy" selected>Арбалетчица</option>
+    <option value="fairy" selected>Охотница</option>
+  </select></label>
+  <label>Поза<select id="pose">
+    <option value="battle" selected>Бой</option>
+    <option value="inventory">Инвентарь</option>
   </select></label>
   <label>Анимация<select id="anim"></select></label>
-  <label>Крылья<select id="wings">
-    <option value="0" selected>Нет (родные)</option>
-    <option value="1">Белые</option>
-    <option value="2">Золотые</option>
-    <option value="3">Чёрные</option>
-    <option value="4">Демонические</option>
-  </select></label>
   <label>Оружие<select id="weapon">
     <option value="none">Нет</option>
-    <option value="sword">Меч</option>
-    <option value="staff">Посох</option>
-    <option value="legendary_bow">Легендарный лук</option>
-    <option value="short_bow">Короткий лук</option>
-    <option value="greatsword">Легендарный меч</option>
-    <option value="wizard_staff">Легендарный посох</option>
+  </select></label>
+  <label>Кость<select id="hand">
+    <option value="auto" selected>Из каталога</option>
+    <option value="r">Правая</option>
+    <option value="l">Левая</option>
+    <option value="root">Корень модели</option>
   </select></label>
   <label>Скорость<input id="speed" type="range" min="0.2" max="1.6" step="0.05" value="1"></label>
   <button id="pause">Пауза</button>
-  <button id="reset" class="primary">Без снаряжения</button>
+  <button id="reset">Без снаряжения</button>
+  <label class="check"><input type="checkbox" id="axes" checked> Оси</label>
 </div>
 <div id="status">Загрузка...</div>
-<div id="hint"><b>ЛКМ</b> — вращать · <b>колесо</b> — приблизить · <b>ПКМ</b> — двигать</div>
+<div id="hint">
+  <b>Поза</b> — «Инвентарь» повторяет витрину лобби, «Бой» — камеру матча<br>
+  <b>ЛКМ по оружию + перетаскивание</b> — двигать в плоскости экрана<br>
+  <b>ПКМ по оружию + перетаскивание</b> — вращать (yaw / pitch)<br>
+  <b>Колесо над оружием</b> — размер, <b>Shift + колесо</b> — тонко<br>
+  <b>ЛКМ по пустому месту</b> — орбита камеры, <b>колесо</b> — зум
+</div>
 <div id="tune" class="hidden">
   <div class="tune-title">НАСТРОЙКА</div>
   <div class="tune-sub" id="tuneSub">—</div>
   <div class="tune-group">
-    <div class="tune-group-title">ПОЛОЖЕНИЕ</div>
-    <div class="row"><span>X</span><input type="range" id="px" min="-1.5" max="1.5" step="0.01"><input type="number" id="pxn" step="0.01"></div>
-    <div class="row"><span>Y</span><input type="range" id="py" min="-1.5" max="1.5" step="0.01"><input type="number" id="pyn" step="0.01"></div>
-    <div class="row"><span>Z</span><input type="range" id="pz" min="-1.5" max="1.5" step="0.01"><input type="number" id="pzn" step="0.01"></div>
+    <div class="tune-group-title">ПОЛОЖЕНИЕ (мировое смещение)</div>
+    <div class="row"><span>X</span><input type="range" id="px" min="-1.5" max="1.5" step="0.005"><input type="number" id="pxn" step="0.005"></div>
+    <div class="row"><span>Y</span><input type="range" id="py" min="-1.5" max="1.5" step="0.005"><input type="number" id="pyn" step="0.005"></div>
+    <div class="row"><span>Z</span><input type="range" id="pz" min="-1.5" max="1.5" step="0.005"><input type="number" id="pzn" step="0.005"></div>
   </div>
   <div class="tune-group">
     <div class="tune-group-title">ПОВОРОТ, ГРАДУСЫ</div>
@@ -130,25 +144,23 @@
   </div>
   <div class="tune-actions">
     <button id="saveTune" class="primary">Сохранить</button>
-    <button id="resetTune">Сбросить</button>
+    <button id="resetTune">Сброс</button>
+  </div>
+  <div class="tune-actions">
+    <button id="exportTune">Экспорт JSON</button>
   </div>
   <div class="tune-status" id="tuneStatus"></div>
 </div>
-<div id="marks">
-  <div class="marks-title">УДАЛЕНИЕ ГЕОМЕТРИИ</div>
-  <label class="marks-toggle"><input type="checkbox" id="brushOn"> Кисть удаления (красить красным)</label>
-  <div class="row"><span>Радиус</span><input type="range" id="brushSize" min="0.02" max="0.3" step="0.01" value="0.08"><input type="number" id="brushSizen" step="0.01" value="0.08"></div>
-  <div class="marks-count" id="marksCount">Отмечено: 0 треугольников</div>
-  <div class="tune-actions">
-    <button id="undoMarks">Отменить</button>
-    <button id="clearMarks">Очистить</button>
+<div id="export" class="hidden">
+  <div class="export-box">
+    <div class="tune-title">ЭКСПОРТ JSON</div>
+    <div class="tune-sub" id="exportSub">Ключ пресета: «герой/id оружия»</div>
+    <textarea id="exportText" readonly spellcheck="false"></textarea>
+    <div class="export-actions">
+      <button id="copyExport" class="primary">Копировать</button>
+      <button id="closeExport">Закрыть</button>
+    </div>
   </div>
-  <div class="tune-actions">
-    <button id="saveMarks" class="primary">Сохранить метки</button>
-  </div>
-  <button id="testMarks" style="width:100%;margin-top:6px;">Тест: покрасить всё</button>
-  <div class="tune-status" id="marksStatus"></div>
-  <div class="marks-hint">Включи кисть, покрась лишний лук Лучницы и нажми «Сохранить метки». Потом я вырежу это в Blender.</div>
 </div>
 <canvas id="scene"></canvas>
 
@@ -157,77 +169,135 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const HEROES = {
-  warrior: '/art/generated/warrior/rig.glb',
-  mage: '/art/generated/mage/rig.glb',
-  fairy: '/art/generated/fairy/rig.glb',
-};
+/* ---------------- данные ---------------- */
 
-const DEFAULT_WINGS = {
-  warrior: {
-    1: { pos:[0,0.25,-0.15], rot:[-1.7,0,0], scale:1.0 },
-    2: { pos:[0,0.25,-0.15], rot:[-1.7,0,0], scale:1.0 },
-    3: { pos:[0,0.25,-0.15], rot:[-1.7,0,0], scale:1.0 },
-    4: { pos:[0,-0.68,-0.46], rot:[0,0,0], scale:0.006 },
-  },
-  mage: {
-    1: { pos:[0,0.25,-0.15], rot:[-1.7,0,0], scale:1.0 },
-    2: { pos:[0,0.25,-0.15], rot:[-1.7,0,0], scale:1.0 },
-    3: { pos:[0,0.25,-0.15], rot:[-1.7,0,0], scale:1.0 },
-    4: { pos:[0,-0.77,-0.49], rot:[0,0,0], scale:0.006 },
-  },
-  fairy: {
-    1: { pos:[0,0.25,-0.07], rot:[-1.7,0,0], scale:1.0 },
-    2: { pos:[0,0.25,-0.07], rot:[-1.7,0,0], scale:1.0 },
-    3: { pos:[0,0.25,-0.07], rot:[-1.7,0,0], scale:1.0 },
-    4: { pos:[0,-0.75,-0.15], rot:[16.98,0,0], scale:0.006 },
-  },
-};
-
-const WING_TINTS = {
-  1: [1.0, 1.0, 1.0],
-  2: [1.0, 0.78, 0.34],
-  3: [0.10, 0.09, 0.13],
-  4: [1.0, 1.0, 1.0],
-};
-
-const DEFAULT_WEAPONS = {
-  sword: { path:'/addons/low_poly_rpg_items/models/longsword_model.glb', bone:'RightHand', pos:[0.06,0,-0.12], rot:[0,0,-12], scale:0.72 },
-  staff: { path:'/addons/low_poly_rpg_items/models/staff_wizard_model.glb', bone:'RightHand', pos:[0.04,0,-0.1], rot:[0,0,0], scale:0.62 },
-  legendary_bow: { path:'/assets/models/legendary_bow/Elven_Recurve_Bow_legendary.glb', bone:'LeftHand', pos:[-0.06,0,-0.1], rot:[0,0,8], scale:0.82 },
-  short_bow: { path:'/addons/low_poly_rpg_items/models/short_bow_model.glb', bone:'LeftHand', pos:[-0.06,0,-0.1], rot:[0,0,8], scale:0.9 },
-  greatsword: { path:'/assets/weapons/crystal_greatsword_low.glb', bone:'RightHand', pos:[0.4,0,0.4], rot:[0,0,0], scale:1.0 },
-  wizard_staff: { path:'/assets/weapons/wizards_staff_low.glb', bone:'RightHand', pos:[0,0,0.5], rot:[0,0,0], scale:1.0 },
-};
-
-const CLIP_ORDER = ['Idle','Run','Walk','Attack','Charged Spell Cast','Dead'];
-const UP = new THREE.Vector3(0,1,0);
 const FIT = 2.15 / 1.7;
+const DEG = Math.PI / 180;
 const SCALE_MIN = 0.001;
 const SCALE_MAX = 2.0;
 
-function deepCopy(value) { return JSON.parse(JSON.stringify(value)); }
-
-const tuning = {
-  wings: deepCopy(DEFAULT_WINGS),
-  weapons: {},
+const HEROES = {
+  warrior: { label: 'Воин', url: '/art/generated/warrior/rig.glb' },
+  mage: { label: 'Маг', url: '/art/generated/mage/rig.glb' },
+  fairy: { label: 'Охотница', url: '/art/generated/fairy/rig.glb' },
 };
-for (const [key, config] of Object.entries(DEFAULT_WEAPONS)) {
-  tuning.weapons[key] = { pos: config.pos.slice(), rot: config.rot.slice(), scale: config.scale };
-}
+
+const CLASS_LABELS = { 0: 'Воин', 1: 'Маг', 2: 'Охотница', 9: 'Вне каталога' };
+
+// scripts/weapon_catalog.gd -> реальные .glb. pos = мировое смещение от кисти,
+// rot = градусы (порядок YXZ, как Basis.from_euler в Godot), scale = scale из каталога.
+const WEAPONS = [
+  { id: '3',  name: 'Посох волшебника',        cls: 1, path: '/assets/weapons/wizards_staff_low.glb',            hand: 'r', pos: [ 0.00, 0.10,  0.00], rot: [  6.30,  78.30, -27.00], scale: 0.95 },
+  { id: '4',  name: 'Боевой топор',            cls: 0, path: '/addons/low_poly_rpg_items/models/battle_axe_model.glb', hand: 'r', pos: [ 0.00, 0.00,  0.05], rot: [ 45.60,  27.70,  60.80], scale: 1.00 },
+  { id: '5',  name: 'Короткий лук',            cls: 2, path: '/addons/low_poly_rpg_items/models/short_bow_model.glb',  hand: 'l', pos: [-0.60, -0.05, -0.09], rot: [-52.83,   9.05, -15.10], scale: 1.00 },
+  { id: '6',  name: 'Посох ученика',           cls: 1, path: '/addons/low_poly_rpg_items/models/staff_wizard_model.glb', hand: 'r', pos: [ 0.00, 0.00,  0.00], rot: [-35.60,  89.90,  -3.80], scale: 0.62 },
+  { id: '7',  name: 'Стальной меч',            cls: 0, path: '/addons/low_poly_rpg_items/models/longsword_model.glb',  hand: 'r', pos: [ 0.00, 0.00,  0.05], rot: [ 45.60,  27.70,  60.80], scale: 1.00 },
+  { id: '8',  name: 'Эльфийский лук',          cls: 2, path: '/assets/models/legendary_bow/Elven_Recurve_Bow_legendary.glb', hand: 'l', pos: [ 0.06, -0.02, -0.04], rot: [-47.40,   6.40,  -3.39], scale: 1.43 },
+  { id: '9',  name: 'Кристальный посох',       cls: 1, path: '/assets/weapons/wizards_staff_low.glb',            hand: 'r', pos: [ 0.00, 0.10,  0.00], rot: [  6.30,  78.30, -27.00], scale: 0.95 },
+  { id: '10', name: 'Небесный меч',            cls: 0, path: '/addons/low_poly_rpg_items/models/longsword_model.glb',  hand: 'r', pos: [ 0.00, 0.00,  0.05], rot: [ 45.60,  27.70,  60.80], scale: 1.00 },
+  { id: '11', name: 'Небесный посох',          cls: 1, path: '/addons/low_poly_rpg_items/models/staff_wizard_model.glb', hand: 'r', pos: [ 0.00, 0.00,  0.00], rot: [-35.60,  89.90,  -3.80], scale: 0.62 },
+  { id: '12', name: 'Небесный лук',            cls: 2, path: '/assets/models/legendary_bow/Elven_Recurve_Bow_legendary.glb', hand: 'l', pos: [ 0.06, -0.02, -0.04], rot: [-47.40,   6.40,  -3.39], scale: 1.43 },
+  { id: '13', name: 'Лук охотницы',            cls: 2, path: '/addons/low_poly_rpg_items/models/short_bow_model.glb',  hand: 'l', pos: [-0.60, -0.05, -0.09], rot: [-52.83,   9.05, -15.10], scale: 1.00 },
+  { id: '14', name: 'Клинок Небесного Осколка', cls: 0, path: '/assets/weapons/generated/legendary_sword.glb',   hand: 'r', pos: [ 0.00, 0.00,  0.00], rot: [ 75.10, -37.40,  38.52], scale: 1.00 },
+  { id: '15', name: 'Посох Небесного Осколка', cls: 1, path: '/assets/weapons/generated/legendary_staff.glb',   hand: 'r', pos: [ 0.00, 0.00,  0.00], rot: [ 76.61, -32.02,  43.74], scale: 1.00 },
+  { id: '16', name: 'Топор варвара',           cls: 0, path: '/assets/weapons/generated/barbarian_axe.glb',    hand: 'r', pos: [ 0.00, 0.00,  0.00], rot: [ 75.10, -37.40,  38.52], scale: 1.00 },
+  { id: '17', name: 'Топор Небесного Осколка', cls: 0, path: '/assets/weapons/generated/legendary_axe.glb',    hand: 'r', pos: [ 0.00, 0.00,  0.00], rot: [ 75.10, -37.40,  50.00], scale: 1.00 },
+  // модели, которых нет в каталоге, но они лежат в assets/
+  { id: 'x1', name: 'Кристальный двуручник (вне каталога)', cls: 9, path: '/assets/weapons/crystal_greatsword_low.glb', hand: 'r', pos: [ 0.00, 0.00,  0.00], rot: [ 75.10, -37.40,  38.52], scale: 1.00 },
+  { id: 'x2', name: 'Эльфийский лук (обычный, вне каталога)', cls: 9, path: '/assets/models/legendary_bow/Elven_Recurve_Bow.glb', hand: 'l', pos: [ 0.06, -0.02, -0.04], rot: [-47.40,   6.40,  -3.39], scale: 1.43 },
+];
+
+// Константы витрины (lobby.gd).
+const PREVIEW_PLINTH_TOP = 0.025;
+const PREVIEW_REF_BODY_HEIGHT = 2.12;
+const PREVIEW_REF_BODY_WIDTH = 2.05;
+const PREVIEW_BODY_SHARE = 0.78;
+const PREVIEW_CAMERA_PITCH_DEG = 7.0;
+
+// Позы героя. Каждая повторяет реальную сцену игры: ракурс камеры, поворот
+// модели, масштаб класса и стойку. Пресет оружия хранится отдельно для каждой
+// позы, иначе кадр матча и витрина инвентаря перетирали бы друг друга.
+//
+// Поворот считается по rig.glb, а в игре он лежит внутри art/generated/*/character.tscn
+// с rotation.y = PI (лицо модели в риге смотрит в +Z). Отсюда:
+//   бой    — герой стоит спиной к камере матча: PI;
+//   витрина — внутренний PI + внешний (PI - 26°) = -26°, лицо к камере, поворот 26°.
+const POSES = {
+  battle: {
+    label: 'Бой',
+    // scripts/game.gd, _update_camera: фокус = герой + (0,1,0), ось камеры
+    // Vector3(0, 20, 20) — 45° сверху и сзади. Дистанция больше матчевой:
+    // в матче в кадре арена, тюнеру нужен герой целиком под верхней панелью.
+    camera: { fov: 35, position: [0.0, 6.6, 5.25], target: [0.0, 1.2, 0.0] },
+    heroYaw: Math.PI,
+    scale: { warrior: 1.0, mage: 1.0, fairy: 1.0 },
+    plinth: false,
+    framed: false,
+    // hero.gd: "idle" в матче — Idle, у мага боевой Spellcasting.
+    clip: { warrior: 'Idle', mage: 'Spellcasting', fairy: 'Idle' },
+    hold: null,
+  },
+  inventory: {
+    label: 'Инвентарь',
+    // scripts/lobby.gd, _build_hero_preview_stage + _frame_preview_camera:
+    // Camera3D fov 29, дистанция из эталонного тела 2.12 м при 78 % кадра,
+    // наклон 7°, фокус на середине эталонного тела над подиумом.
+    camera: { fov: 29, position: [0.0, 1.76, 5.26], target: [0.0, 1.1168, 0.0] },
+    // _refresh_hero_preview: visual.rotation.y = PI - 26°, ноги на подиуме 0.025.
+    heroYaw: -26 * DEG,
+    scale: { warrior: 1.0, mage: 0.8, fairy: 0.78 },
+    plinth: true,
+    // _fit_preview_hero_to_frame: тело всегда занимает 78 % высоты кадра.
+    framed: true,
+    // _pose_preview_held_weapon: замороженный кадр боевого клипа.
+    clip: { warrior: 'Idle', mage: 'Spellcast_Raise', fairy: '1H_Ranged_Aiming' },
+    hold: { warrior: 0.6, mage: 0.2, fairy: 0.45 },
+  },
+};
+
+// Константы витрины (lobby.gd).
+
+// Только клипы, которые игра реально воспроизводит (hero.gd _preferred_anim_names,
+// remote_player.gd play_attack, lobby.gd _pose_preview_held_weapon). Остальные
+// 60+ клипов рига в тюнере не нужны.
+const GAME_CLIPS = [
+  'Idle',               // idle
+  'Idle_A',             // ANIM_FALLBACK_IDLE, если в риге нет Idle
+  'Spellcasting',       // ANIM_MAGE_IDLE, боевой idle мага
+  '2H_Melee_Idle',      // fallback idle двуручника
+  'Walking_A',
+  'Running_A',
+  '1H_Ranged_Aiming',   // ANIM_FAIRY_AIM + витрина охотницы
+  '1H_Ranged_Shoot',    // ANIM_FAIRY_SHOOT
+  'Spellcast_Shoot',    // ANIM_MAGE_SHOOT
+  'Spellcast_Raise',    // второй клип прицела мага + витрина мага
+  '1H_Melee_Attack_Chop',
+  '2H_Melee_Attack_Slice',
+  '2H_Melee_Attack_Chop',
+  'Death_A',
+];
+
+/* ---------------- DOM ---------------- */
 
 const canvas = document.getElementById('scene');
 const statusEl = document.getElementById('status');
 const heroSelect = document.getElementById('hero');
+const poseSelect = document.getElementById('pose');
 const animSelect = document.getElementById('anim');
-const wingsSelect = document.getElementById('wings');
 const weaponSelect = document.getElementById('weapon');
+const handSelect = document.getElementById('hand');
 const speedInput = document.getElementById('speed');
 const pauseButton = document.getElementById('pause');
 const resetButton = document.getElementById('reset');
+const axesToggle = document.getElementById('axes');
 const tunePanel = document.getElementById('tune');
 const tuneSub = document.getElementById('tuneSub');
 const tuneStatus = document.getElementById('tuneStatus');
+const exportPanel = document.getElementById('export');
+const exportText = document.getElementById('exportText');
+const exportSub = document.getElementById('exportSub');
+
+/* ---------------- three ---------------- */
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -279,62 +349,82 @@ const grid = new THREE.GridHelper(8, 32, 0x2a3348, 0x1a2030);
 grid.position.y = 0.002;
 scene.add(grid);
 
+// Триада мира у основания героя (X красный, Y зелёный, Z синий).
+const worldAxes = new THREE.AxesHelper(0.45);
+worldAxes.position.set(0, 0.003, 0);
+scene.add(worldAxes);
+
+// Оси предмета (в его собственной системе) — обновляются каждый кадр.
+const itemAxes = new THREE.AxesHelper(0.2);
+itemAxes.visible = false;
+scene.add(itemAxes);
+
 const loader = new GLTFLoader();
 const clock = new THREE.Clock();
-
-let hero = null;
-let heroKey = 'fairy';
-let heroFit = FIT;
-let mixer = null;
-let clips = [];
-let currentAction = null;
-let bones = {};
-let wingObject = null;
-let wingMixer = null;
-let wingId = 1;
-let weaponObject = null;
-let weaponKey = 'none';
-let paused = false;
-let loadingToken = 0;
-let heroMesh = null;
-let markOverlay = null;
-let markGeometry = null;
-let markMaterial = null;
-let markBaseIndex = null;
-let brushOn = false;
-let brushRadius = 0.08;
-let painting = false;
-let lastPaintAt = 0;
-const marked = new Set();
-const undoStack = [];
 const raycaster = new THREE.Raycaster();
-const marksCount = document.getElementById('marksCount');
-const marksStatus = document.getElementById('marksStatus');
-const brushOnInput = document.getElementById('brushOn');
-const brushSizeInput = document.getElementById('brushSize');
-const brushSizeNumber = document.getElementById('brushSizen');
 
+/* ---------------- состояние ---------------- */
+
+const state = {
+  heroKey: 'fairy',
+  poseKey: 'battle',
+  hero: null,
+  heroUrl: '',
+  nodeMap: {},
+  bones: {},
+  gear: [],
+  mixer: null,
+  clips: [],
+  action: null,
+  token: 0,
+  fit: FIT,
+  baseMinY: 0,
+  paused: false,
+  weaponToken: 0,
+  weaponId: 'none',
+  weaponHand: 'r',
+  weapon: null,
+  builtin: null,
+  proxy: null,
+  drag: null,
+  hoverAt: 0,
+};
+
+let DATA = { weapons: {} };
+
+// Меши «встроенного» снаряжения в ригах (как GEAR_NAMES в scripts/hero.gd).
+// В игре они прячутся, когда оружие приходит внешней моделью; в тюнере
+// прячем всегда, иначе в руке висит родной нож/арбалет при выбранном «Нет».
+const GEAR_NAMES = new Set([
+  '1H_Sword', '1H_Sword_Offhand', '2H_Sword',
+  'Badge_Shield', 'Rectangle_Shield', 'Round_Shield', 'Spike_Shield',
+  '1H_Wand', '2H_Staff', 'Spellbook', 'Spellbook_open',
+  '1H_Crossbow', '2H_Crossbow', 'Knife', 'Knife_Offhand', 'Throwable',
+  '1H_Axe', '1H_Axe_Offhand', '2H_Axe', 'Barbarian_Round_Shield', 'Mug',
+]);
+
+/* ---------------- утилиты ---------------- */
+
+function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+function round(value, digits) {
+  const factor = Math.pow(10, digits);
+  return Math.round(value * factor) / factor;
+}
+function roundArr(arr, digits) { return Array.isArray(arr) ? arr.map((v) => round(Number(v), digits)) : arr; }
 function setStatus(text) {
   statusEl.textContent = text || '';
   statusEl.style.display = text ? 'block' : 'none';
 }
-
-function findBones(root) {
-  const found = {};
-  root.traverse((node) => {
-    if (!node.isBone) return;
-    const name = node.name.toLowerCase();
-    if (name === 'spine02') found.spine = node;
-    if (name === 'righthand') found.righthand = node;
-    if (name === 'lefthand') found.lefthand = node;
-  });
-  return found;
+function setTuneStatus(text, kind = '') {
+  tuneStatus.textContent = text;
+  tuneStatus.className = 'tune-status' + (kind ? ' ' + kind : '');
 }
+function weaponById(id) { return WEAPONS.find((w) => w.id === id) || null; }
 
-function disposeObject(object) {
+function disposeObject(object, deep = true) {
   if (!object) return;
   object.traverse((node) => {
-    if (node.isMesh) {
+    if (node.isMesh && deep) {
       node.geometry?.dispose();
       const materials = Array.isArray(node.material) ? node.material : [node.material];
       for (const material of materials) {
@@ -346,609 +436,842 @@ function disposeObject(object) {
       }
     }
   });
-  scene.remove(object);
+  object.parent?.remove(object);
 }
 
-function clearGear() {
-  if (wingObject) { disposeObject(wingObject); wingObject = null; wingMixer = null; }
-  if (weaponObject) { disposeObject(weaponObject); weaponObject = null; }
+function eulerQuat(rotDeg) {
+  return new THREE.Quaternion().setFromEuler(new THREE.Euler(
+    rotDeg[0] * DEG, rotDeg[1] * DEG, rotDeg[2] * DEG, 'YXZ'
+  ));
 }
 
-function loadHero(key) {
-  heroKey = key;
-  const token = ++loadingToken;
-  clearGear();
-  if (hero) { disposeObject(hero); hero = null; }
-  mixer = null;
-  clips = [];
-  bones = {};
-  animSelect.innerHTML = '';
-  setStatus('Загрузка героя...');
-  loader.load(HEROES[key], (gltf) => {
-    if (token !== loadingToken) return;
-    hero = gltf.scene;
-    hero.traverse((node) => {
-      if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
-    });
-    scene.add(hero);
-    heroFit = FIT;
-    hero.scale.setScalar(heroFit);
-    hero.position.y = 0;
-    heroMesh = null;
-    hero.traverse((node) => { if (node.isSkinnedMesh && !heroMesh) heroMesh = node; });
-    clearMarks();
-    ensureMarkOverlay();
-    bones = findBones(hero);
-    clips = gltf.animations.slice().sort((a, b) => {
-      const ia = CLIP_ORDER.indexOf(a.name);
-      const ib = CLIP_ORDER.indexOf(b.name);
-      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-    });
-    mixer = new THREE.AnimationMixer(hero);
-    const stopOption = document.createElement('option');
-    stopOption.value = '__stop';
-    stopOption.textContent = 'Стоп (заморозить позу)';
-    animSelect.appendChild(stopOption);
-    for (const clip of clips) {
-      const option = document.createElement('option');
-      option.value = clip.name;
-      option.textContent = clip.name;
-      animSelect.appendChild(option);
-    }
-    const initial = clips.find((c) => c.name === 'Idle') || clips[0];
-    if (initial) {
-      animSelect.value = initial.name;
-      playClip(initial.name);
-    }
-    setStatus('');
-    applyWings();
-    applyWeapon();
-    syncTunePanel();
-  }, undefined, (error) => {
-    setStatus('Ошибка загрузки: ' + error.message);
+/* ---------------- пресеты ---------------- */
+
+function poseDef(poseKey = state.poseKey) { return POSES[poseKey] || POSES.battle; }
+function poseLabel(poseKey = state.poseKey) { return poseDef(poseKey).label; }
+function poseScale(heroKey = state.heroKey, poseKey = state.poseKey) {
+  const value = poseDef(poseKey).scale;
+  return typeof value === 'number' ? value : (value?.[heroKey] ?? 1);
+}
+// Итоговый масштаб рига: подгонка роста 2.15 м (как _fit_model в игре) плюс
+// масштаб класса из витрины лобби (маг 0.8, охотница 0.78).
+function heroScaleFactor() { return state.fit * poseScale(); }
+
+// Ключ пресета: «герой/поза/id оружия». Поза в ключе, чтобы кадр матча и
+// витрина инвентаря не перетирали друг друга.
+function weaponKey(heroKey, poseKey, id) { return heroKey + '/' + poseKey + '/' + id; }
+
+// Встроенное (риг) оружие: id вида «builtin:1H_Crossbow», ключ — герой/builtin:меш.
+const BUILTIN_PREFIX = 'builtin:';
+function isBuiltinId(id) { return typeof id === 'string' && id.startsWith(BUILTIN_PREFIX); }
+function builtinMeshName(id) { return String(id).slice(BUILTIN_PREFIX.length); }
+function builtinKey(heroKey, meshName) { return heroKey + '/' + BUILTIN_PREFIX + meshName; }
+
+function ensureBuiltinConfig(heroKey, meshName) {
+  const key = builtinKey(heroKey, meshName);
+  if (!DATA.weapons[key]) {
+    DATA.weapons[key] = {
+      pose: state.poseKey,
+      position: [0, 0, 0],
+      rotation_deg: [0, 0, 0],
+      scale: 1,
+    };
+  }
+  const cfg = DATA.weapons[key];
+  if (!Array.isArray(cfg.position)) cfg.position = [0, 0, 0];
+  if (!Array.isArray(cfg.rotation_deg)) cfg.rotation_deg = [0, 0, 0];
+  if (typeof cfg.scale !== 'number') cfg.scale = 1;
+  return cfg;
+}
+
+// Конфиг текущего выбора — внешняя модель или встроенный меш рига.
+function currentConfig() {
+  if (isBuiltinId(state.weaponId)) return ensureBuiltinConfig(state.heroKey, builtinMeshName(state.weaponId));
+  return ensureWeaponConfig(state.heroKey, state.poseKey, state.weaponId);
+}
+
+function ensureWeaponConfig(heroKey, poseKey, id) {
+  const key = weaponKey(heroKey, poseKey, id);
+  if (!DATA.weapons[key]) {
+    const def = weaponById(id);
+    DATA.weapons[key] = {
+      pose: poseKey,
+      position: (def?.pos || [0, 0, 0]).slice(),
+      rotation_deg: (def?.rot || [0, 0, 0]).slice(),
+      scale: def?.scale ?? 1,
+    };
+  }
+  const cfg = DATA.weapons[key];
+  cfg.pose = poseKey;
+  if (!Array.isArray(cfg.position)) cfg.position = [0, 0, 0];
+  if (!Array.isArray(cfg.rotation_deg)) cfg.rotation_deg = [0, 0, 0];
+  if (typeof cfg.scale !== 'number') cfg.scale = 1;
+  return cfg;
+}
+
+function currentWeaponHand(def) {
+  const mode = handSelect.value;
+  if (mode === 'root') return null;
+  if (mode === 'r' || mode === 'l') return mode;
+  return def?.hand || 'r';
+}
+
+function handLabel() {
+  const mode = handSelect.value;
+  if (mode === 'root') return 'корень модели';
+  const side = mode === 'auto' ? (weaponById(state.weaponId)?.hand || 'r') : mode;
+  const name = 'handslot.' + side;
+  if (state.weapon && state.hero && !boneForHand(side)) return name + ' (кость не найдена — корень модели)';
+  return name;
+}
+
+/* ---------------- герой ---------------- */
+
+function buildNodeMaps(root) {
+  const nodeMap = {};
+  root.traverse((node) => {
+    if (node.name) nodeMap[node.name.toLowerCase()] = node;
   });
+  const bones = {};
+  const spine = ['spine02', 'spine_02', 'chest', 'spine_03', 'spine'];
+  for (const name of spine) {
+    if (nodeMap[name]) { bones.spine = nodeMap[name]; break; }
+  }
+  return { nodeMap, bones };
+}
+
+function boneForHand(side) {
+  if (!side) return null;
+  const suffix = side === 'l' ? 'l' : 'r';
+  // GLTFLoader выкидывает точки из имён узлов ("handslot.r" -> "handslotr"),
+  // поэтому проверяем оба вида.
+  const names = suffix === 'l'
+    ? ['handslot.l', 'handslotl', 'handslot_l', 'hand.l', 'handl', 'hand_l', 'lefthand', 'left_hand']
+    : ['handslot.r', 'handslotr', 'handslot_r', 'hand.r', 'handr', 'hand_r', 'righthand', 'right_hand'];
+  for (const name of names) {
+    const node = state.nodeMap[name];
+    if (node) return node;
+  }
+  return null;
+}
+
+function loadHero(heroKey) {
+  state.heroKey = heroKey;
+  const token = ++state.token;
+  setStatus('Загрузка героя...');
+  // Полная очистка предыдущего героя и его снаряжения.
+  clearGear();
+  if (state.hero) { disposeObject(state.hero); state.hero = null; }
+  state.weaponId = 'none';
+  state.weaponHand = null;
+  state.mixer = null;
+  state.clips = [];
+  state.action = null;
+  state.nodeMap = {};
+  state.bones = {};
+  state.gear = [];
+  itemAxesUpdate();
+  syncPanel();
+  animSelect.innerHTML = '';
+
+  const entry = HEROES[heroKey];
+  if (!entry) { setStatus('Нет такого героя'); return; }
+  state.heroUrl = entry.url;
+
+  // Только своя модель героя из art/generated/*/rig.glb — без подмен и фолбэков.
+  loader.load(entry.url, (gltf) => {
+    if (token !== state.token) { disposeObject(gltf.scene); return; }
+    onHeroLoaded(gltf, entry.url);
+  }, undefined, (error) => {
+    if (token !== state.token) return;
+    setStatus('Ошибка загрузки героя: ' + (error?.message || entry.url));
+  });
+}
+
+function onHeroLoaded(gltf, url) {
+  state.heroUrl = url;
+  state.hero = gltf.scene;
+  state.hero.traverse((node) => {
+    if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
+  });
+  scene.add(state.hero);
+
+  // Как в игре: _fit_model подгоняет рост модели под 2.15 м.
+  state.hero.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(state.hero);
+  const height = box.getSize(new THREE.Vector3()).y;
+  state.fit = height > 0.01 ? 2.15 / height : FIT;
+  state.baseMinY = box.min.y;
+  applyPoseHero();
+
+  const maps = buildNodeMaps(state.hero);
+  state.nodeMap = maps.nodeMap;
+  state.bones = maps.bones;
+
+  // Родное снаряжение рига скрываем: в руке должно быть только выбранное оружие.
+  state.gear = [];
+  state.hero.traverse((node) => {
+    if (node.name && GEAR_NAMES.has(node.name) && node.isMesh) {
+      node.visible = false;
+      state.gear.push(node);
+    }
+  });
+  updateBuiltinOptions();
+
+  // В списке только игровые клипы, в порядке GAME_CLIPS.
+  const byName = new Map(gltf.animations.map((clip) => [clip.name, clip]));
+  state.clips = GAME_CLIPS.filter((name) => byName.has(name)).map((name) => byName.get(name));
+  state.mixer = new THREE.AnimationMixer(state.hero);
+
+  const stopOption = document.createElement('option');
+  stopOption.value = '__stop';
+  stopOption.textContent = 'Стоп (заморозить позу)';
+  animSelect.appendChild(stopOption);
+  for (const clip of state.clips) {
+    const option = document.createElement('option');
+    option.value = clip.name;
+    option.textContent = clip.name;
+    animSelect.appendChild(option);
+  }
+  if (state.mixer) state.mixer.timeScale = Number(speedInput.value);
+  applyPoseClip();
+  // Кадр витрины считается по уже наложенной стойке, иначе замороженный клип
+  // витрины (поднятый посох мага) вылезает за нижний край.
+  applyPoseHero();
+
+  setStatus('');
+  applyWeapon();
+  syncPanel();
+}
+
+/* ---------------- поза ---------------- */
+
+// Камера витрины: lobby.gd _frame_preview_camera. Дистанция считается из
+// эталонного тела 2.12 м, которое должно занять PREVIEW_BODY_SHARE кадра, и
+// ограничивается по ширине (в витрине не должно обрезать силуэт).
+function showcaseCamera(aspect) {
+  const fov = 29 * DEG;
+  const verticalTarget = PREVIEW_REF_BODY_HEIGHT / PREVIEW_BODY_SHARE;
+  const horizontalNeed = PREVIEW_REF_BODY_WIDTH * 1.06;
+  const safeAspect = Math.max(aspect, 0.2);
+  let vertical = verticalTarget;
+  if (vertical * safeAspect < horizontalNeed) vertical = horizontalNeed / safeAspect;
+  const distance = (vertical * 0.5) / Math.tan(fov * 0.5);
+  const focusY = PREVIEW_PLINTH_TOP + PREVIEW_REF_BODY_HEIGHT * 0.5
+    + PREVIEW_REF_BODY_HEIGHT * 0.015;
+  return {
+    fov: 29,
+    target: [0.0, focusY, 0.0],
+    position: [0.0, focusY + distance * Math.tan(PREVIEW_CAMERA_PITCH_DEG * DEG), distance],
+  };
+}
+
+// Камера позы: ракурс витрины лобби либо камеры матча.
+function applyPoseCamera() {
+  const pose = poseDef();
+  if (pose.framed) {
+    const view = showcaseCamera(canvas.clientWidth / Math.max(canvas.clientHeight, 1));
+    camera.fov = view.fov;
+    camera.position.set(view.position[0], view.position[1], view.position[2]);
+    controls.target.set(view.target[0], view.target[1], view.target[2]);
+  } else {
+    const { fov, position, target } = pose.camera;
+    camera.fov = fov;
+    camera.position.set(position[0], position[1], position[2]);
+    controls.target.set(target[0], target[1], target[2]);
+  }
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  controls.update();
+}
+
+// Высота верхней панели: канва лежит под ней, и витрина должна целиком попасть
+// в видимую область, а не уехать головой под панель.
+function barHeightPx() {
+  return document.getElementById('bar').getBoundingClientRect().height;
+}
+
+// Видимые меши рига (скрытое родное снаряжение в силуэт не входит).
+function heroVisibleMeshes() {
+  const list = [];
+  if (!state.hero) return list;
+  state.hero.traverse((node) => {
+    if (!node.isMesh || !node.visible) return;
+    let parent = node.parent;
+    while (parent && parent !== state.hero) {
+      if (parent.visible === false) return;
+      parent = parent.parent;
+    }
+    list.push(node);
+  });
+  return list;
+}
+
+const measureVec = new THREE.Vector3();
+
+// Строки силуэта героя на экране (пиксели канвы): top/bottom. Меряются сами
+// вершины с учётом скиннинга: углы AABB на перспективе раздувают силуэт.
+// Оружие в силуэт не входит — оно живёт отдельным объектом сцены.
+function heroScreenRows() {
+  if (!state.hero) return null;
+  camera.updateMatrixWorld();
+  // Кости получают matrixWorld только на рендере кадра: без этого
+  // applyBoneTransform вернул бы позу из файла (T-позу), а не текущую стойку.
+  state.hero.updateMatrixWorld(true);
+  const height = Math.max(canvas.clientHeight, 1);
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const mesh of heroVisibleMeshes()) {
+    const attribute = mesh.geometry?.attributes?.position;
+    if (!attribute) continue;
+    mesh.updateWorldMatrix(true, false);
+    const step = Math.max(1, Math.floor(attribute.count / 1500));
+    const skinned = mesh.isSkinnedMesh && typeof mesh.applyBoneTransform === 'function';
+    for (let i = 0; i < attribute.count; i += step) {
+      measureVec.fromBufferAttribute(attribute, i);
+      if (skinned) mesh.applyBoneTransform(i, measureVec);
+      measureVec.applyMatrix4(mesh.matrixWorld).project(camera);
+      if (measureVec.y > maxY) maxY = measureVec.y;
+      if (measureVec.y < minY) minY = measureVec.y;
+    }
+  }
+  if (!Number.isFinite(minY) || !Number.isFinite(maxY)) return null;
+  return {
+    top: ((1 - maxY) / 2) * height,
+    bottom: ((1 - minY) / 2) * height,
+    height,
+  };
+}
+
+// lobby.gd _fit_preview_hero_to_frame: тело занимает PREVIEW_BODY_SHARE высоты
+// витрины, ноги на подиуме, силуэт по центру видимой области (панель сверху
+// не должна срезать голову, а низ — подиум).
+function frameHeroOnScreen() {
+  const visible = Math.max(canvas.clientHeight - barHeightPx(), 1);
+  const targetPx = visible * PREVIEW_BODY_SHARE;
+  const wantCenter = barHeightPx() + visible / 2;
+  let rows = heroScreenRows();
+  for (let pass = 0; pass < 3; pass++) {
+    if (!rows) return;
+    let px = rows.bottom - rows.top;
+    if (px < 1) return;
+    // 1) размер: тело дотягивается до доли витрины, ноги остаются на подиуме.
+    const k = clamp(targetPx / px, 0.4, 2.5);
+    if (Math.abs(k - 1) > 0.004) {
+      const next = state.hero.scale.x * k;
+      state.hero.scale.setScalar(next);
+      state.hero.position.y = PREVIEW_PLINTH_TOP - state.baseMinY * next;
+      rows = heroScreenRows();
+      if (!rows) return;
+      px = rows.bottom - rows.top;
+      if (px < 1) return;
+    }
+    // 2) центр силуэта — в центр видимой области.
+    const deltaPx = wantCenter - (rows.top + rows.bottom) / 2;
+    if (Math.abs(deltaPx) < 0.5) return;
+    const worldHeight = Math.max((state.hero.scale.x / state.fit) * 2.15, 0.1);
+    const shift = deltaPx / Math.max(px / worldHeight, 1);
+    camera.position.y += shift;
+    controls.target.y += shift;
+    controls.update();
+    rows = heroScreenRows();
+  }
+}
+
+// Поворот модели, масштаб класса и высота: на подиуме витрины (+0.025) либо на
+// полу арены.
+function applyPoseHero() {
+  if (!state.hero) return;
+  const pose = poseDef();
+  const scale = heroScaleFactor();
+  state.hero.scale.setScalar(scale);
+  state.hero.rotation.y = pose.heroYaw;
+  state.hero.position.y = (pose.plinth ? PREVIEW_PLINTH_TOP : 0.0) - state.baseMinY * scale;
+  plinth.visible = pose.plinth;
+  grid.visible = !pose.plinth;
+  if (pose.framed) frameHeroOnScreen();
+}
+
+// Стойка позы: в бою клип крутится, в витрине лобби замирает на кадре
+// (lobby.gd _pose_preview_held_weapon).
+function applyPoseClip() {
+  const pose = poseDef();
+  const clipName = pose.clip[state.heroKey];
+  if (!state.mixer || !clipName) return;
+  const available = state.clips.find((c) => c.name === clipName);
+  if (!available) return;
+  animSelect.value = available.name;
+  const hold = pose.hold ? pose.hold[state.heroKey] : null;
+  if (typeof hold === 'number') holdClip(available, hold);
+  else playClip(available.name);
+}
+
+// Заморозка клипа на заданной секунде: поза витрины не «дышит».
+function holdClip(clip, time) {
+  if (!state.mixer) return;
+  state.paused = false;
+  pauseButton.textContent = 'Пауза';
+  state.mixer.stopAllAction();
+  const action = state.mixer.clipAction(clip);
+  action.reset();
+  action.setLoop(THREE.LoopOnce, 1);
+  action.clampWhenFinished = true;
+  action.play();
+  action.time = clamp(time, 0, Math.max(clip.duration - 0.01, 0));
+  action.paused = true;
+  state.action = action;
+  state.mixer.update(0);
+}
+
+function setPose(poseKey) {
+  state.poseKey = poseKey;
+  poseSelect.value = poseKey;
+  applyPoseCamera();
+  // Сначала стойка, потом кадр: витрина мерит силуэт в наложенной позе.
+  applyPoseClip();
+  applyPoseHero();
+  updateWeaponTransform();
+  itemAxesUpdate();
+  syncPanel();
 }
 
 function playClip(name) {
   if (name === '__stop') {
-    if (mixer) mixer.stopAllAction();
-    paused = true;
+    if (state.mixer) state.mixer.stopAllAction();
+    state.paused = true;
     pauseButton.textContent = 'Продолжить';
     return;
   }
-  if (!mixer) return;
-  paused = false;
+  if (!state.mixer) return;
+  state.paused = false;
   pauseButton.textContent = 'Пауза';
-  mixer.stopAllAction();
-  const clip = clips.find((c) => c.name === name);
+  state.mixer.stopAllAction();
+  const clip = state.clips.find((c) => c.name === name);
   if (!clip) return;
-  currentAction = mixer.clipAction(clip);
-  currentAction.reset();
-  if (name === 'Dead') {
-    currentAction.setLoop(THREE.LoopOnce, 1);
-    currentAction.clampWhenFinished = true;
+  state.action = state.mixer.clipAction(clip);
+  state.action.reset();
+  if (/dead|death/i.test(name)) {
+    state.action.setLoop(THREE.LoopOnce, 1);
+    state.action.clampWhenFinished = true;
   } else {
-    currentAction.setLoop(THREE.LoopRepeat, Infinity);
+    state.action.setLoop(THREE.LoopRepeat, Infinity);
   }
-  currentAction.play();
+  state.action.play();
 }
 
-function applyWings() {
-  if (wingObject) { disposeObject(wingObject); wingObject = null; wingMixer = null; }
-  const id = Number(wingsSelect.value);
-  wingId = id;
-  if (!id) { syncTunePanel(); return; }
-  const config = tuning.wings[heroKey]?.[id];
-  if (!config) { syncTunePanel(); return; }
-  const path = id === 4
-    ? '/assets/wings/low_poly_demon_wings_animated.glb'
-    : '/assets/wings/angel_wings_animated.glb';
-  const token = loadingToken;
-  loader.load(path, (gltf) => {
-    if (token !== loadingToken) return;
-    wingObject = gltf.scene;
-    wingObject.traverse((node) => {
-      if (node.isMesh) {
-        node.castShadow = true;
-        node.frustumCulled = false;
-        const materials = Array.isArray(node.material) ? node.material : [node.material];
-        for (const material of materials) {
-          if (!material) continue;
-          material.color?.setRGB(...WING_TINTS[id]);
-        }
-      }
+/* ---------------- сцена витрины ---------------- */
+
+function clearGear() {
+  removeWeapon();
+}
+
+// Подиум витрины лобби (lobby.gd: PreviewRiser + PreviewGoldRim). Виден только
+// в позе «Инвентарь».
+const plinth = new THREE.Group();
+const plinthRiser = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.58, 0.64, 0.05, 48, 1),
+  new THREE.MeshStandardMaterial({ color: 0x3a4763, roughness: 0.85, metalness: 0.0 })
+);
+plinthRiser.receiveShadow = true;
+const plinthRim = new THREE.Mesh(
+  new THREE.TorusGeometry(0.58, 0.012, 8, 64),
+  new THREE.MeshBasicMaterial({ color: 0xf0c25f })
+);
+plinthRim.rotation.x = Math.PI / 2;
+plinthRim.position.y = 0.026;
+plinth.add(plinthRiser, plinthRim);
+plinth.visible = false;
+scene.add(plinth);
+
+/* ---------------- оружие ---------------- */
+
+function fillWeaponSelect() {
+  const groups = {};
+  for (const weapon of WEAPONS) {
+    const cls = weapon.cls ?? 9;
+    groups[cls] = groups[cls] || [];
+    groups[cls].push(weapon);
+  }
+  for (const cls of [0, 1, 2, 9]) {
+    const list = groups[cls];
+    if (!list) continue;
+    list.sort((a, b) => {
+      const na = Number(a.id), nb = Number(b.id);
+      if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+      return a.name.localeCompare(b.name);
     });
-    scene.add(wingObject);
-    if (gltf.animations.length) {
-      wingMixer = new THREE.AnimationMixer(wingObject);
-      wingMixer.clipAction(gltf.animations[0]).play();
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = CLASS_LABELS[cls] || 'Прочее';
+    for (const weapon of list) {
+      const option = document.createElement('option');
+      option.value = weapon.id;
+      option.textContent = weapon.id + ' · ' + weapon.name;
+      optgroup.appendChild(option);
     }
-    updateWingTransform();
-    syncTunePanel();
+    weaponSelect.appendChild(optgroup);
+  }
+}
+
+function updateBuiltinOptions() {
+  const previous = weaponSelect.querySelector('optgroup[data-builtin]');
+  if (previous) previous.remove();
+  if (!state.gear.length) return;
+  const order = [...GEAR_NAMES];
+  const meshes = state.gear
+    .filter((node) => node.isMesh)
+    .sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+  if (!meshes.length) return;
+  const group = document.createElement('optgroup');
+  group.label = 'Встроенное (риг)';
+  group.dataset.builtin = '1';
+  for (const node of meshes) {
+    const option = document.createElement('option');
+    option.value = BUILTIN_PREFIX + node.name;
+    option.textContent = 'риг · ' + node.name;
+    group.appendChild(option);
+  }
+  weaponSelect.appendChild(group);
+}
+
+function loadWeaponModel(path) {
+  return new Promise((resolve, reject) => {
+    loader.load(path, (gltf) => resolve(gltf.scene), undefined, (error) => reject(error));
   });
 }
 
-function applyWeapon() {
-  if (weaponObject) { disposeObject(weaponObject); weaponObject = null; }
-  const key = weaponSelect.value;
-  weaponKey = key;
-  if (key === 'none') { syncTunePanel(); return; }
-  const config = DEFAULT_WEAPONS[key];
-  if (!config) { syncTunePanel(); return; }
-  const token = loadingToken;
-  loader.load(config.path, (gltf) => {
-    if (token !== loadingToken) return;
-    weaponObject = gltf.scene;
-    weaponObject.traverse((node) => {
+// Полное удаление оружия: снять с кости/со сцены, dispose геометрии,
+// материалов и текстур. В сцене не остаётся ни одной ссылки на старый объект.
+function isWeaponObject(object) {
+  return !!(object && object.userData && object.userData.viewerWeapon);
+}
+
+function removeWeapon() {
+  deactivateBuiltin();
+  const doomed = [];
+  if (state.weapon) doomed.push(state.weapon);
+  for (const child of [...scene.children]) {
+    if (isWeaponObject(child) && !doomed.includes(child)) doomed.push(child);
+  }
+  for (const object of doomed) disposeObject(object, true);
+  state.weapon = null;
+  state.proxy = null;
+  hideAllGear();
+}
+
+/* ---------------- встроенное снаряжение рига ---------------- */
+
+function hideAllGear() {
+  for (const node of state.gear) node.visible = false;
+}
+
+// Кость, к которой меш привязан сильнее всего (обычно кисть): вокруг неё
+// вращаем и масштабируем встроенное оружие, как внешнюю модель вокруг handslot.
+function dominantBone(mesh) {
+  const skinIndex = mesh.geometry?.attributes?.skinIndex;
+  const skinWeight = mesh.geometry?.attributes?.skinWeight;
+  if (!skinIndex || !skinWeight || !mesh.skeleton) return null;
+  const tally = new Map();
+  const step = Math.max(1, Math.floor(skinIndex.count / 800));
+  for (let v = 0; v < skinIndex.count; v += step) {
+    for (let k = 0; k < 4; k++) {
+      const weight = skinWeight.getComponent(v, k);
+      if (weight <= 0.0001) continue;
+      const index = skinIndex.getComponent(v, k);
+      tally.set(index, (tally.get(index) || 0) + weight);
+    }
+  }
+  let best = -1;
+  let bestWeight = 0;
+  for (const [index, weight] of tally) {
+    if (weight > bestWeight) { bestWeight = weight; best = index; }
+  }
+  return best >= 0 ? mesh.skeleton.bones[best] : null;
+}
+
+// Кость, к которой крепится меш: в ригах снаряжение — обычные Mesh-дети
+// handslot.r / handslot.l, поэтому это ближайшая кость-родитель.
+function attachmentBone(mesh) {
+  if (mesh.isSkinnedMesh) return dominantBone(mesh);
+  let node = mesh.parent;
+  while (node) {
+    if (node.isBone) return node;
+    node = node.parent;
+  }
+  return mesh.parent || null;
+}
+
+// Показать только выбранный меш рига и запомнить его исходную позу.
+function activateBuiltin(name) {
+  const mesh = state.gear.find((node) => node.name === name && node.isMesh);
+  if (!mesh) return false;
+  hideAllGear();
+  mesh.visible = true;
+  mesh.updateWorldMatrix(true, false);
+  state.builtin = {
+    name,
+    mesh,
+    baseLocal: mesh.matrix.clone(),
+    matrixAutoUpdate: mesh.matrixAutoUpdate,
+    frustumCulled: mesh.frustumCulled,
+    pivotBone: attachmentBone(mesh),
+  };
+  mesh.matrixAutoUpdate = false;
+  mesh.frustumCulled = false;
+  return true;
+}
+
+function deactivateBuiltin() {
+  const builtin = state.builtin;
+  if (!builtin) return;
+  builtin.mesh.matrix.copy(builtin.baseLocal);
+  builtin.mesh.matrixAutoUpdate = builtin.matrixAutoUpdate;
+  builtin.mesh.frustumCulled = builtin.frustumCulled;
+  builtin.mesh.matrixWorldNeedsUpdate = true;
+  builtin.mesh.visible = false;
+  state.builtin = null;
+}
+
+// Встроенный меш уже скинингован к кисти: его исходная поза — это и есть поза
+// в игре. Дальше поверх неё применяем смещение/поворот/масштаб вокруг кости:
+// 0/0/0 и scale 1 = ровно как в игре.
+function applyBuiltinTransform() {
+  const builtin = state.builtin;
+  if (!builtin) return;
+  const mesh = builtin.mesh;
+  const parent = mesh.parent;
+  if (!parent) return;
+  parent.updateWorldMatrix(true, false);
+  const cfg = ensureBuiltinConfig(state.heroKey, builtin.name);
+  const pivot = new THREE.Vector3();
+  if (builtin.pivotBone) builtin.pivotBone.getWorldPosition(pivot);
+  else mesh.getWorldPosition(pivot);
+  const offset = new THREE.Vector3(cfg.position[0], cfg.position[1], cfg.position[2]);
+  const parentWorld = parent.matrixWorld;
+  const local = new THREE.Matrix4().copy(parentWorld).invert()
+    .multiply(new THREE.Matrix4().makeTranslation(pivot.x + offset.x, pivot.y + offset.y, pivot.z + offset.z))
+    .multiply(new THREE.Matrix4().makeRotationFromQuaternion(eulerQuat(cfg.rotation_deg)))
+    .multiply(new THREE.Matrix4().makeScale(cfg.scale, cfg.scale, cfg.scale))
+    .multiply(new THREE.Matrix4().makeTranslation(-pivot.x, -pivot.y, -pivot.z))
+    .multiply(parentWorld)
+    .multiply(builtin.baseLocal);
+  mesh.matrix.copy(local);
+  mesh.matrixWorldNeedsUpdate = true;
+}
+
+// Опорная точка встроенного меша для мыши: центр его текущей (скинингованной)
+// позы. Считается по выборке вершин, поэтому не зависит от bind-позы.
+function builtinPick() {
+  const mesh = state.builtin && state.builtin.mesh;
+  if (!mesh) return null;
+  mesh.updateWorldMatrix(true, false);
+  const position = mesh.geometry?.attributes?.position;
+  if (!position) return null;
+  const point = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  const step = Math.max(1, Math.floor(position.count / 220));
+  let count = 0;
+  for (let i = 0; i < position.count; i += step) {
+    point.fromBufferAttribute(position, i);
+    if (mesh.isSkinnedMesh && typeof mesh.applyBoneTransform === 'function') mesh.applyBoneTransform(i, point);
+    point.applyMatrix4(mesh.matrixWorld);
+    center.add(point);
+    count += 1;
+  }
+  if (!count) return null;
+  center.multiplyScalar(1 / count);
+  let radius = 0.08;
+  for (let i = 0; i < position.count; i += step) {
+    point.fromBufferAttribute(position, i);
+    if (mesh.isSkinnedMesh && typeof mesh.applyBoneTransform === 'function') mesh.applyBoneTransform(i, point);
+    point.applyMatrix4(mesh.matrixWorld);
+    radius = Math.max(radius, point.distanceTo(center));
+  }
+  return { center, radius };
+}
+
+async function applyWeapon() {
+  const id = weaponSelect.value;
+  const token = ++state.weaponToken;
+  removeWeapon();
+  state.weaponId = id;
+  if (id === 'none') {
+    state.weaponHand = null;
+    itemAxesUpdate();
+    syncPanel();
+    setTuneStatus('Оружие не выбрано — руки пустые');
+    return;
+  }
+
+  // Встроенное оружие рига: показываем только этот меш.
+  if (isBuiltinId(id)) {
+    const name = builtinMeshName(id);
+    state.weaponHand = null;
+    if (!activateBuiltin(name)) {
+      setTuneStatus('В риге нет меша ' + name, 'err');
+      syncPanel();
+      return;
+    }
+    ensureBuiltinConfig(state.heroKey, name);
+    updateWeaponTransform();
+    syncPanel();
+    setTuneStatus('Готово: встроенное · ' + name);
+    return;
+  }
+
+  const def = weaponById(id);
+  if (!def) { syncPanel(); return; }
+  state.weaponHand = currentWeaponHand(def);
+  setTuneStatus('Загрузка модели...');
+  try {
+    const model = await loadWeaponModel(def.path);
+    if (token !== state.weaponToken) {
+      // Пока грузились, выбор сменился — выкидываем неиспользованную модель.
+      disposeObject(model, true);
+      return;
+    }
+    state.weapon = model;
+    model.userData.viewerWeapon = true;
+    model.userData.weaponId = id;
+    state.weapon.traverse((node) => {
       if (node.isMesh) { node.castShadow = true; node.frustumCulled = false; }
     });
-    scene.add(weaponObject);
+    // Габаритный бокс для мыши: невидимый параллелепипед-«хват».
+    state.weapon.position.set(0, 0, 0);
+    state.weapon.quaternion.identity();
+    state.weapon.scale.setScalar(1);
+    state.weapon.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(state.weapon);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const proxy = new THREE.Mesh(
+      new THREE.BoxGeometry(Math.max(size.x, 0.08), Math.max(size.y, 0.08), Math.max(size.z, 0.08)),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    proxy.position.copy(center);
+    proxy.name = '__grab';
+    state.weapon.add(proxy);
+    state.proxy = proxy;
+
+    scene.add(state.weapon);
     updateWeaponTransform();
-    syncTunePanel();
-  });
+    syncPanel();
+    setTuneStatus('Готово: ' + handLabel());
+  } catch (error) {
+    if (token !== state.weaponToken) return;
+    setTuneStatus('Не загрузилось: ' + def.path, 'err');
+    setStatus('Ошибка загрузки оружия: ' + def.path);
+  }
 }
 
-function updateWingTransform() {
-  if (!wingObject || !bones.spine) return;
-  const config = tuning.wings[heroKey]?.[wingId];
-  if (!config) return;
-  const bone = bones.spine;
-  bone.updateWorldMatrix(true, false);
-  const bonePos = new THREE.Vector3().setFromMatrixPosition(bone.matrixWorld);
-  const heroQuat = new THREE.Quaternion();
-  hero.getWorldQuaternion(heroQuat);
-  const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(heroQuat);
-  forward.y = 0;
-  forward.normalize();
-  const right = new THREE.Vector3().crossVectors(forward, UP).normalize();
-  const basis = new THREE.Matrix4().makeBasis(right, UP, forward);
-  const basisQuat = new THREE.Quaternion().setFromRotationMatrix(basis);
-  const euler = new THREE.Euler(
-    THREE.MathUtils.degToRad(config.rot[0]),
-    THREE.MathUtils.degToRad(config.rot[1]),
-    THREE.MathUtils.degToRad(config.rot[2]),
-    'XYZ'
-  );
-  wingObject.quaternion.copy(basisQuat).multiply(new THREE.Quaternion().setFromEuler(euler));
-  wingObject.position.copy(bonePos).add(new THREE.Vector3(...config.pos).multiplyScalar(heroFit));
-  wingObject.scale.setScalar(config.scale * heroFit);
+function attachBone() {
+  if (state.weaponHand === null) return null;
+  return boneForHand(state.weaponHand);
 }
 
 function updateWeaponTransform() {
-  if (!weaponObject || weaponKey === 'none') return;
-  const base = DEFAULT_WEAPONS[weaponKey];
-  const config = tuning.weapons[weaponKey];
-  if (!base || !config) return;
-  const bone = bones[base.bone.toLowerCase()];
-  if (!bone) return;
-  bone.updateWorldMatrix(true, false);
-  const bonePos = new THREE.Vector3().setFromMatrixPosition(bone.matrixWorld);
-  const boneQuat = new THREE.Quaternion();
-  const boneScale = new THREE.Vector3();
-  bone.matrixWorld.decompose(new THREE.Vector3(), boneQuat, boneScale);
-  const euler = new THREE.Euler(
-    THREE.MathUtils.degToRad(config.rot[0]),
-    THREE.MathUtils.degToRad(config.rot[1]),
-    THREE.MathUtils.degToRad(config.rot[2]),
-    'XYZ'
-  );
-  const eulerQuat = new THREE.Quaternion().setFromEuler(euler);
-  const weaponQuat = boneQuat.clone().multiply(eulerQuat);
-  weaponObject.quaternion.copy(weaponQuat);
-  const offset = new THREE.Vector3(...config.pos).applyQuaternion(weaponQuat);
-  weaponObject.position.copy(bonePos).add(offset);
-  weaponObject.scale.setScalar(config.scale);
-}
-
-/* ---------- кисть удаления ---------- */
-
-function ensureMarkOverlay() {
-  if (markOverlay) {
-    markOverlay.parent?.remove(markOverlay);
-    markGeometry?.dispose();
-    markMaterial?.dispose();
-    markOverlay = null;
-    markGeometry = null;
-    markMaterial = null;
-    markBaseIndex = null;
-  }
-  if (!heroMesh) return;
-  markBaseIndex = heroMesh.geometry.index ? Array.from(heroMesh.geometry.index.array) : null;
-  markGeometry = heroMesh.geometry.clone();
-  markGeometry.setIndex([]);
-  markMaterial = new THREE.MeshBasicMaterial({
-    color: 0xff3b30,
-    transparent: true,
-    opacity: 0.65,
-    depthWrite: false,
-    depthTest: false,
-    side: THREE.DoubleSide,
-    polygonOffset: true,
-    polygonOffsetFactor: -4,
-    polygonOffsetUnits: -4,
-  });
-  markOverlay = new THREE.SkinnedMesh(markGeometry, markMaterial);
-  markOverlay.renderOrder = 20;
-  markOverlay.bind(heroMesh.skeleton, heroMesh.bindMatrix);
-  markOverlay.bindMode = heroMesh.bindMode;
-  markOverlay.frustumCulled = false;
-  markOverlay.position.copy(heroMesh.position);
-  markOverlay.quaternion.copy(heroMesh.quaternion);
-  markOverlay.scale.copy(heroMesh.scale);
-  heroMesh.parent.add(markOverlay);
-  heroMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1000);
-  heroMesh.frustumCulled = false;
-  updateMarkOverlay();
-}
-
-function updateMarkOverlay() {
-  if (!markGeometry) return;
-  const indices = [];
-  for (const tri of marked) {
-    for (let k = 0; k < 3; k++) {
-      indices.push(markBaseIndex ? markBaseIndex[tri * 3 + k] : tri * 3 + k);
-    }
-  }
-  markGeometry.setIndex(indices);
-  if (markOverlay) markOverlay.visible = marked.size > 0;
-  marksCount.textContent = 'Отмечено: ' + marked.size + ' треугольников';
-}
-
-function clearMarks() {
-  marked.clear();
-  undoStack.length = 0;
-  updateMarkOverlay();
-  setMarksStatus('Метки очищены');
-}
-
-function undoMarks() {
-  const stroke = undoStack.pop();
-  if (!stroke || !stroke.length) {
-    setMarksStatus('Нечего отменять');
-    return;
-  }
-  for (const tri of stroke) marked.delete(tri);
-  updateMarkOverlay();
-  setMarksStatus('Отменено: ' + stroke.length + ' треугольников');
-}
-
-function setMarksStatus(text, kind = '') {
-  marksStatus.textContent = text;
-  marksStatus.className = 'tune-status' + (kind ? ' ' + kind : '');
-}
-
-function raycastHero(raycaster) {
-  if (!heroMesh) return null;
-  const mesh = heroMesh;
-  mesh.updateWorldMatrix(true, false);
-  const inverse = new THREE.Matrix4().copy(mesh.matrixWorld).invert();
-  const localRay = raycaster.ray.clone().applyMatrix4(inverse);
-  const geometry = mesh.geometry;
-  const positions = geometry.attributes.position;
-  const index = geometry.index;
-  const triCount = index ? index.count / 3 : positions.count / 3;
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const point = new THREE.Vector3();
-  const best = new THREE.Vector3();
-  let bestDistance = Infinity;
-  let bestTri = -1;
-  for (let tri = 0; tri < triCount; tri++) {
-    const i0 = index ? index.getX(tri * 3) : tri * 3;
-    const i1 = index ? index.getX(tri * 3 + 1) : tri * 3 + 1;
-    const i2 = index ? index.getX(tri * 3 + 2) : tri * 3 + 2;
-    a.fromBufferAttribute(positions, i0);
-    b.fromBufferAttribute(positions, i1);
-    c.fromBufferAttribute(positions, i2);
-    mesh.applyBoneTransform(i0, a);
-    mesh.applyBoneTransform(i1, b);
-    mesh.applyBoneTransform(i2, c);
-    const hit = localRay.intersectTriangle(a, b, c, false, point);
-    if (hit) {
-      const distance = point.distanceTo(localRay.origin);
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        bestTri = tri;
-        best.copy(point);
-      }
-    }
-  }
-  if (bestTri < 0) return null;
-  return { localPoint: best.clone(), faceIndex: bestTri };
-}
-
-function screenSpaceHit(event) {
-  if (!heroMesh) return null;
-  const rect = canvas.getBoundingClientRect();
-  const mouseX = event.clientX - rect.left;
-  const mouseY = event.clientY - rect.top;
-  const geometry = heroMesh.geometry;
-  const positions = geometry.attributes.position;
-  const local = new THREE.Vector3();
-  const world = new THREE.Vector3();
-  const projected = new THREE.Vector3();
-  let bestDistance = 60.0;
-  let bestIndex = -1;
-  for (let i = 0; i < positions.count; i++) {
-    local.fromBufferAttribute(positions, i);
-    heroMesh.applyBoneTransform(i, local);
-    world.copy(local).applyMatrix4(heroMesh.matrixWorld);
-    projected.copy(world).project(camera);
-    if (projected.z > 1.0) continue;
-    const screenX = (projected.x * 0.5 + 0.5) * rect.width;
-    const screenY = (-projected.y * 0.5 + 0.5) * rect.height;
-    const distance = Math.hypot(screenX - mouseX, screenY - mouseY);
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      bestIndex = i;
-    }
-  }
-  if (bestIndex < 0) return null;
-  return { vertexIndex: bestIndex };
-}
-
-function seedPoint(hit) {
-  const geometry = heroMesh.geometry;
-  const positions = geometry.attributes.position;
-  const index = geometry.index;
-  const seed = new THREE.Vector3();
-  if (hit.faceIndex >= 0) {
-    const i0 = index ? index.getX(hit.faceIndex * 3) : hit.faceIndex * 3;
-    const i1 = index ? index.getX(hit.faceIndex * 3 + 1) : hit.faceIndex * 3 + 1;
-    const i2 = index ? index.getX(hit.faceIndex * 3 + 2) : hit.faceIndex * 3 + 2;
-    seed.fromBufferAttribute(positions, i0);
-    seed.add(new THREE.Vector3().fromBufferAttribute(positions, i1));
-    seed.add(new THREE.Vector3().fromBufferAttribute(positions, i2));
-    seed.multiplyScalar(1 / 3);
-  } else if (hit.vertexIndex >= 0) {
-    seed.fromBufferAttribute(positions, hit.vertexIndex);
-  }
-  return seed;
-}
-
-function screenBrush(event, stroke) {
-  if (!heroMesh) return 0;
-  const rect = canvas.getBoundingClientRect();
-  const mouseX = event.clientX - rect.left;
-  const mouseY = event.clientY - rect.top;
-  const pixelRadius = Math.max(16.0, brushRadius * (rect.height / 2.4));
-  const geometry = heroMesh.geometry;
-  const positions = geometry.attributes.position;
-  const index = geometry.index;
-  const triCount = index ? index.count / 3 : positions.count / 3;
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const world = new THREE.Vector3();
-  const projected = new THREE.Vector3();
-  let added = 0;
-  for (let tri = 0; tri < triCount; tri++) {
-    if (marked.has(tri)) continue;
-    const i0 = index ? index.getX(tri * 3) : tri * 3;
-    const i1 = index ? index.getX(tri * 3 + 1) : tri * 3 + 1;
-    const i2 = index ? index.getX(tri * 3 + 2) : tri * 3 + 2;
-    let sumX = 0.0;
-    let sumY = 0.0;
-    let visible = 0;
-    for (const idx of [i0, i1, i2]) {
-      world.fromBufferAttribute(positions, idx);
-      heroMesh.applyBoneTransform(idx, world);
-      world.applyMatrix4(heroMesh.matrixWorld);
-      projected.copy(world).project(camera);
-      if (projected.z > 1.0) continue;
-      sumX += (projected.x * 0.5 + 0.5) * rect.width;
-      sumY += (-projected.y * 0.5 + 0.5) * rect.height;
-      visible += 1;
-    }
-    if (visible < 3) continue;
-    const centroidX = sumX / 3.0;
-    const centroidY = sumY / 3.0;
-    if (Math.hypot(centroidX - mouseX, centroidY - mouseY) <= pixelRadius) {
-      marked.add(tri);
-      stroke.push(tri);
-      added += 1;
-    }
-  }
-  if (added > 0) updateMarkOverlay();
-  return added;
-}
-
-function paintAt(event) {
-  if (!brushOn || !heroMesh) return;
-  const now = performance.now();
-  if (now - lastPaintAt < 40) return;
-  lastPaintAt = now;
-  const rect = canvas.getBoundingClientRect();
-  const ndc = new THREE.Vector2(
-    ((event.clientX - rect.left) / rect.width) * 2 - 1,
-    -((event.clientY - rect.top) / rect.height) * 2 + 1
-  );
-  raycaster.setFromCamera(ndc, camera);
-  let hit = null;
-  const hits = raycaster.intersectObject(heroMesh, false);
-  if (hits.length) hit = { faceIndex: hits[0].faceIndex, vertexIndex: -1 };
-  if (!hit) {
-    const custom = raycastHero(raycaster);
-    if (custom) hit = { faceIndex: custom.faceIndex, vertexIndex: -1 };
-  }
-  if (!hit) {
-    const screen = screenSpaceHit(event);
-    if (screen) hit = { faceIndex: -1, vertexIndex: screen.vertexIndex };
-  }
-  if (!hit) {
-    const stroke = [];
-    const added = screenBrush(event, stroke);
-    if (added > 0) {
-      if (stroke.length) undoStack.push(stroke);
-      setMarksStatus('Отмечено: ' + marked.size);
-      return;
-    }
-    setMarksStatus('Кисть: мимо модели');
-    return;
-  }
-  const localHit = seedPoint(hit);
-  const geometry = heroMesh.geometry;
-  const positions = geometry.attributes.position;
-  const bindBox = new THREE.Box3().setFromBufferAttribute(positions);
-  const bindHeight = Math.max(bindBox.getSize(new THREE.Vector3()).y, 0.001);
-  const localRadius = brushRadius * (bindHeight / 2.15);
-  const index = geometry.index;
-  const triCount = index ? index.count / 3 : positions.count / 3;
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const centroid = new THREE.Vector3();
-  const stroke = [];
-  let added = false;
-  for (let tri = 0; tri < triCount; tri++) {
-    if (marked.has(tri)) continue;
-    const i0 = index ? index.getX(tri * 3) : tri * 3;
-    const i1 = index ? index.getX(tri * 3 + 1) : tri * 3 + 1;
-    const i2 = index ? index.getX(tri * 3 + 2) : tri * 3 + 2;
-    a.fromBufferAttribute(positions, i0);
-    b.fromBufferAttribute(positions, i1);
-    c.fromBufferAttribute(positions, i2);
-    centroid.copy(a).add(b).add(c).multiplyScalar(1 / 3);
-    if (centroid.distanceTo(localHit) <= localRadius) {
-      marked.add(tri);
-      stroke.push(tri);
-      added = true;
-    }
-  }
-  if (added) {
-    if (stroke.length) undoStack.push(stroke);
-    updateMarkOverlay();
-    setMarksStatus('Отмечено: ' + marked.size);
-  }
-}
-
-async function saveMarks() {
-  if (!marked.size || !heroMesh) {
-    setMarksStatus('Сначала отметь лук кистью', 'err');
-    return;
-  }
-  const positions = heroMesh.geometry.attributes.position;
-  const index = heroMesh.geometry.index;
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const centroid = new THREE.Vector3();
-  const points = [];
-  for (const tri of marked) {
-    const i0 = index ? index.getX(tri * 3) : tri * 3;
-    const i1 = index ? index.getX(tri * 3 + 1) : tri * 3 + 1;
-    const i2 = index ? index.getX(tri * 3 + 2) : tri * 3 + 2;
-    a.fromBufferAttribute(positions, i0);
-    b.fromBufferAttribute(positions, i1);
-    c.fromBufferAttribute(positions, i2);
-    centroid.copy(a).add(b).add(c).multiplyScalar(1 / 3);
-    points.push([round(centroid.x, 4), round(centroid.y, 4), round(centroid.z, 4)]);
-  }
-  const payload = {
-    hero: heroKey,
-    mesh: heroMesh.name || 'char1',
-    radius: brushRadius,
-    triangles: Array.from(marked),
-    points,
-    created: new Date().toISOString(),
-  };
-  setMarksStatus('Сохраняю...');
-  try {
-    const response = await fetch('/save_marks', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    setMarksStatus('Сохранено ' + marked.size + ' треугольников', 'ok');
-  } catch (error) {
-    setMarksStatus('Ошибка сохранения: ' + error.message, 'err');
-  }
-}
-
-window.addEventListener('pointerdown', (event) => {
-  if (!brushOn || event.button !== 0 || event.target !== canvas) return;
-  painting = true;
-  paintAt(event);
-}, true);
-window.addEventListener('pointermove', (event) => {
-  if (painting && event.target === canvas) paintAt(event);
-}, true);
-window.addEventListener('pointerup', () => { painting = false; }, true);
-brushOnInput.addEventListener('change', () => {
-  brushOn = brushOnInput.checked;
-  controls.enabled = !brushOn;
-  canvas.style.cursor = brushOn ? 'crosshair' : 'default';
-  if (brushOn) {
-    paused = true;
-    pauseButton.textContent = 'Продолжить';
-    animSelect.value = '__stop';
-    setMarksStatus('Кисть включена: анимация остановлена, крась лук');
+  if (state.builtin) { applyBuiltinTransform(); return; }
+  if (!state.weapon || state.weaponId === 'none') return;
+  const cfg = currentConfig();
+  const bone = attachBone();
+  const offset = new THREE.Vector3(cfg.position[0], cfg.position[1], cfg.position[2]);
+  if (bone) {
+    const p = new THREE.Vector3();
+    const q = new THREE.Quaternion();
+    const s = new THREE.Vector3();
+    bone.updateWorldMatrix(true, false);
+    bone.matrixWorld.decompose(p, q, s);
+    state.weapon.position.copy(p).add(offset);
+    state.weapon.quaternion.copy(q).multiply(eulerQuat(cfg.rotation_deg));
   } else {
-    setMarksStatus('');
+    const base = new THREE.Vector3();
+    if (state.hero) state.hero.getWorldPosition(base);
+    state.weapon.position.copy(base).add(offset);
+    state.weapon.quaternion.copy(eulerQuat(cfg.rotation_deg));
   }
-});
-brushSizeInput.addEventListener('input', () => {
-  brushRadius = Number(brushSizeInput.value);
-  brushSizeNumber.value = brushRadius.toFixed(2);
-});
-brushSizeNumber.addEventListener('input', () => {
-  brushRadius = Math.max(0.02, Math.min(0.3, Number(brushSizeNumber.value) || 0.08));
-  brushSizeInput.value = brushRadius;
-});
-document.getElementById('clearMarks').addEventListener('click', clearMarks);
-document.getElementById('undoMarks').addEventListener('click', undoMarks);
-document.getElementById('saveMarks').addEventListener('click', saveMarks);
-document.getElementById('testMarks').addEventListener('click', () => {
-  if (!heroMesh) {
-    setMarksStatus('Модель не найдена', 'err');
+  // В игре basis кости уже содержит масштаб героя, поэтому масштаб модели
+  // домножается на итоговый масштаб рига — так пресет в тюнере совпадает с
+  // игрой один в один.
+  state.weapon.scale.setScalar(cfg.scale * heroScaleFactor());
+}
+
+function itemAxesUpdate() {
+  const target = state.builtin ? state.builtin.mesh : state.weapon;
+  const show = axesToggle.checked && !!target && state.weaponId !== 'none';
+  itemAxes.visible = show;
+  worldAxes.visible = axesToggle.checked;
+  if (!show) return;
+  if (state.builtin) {
+    const pick = builtinPick();
+    if (!pick) { itemAxes.visible = false; return; }
+    itemAxes.position.copy(pick.center);
+    target.updateWorldMatrix(true, false);
+    itemAxes.quaternion.setFromRotationMatrix(target.matrixWorld);
+    itemAxes.scale.setScalar(1);
     return;
   }
-  const index = heroMesh.geometry.index;
-  const count = index ? index.count / 3 : heroMesh.geometry.attributes.position.count / 3;
-  const stroke = [];
-  for (let tri = 0; tri < count; tri++) {
-    marked.add(tri);
-    stroke.push(tri);
-  }
-  undoStack.push(stroke);
-  updateMarkOverlay();
-  setMarksStatus('Тест: покрашено ' + marked.size + ' треугольников', 'ok');
-});
-window.addEventListener('keydown', (event) => {
-  const key = event.key.toLowerCase();
-  if ((event.ctrlKey || event.metaKey) && (event.code === 'KeyZ' || key === 'z' || key === 'я')) {
-    event.preventDefault();
-    undoMarks();
-  }
-});
+  itemAxes.position.copy(target.position);
+  itemAxes.quaternion.copy(target.quaternion);
+  const size = 0.22 / Math.max(target.scale.x, 0.001);
+  itemAxes.scale.setScalar(clamp(size, 0.05, 6));
+}
 
-/* ---------- панель настройки ---------- */
+/* ---------------- панель настройки ---------------- */
 
-function currentItem() {
-  const id = Number(wingsSelect.value);
-  if (id) return { kind:'wing', key:String(id), values:tuning.wings[heroKey][id], title:'Крылья', sub: wingsSelect.options[wingsSelect.selectedIndex].text };
-  const key = weaponSelect.value;
-  if (key !== 'none') return { kind:'weapon', key, values:tuning.weapons[key], title:'Оружие', sub: weaponSelect.options[weaponSelect.selectedIndex].text };
+function currentTarget() {
+  if (isBuiltinId(state.weaponId)) {
+    const name = builtinMeshName(state.weaponId);
+    const cfg = ensureBuiltinConfig(state.heroKey, name);
+    return {
+      kind: 'builtin',
+      cfg,
+      pos: cfg.position,
+      rot: cfg.rotation_deg,
+      get scale() { return cfg.scale; },
+      set scale(value) { cfg.scale = value; },
+      sub: builtinKey(state.heroKey, name) + ' · ' + poseLabel() + ' · встроенное · ' + name,
+      reset() {
+        cfg.position = [0, 0, 0];
+        cfg.rotation_deg = [0, 0, 0];
+        cfg.scale = 1;
+      },
+      update: updateWeaponTransform,
+    };
+  }
+  if (state.weaponId !== 'none' && weaponById(state.weaponId)) {
+    const cfg = ensureWeaponConfig(state.heroKey, state.poseKey, state.weaponId);
+    const def = weaponById(state.weaponId);
+    return {
+      kind: 'weapon',
+      cfg,
+      pos: cfg.position,
+      rot: cfg.rotation_deg,
+      get scale() { return cfg.scale; },
+      set scale(value) { cfg.scale = value; },
+      sub: weaponKey(state.heroKey, state.poseKey, state.weaponId) + ' · ' + poseLabel()
+        + ' · ' + def.id + ' · ' + def.name + ' · ' + handLabel(),
+      reset() {
+        cfg.position = def.pos.slice();
+        cfg.rotation_deg = def.rot.slice();
+        cfg.scale = def.scale;
+      },
+      update: updateWeaponTransform,
+    };
+  }
   return null;
 }
 
-function syncTunePanel() {
-  const item = currentItem();
-  if (!item) {
-    tunePanel.classList.add('hidden');
-    return;
-  }
+function syncPanel() {
+  const target = currentTarget();
+  if (!target) { tunePanel.classList.add('hidden'); return; }
   tunePanel.classList.remove('hidden');
-  tuneSub.textContent = item.title + ' · ' + item.sub;
-  setField('px', item.values.pos[0]);
-  setField('py', item.values.pos[1]);
-  setField('pz', item.values.pos[2]);
-  setField('rx', item.values.rot[0]);
-  setField('ry', item.values.rot[1]);
-  setField('rz', item.values.rot[2]);
-  setScaleField(item.values.scale);
+  tuneSub.textContent = target.sub;
+  setField('px', target.pos[0]);
+  setField('py', target.pos[1]);
+  setField('pz', target.pos[2]);
+  setField('rx', target.rot[0]);
+  setField('ry', target.rot[1]);
+  setField('rz', target.rot[2]);
+  setScaleField(target.scale);
 }
 
 function setField(name, value) {
@@ -965,13 +1288,8 @@ function setScaleField(value) {
   number.value = round(value, 4);
 }
 
-function round(value, digits) {
-  const factor = Math.pow(10, digits);
-  return Math.round(value * factor) / factor;
-}
-
 function scaleToSlider(value) {
-  const clamped = Math.max(SCALE_MIN, Math.min(SCALE_MAX, value));
+  const clamped = clamp(value, SCALE_MIN, SCALE_MAX);
   const t = (Math.log10(clamped) - Math.log10(SCALE_MIN)) / (Math.log10(SCALE_MAX) - Math.log10(SCALE_MIN));
   return Math.round(t * 1000);
 }
@@ -981,45 +1299,31 @@ function sliderToScale(value) {
   return Math.pow(10, Math.log10(SCALE_MIN) + t * (Math.log10(SCALE_MAX) - Math.log10(SCALE_MIN)));
 }
 
-function readPanel() {
-  const item = currentItem();
-  if (!item) return null;
-  item.values.pos = [
-    Number(document.getElementById('px').value),
-    Number(document.getElementById('py').value),
-    Number(document.getElementById('pz').value),
-  ];
-  item.values.rot = [
-    Number(document.getElementById('rx').value),
-    Number(document.getElementById('ry').value),
-    Number(document.getElementById('rz').value),
-  ];
-  item.values.scale = sliderToScale(document.getElementById('sc').value);
-  return item;
-}
-
 function onPanelChanged() {
-  const item = readPanel();
-  if (!item) return;
-  document.getElementById('pxn').value = round(item.values.pos[0], 3);
-  document.getElementById('pyn').value = round(item.values.pos[1], 3);
-  document.getElementById('pzn').value = round(item.values.pos[2], 3);
-  document.getElementById('rxn').value = round(item.values.rot[0], 1);
-  document.getElementById('ryn').value = round(item.values.rot[1], 1);
-  document.getElementById('rzn').value = round(item.values.rot[2], 1);
-  document.getElementById('scn').value = round(item.values.scale, 4);
-  if (item.kind === 'wing') updateWingTransform();
-  else updateWeaponTransform();
+  const target = currentTarget();
+  if (!target) return;
+  target.pos[0] = Number(document.getElementById('px').value);
+  target.pos[1] = Number(document.getElementById('py').value);
+  target.pos[2] = Number(document.getElementById('pz').value);
+  target.rot[0] = Number(document.getElementById('rx').value);
+  target.rot[1] = Number(document.getElementById('ry').value);
+  target.rot[2] = Number(document.getElementById('rz').value);
+  target.scale = sliderToScale(document.getElementById('sc').value);
+
+  document.getElementById('pxn').value = round(target.pos[0], 3);
+  document.getElementById('pyn').value = round(target.pos[1], 3);
+  document.getElementById('pzn').value = round(target.pos[2], 3);
+  document.getElementById('rxn').value = round(target.rot[0], 1);
+  document.getElementById('ryn').value = round(target.rot[1], 1);
+  document.getElementById('rzn').value = round(target.rot[2], 1);
+  document.getElementById('scn').value = round(target.scale, 4);
+
+  target.update();
   setTuneStatus('');
 }
 
-function setTuneStatus(text, kind = '') {
-  tuneStatus.textContent = text;
-  tuneStatus.className = 'tune-status' + (kind ? ' ' + kind : '');
-}
-
 function bindPanel() {
-  for (const name of ['px','py','pz','rx','ry','rz','sc']) {
+  for (const name of ['px', 'py', 'pz', 'rx', 'ry', 'rz', 'sc']) {
     const slider = document.getElementById(name);
     const number = document.getElementById(name + 'n');
     slider.addEventListener('input', () => {
@@ -1029,89 +1333,271 @@ function bindPanel() {
     });
     number.addEventListener('input', () => {
       if (name === 'sc') {
-        const value = Math.max(SCALE_MIN, Math.min(SCALE_MAX, Number(number.value) || SCALE_MIN));
+        const value = clamp(Number(number.value) || SCALE_MIN, SCALE_MIN, SCALE_MAX);
         slider.value = scaleToSlider(value);
       } else {
         const min = Number(slider.min);
         const max = Number(slider.max);
-        const value = Math.max(min, Math.min(max, Number(number.value) || 0));
-        slider.value = value;
+        slider.value = clamp(Number(number.value) || 0, min, max);
       }
       onPanelChanged();
     });
   }
 }
 
+/* ---------------- сохранение / экспорт ---------------- */
+
+function buildPayload() {
+  const weapons = {};
+  for (const [k, values] of Object.entries(DATA.weapons)) {
+    if (!values) continue;
+    // Пресет всегда несёт свою позу рядом со смещением/поворотом/масштабом.
+    if (Array.isArray(values.position)) {
+      weapons[k] = {
+        pose: values.pose || 'battle',
+        position: roundArr(values.position, 4),
+        rotation_deg: roundArr(values.rotation_deg, 2),
+        scale: round(Number(values.scale), 4),
+      };
+    } else {
+      weapons[k] = values; // старые записи (pos/rot) не трогаем
+    }
+  }
+  return { weapons };
+}
+
+function currentPresetKey() {
+  if (isBuiltinId(state.weaponId)) return builtinKey(state.heroKey, builtinMeshName(state.weaponId));
+  return state.weaponId !== 'none'
+    ? weaponKey(state.heroKey, state.poseKey, state.weaponId)
+    : '—';
+}
+
 async function saveTuning() {
   setTuneStatus('Сохраняю...');
   try {
-    const response = await fetch('/save', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify(tuning),
+    const response = await fetch('/tuning', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(buildPayload()),
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
-    setTuneStatus('Сохранено ' + new Date().toLocaleTimeString('ru-RU'), 'ok');
+    const now = new Date().toLocaleTimeString('ru-RU');
+    setTuneStatus('Сохранено ' + currentPresetKey() + ' · ' + now, 'ok');
   } catch (error) {
     setTuneStatus('Ошибка сохранения: ' + error.message, 'err');
   }
 }
 
-function resetCurrent() {
-  const item = currentItem();
-  if (!item) return;
-  if (item.kind === 'wing') {
-    tuning.wings[heroKey][Number(item.key)] = deepCopy(DEFAULT_WINGS[heroKey][Number(item.key)]);
-  } else {
-    tuning.weapons[item.key] = deepCopy({
-      pos: DEFAULT_WEAPONS[item.key].pos,
-      rot: DEFAULT_WEAPONS[item.key].rot,
-      scale: DEFAULT_WEAPONS[item.key].scale,
-    });
-  }
-  syncTunePanel();
-  if (item.kind === 'wing') updateWingTransform();
-  else updateWeaponTransform();
-  setTuneStatus('Сброшено к значениям из игры');
+function exportJson() {
+  const payload = buildPayload();
+  exportText.value = JSON.stringify(payload, null, 2);
+  exportSub.textContent = 'Текущий пресет: ' + currentPresetKey() + ' · ключ «герой/поза/id» или «герой/builtin:меш»';
+  exportPanel.classList.remove('hidden');
+  exportText.focus();
+  exportText.select();
 }
 
-function mergeSaved(data) {
-  if (!data || typeof data !== 'object') return;
-  if (data.wings) {
-    for (const [heroId, wings] of Object.entries(data.wings)) {
-      if (!tuning.wings[heroId]) continue;
-      for (const [wingId, values] of Object.entries(wings)) {
-        const target = tuning.wings[heroId][Number(wingId)];
-        if (!target || !values) continue;
-        if (Array.isArray(values.pos)) target.pos = values.pos.map(Number);
-        if (Array.isArray(values.rot)) target.rot = values.rot.map(Number);
-        if (values.scale != null) target.scale = Number(values.scale);
-      }
-    }
-  }
-  if (data.weapons) {
-    for (const [key, values] of Object.entries(data.weapons)) {
-      if (!tuning.weapons[key] || !values) continue;
-      if (Array.isArray(values.pos)) tuning.weapons[key].pos = values.pos.map(Number);
-      if (Array.isArray(values.rot)) tuning.weapons[key].rot = values.rot.map(Number);
-      if (values.scale != null) tuning.weapons[key].scale = Number(values.scale);
-    }
+async function copyExport() {
+  const text = exportText.value;
+  try {
+    await navigator.clipboard.writeText(text);
+    exportSub.textContent = 'Скопировано в буфер обмена';
+  } catch {
+    exportText.select();
+    document.execCommand('copy');
+    exportSub.textContent = 'Скопировано (fallback)';
   }
 }
 
 async function loadSavedTuning() {
   try {
-    const response = await fetch('/tuning', { cache:'no-store' });
+    const response = await fetch('/tuning', { cache: 'no-store' });
     if (!response.ok) return;
     const data = await response.json();
-    mergeSaved(data);
-    if (wingObject) updateWingTransform();
-    if (weaponObject) updateWeaponTransform();
-    syncTunePanel();
+    if (data && typeof data === 'object') {
+      DATA.weapons = data.weapons && typeof data.weapons === 'object' ? data.weapons : {};
+    }
   } catch {
-    /* сервер без сохранения — просто работаем с defaults */
+    /* сервер без сохранения — работаем с defaults */
   }
 }
+
+/* ---------------- мышь: расстановка оружия ---------------- */
+
+function pointerNdc(event) {
+  const rect = canvas.getBoundingClientRect();
+  return new THREE.Vector2(
+    ((event.clientX - rect.left) / rect.width) * 2 - 1,
+    -((event.clientY - rect.top) / rect.height) * 2 + 1
+  );
+}
+
+function hitWeapon(event) {
+  if (state.builtin) {
+    const pick = builtinPick();
+    if (!pick) return false;
+    raycaster.setFromCamera(pointerNdc(event), camera);
+    return raycaster.ray.distanceToPoint(pick.center) <= Math.max(pick.radius * 0.85, 0.07);
+  }
+  if (!state.proxy || !state.weapon) return false;
+  raycaster.setFromCamera(pointerNdc(event), camera);
+  state.weapon.updateMatrixWorld(true);
+  return raycaster.intersectObject(state.proxy, false).length > 0;
+}
+
+function worldPerPixel() {
+  let target = state.weapon ? state.weapon.position : controls.target;
+  if (state.builtin) {
+    const pick = builtinPick();
+    if (pick) target = pick.center;
+  }
+  const distance = camera.position.distanceTo(target);
+  const height = canvas.clientHeight || window.innerHeight;
+  return 2 * Math.tan(camera.fov * DEG / 2) * distance / height;
+}
+
+function dragMove(dx, dy) {
+  const cfg = currentConfig();
+  const unit = worldPerPixel();
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+  const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+  cfg.position[0] += right.x * dx * unit + up.x * -dy * unit;
+  cfg.position[1] += right.y * dx * unit + up.y * -dy * unit;
+  cfg.position[2] += right.z * dx * unit + up.z * -dy * unit;
+  updateWeaponTransform();
+  syncPanelValuesOnly();
+}
+
+function syncPanelValuesOnly() {
+  const target = currentTarget();
+  if (!target) return;
+  setField('px', target.pos[0]);
+  setField('py', target.pos[1]);
+  setField('pz', target.pos[2]);
+  setField('rx', target.rot[0]);
+  setField('ry', target.rot[1]);
+  setField('rz', target.rot[2]);
+  setScaleField(target.scale);
+}
+
+function dragRotate(dx, dy) {
+  const cfg = currentConfig();
+  cfg.rotation_deg[1] = wrapDeg(cfg.rotation_deg[1] + dx * 0.55);
+  cfg.rotation_deg[0] = wrapDeg(cfg.rotation_deg[0] + dy * 0.55);
+  updateWeaponTransform();
+  syncPanelValuesOnly();
+}
+
+function wrapDeg(value) {
+  let v = value % 360;
+  if (v > 180) v -= 360;
+  if (v < -180) v += 360;
+  return round(v, 2);
+}
+
+function scaleWeapon(factor) {
+  const cfg = currentConfig();
+  cfg.scale = clamp(cfg.scale * factor, SCALE_MIN, SCALE_MAX);
+  updateWeaponTransform();
+  syncPanelValuesOnly();
+  setTuneStatus('Размер: ' + round(cfg.scale, 4));
+}
+
+window.addEventListener('pointerdown', (event) => {
+  if (event.target !== canvas) return;
+  if (state.drag) return;
+  if (!hitWeapon(event)) return;
+  if (event.button === 0) state.drag = { mode: 'move', x: event.clientX, y: event.clientY };
+  else if (event.button === 2) state.drag = { mode: 'rotate', x: event.clientX, y: event.clientY };
+  else return;
+  controls.enabled = false;
+  canvas.style.cursor = state.drag.mode === 'move' ? 'grabbing' : 'crosshair';
+  event.preventDefault();
+}, true);
+
+window.addEventListener('pointermove', (event) => {
+  if (state.drag) {
+    const dx = event.clientX - state.drag.x;
+    const dy = event.clientY - state.drag.y;
+    state.drag.x = event.clientX;
+    state.drag.y = event.clientY;
+    if (state.drag.mode === 'move') dragMove(dx, dy);
+    else dragRotate(dx, dy);
+    event.preventDefault();
+    return;
+  }
+  if (event.target !== canvas) return;
+  const now = performance.now();
+  if (now - state.hoverAt < 50) return;
+  state.hoverAt = now;
+  canvas.style.cursor = hitWeapon(event) ? 'move' : '';
+}, true);
+
+window.addEventListener('pointerup', () => {
+  if (!state.drag) return;
+  state.drag = null;
+  controls.enabled = true;
+  canvas.style.cursor = '';
+}, true);
+
+window.addEventListener('wheel', (event) => {
+  if (event.target !== canvas) return;
+  if (state.weaponId === 'none') return;
+  if (!hitWeapon(event)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const step = event.shiftKey ? 1.003 : 1.05;
+  scaleWeapon(event.deltaY > 0 ? 1 / step : step);
+}, { capture: true, passive: false });
+
+canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+
+/* ---------------- кнопки верхней панели ---------------- */
+
+heroSelect.addEventListener('change', () => {
+  // Смена героя: старый герой и его оружие удаляются целиком (в loadHero),
+  // руки у нового героя пустые, пока оружие не выбрано заново.
+  weaponSelect.value = 'none';
+  loadHero(heroSelect.value);
+});
+poseSelect.addEventListener('change', () => setPose(poseSelect.value));
+animSelect.addEventListener('change', () => playClip(animSelect.value));
+weaponSelect.addEventListener('change', () => { applyWeapon(); });
+handSelect.addEventListener('change', () => { applyWeapon(); });
+axesToggle.addEventListener('change', () => itemAxesUpdate());
+speedInput.addEventListener('input', () => {
+  const speed = Number(speedInput.value);
+  if (state.mixer) state.mixer.timeScale = speed;
+});
+pauseButton.addEventListener('click', () => {
+  state.paused = !state.paused;
+  pauseButton.textContent = state.paused ? 'Продолжить' : 'Пауза';
+});
+resetButton.addEventListener('click', () => {
+  weaponSelect.value = 'none';
+  applyWeapon();
+});
+document.getElementById('saveTune').addEventListener('click', saveTuning);
+document.getElementById('resetTune').addEventListener('click', () => {
+  const target = currentTarget();
+  if (!target) return;
+  target.reset();
+  syncPanel();
+  target.update();
+  setTuneStatus('Сброшено к заводским значениям');
+});
+document.getElementById('exportTune').addEventListener('click', exportJson);
+document.getElementById('copyExport').addEventListener('click', copyExport);
+document.getElementById('closeExport').addEventListener('click', () => exportPanel.classList.add('hidden'));
+exportPanel.addEventListener('click', (event) => {
+  if (event.target === exportPanel) exportPanel.classList.add('hidden');
+});
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') exportPanel.classList.add('hidden');
+});
+
+/* ---------------- запуск ---------------- */
 
 function resize() {
   const width = window.innerWidth;
@@ -1119,41 +1605,73 @@ function resize() {
   renderer.setSize(width, height, false);
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
+  // Панель всегда под верхней строкой, даже если она переносится на две.
+  const barHeight = document.getElementById('bar').getBoundingClientRect().height;
+  tunePanel.style.top = Math.round(barHeight + 12) + 'px';
+  // Витрина привязана к пропорциям кадра: пересобираем её под новый размер.
+  if (poseDef().framed) {
+    applyPoseCamera();
+    applyPoseHero();
+    updateWeaponTransform();
+  }
 }
 window.addEventListener('resize', resize);
 resize();
+if (window.ResizeObserver) {
+  new ResizeObserver(() => {
+    const barHeight = document.getElementById('bar').getBoundingClientRect().height;
+    tunePanel.style.top = Math.round(barHeight + 12) + 'px';
+  }).observe(document.getElementById('bar'));
+}
 
-heroSelect.addEventListener('change', () => {
-  loadHero(heroSelect.value);
-});
-animSelect.addEventListener('change', () => playClip(animSelect.value));
-wingsSelect.addEventListener('change', applyWings);
-weaponSelect.addEventListener('change', applyWeapon);
-speedInput.addEventListener('input', () => { if (mixer) mixer.timeScale = Number(speedInput.value); if (wingMixer) wingMixer.timeScale = Number(speedInput.value); });
-pauseButton.addEventListener('click', () => {
-  paused = !paused;
-  pauseButton.textContent = paused ? 'Продолжить' : 'Пауза';
-});
-resetButton.addEventListener('click', () => {
-  wingsSelect.value = '0';
-  weaponSelect.value = 'none';
-  applyWings();
-  applyWeapon();
-});
-document.getElementById('saveTune').addEventListener('click', saveTuning);
-document.getElementById('resetTune').addEventListener('click', resetCurrent);
+fillWeaponSelect();
 bindPanel();
 
-loadHero('fairy');
-loadSavedTuning();
+// Небольшой отладочный доступ из консоли браузера (не влияет на работу).
+window.__viewer = {
+  state, scene, camera, controls, DATA, POSES, renderer,
+  renderNow: () => {
+    if (state.mixer && !state.paused) state.mixer.update(0);
+    updateWeaponTransform();
+    itemAxesUpdate();
+    renderer.render(scene, camera);
+  },
+  weaponObjects: () => scene.children.filter(isWeaponObject),
+  weaponCount: () => scene.children.filter(isWeaponObject).length,
+  gearVisible: () => state.gear.filter((node) => node.visible).length,
+  builtinMeshes: () => state.gear.map((node) => node.name),
+  builtinInfo: () => state.builtin && {
+    name: state.builtin.name,
+    pivot: state.builtin.pivotBone ? state.builtin.pivotBone.name : null,
+    visible: state.builtin.mesh.visible,
+  },
+  setPose,
+  applyPoseHero,
+  frameHeroOnScreen,
+  heroScreenRows,
+  applyPoseCamera,
+  get heroBox() {
+    if (!state.hero) return null;
+    const box = new THREE.Box3().setFromObject(state.hero);
+    return { min: box.min.toArray(), max: box.max.toArray(), height: box.getSize(new THREE.Vector3()).y };
+  },
+};
+
+
+loadSavedTuning().then(() => {
+  state.poseKey = poseSelect.value;
+  applyPoseCamera();
+  loadHero(heroSelect.value);
+});
 
 function animate() {
   requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.05);
-  if (mixer && !paused) mixer.update(delta);
-  if (wingMixer && !paused) wingMixer.update(delta);
-  updateWingTransform();
+  // Страховка: в кадре не держим ссылку на объект, которого уже нет в сцене.
+  if (state.weapon && !state.weapon.parent) removeWeapon();
+  if (state.mixer && !state.paused) state.mixer.update(delta);
   updateWeaponTransform();
+  itemAxesUpdate();
   controls.update();
   renderer.render(scene, camera);
 }

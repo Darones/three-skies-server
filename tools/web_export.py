@@ -953,6 +953,158 @@ def patch_legal_overlay() -> None:
     print("LEGAL patched v3")
 
 
+BOOT_SINGLE_BAR_MARKER = "__tsBootSingleBar"
+
+# One progress bar for the whole first entry. Godot reports the wasm download
+# through `onProgress` and the Range patch (tools/patch_chunk_loader.py) fetches
+# the PCK separately; both wrote the same <progress> with their own max, so the
+# bar completed and then restarted for the second file — two bars before the
+# lobby. Here both byte counters feed one monotonic bar (capped at 92%), and the
+# splash overlay stays opaque over the canvas until the game reports the first
+# drawn lobby frame (window.__tsGameReady, scripts/lobby.gd).
+BOOT_SINGLE_BAR_SCRIPT = """
+		<script>
+		/* TS_BOOT_SINGLE_BAR: one loader bar from the first paint to the lobby. */
+		(function () {
+			var boot = window.__tsBoot || (window.__tsBoot = {
+				pck: 0, pckTotal: 0, wasm: 0, wasmTotal: 0, shown: 0, ready: false, seeded: false
+			});
+			var CAP = 0.92;
+
+			function seed() {
+				if (boot.seeded) {
+					return;
+				}
+				boot.seeded = true;
+				try {
+					if (typeof GODOT_CONFIG === 'undefined') {
+						return;
+					}
+					var sizes = GODOT_CONFIG.fileSizes || {};
+					boot.pckTotal = sizes[GODOT_CONFIG.mainPack] || 0;
+					boot.wasmTotal = sizes[(GODOT_CONFIG.executable || 'index') + '.wasm'] || 0;
+				} catch (err) {}
+			}
+
+			window.__tsBootProgress = function (kind, loaded, total) {
+				if (boot.ready) {
+					return;
+				}
+				seed();
+				var bytes = Number(loaded) || 0;
+				var size = Number(total) || 0;
+				if (bytes < 0 || size <= 0) {
+					return;
+				}
+				if (kind === 'pck') {
+					boot.pckTotal = size;
+					boot.pck = Math.max(boot.pck, Math.min(bytes, size));
+				} else if (kind === 'wasm') {
+					boot.wasmTotal = size;
+					boot.wasm = Math.max(boot.wasm, Math.min(bytes, size));
+				} else {
+					return;
+				}
+				var totalAll = boot.pckTotal + boot.wasmTotal;
+				if (totalAll <= 0) {
+					return;
+				}
+				// Two parallel downloads: the sum of their bytes is the only
+				// number that never jumps backwards. The shown value is clamped
+				// on top of it (a Content-Range correction can shrink a total),
+				// so the bar can never restart half way.
+				var ratio = (boot.pck + boot.wasm) / totalAll;
+				boot.shown = Math.max(boot.shown, Math.min(1, ratio));
+				var bar = document.getElementById('status-progress');
+				if (bar) {
+					bar.max = 1000;
+					bar.value = Math.round(Math.min(boot.shown, CAP) * 1000);
+				}
+			};
+
+			window.__tsGameReady = function () {
+				if (boot.ready) {
+					return;
+				}
+				boot.ready = true;
+				boot.pck = boot.pckTotal;
+				boot.wasm = boot.wasmTotal;
+				boot.shown = 1;
+				var bar = document.getElementById('status-progress');
+				if (bar) {
+					bar.max = 1000;
+					bar.value = 1000;
+				}
+				var overlay = document.getElementById('status');
+				if (!overlay) {
+					return;
+				}
+				overlay.style.transition = 'opacity 180ms linear';
+				overlay.style.opacity = '0';
+				setTimeout(function () {
+					overlay.style.display = 'none';
+				}, 200);
+			};
+			window.__tsBootSingleBar = 'patched';
+		})();
+		</script>
+"""
+
+# Exact stock shell fragments of the Godot 4.7 web template (godot.html). The
+# replacement keeps the loading bar and the overlay alive past `startGame`:
+# removing them there is what showed the second (engine init) pass.
+BOOT_STOCK_ONPROGRESS = """			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},"""
+
+BOOT_SINGLE_BAR_ONPROGRESS = """			// TS_BOOT_SINGLE_BAR: the wasm download feeds the same one bar.
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					window.__tsBootProgress('wasm', current, total);
+				}
+			},"""
+
+BOOT_STOCK_HIDE = """		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);"""
+
+BOOT_SINGLE_BAR_HIDE = """		}).then(() => {
+			// TS_BOOT_SINGLE_BAR: the splash overlay stays on top of the canvas
+			// until the lobby reports its first drawn frame
+			// (window.__tsGameReady). Hiding it here started the second bar and
+			// then showed the bare canvas while the engine initialized.
+			setTimeout(function () {
+				if (window.__tsGameReady) {
+					window.__tsGameReady();
+				}
+			}, 25000);
+		}, displayFailureNotice);"""
+
+
+def patch_boot_single_bar(path: Path) -> bool:
+    html = path.read_text(encoding="utf-8")
+    if BOOT_SINGLE_BAR_MARKER in html:
+        return False
+    needle = '<script src="index.js"></script>'
+    if needle not in html:
+        raise SystemExit(f"{path}: index.js script tag not found")
+    if BOOT_STOCK_ONPROGRESS not in html:
+        raise SystemExit(f"{path}: stock onProgress handler not found")
+    if BOOT_STOCK_HIDE not in html:
+        raise SystemExit(f"{path}: stock status hide not found")
+    html = html.replace(needle, needle + BOOT_SINGLE_BAR_SCRIPT, 1)
+    html = html.replace(BOOT_STOCK_ONPROGRESS, BOOT_SINGLE_BAR_ONPROGRESS, 1)
+    html = html.replace(BOOT_STOCK_HIDE, BOOT_SINGLE_BAR_HIDE, 1)
+    path.write_text(html, encoding="utf-8", newline="")
+    return True
+
+
 WEB_META_MARKER = "TS_WEB_META_V1"
 WEB_GAME_URL = "https://three-skies-server.relaxdev.ru/game/"
 WEB_IMAGE_URL = WEB_GAME_URL + "og-image.jpg"
@@ -1313,6 +1465,8 @@ def main() -> None:
     patch_pikabu_shell()
     patch_splash()
     patch_legal_overlay()
+    changed = patch_boot_single_bar(OUT_DIR / "index.html")
+    print(("BOOT_SINGLE_BAR patched " if changed else "BOOT_SINGLE_BAR already ") + "TS_BOOT_SINGLE_BAR")
     # Diagnostics + phone DPR cap must be in place before prepare_server_web
     # copies build/web to server/web. The probe is inert without ?perf=1.
     patch_web_shell(OUT_DIR, ROOT)

@@ -1,0 +1,193 @@
+2026/12/02 20:15:44 database pool: max_open=25 max_idle=25 lifetime=30m0s idle_time=5m0s
+2026/12/02 20:15:44 database ready
+2026/12/02 20:15:44 server listening on :8091 (health: /health)
+2026/12/02 20:17:03 ws client 1 connected
+2026/12/02 20:17:35 [WS] bots tick room=7184926976423261 bots=5 moved=0
+2026/12/02 20:17:40 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:17:45 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:17:50 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:17:55 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:18:00 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:18:05 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:18:10 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:18:15 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:18:20 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:18:25 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:18:25 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/02 20:18:30 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:18:35 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:18:40 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:18:45 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:18:50 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:18:55 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:18:56 attack denied client=1 target=-6 skill=auto reason=cooldown hp=859 alive=true
+2026/12/02 20:18:59 attack denied client=1 target=-6 skill=auto reason=cooldown hp=864 alive=true
+2026/12/02 20:19:00 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:19:05 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:19:10 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:19:15 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:19:20 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:19:26 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:19:31 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:19:33 attack denied client=1 target=-6 skill=auto reason=cooldown hp=844 alive=true
+2026/12/02 20:19:36 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:19:41 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:19:46 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:19:51 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:19:56 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:20:01 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:20:06 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:20:11 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:20:14 attack denied client=1 target=-2 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/02 20:20:16 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:20:17 attack denied client=1 target=-6 skill=auto reason=cooldown hp=727 alive=true
+2026/12/02 20:20:21 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:20:26 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:20:31 attack denied client=1 target=-4 skill=auto reason=base_shield hp=751 alive=true
+2026/12/02 20:20:31 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:20:35 attack denied client=1 target=-4 skill=auto reason=cooldown hp=804 alive=true
+2026/12/02 20:20:36 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:20:38 attack denied client=1 target=-4 skill=auto reason=cooldown hp=804 alive=true
+2026/12/02 20:20:41 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:20:44 attack denied client=1 target=-5 skill=auto reason=cooldown hp=664 alive=true
+2026/12/02 20:20:46 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:20:51 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:20:56 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:20:57 attack denied client=1 target=-3 skill=auto reason=cooldown hp=0 alive=false
+2026/12/02 20:21:01 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:21:06 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:21:11 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:21:16 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:21:21 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:21:22 attack denied client=1 target=-6 skill=auto reason=cooldown hp=924 alive=true
+2026/12/02 20:21:23 attack denied client=1 target=-6 skill=auto reason=cooldown hp=750 alive=true
+2026/12/02 20:21:26 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:21:29 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=772 alive=true
+2026/12/02 20:21:31 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:21:36 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:21:41 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:21:46 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:21:51 attack denied client=1 target=1 skill=auto reason=invalid_source hp=528 alive=true
+2026/12/02 20:21:51 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:21:52 attack denied client=1 target=-6 skill=auto reason=invalid_source hp=528 alive=true
+2026/12/02 20:21:56 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:22:02 [WS] bots tick room=7184926976423261 bots=5 moved=0
+2026/12/02 20:22:07 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:22:08 attack denied client=1 target=-6 skill=auto reason=cooldown hp=418 alive=true
+2026/12/02 20:22:12 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:22:12 attack denied client=1 target=-4 skill=auto reason=cooldown hp=237 alive=true
+2026/12/02 20:22:17 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:22:22 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:22:27 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:22:32 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:22:33 attack denied client=1 target=-6 skill=auto reason=out_of_range hp=1050 alive=true
+2026/12/02 20:22:37 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:22:42 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:22:42 attack denied client=1 target=-4 skill=auto reason=cooldown hp=333 alive=true
+2026/12/02 20:22:43 attack denied client=1 target=-4 skill=auto reason=cooldown hp=275 alive=true
+2026/12/02 20:22:47 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:22:52 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:22:57 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:23:02 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:23:07 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:23:10 attack denied client=1 target=-5 skill=auto reason=cooldown hp=1050 alive=true
+2026/12/02 20:23:12 attack denied client=1 target=-4 skill=auto reason=cooldown hp=831 alive=true
+2026/12/02 20:23:12 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:23:17 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:23:22 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:23:27 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:23:32 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:23:37 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:23:42 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:23:44 attack denied client=1 target=-6 skill=auto reason=cooldown hp=1050 alive=true
+2026/12/02 20:23:45 attack denied client=1 target=-2 skill=auto reason=cooldown hp=989 alive=true
+2026/12/02 20:23:47 attack denied client=1 target=-4 skill=auto reason=cooldown hp=1050 alive=true
+2026/12/02 20:23:47 attack denied client=1 target=-6 skill=auto reason=cooldown hp=1050 alive=true
+2026/12/02 20:23:47 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:23:49 attack denied client=1 target=-4 skill=auto reason=cooldown hp=1050 alive=true
+2026/12/02 20:23:52 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:23:54 attack denied client=1 target=1 skill=auto reason=invalid_source hp=752 alive=true
+2026/12/02 20:23:57 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:23:58 attack denied client=1 target=-4 skill=auto reason=cooldown hp=653 alive=true
+2026/12/02 20:24:02 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:24:07 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:24:12 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:24:17 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:24:23 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:24:28 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:24:33 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:24:38 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:24:43 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:24:43 attack denied client=1 target=-6 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/02 20:24:48 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:24:53 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:24:58 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:24:58 attack denied client=1 target=-4 skill=auto reason=cooldown hp=1200 alive=true
+2026/12/02 20:25:03 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:25:07 attack denied client=1 target=-6 skill=auto reason=cooldown hp=794 alive=true
+2026/12/02 20:25:08 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:25:09 attack denied client=1 target=-6 skill=auto reason=cooldown hp=662 alive=true
+2026/12/02 20:25:10 attack denied client=1 target=-6 skill=auto reason=cooldown hp=662 alive=true
+2026/12/02 20:25:13 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:25:14 attack denied client=1 target=-6 skill=auto reason=cooldown hp=666 alive=true
+2026/12/02 20:25:18 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:25:23 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:25:23 attack denied client=1 target=-4 skill=auto reason=cooldown hp=622 alive=true
+2026/12/02 20:25:25 attack denied client=1 target=-4 skill=auto reason=cooldown hp=578 alive=true
+2026/12/02 20:25:28 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:25:31 attack denied client=1 target=-4 skill=auto reason=cooldown hp=304 alive=true
+2026/12/02 20:25:32 attack denied client=1 target=-5 skill=auto reason=cooldown hp=252 alive=true
+2026/12/02 20:25:33 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:25:38 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:25:43 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:25:48 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:25:53 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:25:57 attack denied client=1 target=-4 skill=auto reason=cooldown hp=1081 alive=true
+2026/12/02 20:25:58 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:26:03 attack denied client=1 target=-4 skill=auto reason=cooldown hp=783 alive=true
+2026/12/02 20:26:03 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:26:06 attack denied client=1 target=-4 skill=auto reason=cooldown hp=730 alive=true
+2026/12/02 20:26:08 [WS] bots tick room=7184926976423261 bots=5 moved=2
+2026/12/02 20:26:13 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:26:18 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:26:23 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:26:25 attack denied client=1 target=-6 skill=auto reason=cooldown hp=1169 alive=true
+2026/12/02 20:26:28 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:26:31 attack denied client=1 target=-6 skill=auto reason=cooldown hp=1023 alive=true
+2026/12/02 20:26:33 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:26:38 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:26:42 attack denied client=1 target=-4 skill=auto reason=cooldown hp=483 alive=true
+2026/12/02 20:26:43 attack denied client=1 target=-4 skill=auto reason=cooldown hp=419 alive=true
+2026/12/02 20:26:43 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:26:45 attack denied client=1 target=-5 skill=auto reason=cooldown hp=377 alive=true
+2026/12/02 20:26:48 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:26:53 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:26:58 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:27:03 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:27:09 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:27:11 attack denied client=1 target=-6 skill=auto reason=cooldown hp=965 alive=true
+2026/12/02 20:27:12 attack denied client=1 target=-6 skill=auto reason=cooldown hp=989 alive=true
+2026/12/02 20:27:14 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:27:14 attack denied client=1 target=-6 skill=auto reason=cooldown hp=937 alive=true
+2026/12/02 20:27:16 attack denied client=1 target=-6 skill=auto reason=cooldown hp=937 alive=true
+2026/12/02 20:27:17 attack denied client=1 target=-2 skill=auto reason=out_of_range hp=750 alive=true
+2026/12/02 20:27:18 attack denied client=1 target=-5 skill=auto reason=cooldown hp=710 alive=true
+2026/12/02 20:27:19 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:27:21 attack denied client=1 target=-5 skill=auto reason=cooldown hp=915 alive=true
+2026/12/02 20:27:23 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=892 alive=true
+2026/12/02 20:27:24 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:27:29 [WS] bots tick room=7184926976423261 bots=5 moved=3
+2026/12/02 20:27:34 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:27:39 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:27:44 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:27:49 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:27:54 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:27:59 [WS] bots tick room=7184926976423261 bots=5 moved=5
+2026/12/02 20:28:04 [WS] bots tick room=7184926976423261 bots=5 moved=4
+2026/12/02 20:28:10 match reward paid room=7184926976423261 player=1 won=false shards=3 xp=210 character=warrior level_shards=0 new_shards=7
+2026/12/02 20:31:13 ws client 2 connected
+2026/12/02 20:31:45 [WS] bots tick room=7184926976423262 bots=5 moved=0
+2026/12/02 20:31:49 attack denied client=2 target=-5 skill=auto reason=out_of_range hp=1000 alive=true
+2026/12/02 20:31:50 [WS] bots tick room=7184926976423262 bots=5 moved=5
+2026/12/02 20:31:55 [WS] bots tick room=7184926976423262 bots=5 moved=5
+2026/12/02 20:32:00 [WS] bots tick room=7184926976423262 bots=5 moved=4

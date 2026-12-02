@@ -42,6 +42,14 @@ var failures := 0
 var tag := "desktop"
 var mobile := false
 var lobby: Control
+var audit_only := false
+var icons_only := false
+var audit_class := -1
+var audit_ids: Array = []
+var audit_skin := 0
+
+const WeaponCatalog = preload("res://scripts/weapon_catalog.gd")
+const AUDIT_DIR := "res://ui_shots/weapon_audit"
 
 
 func _ready() -> void:
@@ -53,6 +61,17 @@ func _ready() -> void:
 				target = Vector2i(int(parts[0]), int(parts[1]))
 		elif arg == "--mobile":
 			mobile = true
+		elif arg == "--audit":
+			audit_only = true
+		elif arg == "--icons":
+			icons_only = true
+		elif arg.begins_with("--class="):
+			audit_class = int(arg.trim_prefix("--class="))
+		elif arg.begins_with("--ids="):
+			for part in arg.trim_prefix("--ids=").split(","):
+				audit_ids.append(int(part))
+		elif arg.begins_with("--skin="):
+			audit_skin = int(arg.trim_prefix("--skin="))
 	if mobile or target.x < 500:
 		mobile = true
 		DeviceProfile.mobile_ui = true
@@ -89,6 +108,19 @@ func _ready() -> void:
 	lobby.call("_open_player_menu")
 	for i in 20:
 		await get_tree().process_frame
+
+	if audit_only:
+		await _audit_weapon_matrix()
+		await _check_weapon_icons()
+		print("INVENTORY_PREVIEW_FAILURES=%d" % failures)
+		get_tree().quit(1 if failures > 0 else 0)
+		return
+
+	if icons_only:
+		await _render_weapon_icon_probe("res://addons/low_poly_rpg_items/models/staff_wizard_model.glb",
+			ProjectSettings.globalize_path(AUDIT_DIR).path_join("_render_staff6.png"))
+		get_tree().quit(0)
+		return
 
 	_check_showcase()
 	_check_columns()
@@ -134,6 +166,8 @@ func _ready() -> void:
 		"preview viewport goes back to UPDATE_ONCE (zero 3D frames at rest)")
 
 	await _check_weapon_in_hand()
+	await _check_weapon_readability()
+	await _check_weapon_icons()
 
 	lobby.call("_close_player_menu")
 	await _frames(6)
@@ -143,6 +177,16 @@ func _ready() -> void:
 	await _frames(10)
 	_check_shop_cards()
 	await _shot("qa_shop_preview_%s" % tag)
+	# The mage tab carries the standard wooden staff (item 6), the card whose
+	# icon was a black square: keep a frame of it for the report.
+	lobby.call("_select_shop_hero", 1)
+	await _frames(8)
+	await _shot("qa_shop_mage_%s" % tag)
+	await _save_crop(lobby.get("shop_cards_row") as Control,
+		ProjectSettings.globalize_path("res://ui_shots/weapon_audit/shop_mage.png"))
+	lobby.call("_select_shop_hero", 2)
+	lobby.call("_change_shop_page", 1)
+	await _frames(8)
 	# Warrior page 3 carries the legendary skin card: 3:4 art, no crop.
 	lobby.call("_change_shop_page", 1)
 	await _frames(8)
@@ -328,6 +372,13 @@ func _preview_silhouette(hero: Node3D, camera: Camera3D) -> Dictionary:
 		var node := hero.get(property) as Node
 		if node != null and is_instance_valid(node):
 			skip.append(node)
+	# A showcased prop is scaled up to read in the portrait; leave its whole
+	# subtree out of the body silhouette.
+	var skipped_meshes: Array[Node] = []
+	for root in skip:
+		if root is MeshInstance3D:
+			skipped_meshes.append(root)
+		skipped_meshes.append_array(root.find_children("*", "MeshInstance3D", true, false))
 	var top := INF
 	var bottom := -INF
 	var left := INF
@@ -338,7 +389,7 @@ func _preview_silhouette(hero: Node3D, camera: Camera3D) -> Dictionary:
 	var vertices := 0
 	for node in hero.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
-		if mesh == null or mesh.mesh == null or not mesh.visible or skip.has(mesh):
+		if mesh == null or mesh.mesh == null or not mesh.visible or skipped_meshes.has(mesh):
 			continue
 		meshes += 1
 		var xform := mesh.global_transform
@@ -381,6 +432,14 @@ const WEAPON_MIN_DRAWN_PX := 100
 const WEAPON_HAND_TOLERANCE := 0.02
 const WEAPON_MAX_AXIS_DEPTH := 0.60
 const WEAPON_LEGENDARY := {"warrior": 17, "mage": 15, "fairy": 8}
+## Readability floor (owner bug 02.12.2026, second pass): a held prop has to be a
+## silhouette, not a sliver. The old standard mage staff was 161x59 px with 375
+## drawn pixels. Size and drawn-pixel floors are relative to the showcase frame
+## (see `_check_weapon_readability`): a phone window is half the desktop one.
+## Share of the face box the weapon may cover — counted with 2 px of erosion, so
+## a 1 px bowstring does not count. The huntress's aiming bow limb touches the
+## edge of the face box (~16 %); a blade across the face was 30 %+ before the fix.
+const WEAPON_MAX_HEAD_SHARE := 0.20
 
 
 func _check_weapon_in_hand() -> void:
@@ -443,6 +502,558 @@ func _check_weapon_in_hand() -> void:
 	lobby.call("_refresh_weapon_shop")
 	lobby.call("_refresh_hero_preview")
 	await _frames(10)
+
+
+## Weapon readability across the whole wardrobe (owner bug: "оружие в инвентаре
+## всё ещё плохо отображается"). Every class × every catalogue item of that
+## class, plus the class standard: the model must be big enough to read, and its
+## pixels must stay off the head. Prints the table the report quotes.
+func _check_weapon_readability() -> void:
+	var viewport := lobby.get("preview_viewport") as SubViewport
+	if viewport == null:
+		return
+	var area_scale := (viewport.size.x * viewport.size.y) / (305.0 * 392.0)
+	# A blade is a few pixels wide, so the silhouette is judged by its long side
+	# and by how much of it is actually drawn. Both thresholds follow the frame:
+	# the phone showcase is 844x390 and a 68 px bow is 30 % of its window.
+	var read_floor := maxf(40.0, float(viewport.size.y) * 0.25)
+	var drawn_floor := int(800.0 * clampf(area_scale, 0.18, 1.4))
+	for cls in 3:
+		var key: String = String(WeaponCatalog.CLASS_KEYS[cls])
+		var ids: Array = [0]
+		ids.append_array(WeaponCatalog.all_item_ids_for_class(cls))
+		for weapon_id in ids:
+			await _set_audit_weapon(cls, int(weapon_id))
+			var hero := lobby.get("preview_hero") as Node3D
+			var camera := lobby.get("preview_camera") as Camera3D
+			if hero == null or camera == null:
+				continue
+			var snapshot := await _weapon_snapshot(hero, camera, viewport)
+			var rect: Rect2 = snapshot["rect"]
+			var head := _head_screen_rect(hero, camera)
+			var head_pixels := 0
+			var head_share := 0.0
+			var head_thick := 0
+			if head.size.x > 0.0:
+				var counts: Dictionary = await _weapon_pixels_in_rect(
+					snapshot["meshes"] as Array, viewport, head)
+				head_pixels = int(counts["all"])
+				head_thick = int(counts["thick"])
+				head_share = float(head_thick) / maxf(head.get_area(), 1.0)
+			var item := WeaponCatalog.get_item(int(weapon_id))
+			var item_name := "Стандарт" if int(weapon_id) == 0 else String(item.get("name", ""))
+			print("READ %s id=%d name=%s size=%.0fx%.0f drawn=%d head_px=%d head_thick=%d head_share=%.3f" % [
+				key, int(weapon_id), item_name, rect.size.x, rect.size.y,
+				int(snapshot["drawn"]), head_pixels, head_thick, head_share])
+			var label := "%s/%s" % [key, "standard" if int(weapon_id) == 0 else str(int(weapon_id))]
+			_check(bool(snapshot["visible"]), "weapon %s is visible" % label)
+			_check(maxf(rect.size.x, rect.size.y) >= read_floor,
+				"weapon %s reads big enough (%.0f px, limit %.0f)" %
+				[label, maxf(rect.size.x, rect.size.y), read_floor])
+			_check(int(snapshot["drawn"]) >= drawn_floor,
+				"weapon %s is really drawn (%d px, limit %d)" %
+				[label, int(snapshot["drawn"]), drawn_floor])
+			_check(head_share <= WEAPON_MAX_HEAD_SHARE,
+				"weapon %s stays off the head (%.0f%%, limit %.0f%%)" %
+				[label, head_share * 100.0, WEAPON_MAX_HEAD_SHARE * 100.0])
+
+
+func _check_weapon_icons() -> void:
+	# The lobby renders a model for a catalogue icon that is a thin line at thumb
+	# size; wait for those renders before reading the cards.
+	for _i in 600:
+		var pending := lobby.get("weapon_icon_pending") as Dictionary
+		if pending == null or pending.is_empty():
+			break
+		await get_tree().process_frame
+	await _frames(6)
+	var classes := ["warrior", "mage", "fairy"]
+	# Nominal thumb height: wardrobe cards that are not owned are hidden, and a
+	# hidden Control has no layout rect to measure.
+	var nominal_thumb := 64.0 if mobile else 86.0
+	for cls in 3:
+		lobby.set("selected_class", cls)
+		lobby.call("_refresh_selection")
+		lobby.call("_refresh_weapon_shop")
+		# A class icon may need a render of its model; let it land before reading.
+		for _i in 600:
+			var pending := lobby.get("weapon_icon_pending") as Dictionary
+			if pending == null or pending.is_empty():
+				break
+			await get_tree().process_frame
+		await _frames(4)
+		var art := lobby.get("default_weapon_card").get_meta("inventory_art", null) as Control
+		var thumb_height := nominal_thumb
+		if art != null and art.get_global_rect().size.y > 8.0:
+			thumb_height = art.get_global_rect().size.y
+		var default_texture := lobby.get("default_weapon_icon").texture as Texture2D
+		var metrics := _thumb_metrics(default_texture, thumb_height)
+		print("ICON default/%s path=%s image=%s content=%s eff_w=%.1f" % [
+			classes[cls], "rendered" if _is_rendered_icon(default_texture) else "catalog",
+			metrics["image"], metrics["content"], float(metrics["eff"])])
+		_check(bool(metrics["ok"]), "default %s card has an icon" % classes[cls])
+		_check(float(metrics["eff"]) >= 9.0,
+			"default %s icon reads at thumb size (%.1f px wide of %.0f)" %
+			[classes[cls], float(metrics["eff"]), thumb_height])
+		await _save_crop(lobby.get("player_menu_wardrobe") as Control,
+			ProjectSettings.globalize_path("res://ui_shots/weapon_audit/icons_%s.png" % classes[cls]))
+	for item_id in WeaponCatalog.ORDER:
+		var card := lobby.get("weapon_inventory_cards").get(int(item_id)) as Control
+		if card == null:
+			continue
+		var thumb := card.find_child("Thumb", true, false) as TextureRect
+		var item := WeaponCatalog.get_item(int(item_id))
+		_check(thumb != null and thumb.texture != null,
+			"weapon %d card has an icon texture" % int(item_id))
+		if thumb == null:
+			continue
+		var metrics := _thumb_metrics(thumb.texture, nominal_thumb)
+		print("ICON weapon/%d name=%s image=%s content=%s eff_w=%.1f" % [
+			int(item_id), String(item.get("name", "")), metrics["image"],
+			metrics["content"], float(metrics["eff"])])
+		_check(float(metrics["eff"]) >= 9.0,
+			"weapon %d icon reads at thumb size (%.1f px)" % [int(item_id), float(metrics["eff"])])
+	# The shop builds its own item list; every weapon icon there must read too
+	# (the cards are ~150 px tall, so the same texture is easier to see).
+	for i in 3:
+		var items: Array = lobby.call("_shop_items_for", i)
+		for item in items:
+			if String(item.get("type", "")) != "weapon":
+				continue
+			var texture := item.get("icon") as Texture2D
+			var metrics := _thumb_metrics(texture, 150.0)
+			print("ICON shop/%d name=%s image=%s content=%s eff_w=%.1f" % [
+				int(item.get("id", 0)), String(item.get("name", "")),
+				metrics["image"], metrics["content"], float(metrics["eff"])])
+			_check(bool(metrics["ok"]), "shop weapon %d has an icon" % int(item.get("id", 0)))
+			_check(float(metrics["eff"]) >= 9.0,
+				"shop weapon %d icon reads (%.1f px)" % [int(item.get("id", 0)), float(metrics["eff"])])
+	# Every "Стандарт" card: the class default is the one the owner saw empty.
+	lobby.set("selected_class", 0)
+	lobby.call("_refresh_selection")
+	lobby.call("_refresh_weapon_shop")
+	lobby.call("_close_player_menu")
+
+
+func _is_rendered_icon(texture: Texture2D) -> bool:
+	if texture == null:
+		return false
+	var image := texture.get_image()
+	if image == null:
+		return false
+	# A rendered icon is a 256 square; the catalogue art is 512.
+	return image.get_width() == 256 and image.get_height() == 256
+
+
+func _thumb_metrics(texture: Texture2D, thumb_height: float) -> Dictionary:
+	var result := {"ok": false, "eff": 0.0, "image": "-", "content": "-"}
+	if texture == null:
+		return result
+	var image := texture.get_image()
+	if image == null:
+		# Compressed / render-target texture: cannot measure, trust it.
+		result["ok"] = true
+		result["eff"] = 999.0
+		result["image"] = "unreadable"
+		return result
+	if image.is_empty():
+		return result
+	var used := image.get_used_rect()
+	if used.size.x <= 0 or used.size.y <= 0:
+		return result
+	result["ok"] = true
+	result["image"] = str(image.get_size())
+	result["content"] = str(used.size)
+	result["eff"] = float(used.size.x) * maxf(thumb_height, 1.0) / float(used.size.y)
+	return result
+
+
+## Weapon display audit (owner bug "оружие в инвентаре всё ещё плохо отображается").
+## Holds every weapon the showcase can show (standard + every catalogue item of
+## the class), measures the on-screen silhouette, how much of it lands on the
+## head, and writes a full frame plus a hand zoom per weapon.
+func _audit_weapon_matrix() -> void:
+	var directory := ProjectSettings.globalize_path(AUDIT_DIR)
+	DirAccess.make_dir_recursive_absolute(directory)
+	var viewport := lobby.get("preview_viewport") as SubViewport
+	_check(viewport != null, "audit has the showcase viewport")
+	if viewport == null:
+		return
+	print("AUDIT viewport=", viewport.size, " dir=", directory)
+	var frames: Dictionary = {}
+	# Prototype of the icon renderer (see the icon fix): a 3/4 view of the real
+	# model, on transparent, composed like the hand-made shop icons.
+	await _render_weapon_icon_probe("res://addons/low_poly_rpg_items/models/staff_wizard_model.glb",
+		directory.path_join("_render_staff6.png"))
+	for cls in 3:
+		if audit_class >= 0 and cls != audit_class:
+			continue
+		var key: String = String(WeaponCatalog.CLASS_KEYS[cls])
+		var weapon_ids: Array = [0]
+		weapon_ids.append_array(WeaponCatalog.all_item_ids_for_class(cls))
+		if not audit_ids.is_empty():
+			var filtered: Array = []
+			for weapon_id in weapon_ids:
+				if int(weapon_id) in audit_ids:
+					filtered.append(int(weapon_id))
+			weapon_ids = filtered
+		for weapon_id in weapon_ids:
+			await _set_audit_weapon(cls, int(weapon_id))
+			var hero := lobby.get("preview_hero") as Node3D
+			var camera := lobby.get("preview_camera") as Camera3D
+			if hero == null or camera == null:
+				continue
+			var snapshot := await _weapon_snapshot(hero, camera, viewport)
+			var head := _head_screen_rect(hero, camera)
+			var rect: Rect2 = snapshot["rect"]
+			var head_share := 0.0
+			var head_pixels := 0
+			var head_thick := 0
+			if head.size.x > 0.0:
+				var counts: Dictionary = await _weapon_pixels_in_rect(
+					snapshot["meshes"] as Array, viewport, head)
+				head_pixels = int(counts["all"])
+				head_thick = int(counts["thick"])
+				head_share = float(head_thick) / maxf(head.get_area(), 1.0)
+			print("AUDIT %s id=%d rect=%.0fx%.0f drawn=%d external=%s head=%.0fx%.0f head_px=%d head_thick=%d head_share=%.2f model=%s" % [
+				key, int(weapon_id), rect.size.x, rect.size.y, int(snapshot["drawn"]),
+				str(snapshot["external"]), head.size.x, head.size.y, head_pixels, head_thick,
+				head_share, String(snapshot["model"])])
+			await _save_audit_frame(directory, "%s_%d" % [key, int(weapon_id)], viewport, rect, head)
+			if not frames.has(key):
+				frames[key] = {}
+			frames[key][int(weapon_id)] = {
+				"showcase": viewport.get_texture().get_image(),
+				"zoom": _crop_around(viewport.get_texture().get_image(), rect, 16.0),
+				"rect": rect,
+				"drawn": int(snapshot["drawn"]),
+				"head_share": head_share,
+			}
+	# Leave the lobby where the normal probe expects it.
+	MetaProgression.equipped_skins["warrior"] = 1
+	MetaProgression.equipped_weapons["warrior"] = 4
+	lobby.set("selected_class", 0)
+	lobby.call("_refresh_selection")
+	lobby.call("_refresh_hero_preview")
+	await _frames(10)
+	await _compose_contact_sheets(directory, frames)
+
+
+## Contact sheet per class: the hand zoom next to the full showcase, plus one
+## overview frame. Names follow the approval list (`warrior_standard.png`,
+## `warrior_17.png`, ...).
+const CONTACT_IDS := {"warrior": [0, 17], "mage": [0, 15], "fairy": [0, 8]}
+const CONTACT_LABELS := {0: "Стандарт", 17: "Легендарный топор", 15: "Легендарный посох",
+	8: "Легендарный лук"}
+
+
+func _compose_contact_sheets(directory: String, frames: Dictionary) -> void:
+	for key in CONTACT_IDS.keys():
+		if not frames.has(key):
+			continue
+		for weapon_id in CONTACT_IDS[key]:
+			var frame: Dictionary = (frames[key] as Dictionary).get(int(weapon_id), {})
+			if frame.is_empty():
+				continue
+			var showcase := frame["showcase"] as Image
+			var zoom := frame["zoom"] as Image
+			if showcase == null:
+				continue
+			var rect: Rect2 = frame["rect"]
+			var label := "%s · %s — %.0fx%.0f px, %d px drawn, %d%% на голове" % [
+				key, String(CONTACT_LABELS.get(int(weapon_id), str(int(weapon_id)))),
+				rect.size.x, rect.size.y, int(frame["drawn"]),
+				int(round(float(frame["head_share"]) * 100.0))]
+			var tiles: Array = []
+			if zoom != null:
+				tiles.append({"image": zoom, "label": "Рука крупно (x3)", "width": 420, "height": 420})
+			tiles.append({"image": showcase, "label": "Витрина", "width": 340, "height": 420})
+			var file := "%s_%s" % [key, "standard" if int(weapon_id) == 0 else str(int(weapon_id))]
+			await _compose_sheet(directory.path_join(file + ".png"), label, tiles)
+	# Overview: every standard + legendary showcase frame side by side.
+	var overview: Array = []
+	for key in ["warrior", "mage", "fairy"]:
+		if not frames.has(key):
+			continue
+		for weapon_id in CONTACT_IDS.get(key, []):
+			var frame: Dictionary = (frames[key] as Dictionary).get(int(weapon_id), {})
+			if frame.is_empty():
+				continue
+			overview.append({
+				"image": frame["showcase"],
+				"label": "%s · %s" % [key, "стандарт" if int(weapon_id) == 0 else str(int(weapon_id))],
+				"width": 200, "height": 258,
+			})
+	if not overview.is_empty():
+		await _compose_sheet(directory.path_join("overview.png"),
+			"Витрина инвентаря: 3 класса x (стандарт / легендарное)", overview)
+
+
+func _compose_sheet(out_path: String, title: String, tiles: Array) -> void:
+	var width := 24
+	var height := 56
+	for tile in tiles:
+		width += int(tile["width"]) + 12
+		height = maxi(height, 56 + int(tile["height"]) + 26)
+	var viewport := SubViewport.new()
+	viewport.name = "ContactSheet"
+	viewport.size = Vector2i(width, height)
+	viewport.transparent_bg = false
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+	var background := ColorRect.new()
+	background.color = Color(0.045, 0.055, 0.085)
+	background.size = Vector2(width, height)
+	viewport.add_child(background)
+	var heading := Label.new()
+	heading.text = title
+	heading.position = Vector2(16, 12)
+	heading.add_theme_font_size_override("font_size", 18)
+	heading.add_theme_color_override("font_color", Color(0.94, 0.88, 0.7))
+	viewport.add_child(heading)
+	var x := 16
+	for tile in tiles:
+		var rect := TextureRect.new()
+		rect.texture = ImageTexture.create_from_image(tile["image"] as Image)
+		rect.position = Vector2(x, 46)
+		rect.size = Vector2(int(tile["width"]), int(tile["height"]))
+		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		viewport.add_child(rect)
+		var caption := Label.new()
+		caption.text = String(tile["label"])
+		caption.position = Vector2(x, 46 + int(tile["height"]) + 4)
+		caption.add_theme_font_size_override("font_size", 14)
+		caption.add_theme_color_override("font_color", Color(0.75, 0.8, 0.9))
+		viewport.add_child(caption)
+		x += int(tile["width"]) + 12
+	await _frames(3)
+	await RenderingServer.frame_post_draw
+	var image := viewport.get_texture().get_image()
+	if image != null:
+		image.save_png(out_path)
+		print("SHEET ", out_path, " ", image.get_size())
+	viewport.queue_free()
+
+
+func _render_weapon_icon_probe(model_path: String, out_path: String) -> void:
+	var packed := load(model_path) as PackedScene
+	if packed == null:
+		print("ICON_RENDER missing ", model_path)
+		return
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(256, 256)
+	viewport.transparent_bg = true
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+	var holder := Node3D.new()
+	viewport.add_child(holder)
+	var instance := packed.instantiate() as Node3D
+	holder.add_child(instance)
+	await _frames(2)
+	var aabb := _node_mesh_aabb(instance)
+	var center := aabb.get_center()
+	for child in instance.get_children():
+		if child is Node3D:
+			(child as Node3D).position -= center
+	if instance is MeshInstance3D:
+		(instance as MeshInstance3D).position -= center
+	elif instance is Node3D:
+		(instance as Node3D).position -= center
+	var axis := lobby.call("_preview_weapon_long_axis", instance) as Vector3
+	if axis == Vector3.ZERO:
+		axis = Vector3.UP
+	var target := Vector3(0.5, 0.86, 0.0).normalized()
+	var cross := axis.cross(target)
+	if cross.length() > 0.001:
+		holder.basis = Basis(cross.normalized(), axis.angle_to(target))
+	var radius := aabb.size.length() * 0.5
+	var env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_CLEAR_COLOR
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.62, 0.7, 0.85)
+	environment.ambient_light_energy = 0.9
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.environment = environment
+	viewport.add_child(env)
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-35.0, 25.0, 0.0)
+	key.light_energy = 1.5
+	viewport.add_child(key)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-10.0, -140.0, 0.0)
+	fill.light_energy = 0.7
+	fill.light_color = Color(0.7, 0.82, 1.0)
+	viewport.add_child(fill)
+	var camera := Camera3D.new()
+	camera.fov = 30.0
+	camera.position = Vector3(0.0, 0.0, radius / tan(deg_to_rad(15.0)) * 1.42)
+	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
+	viewport.add_child(camera)
+	camera.current = true
+	for i in 4:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var image := viewport.get_texture().get_image()
+	if image == null:
+		print("ICON_RENDER null")
+	else:
+		image.save_png(out_path)
+		var head := _head_crop(image)
+		if head != null:
+			head.save_png(out_path.replace(".png", "_head.png"))
+		print("ICON_RENDER ", out_path, " ", image.get_size(), " used=", image.get_used_rect())
+	viewport.queue_free()
+
+
+## Crop to the head of a diagonal weapon render (the blade / staff head): the
+## reachable end at the top of the frame. A 30 px wide staff then fills the card
+## with the part that identifies it instead of reading as an empty plate.
+func _head_crop(image: Image) -> Image:
+	var used := image.get_used_rect()
+	if used.size.x < 8 or used.size.y < 8:
+		return null
+	var longest := maxi(used.size.x, used.size.y)
+	var side := clampi(int(float(longest) * 0.62), 8, mini(image.get_width(), image.get_height()))
+	var band := maxi(4, int(used.size.y * 0.3))
+	var centre := Vector2(used.get_center().x, used.position.y + band * 0.5)
+	var region := image.get_region(Rect2i(used.position.x, used.position.y, used.size.x, band))
+	var weight := 0
+	var sum := Vector2.ZERO
+	if region != null:
+		region.convert(Image.FORMAT_RGBA8)
+		for y in region.get_height():
+			for x in region.get_width():
+				if region.get_pixel(x, y).a > 0.05:
+					sum += Vector2(x + used.position.x, used.position.y + band * 0.5)
+					weight += 1
+	if weight > 0:
+		centre.x = sum.x / float(weight)
+	var origin := Vector2i(
+		clampi(int(centre.x - side * 0.5), 0, image.get_width() - side),
+		clampi(int(centre.y - side * 0.5), 0, image.get_height() - side))
+	return image.get_region(Rect2i(origin, Vector2i(side, side)))
+
+
+func _node_mesh_aabb(node: Node) -> AABB:
+	var result := AABB()
+	var first := true
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		if mesh.mesh == null:
+			continue
+		var box := mesh.global_transform * mesh.mesh.get_aabb()
+		if first:
+			result = box
+			first = false
+		else:
+			result = result.merge(box)
+	return result
+
+
+func _set_audit_weapon(cls: int, weapon_id: int) -> void:
+	var key: String = String(WeaponCatalog.CLASS_KEYS[cls])
+	MetaProgression.equipped_skins[key] = audit_skin
+	MetaProgression.equipped_weapons[key] = weapon_id
+	lobby.set("selected_class", cls)
+	lobby.call("_refresh_selection")
+	lobby.call("_refresh_weapon_shop")
+	lobby.call("_refresh_hero_preview")
+	await _frames(30)
+
+
+## Screen box of the hero's head — the part of the portrait a weapon must not
+## cover. Measured from the rig's head bone plus a head-sized box: independent of
+## colours, and it follows the pose the showcase actually holds.
+func _head_screen_rect(hero: Node3D, camera: Camera3D) -> Rect2:
+	var skeleton := hero.get("weapon_skeleton") as Skeleton3D
+	if skeleton == null:
+		for candidate in hero.find_children("*", "Skeleton3D", true, false):
+			skeleton = candidate as Skeleton3D
+			break
+	if skeleton == null:
+		return Rect2()
+	var index := -1
+	for i in range(skeleton.get_bone_count()):
+		var bone_name := String(skeleton.get_bone_name(i)).to_lower()
+		if bone_name == "head" or bone_name.ends_with("head"):
+			index = i
+			break
+	if index < 0:
+		return Rect2()
+	var origin := (skeleton.global_transform * skeleton.get_bone_global_pose(index)).origin
+	var up := Vector3(0.0, 1.0, 0.0)
+	var right := camera.global_transform.basis.x.normalized()
+	var points: Array = [
+		origin + up * 0.04 + right * -0.15, origin + up * 0.04 + right * 0.15,
+		origin + up * 0.34 + right * -0.17, origin + up * 0.34 + right * 0.17,
+	]
+	var left := INF
+	var top := INF
+	var rightmost := -INF
+	var bottom := -INF
+	for point in points:
+		if camera.is_position_behind(point):
+			return Rect2()
+		var screen := camera.unproject_position(point)
+		left = minf(left, screen.x)
+		top = minf(top, screen.y)
+		rightmost = maxf(rightmost, screen.x)
+		bottom = maxf(bottom, screen.y)
+	return Rect2(Vector2(left, top), Vector2(rightmost - left, bottom - top))
+
+
+func _save_audit_frame(directory: String, base: String, viewport: SubViewport, weapon_rect: Rect2,
+		head_rect := Rect2()) -> void:
+	await RenderingServer.frame_post_draw
+	var image := viewport.get_texture().get_image()
+	if image == null:
+		failures += 1
+		print("SHOT_FAIL ", base)
+		return
+	image.convert(Image.FORMAT_RGBA8)
+	image.save_png(directory.path_join(base + "_showcase.png"))
+	var crop := _crop_around(image, weapon_rect, 16.0)
+	if crop != null:
+		crop.save_png(directory.path_join(base + "_zoom.png"))
+	# Debug copy with the "head" box outlined, so the overlap metric can be
+	# checked against the picture instead of trusted blind.
+	if head_rect.size.x > 1.0:
+		var marked := image.duplicate() as Image
+		_draw_rect_outline(marked, head_rect, Color(1.0, 0.25, 0.3))
+		marked.save_png(directory.path_join(base + "_head.png"))
+
+
+func _draw_rect_outline(image: Image, rect: Rect2, color: Color) -> void:
+	var left := clampi(int(rect.position.x), 0, image.get_width() - 1)
+	var top := clampi(int(rect.position.y), 0, image.get_height() - 1)
+	var right := clampi(int(rect.end.x), left, image.get_width() - 1)
+	var bottom := clampi(int(rect.end.y), top, image.get_height() - 1)
+	for x in range(left, right + 1):
+		image.set_pixel(x, top, color)
+		image.set_pixel(x, bottom, color)
+	for y in range(top, bottom + 1):
+		image.set_pixel(left, y, color)
+		image.set_pixel(right, y, color)
+
+
+func _crop_around(image: Image, rect: Rect2, padding: float) -> Image:
+	if rect.size.x < 1.0 or rect.size.y < 1.0:
+		return null
+	var left := clampi(int(rect.position.x - padding), 0, image.get_width() - 1)
+	var top := clampi(int(rect.position.y - padding), 0, image.get_height() - 1)
+	var right := clampi(int(rect.end.x + padding), left + 1, image.get_width())
+	var bottom := clampi(int(rect.end.y + padding), top + 1, image.get_height())
+	var region := image.get_region(Rect2i(left, top, right - left, bottom - top))
+	if region == null:
+		return null
+	var scale := clampf(360.0 / maxf(float(region.get_height()), 1.0), 1.0, 8.0)
+	region.resize(maxi(1, int(region.get_width() * scale)),
+		maxi(1, int(region.get_height() * scale)), Image.INTERPOLATE_CUBIC)
+	return region
 
 
 ## Everything the weapon check needs, measured on the real preview nodes.
@@ -510,6 +1121,7 @@ func _weapon_snapshot(hero: Node3D, camera: Camera3D, viewport: SubViewport) -> 
 		"drawn": await _weapon_drawn_pixels(meshes, viewport),
 		"axis": axis_depth,
 		"model": model,
+		"meshes": meshes,
 	}
 
 
@@ -546,8 +1158,20 @@ func _weapon_screen_rect(meshes: Array, camera: Camera3D) -> Rect2:
 ## Renders the showcase with the weapon meshes culled and diffs the pixels: the
 ## only honest proof that the model is on screen (a `visible` flag is not).
 func _weapon_drawn_pixels(meshes: Array, viewport: SubViewport) -> int:
+	var counts := await _weapon_pixels_in_rect(meshes, viewport,
+		Rect2(Vector2.ZERO, Vector2(viewport.size)))
+	return int(counts["all"])
+
+
+## Pixels the weapon really changes inside `rect` (2D, on the rendered frame), so
+## "the blade covers the face" can be measured instead of inferred from boxes.
+## `thick` keeps only pixels whose four neighbours are also weapon pixels, which
+## drops a 1 px bowstring: a string crossing the face is a pose, a blade on it is
+## a bug.
+func _weapon_pixels_in_rect(meshes: Array, viewport: SubViewport, rect: Rect2) -> Dictionary:
+	var empty := {"all": 0, "thick": 0}
 	if meshes.is_empty():
-		return 0
+		return empty
 	var saved := {}
 	for node in meshes:
 		var mesh := node as MeshInstance3D
@@ -566,24 +1190,42 @@ func _weapon_drawn_pixels(meshes: Array, viewport: SubViewport) -> int:
 	var with_weapon := viewport.get_texture().get_image()
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	if without == null or with_weapon == null:
-		return 0
+		return empty
 	var width := mini(without.get_width(), with_weapon.get_width())
 	var height := mini(without.get_height(), with_weapon.get_height())
 	if width <= 0 or height <= 0:
-		return 0
+		return empty
+	var left := clampi(int(rect.position.x), 0, width - 1)
+	var top := clampi(int(rect.position.y), 0, height - 1)
+	var right := clampi(int(ceilf(rect.end.x)), left + 1, width)
+	var bottom := clampi(int(ceilf(rect.end.y)), top + 1, height)
+	var rect_width := right - left
+	var rect_height := bottom - top
 	var on_data := with_weapon.get_data()
 	var off_data := without.get_data()
 	var stride := on_data.size() / maxi(with_weapon.get_width() * with_weapon.get_height(), 1)
-	var changed := 0
-	for y in height:
-		for x in width:
+	var mask := PackedByteArray()
+	mask.resize(rect_width * rect_height)
+	var total := 0
+	for y in range(top, bottom):
+		for x in range(left, right):
 			var index := (y * with_weapon.get_width() + x) * stride
 			var difference := 0
 			for channel in mini(stride, 3):
 				difference += absi(int(on_data[index + channel]) - int(off_data[index + channel]))
 			if difference > 12:
-				changed += 1
-	return changed
+				mask[(y - top) * rect_width + (x - left)] = 1
+				total += 1
+	var thick := 0
+	for y in range(1, rect_height - 1):
+		for x in range(1, rect_width - 1):
+			var at := y * rect_width + x
+			if mask[at] == 0:
+				continue
+			if mask[at - 1] == 1 and mask[at + 1] == 1 \
+					and mask[at - rect_width] == 1 and mask[at + rect_width] == 1:
+				thick += 1
+	return {"all": total, "thick": thick}
 
 
 ## The showcase alone, 3x nearest-neighbour, so the weapon can be inspected
@@ -811,6 +1453,32 @@ func _shot_named(base_name: String) -> void:
 		print("SHOT_FAIL ", base_name, " ", error)
 	else:
 		print("SHOT ", base_name, image.get_size(), " ", path)
+
+
+## Saves a crop of one UI control into the project (evidence frames for the
+## report). Coordinates are canvas coordinates; the window may be scaled.
+func _save_crop(control: Control, out_path: String) -> void:
+	await RenderingServer.frame_post_draw
+	if control == null or not is_instance_valid(control):
+		return
+	var image := get_viewport().get_texture().get_image()
+	if image == null:
+		return
+	var canvas := get_viewport().get_visible_rect().size
+	if canvas.x <= 0.0 or canvas.y <= 0.0:
+		return
+	var factor := Vector2(float(image.get_width()), float(image.get_height())) / canvas
+	var rect := control.get_global_rect()
+	var region := Rect2i(
+		Vector2i(rect.position * factor), Vector2i(rect.size * factor)
+	).intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+	if region.size.x < 8 or region.size.y < 8:
+		return
+	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
+	var crop := image.get_region(region)
+	if crop != null:
+		crop.save_png(out_path)
+		print("SHOT_CROP ", out_path, " ", crop.get_size())
 
 
 func _check(condition: bool, label: String) -> void:

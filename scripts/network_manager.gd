@@ -389,6 +389,17 @@ func get_remote_snapshot() -> Dictionary:
 	return remote_players.duplicate(true)
 
 
+## Current identity of one peer ("name", "class", "class_known", "team", ...),
+## or an empty dictionary. game.gd uses it when a state packet arrives for a
+## peer the match scene never spawned (the client joined while the scene was
+## still loading), so the body is built from synced identity, never from a
+## hardcoded warrior/placeholder class.
+func get_remote_info(player_id: int) -> Dictionary:
+	if not remote_players.has(player_id):
+		return {}
+	return (remote_players[player_id] as Dictionary).duplicate(true)
+
+
 ## Remember a server refusal so the same dead end is not retried on every tick.
 ## The client used to attack a shielded or unreachable target dozens of times a
 ## second; every one of those cost a round trip and a denied packet.
@@ -1257,17 +1268,27 @@ func _handle_state(message: Dictionary) -> void:
 	var tick := int(message.get("tick", 0))
 	var is_new := not remote_players.has(player_id)
 	var info: Dictionary
+	var identity_changed := false
 	if is_new:
+		# A state packet carries class and team but never the nickname. The body
+		# is created now (the peer is already visible to the server); the name
+		# is filled in by the roster packet that always follows a match start.
 		info = _make_remote_info(message)
+		info["class_source"] = "state" if bool(info.get("class_known", false)) else ""
 		info["position"] = position
 		info["rotation"] = rotation_y
 		info["has_state"] = true
 		remote_players[player_id] = info
+		if not bool(info.get("class_known", false)):
+			print("[NET] remote class missing peer=%d (first packet is state, no class)" % player_id)
 	else:
 		info = remote_players[player_id]
-		# class/team never change during a match; roster messages own them.
-		# (Older servers sent class:0/team:0 in every state packet and this
-		# used to turn every opponent into a teammate.)
+		# A state packet may repair an unknown class, but it must never override
+		# the roster: older servers stamped class:0/team:0 on every state packet
+		# and that used to turn every opponent into a warrior/teammate.
+		identity_changed = _apply_identity_fields(
+			info, message, String(info.get("class_source", "")) != "roster"
+		)
 		info["position"] = position
 		info["rotation"] = rotation_y
 		info["has_state"] = true
@@ -1302,6 +1323,11 @@ func _handle_state(message: Dictionary) -> void:
 				remote_death_received.emit(player_id, 0)
 			remote_stats_updated.emit(player_id, synced_max, synced_hp, float(info.get("attack_damage", 0.0)))
 	if is_new:
+		remote_player_joined.emit(player_id, info)
+	elif identity_changed:
+		# The nickname/class arrived after the body was built. Push the improved
+		# identity to the existing RemotePlayer instead of leaving a
+		# "Игрок N"/warrior body in the world.
 		remote_player_joined.emit(player_id, info)
 	remote_player_state.emit(player_id, position, rotation_y)
 
@@ -1365,19 +1391,18 @@ func _upsert_remote(message: Dictionary, emit_join: bool) -> void:
 		return
 	var is_new := not remote_players.has(player_id)
 	var info: Dictionary
+	var identity_changed := false
 	if is_new:
 		info = _make_remote_info(message)
+		info["class_source"] = "roster" if bool(info.get("class_known", false)) else ""
 		remote_players[player_id] = info
 	else:
 		info = remote_players[player_id]
-		if message.has("name"):
-			var updated_name := String(message.get("name", "")).strip_edges()
-			if not updated_name.is_empty():
-				info["name"] = updated_name
-		if message.has("class"):
-			info["class"] = clampi(int(message.get("class", 0)), 0, 2)
-		if message.has("team"):
-			info["team"] = clampi(int(message.get("team", 0)), 0, 1)
+		# A roster packet owns name/class/team: it always overrides whatever a
+		# state packet guessed, and announces the change to the match scene.
+		identity_changed = _apply_identity_fields(info, message, true)
+		if identity_changed:
+			info["class_source"] = "roster" if bool(info.get("class_known", false)) else ""
 		if message.has("alive"):
 			info["alive"] = bool(message.get("alive", true))
 		if message.has("max_hp"):
@@ -1393,7 +1418,7 @@ func _upsert_remote(message: Dictionary, emit_join: bool) -> void:
 				float(info.get("hp", 0.0)),
 				float(info.get("attack_damage", 0.0))
 			)
-	if emit_join and is_new:
+	if emit_join and (is_new or identity_changed):
 		remote_player_joined.emit(player_id, info)
 	if bool(message.get("has_state", false)):
 		var position := Vector3(
@@ -1408,16 +1433,27 @@ func _upsert_remote(message: Dictionary, emit_join: bool) -> void:
 		remote_player_state.emit(player_id, position, rotation_y)
 
 
-func _make_remote_info(message: Dictionary) -> Dictionary:
+func _make_remote_info(message: Dictionary, authoritative := true) -> Dictionary:
 	var player_id := int(message.get("id", 0))
 	var remote_name := String(message.get("name", "")).strip_edges()
-	if remote_name.is_empty():
-		remote_name = "Игрок %d" % player_id
+	# "No name" is not "Игрок N": an invented name hides a lost roster packet and
+	# was displayed as "Игрок 0" when the id was missing too. The name is filled
+	# in by the roster packet; until then the body simply has no name tag.
+	var class_known := authoritative and message.has("class")
+	var class_value := -1
+	if class_known:
+		class_value = clampi(int(message.get("class", -1)), -1, 2)
+		class_known = class_value >= 0
+	var team_known := authoritative and message.has("team")
 	return {
 		"id": player_id,
 		"name": remote_name,
-		"class": clampi(int(message.get("class", 0)), 0, 2),
-		"team": clampi(int(message.get("team", 0)), 0, 1),
+		"name_known": not remote_name.is_empty(),
+		"class": class_value,
+		"class_known": class_known,
+		"class_source": "",
+		"team": clampi(int(message.get("team", 0)), 0, 1) if team_known else 0,
+		"team_known": team_known,
 		"bot": bool(message.get("bot", false)),
 		"slot": int(message.get("slot", -1)),
 		"position": Vector3.ZERO,
@@ -1434,6 +1470,37 @@ func _make_remote_info(message: Dictionary) -> Dictionary:
 		"alive_pending": -1,
 		"alive_pending_count": 0,
 	}
+
+
+## Merges the identity fields a packet carries into an existing remote entry.
+## Returns true when anything changed, so the match scene can rebuild a body
+## that was created before the roster (name/class) arrived. `trust_class` is
+## false for a state packet of a peer whose class already came from the roster.
+func _apply_identity_fields(info: Dictionary, message: Dictionary, trust_class: bool) -> bool:
+	var changed := false
+	if message.has("name"):
+		var updated_name := String(message.get("name", "")).strip_edges()
+		if not updated_name.is_empty() and (
+			updated_name != String(info.get("name", "")) or not bool(info.get("name_known", false))
+		):
+			info["name"] = updated_name
+			info["name_known"] = true
+			changed = true
+	if trust_class and message.has("class"):
+		var updated_class := clampi(int(message.get("class", -1)), -1, 2)
+		if updated_class >= 0 and (
+			updated_class != int(info.get("class", -1)) or not bool(info.get("class_known", false))
+		):
+			info["class"] = updated_class
+			info["class_known"] = true
+			changed = true
+	if trust_class and message.has("team"):
+		var updated_team := clampi(int(message.get("team", 0)), 0, 1)
+		if updated_team != int(info.get("team", 0)) or not bool(info.get("team_known", false)):
+			info["team"] = updated_team
+			info["team_known"] = true
+			changed = true
+	return changed
 
 
 func _handle_room_joined(message: Dictionary) -> void:
@@ -1481,13 +1548,31 @@ func _handle_match_start(message: Dictionary) -> void:
 		if not entry is Dictionary:
 			continue
 		var player_id := int(entry.get("id", 0))
-		if player_id == local_peer_id:
+		if player_id == 0:
+			# A zero id is a broken/old roster row. Creating a body for it is
+			# exactly how a real player used to appear as "Игрок 0" (warrior).
+			print("[NET] match_start roster entry without id skipped name='%s' class=%s" % [
+				String(entry.get("name", "")), str(entry.get("class", "?")),
+			])
+			continue
+		if local_peer_id > 0 and player_id == local_peer_id:
 			assigned_team = int(entry.get("team", 0))
-			local_class = clampi(int(entry.get("class", local_class)), 0, 2)
-		elif not bool(entry.get("bot", false)) or not is_host:
-			var info := _make_remote_info(entry)
-			remote_players[player_id] = info
-			remote_player_joined.emit(player_id, info)
+			var own_class := clampi(int(entry.get("class", -1)), -1, 2)
+			if own_class >= 0:
+				local_class = own_class
+			else:
+				print("[NET] remote class missing peer=%d (own match_start entry)" % player_id)
+			continue
+		if bool(entry.get("bot", false)) and is_host:
+			continue
+		var info := _make_remote_info(entry)
+		info["class_source"] = "roster" if bool(info.get("class_known", false)) else ""
+		if not bool(info.get("class_known", false)):
+			print("[NET] remote class missing peer=%d (match_start)" % player_id)
+		remote_players[player_id] = info
+		remote_player_joined.emit(player_id, info)
+	if local_peer_id <= 0:
+		print("[NET] match_start before welcome: local peer id unknown")
 	print("[NET] match_start room=", room_id, " host=", is_host, " team=", assigned_team, " players=", match_players.size(), " bots=", bot_difficulty)
 	_match_live = true
 	var resumed_payload: Dictionary = {}
@@ -1621,14 +1706,9 @@ func _apply_bot_snapshot(entry: Dictionary) -> void:
 		return
 	var info: Dictionary = remote_players.get(bot_id, _make_remote_info(entry))
 	info["bot"] = true
-	if entry.has("name"):
-		var bot_name := String(entry.get("name", "")).strip_edges()
-		if not bot_name.is_empty():
-			info["name"] = bot_name
-	if entry.has("class"):
-		info["class"] = clampi(int(entry.get("class", 0)), 0, 2)
-	if entry.has("team"):
-		info["team"] = clampi(int(entry.get("team", 0)), 0, 1)
+	_apply_identity_fields(info, entry, true)
+	if bool(info.get("class_known", false)):
+		info["class_source"] = "roster"
 	info["position"] = Vector3(
 		float(entry.get("x", 0.0)),
 		float(entry.get("y", 0.0)),
@@ -1750,9 +1830,12 @@ func _handle_stats(message: Dictionary) -> void:
 		return
 	var tick := int(message.get("tick", 0))
 	if not remote_players.has(player_id):
-		var fresh_info := _make_remote_info(message)
-		remote_players[player_id] = fresh_info
-		remote_player_joined.emit(player_id, fresh_info)
+		# A relayed stats packet has no name and always marshals class:0/team:0
+		# (wsOutgoing writes the zero values). It is not an identity source: the
+		# 12 Hz state packet, which does carry the class, creates the body.
+		# Creating one here is how a mage used to appear as a warrior.
+		print("[NET] remote class missing peer=%d (stats packet before identity)" % player_id)
+		return
 	var info: Dictionary = remote_players[player_id]
 	if not _tick_is_fresh(int(info.get("hp_tick", 0)), tick):
 		return

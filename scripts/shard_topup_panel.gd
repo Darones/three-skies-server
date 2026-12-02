@@ -641,7 +641,7 @@ func _price_currency_name() -> String:
 		"votes":
 			return "Голосов"
 		"oki":
-			return "ОК"
+			return "ОКов"
 		"yandex":
 			return "Ян"
 		_:

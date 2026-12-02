@@ -40,6 +40,21 @@ SCRIPT = """
 			}
 			const mainPack = GODOT_CONFIG.mainPack;
 			const originalPreloadFile = engine.preloadFile.bind(engine);
+			// TS_BOOT_SINGLE_BAR: the shell owns the one progress bar and blends
+			// this pack with the engine's own wasm download (see
+			// tools/web_export.py). Without that helper this patch still drives
+			// the raw <progress> element.
+			const bootBar = function (loaded, total) {
+				if (typeof window.__tsBootProgress === 'function') {
+					window.__tsBootProgress('pck', loaded, total);
+					return;
+				}
+				const bar = document.getElementById('status-progress');
+				if (bar) {
+					bar.max = total;
+					bar.value = loaded;
+				}
+			};
 			function showPackError(message) {
 				try {
 					let box = document.getElementById('pack-load-error');
@@ -91,11 +106,7 @@ SCRIPT = """
 				if (!total) {
 					return originalPreloadFile(file, path);
 				}
-				const bar = document.getElementById('status-progress');
-				if (bar) {
-					bar.max = total;
-					bar.value = 0;
-				}
+				bootBar(0, total);
 				let merged = new Uint8Array(total);
 				let filled = 0;
 				let next = 0;
@@ -127,10 +138,7 @@ SCRIPT = """
 									filled = merged.byteLength;
 									total = filled;
 									next = total;
-									if (bar) {
-										bar.max = total;
-										bar.value = total;
-									}
+									bootBar(total, total);
 								});
 							}
 							if (response.status !== 206) {
@@ -145,9 +153,7 @@ SCRIPT = """
 									resized.set(merged.subarray(0, filled));
 									merged = resized;
 									total = real;
-									if (bar) {
-										bar.max = total;
-									}
+									bootBar(filled, total);
 								}
 							}
 							return response.arrayBuffer();
@@ -166,10 +172,7 @@ SCRIPT = """
 							merged.set(chunk, filled);
 							filled += chunk.byteLength;
 							next = end + 1;
-							if (bar) {
-								bar.max = total;
-								bar.value = Math.min(filled, total);
-							}
+							bootBar(filled, total);
 						}).catch(function (err) {
 							if (attempt < 3) {
 								return new Promise(function (resolve) {

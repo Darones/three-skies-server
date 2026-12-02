@@ -1,0 +1,72 @@
+﻿-[ RECORD 1 ]----+------------------------------
+id               | 1
+room_id          | 7184926976423261
+player_id        | 1
+team             | 0
+won              | f
+played_at        | 2026-12-02 20:28:07.411189+03
+rewarded         | t
+rewarded_bonus   | f
+reward_shards    | 3
+reward_xp        | 210
+reward_character | warrior
+duration_sec     | 634
+kills            | 14
+deaths           | 6
+damage           | 14598
+crystals         | 1
+shells           | 1
+shop_items       | 3
+class_key        | warrior
+
+-[ RECORD 1 ]--+-----------------------------------------------------------------
+id             | 1
+nickname       | ╨ж╨╕╨║╨╗╨в╨╡╤Б╤В
+sky_shards     | 7
+matches_played | 1
+char_levels    | {"mage": 1, "fairy": 1, "warrior": 1}
+char_xps       | {"mage": 0, "fairy": 0, "warrior": 410}
+session_token  | 126b77efbc106e1648d142e69f3aec785005a06999c74d127a11fde018010a1a
+-[ RECORD 2 ]--+-----------------------------------------------------------------
+id             | 2
+nickname       | ╨Ы╨░╨▓╨║╨░╨в╨╡╤Б╤В
+sky_shards     | 0
+matches_played | 0
+char_levels    | {"mage": 1, "fairy": 1, "warrior": 1}
+char_xps       | {"mage": 0, "fairy": 0, "warrior": 0}
+session_token  | 4b04918d45b19e26ac0bd09e5863618244340b93322e19613d9982620e8cd0cf
+
+-[ RECORD 1 ]-+------------------------------
+player_id     | 1
+quest_day     | 2026-12-02
+slot          | 0
+template_id   | damage_4000
+metric        | damage
+target        | 4000
+progress      | 4000
+reward_shards | 4
+reward_xp     | 200
+completed_at  | 2026-12-02 20:28:07.411189+03
+-[ RECORD 2 ]-+------------------------------
+player_id     | 1
+quest_day     | 2026-12-02
+slot          | 1
+template_id   | play_2
+metric        | matches
+target        | 2
+progress      | 1
+reward_shards | 3
+reward_xp     | 150
+completed_at  | 
+-[ RECORD 3 ]-+------------------------------
+player_id     | 1
+quest_day     | 2026-12-02
+slot          | 2
+template_id   | crystal_2
+metric        | crystals
+target        | 2
+progress      | 1
+reward_shards | 4
+reward_xp     | 200
+completed_at  | 
+

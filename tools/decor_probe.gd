@@ -48,8 +48,8 @@ func _ready() -> void:
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.size = 62.0
 	cam.position = Vector3(0.0, 60.0, 0.01)
-	cam.look_at(Vector3.ZERO, Vector3.FORWARD)
 	add_child(cam)
+	cam.look_at(Vector3.ZERO, Vector3.FORWARD)
 	cam.current = true
 	_hide_ui(main)
 	for node in main.find_children("*", "MeshInstance3D", true, false):

@@ -27,12 +27,27 @@ const NAME_REFRESH_INTERVAL := 0.2
 
 var peer_id := 0
 var display_name := ""
-var hero_class := 0
+## 0 = warrior, 1 = mage, 2 = fairy, -1 = not received yet. A missing class
+## must never fall back to warrior: the body shows a neutral placeholder until
+## the roster packet names the real one (then the model is rebuilt).
+var hero_class := -1
+var class_known := false
 var team := 0
 var health := 0.0
 var max_health := 0.0
+## True once the server sent a max_hp; a class change only recomputes HP while
+## the class table is still the source.
+var _max_hp_synced := false
 var attack_damage := 0.0
 var dead := false
+# True from apply_network_death() until the Death_A clip (plus its hold) has
+# played out. The body has to stay on screen for that whole time; before this
+# flag the puppet hid itself on the death packet and the guest never saw a
+# death animation at all.
+var death_anim_active := false
+# Whether the puppet was on screen when it died: a death in the fog must not
+# pop into view for the clip.
+var death_body_visible := false
 var carrying := false
 var is_bot := false
 var match_kills := 0
@@ -54,6 +69,9 @@ var _name_label: Label = null
 var _health_back: MeshInstance3D = null
 var _health_fill: MeshInstance3D = null
 var _model_root: Node3D = null
+# Scene the current body was built from. Probes and the [NET] spawn log read
+# it to prove that the model matches the synced class.
+var model_path := ""
 # Soft fake shadow under the feet (HeroUnit.make_blob_shadow pool).
 var _blob_shadow: MeshInstance3D = null
 var _animation_player: AnimationPlayer = null
@@ -83,12 +101,18 @@ func setup(player_id: int, info: Dictionary) -> void:
 	display_name = _safe_display_name(
 		String(info.get("name", "")), player_id, bool(info.get("bot", false)) or player_id < 0
 	)
-	hero_class = clampi(int(info.get("class", 0)), 0, 2)
+	hero_class = clampi(int(info.get("class", -1)), -1, 2)
+	if not bool(info.get("class_known", hero_class >= 0)):
+		hero_class = -1
+	class_known = hero_class >= 0
+	if not class_known:
+		print("[NET] remote class missing peer=%d (spawn: placeholder body)" % player_id)
 	team = clampi(int(info.get("team", 0)), 0, 1)
 	is_bot = bool(info.get("bot", false))
 	_last_bot_animation = String(info.get("animation", ""))
 	var synced_max_hp := float(info.get("max_hp", 0.0))
-	max_health = synced_max_hp if synced_max_hp > 0.0 else CLASS_MAX_HP[hero_class]
+	_max_hp_synced = synced_max_hp > 0.0
+	max_health = synced_max_hp if _max_hp_synced else _class_max_hp()
 	var synced_hp := float(info.get("hp", 0.0))
 	health = clampf(synced_hp if synced_hp > 0.0 else max_health, 0.0, max_health)
 	attack_damage = maxf(float(info.get("attack_damage", 0.0)), 0.0)
@@ -123,6 +147,13 @@ func setup(player_id: int, info: Dictionary) -> void:
 	_bush_meshes = _collect_bush_meshes(self)
 	_build_name_label()
 	_build_health_bar()
+	# Warm-up bodies (peer ids 900000+) are not real peers and stay out of the
+	# field log.
+	if game != null and bool(game.get("network_play")) and peer_id < 900000:
+		print("[NET] peer=%d class=%d name=%s model=%s" % [
+			peer_id, hero_class, display_name,
+			model_path if not model_path.is_empty() else "<placeholder>",
+		])
 	if not bool(info.get("alive", true)):
 		apply_network_death()
 
@@ -140,6 +171,70 @@ func update_info(info: Dictionary) -> void:
 			_name_label.text = _name_tag_text()
 
 
+## Identity upgrade for a body that already exists: the roster packet can arrive
+## after the first state packet (no name) or after a stats packet (class 0), and
+## previously only the nickname was applied. A class change rebuilds the model
+## and the default weapon so a mage never keeps a warrior body.
+func apply_identity(info: Dictionary) -> void:
+	update_info(info)
+	if info.has("team"):
+		var updated_team := clampi(int(info.get("team", team)), 0, 1)
+		if updated_team != team:
+			team = updated_team
+			if _name_label != null and is_instance_valid(_name_label):
+				_name_label.add_theme_color_override("font_color", _name_tag_color())
+			_refresh_visibility()
+	if not info.has("class"):
+		return
+	var updated_class := clampi(int(info.get("class", -1)), -1, 2)
+	if not bool(info.get("class_known", updated_class >= 0)):
+		updated_class = -1
+	if updated_class == hero_class:
+		class_known = hero_class >= 0
+		return
+	var previous_class := hero_class
+	hero_class = updated_class
+	class_known = hero_class >= 0
+	if not _max_hp_synced:
+		max_health = _class_max_hp()
+		health = clampf(health, 0.0, max_health)
+	_rebuild_visual()
+	print("[NET] peer=%d class %d->%d name=%s model=%s" % [
+		peer_id, previous_class, hero_class, display_name,
+		model_path if not model_path.is_empty() else "<placeholder>",
+	])
+	_update_health_bar()
+
+
+func _class_max_hp() -> float:
+	if not class_known or hero_class < 0 or hero_class >= CLASS_MAX_HP.size():
+		return 1000.0
+	return CLASS_MAX_HP[hero_class]
+
+
+## Drops the current body (model or placeholder) and builds the one for the
+## current class. The old nodes are removed immediately so they cannot be
+## collected into the bush-fade list of the new model.
+func _rebuild_visual() -> void:
+	if _model_root != null and is_instance_valid(_model_root):
+		var model_parent := _model_root.get_parent()
+		if model_parent != null:
+			model_parent.remove_child(_model_root)
+		_model_root.queue_free()
+	_model_root = null
+	if _placeholder_body != null and is_instance_valid(_placeholder_body):
+		var placeholder_parent := _placeholder_body.get_parent()
+		if placeholder_parent != null:
+			placeholder_parent.remove_child(_placeholder_body)
+		_placeholder_body.queue_free()
+	_placeholder_body = null
+	_animation_player = null
+	model_path = ""
+	_build_visual()
+	_bush_meshes = _collect_bush_meshes(self)
+	_refresh_visibility()
+
+
 ## Display name for a remote entity. A human keeps his nickname; a bot is always
 ## shown with a battle callsign, because the server's roster can carry the name
 ## of the player whose slot the bot replaced ("БОТ Евгений Мартынов" was a live
@@ -147,7 +242,11 @@ func update_info(info: Dictionary) -> void:
 func _safe_display_name(raw: String, entity_id: int, for_bot: bool) -> String:
 	var text := raw.strip_edges()
 	if not for_bot:
-		return text if not text.is_empty() else "Игрок %d" % entity_id
+		# Never invent "Игрок 0": a missing nickname means the roster packet has
+		# not arrived yet. The label stays empty until it does (apply_identity).
+		if text.is_empty():
+			print("[NET] remote name missing peer=%d (waiting for roster)" % entity_id)
+		return text
 	if _is_bot_callsign(text):
 		return text
 	var seed_id := absi(entity_id) if entity_id != 0 else 1
@@ -173,6 +272,7 @@ func _is_bot_callsign(name_text: String) -> bool:
 func apply_stats(stats_max_hp: float, stats_hp: float, stats_attack_damage: float) -> void:
 	if stats_max_hp > 0.0:
 		max_health = stats_max_hp
+		_max_hp_synced = true
 	if not dead and stats_hp > 0.0:
 		var applied := clampf(stats_hp, 0.0, max_health)
 		var now := Time.get_ticks_msec()
@@ -220,6 +320,7 @@ func apply_bot_state(info: Dictionary) -> void:
 	var synced_max := maxf(float(info.get("max_hp", 0.0)), 0.0)
 	if synced_max > 0.0:
 		max_health = synced_max
+		_max_hp_synced = true
 	var synced_hp := maxf(float(info.get("hp", 0.0)), 0.0)
 	if max_health > 0.0:
 		synced_hp = clampf(synced_hp, 0.0, max_health)
@@ -417,6 +518,11 @@ func _configure_gear(model: Node) -> void:
 
 
 func _load_model() -> Node3D:
+	if not class_known or hero_class < 0 or hero_class >= MODEL_DIRS.size():
+		# Unknown class: no warrior model. The neutral placeholder is shown
+		# until the roster packet names the real class.
+		model_path = ""
+		return null
 	var folder: String = MODEL_DIRS[hero_class]
 	# Exported builds remap .tscn to .scn + .tscn.remap, so scan-free explicit
 	# path first and only fall back to a directory listing if it is missing.
@@ -428,6 +534,7 @@ func _load_model() -> Node3D:
 	var packed := load(scene_path) as PackedScene
 	if packed == null:
 		return null
+	model_path = scene_path
 	return packed.instantiate() as Node3D
 
 
@@ -505,7 +612,7 @@ func _build_placeholder() -> void:
 	body.mesh = capsule
 	body.position = Vector3(0.0, 0.9, 0.0)
 	var material := StandardMaterial3D.new()
-	material.albedo_color = CLASS_COLORS[hero_class]
+	material.albedo_color = CLASS_COLORS[hero_class] if class_known else Color(0.72, 0.72, 0.78)
 	body.material_override = material
 	add_child(body)
 	_placeholder_body = body
@@ -597,9 +704,12 @@ func _is_bush_concealed_now() -> bool:
 ## body; death, bushes and occlusion hide the nickname/HP bar; an enemy
 ## nickname also needs a living local-team member within NAME_VIEW_DISTANCE.
 func _refresh_visibility() -> void:
-	var body_shown := not dead and not occluded_from_player
+	# A dead puppet keeps its body only while Death_A plays (death_anim_active)
+	# and only if it was on screen when it died; afterwards the corpse is hidden.
+	var show_death := death_anim_active and death_body_visible
+	var body_shown := (not dead or show_death) and not occluded_from_player
 	_set_body_visible(body_shown)
-	var name_shown := body_shown and not _bush_visual_hidden
+	var name_shown := body_shown and not dead and not _bush_visual_hidden
 	if name_shown and not _is_ally() and not _has_ally_within_view():
 		name_shown = false
 	_set_name_visible(name_shown)
@@ -780,11 +890,51 @@ func apply_network_death() -> void:
 	_set_name_visible(false)
 	if game != null and game.has_method("burst"):
 		game.call("burst", global_position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.45, 0.4), 20)
-	visible = false
+	# The body must NOT be hidden here: a guest has to see the host fall, and
+	# the host has to see a guest fall. Play Death_A first, keep the model
+	# visible for the clip plus a short hold, then let the corpse go.
+	death_body_visible = not occluded_from_player and not _bush_visual_hidden
+	var clip := _play_death_animation()
+	print("[DEATH] player=%d anim=%s t=%.3f" % [peer_id, clip, Time.get_ticks_msec() / 1000.0])
+	_refresh_visibility()
+	_hide_after_death(clip)
+
+
+## Death clip for the puppet. `_play_bot_animation` refuses to run once dead,
+## so the death has to be played directly.
+func _play_death_animation() -> String:
+	if _animation_player == null:
+		return ""
+	var target := _resolve_remote_anim("Death_A")
+	if target.is_empty():
+		return ""
+	var anim := _animation_player.get_animation(target)
+	if anim != null:
+		anim.loop_mode = Animation.LOOP_NONE
+	_animation_player.speed_scale = 1.0
+	_animation_player.play(target)
+	_animation_player.seek(0.0, true)
+	death_anim_active = true
+	return target
+
+
+func _hide_after_death(clip_name: String) -> void:
+	var clip_length := 0.0
+	if _animation_player != null and not clip_name.is_empty():
+		clip_length = maxf(_animation_player.current_animation_length, 0.8)
+	var delay := (clip_length if clip_length > 0.0 else 2.0) + HeroUnit.DEATH_POSE_HOLD_SECONDS
+	await get_tree().create_timer(delay).timeout
+	if not is_inside_tree():
+		return
+	death_anim_active = false
+	# A respawn may have arrived while the clip was playing: it owns the body.
+	if dead:
+		_refresh_visibility()
 
 
 func apply_network_respawn(position: Vector3, rotation_y: float) -> void:
 	dead = false
+	death_anim_active = false
 	health = max_health
 	last_damage_msec = 0
 	last_heal_msec = 0
@@ -881,7 +1031,7 @@ func play_attack(_attack_type: String) -> void:
 		return
 	_break_bush_stealth()
 	_attack_lock_msec = Time.get_ticks_msec() + 450
-	if _animation_player != null:
+	if _animation_player != null and class_known:
 		# Exact per-class combat clips: the mage fires `Spellcast_Shoot` and the
 		# Huntress `1H_Ranged_Shoot`. The old `"spellcast"`/`"cast"` search
 		# played the long Spellcast_Long channel instead of the shot.
