@@ -324,6 +324,7 @@ func TestNetPerfTraffic(t *testing.T) {
 		joined := readUntilType(t, host, "room_joined")
 		hub.startRoom(joined.RoomID)
 		_, botIDs := netPerfMatchPlayers(t, host)
+		readySockets(t, host)
 
 		recorder := &netPerfRecorder{}
 		go recorder.run(host)
@@ -380,6 +381,7 @@ func TestNetPerfTraffic(t *testing.T) {
 		hub.startRoom(hostJoined.RoomID)
 		_, hostBots := netPerfMatchPlayers(t, host)
 		netPerfMatchPlayers(t, guest)
+		readySockets(t, host, guest)
 
 		hostRecorder := &netPerfRecorder{}
 		guestRecorder := &netPerfRecorder{}
@@ -426,6 +428,7 @@ func TestNetPerfTraffic(t *testing.T) {
 		hub.startRoom(hostJoined.RoomID)
 		_, hostBots := netPerfMatchPlayers(t, host)
 		netPerfMatchPlayers(t, guest)
+		readySockets(t, host, guest)
 
 		recorder := &netPerfRecorder{}
 		go recorder.run(host)

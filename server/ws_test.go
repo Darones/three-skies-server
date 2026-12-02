@@ -1051,7 +1051,10 @@ func TestBotNamesUseServerFormat(t *testing.T) {
 	human := newTestClient(1, 0, 0, 0)
 	human.name = "Даронес"
 	room.players[0] = human
-	message, _ := hub.startRoomLocked(room)
+	message, _, _ := hub.startRoomLoadingLocked(room)
+	if room.loadingTimer != nil {
+		defer room.loadingTimer.Stop()
+	}
 	if room.finishTimer != nil {
 		defer room.finishTimer.Stop()
 	}
@@ -1351,7 +1354,10 @@ func TestStartRoomAppliesEasyBotProfile(t *testing.T) {
 	client := newTestClient(1, 0, 0, 0)
 	client.matchesPlayed = 1
 	room.players[0] = client
-	message, _ := hub.startRoomLocked(room)
+	message, _, _ := hub.startRoomLoadingLocked(room)
+	if room.loadingTimer != nil {
+		defer room.loadingTimer.Stop()
+	}
 	if message.BotDifficulty != "easy" {
 		t.Fatalf("first novice match should be easy, got %q", message.BotDifficulty)
 	}

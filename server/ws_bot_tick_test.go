@@ -113,6 +113,7 @@ func TestBotsKeepTickingAfterHostDisconnect(t *testing.T) {
 	hostStart := readUntilType(t, host, "match_start")
 	readUntilType(t, guestA, "match_start")
 	readUntilType(t, guestB, "match_start")
+	readySockets(t, host, guestA, guestB)
 	botID, botMaxHP := rosterBot(t, hostStart)
 
 	// Pin the host's slot and his client struct before the drop.
@@ -218,6 +219,7 @@ func TestSilentHostHandsBotsToActivePlayer(t *testing.T) {
 	hub.startRoom(hostJoined.RoomID)
 	hostStart := readUntilType(t, host, "match_start")
 	readUntilType(t, guest, "match_start")
+	readySockets(t, host, guest)
 	botID, botMaxHP := rosterBot(t, hostStart)
 
 	hub.mu.Lock()
@@ -446,7 +448,7 @@ func TestBotTickDebugLogHeartbeat(t *testing.T) {
 	if buffer.Len() != 0 {
 		t.Fatalf("heartbeat must stay silent inside the period: %q", buffer.String())
 	}
-	hub.logBotTickLocked(room, now.Add(2 * wsBotTickLogPeriod))
+	hub.logBotTickLocked(room, now.Add(2*wsBotTickLogPeriod))
 	if !strings.Contains(buffer.String(), "[WS] bots tick room=1 bots=2 moved=1") {
 		t.Fatalf("second heartbeat is wrong: %q", buffer.String())
 	}

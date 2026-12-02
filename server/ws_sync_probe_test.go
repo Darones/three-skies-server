@@ -218,6 +218,7 @@ func TestStateRelayKeepsEveryPacket(t *testing.T) {
 	hub.startRoom(roomJoined.RoomID)
 	hostStart := readUntilType(t, host, "match_start")
 	_ = readUntilType(t, guest, "match_start")
+	readySockets(t, host, guest)
 
 	var hostID int64
 	for _, player := range hostStart.MatchPlayers {
