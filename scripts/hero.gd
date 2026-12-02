@@ -64,15 +64,26 @@ const BOT_RETREAT_END_RATIO := 0.4
 # way. Player-only coins (the tutorial lesson) never come out of
 # game.nearest_gold_coin, so the tutorial keeps its coins personal.
 const BOT_COIN_SEEK_RADIUS := 14.0
-const BOT_COIN_COMBAT_RADIUS := 16.0
+# A living enemy this close outranks every economy errand (coin, shard, shell,
+# shop). The old 16 m gate was measured against the *picked target* only, so a
+# bot could stand on a coin fountain with a fight two metres away and still
+# walk to the coin.
+const BOT_ENGAGE_HOLD_RADIUS := 20.0
 # Safety net for the field report "bots stand and do nothing": a bot with no
 # attack target and no measurable movement for this long re-plans its goal
 # immediately (fresh think tick + fresh navigation target). The cooldown keeps
 # the net from spinning, and a second strike re-rolls the wander offset so the
 # recalculated goal is not the same unreachable point again.
-const BOT_STALL_RESCAN_SECONDS := 3.0
+const BOT_STALL_RESCAN_SECONDS := 2.0
 const BOT_STALL_RESCAN_COOLDOWN := 2.0
 const BOT_STALL_MOVE_EPSILON := 0.02
+# Last-resort patrol for a bot with no enemy, shard, shell or local coin.
+# It alternates between a point near the arena centre and a point near the
+# enemy base; both are kept off the exact centre so a zero-length goal can
+# never be mistaken for "no goal" again.
+const BOT_PATROL_ARRIVE_RADIUS := 2.5
+const BOT_PATROL_CENTER_RADIUS := 3.0
+const BOT_PATROL_BASE_RADIUS := 4.0
 # The server mirrors damage/hp in botProfiles (server/ws.go). `normal` is the
 # old behaviour and must stay exactly as it was.
 const BOT_PROFILES := {
@@ -407,6 +418,8 @@ var ai_stall_timer := 0.0
 var ai_stall_rescan_cd := 0.0
 var ai_stall_strikes := 0
 var ai_stall_last_position := Vector3.INF
+var ai_patrol_side := 0
+var ai_regrouping := false
 var seen_enemies: Dictionary = {}
 
 var visual: Node3D
@@ -2290,6 +2303,12 @@ func _ai_dir(delta: float) -> Vector3:
 		if ai_hesitation <= 0.0:
 			_update_seen_enemies()
 			_ai_pick_goal()
+			# A zero goal means "no plan", not "stand still": the only real
+			# place at (0, 0) is the arena centre, and even that is represented
+			# by a small patrol offset. If any branch ever leaves the goal
+			# unset, fall back to a destination that is guaranteed to move.
+			if ai_goal.length_squared() < 0.0001:
+				ai_goal = _ai_fallback_goal()
 			ai_goal = game.clamp_to_arena(ai_goal)
 			if navigation_agent != null:
 				var current_target := navigation_agent.target_position
@@ -2387,22 +2406,54 @@ func _update_ai_stall(delta: float) -> void:
 		ai_stall_timer = 0.0
 		ai_stall_strikes = 0
 		return
+	if _ai_holding_position():
+		# Retreating at the base or regrouping for dead allies is a deliberate
+		# stop. It is not the "no plan" stall this watchdog exists for.
+		ai_stall_timer = 0.0
+		return
 	ai_stall_timer += delta
 	if ai_stall_timer < BOT_STALL_RESCAN_SECONDS or ai_stall_rescan_cd > 0.0:
 		return
 	ai_stall_timer = 0.0
 	ai_stall_rescan_cd = BOT_STALL_RESCAN_COOLDOWN
+	var old_goal := ai_goal
+	var had_goal := old_goal.length_squared() > 0.0001
 	ai_think = 0.0
 	ai_hesitation = 0.0
 	navigation_target_set = false
 	ai_kiting = false
+	ai_target_lock = 0.0
 	ai_stall_strikes += 1
 	if ai_stall_strikes >= 2:
 		ai_offset = Vector3(randf_range(-4.0, 4.0), 0.0, randf_range(-4.0, 4.0))
 		ai_stall_strikes = 0
-	print("[BOT-STALL] %s forced rescan: no target, no movement for %.0f s, goal=(%.1f, %.1f)" % [
-		display_name, BOT_STALL_RESCAN_SECONDS, ai_goal.x, ai_goal.z,
-	])
+	# The same frame re-plans through _ai_pick_goal(); this only guarantees a
+	# usable destination if some branch would still leave the goal unset.
+	if not had_goal:
+		ai_goal = _ai_fallback_goal()
+		if navigation_agent != null:
+			navigation_agent.target_position = Vector3(ai_goal.x, global_position.y, ai_goal.z)
+			navigation_target_set = true
+		# Log only the "no plan" case: a bot standing at a valid goal (a coin,
+		# the shard, its own base while retreating) is not the field bug, and
+		# rescans around the crystal pedestal used to fill the log.
+		print("[BOT-STALL] %s forced rescan: no target, no movement for %.0f s, goal=(%.1f, %.1f) -> (%.1f, %.1f)" % [
+			display_name, BOT_STALL_RESCAN_SECONDS, old_goal.x, old_goal.z, ai_goal.x, ai_goal.z,
+		])
+
+
+func _ai_holding_position() -> bool:
+	if carrying:
+		return false
+	if ai_regrouping:
+		return true
+	if _is_at_own_base():
+		# Retreat, regroup and the post-death walk back all use the base goal.
+		# Standing on it while the next think tick has not replaced it yet is
+		# deliberate, not the zero-goal freeze.
+		var base_z := BASE_POSITION_Z if team == 0 else -BASE_POSITION_Z
+		return Vector2(ai_goal.x, ai_goal.z - base_z).length() < 8.0
+	return false
 
 
 func _ai_abilities() -> void:
@@ -2510,7 +2561,7 @@ func _ai_pick_target() -> Node3D:
 	var carrier_node = game.get("carrier")
 	if carrier_node != null and is_instance_valid(carrier_node) and bool(carrier_node.get("carrying")):
 		var carrier_hidden := carrier_node is HeroUnit and (carrier_node as HeroUnit).is_hidden_from(self)
-		if not carrier_hidden and int(carrier_node.get("team")) != team and global_position.distance_to(carrier_node.global_position) < 34.0:
+		if not carrier_hidden and int(carrier_node.get("team")) != team and global_position.distance_to(carrier_node.global_position) < 34.0 and not _blocked_attack_node(carrier_node):
 			return carrier_node
 	# 2. тяжело раненый враг рядом
 	var weakest: HeroUnit = null
@@ -2520,6 +2571,10 @@ func _ai_pick_target() -> Node3D:
 			continue
 		if other.is_hidden_from(self):
 			continue
+		if _blocked_attack_node(other):
+			# Under its own base shield or inside a refusal window: picking it
+			# only makes the bot run at somebody it cannot hit.
+			continue
 		if global_position.distance_to(other.global_position) > 24.0:
 			continue
 		var ratio := float(other.health) / maxf(float(other.max_health), 1.0)
@@ -2528,13 +2583,13 @@ func _ai_pick_target() -> Node3D:
 			weakest = other
 	if weakest != null and weakest_ratio < 0.45:
 		return weakest
-	# 3. ближайший
+	# 3. ближайший (с тем же фильтром щита/отказов, что и у автоатаки)
 	var engage_radius := lerpf(18.0, 34.0, ai_aggression)
-	var local_enemy: HeroUnit = game.nearest_enemy(global_position, team, engage_radius, self)
+	var local_enemy: HeroUnit = _nearest_attackable(global_position, engage_radius, false)
 	if local_enemy != null:
 		return local_enemy
 	if game.has_method("network_nearest_enemy"):
-		return game.call("network_nearest_enemy", global_position, team, 30.0)
+		return game.call("network_nearest_enemy", global_position, team, 30.0, Callable(self, "_blocked_attack_node"))
 	return null
 
 
@@ -2542,18 +2597,24 @@ func _ai_pick_goal() -> void:
 	if game == null:
 		ai_goal = Vector3.ZERO
 		return
+	ai_regrouping = false
 	var retreat_start := lerpf(0.35, 0.15, ai_aggression)
 	var retreat_end := lerpf(0.55, 0.35, ai_aggression)
 	if not ai_retreating and health <= max_health * retreat_start:
 		ai_retreating = true
 	elif ai_retreating and health >= max_health * retreat_end:
 		ai_retreating = false
-	# двое союзников мертвы — отходим к базе и собираемся
+	# A living enemy this close outranks every errand below: regroup, coin,
+	# shard, shell, shop. The old order let a bot walk home or farm the
+	# fountain with a fight two metres away.
+	var near_enemy: HeroUnit = _nearest_attackable(global_position, BOT_ENGAGE_HOLD_RADIUS, false)
+	# двое союзников мертвы — отходим к базе и собираемся (если боя рядом нет)
 	var dead_allies := 0
 	for ally in game.heroes:
 		if ally != self and is_instance_valid(ally) and ally.team == team and ally.dead:
 			dead_allies += 1
-	if dead_allies >= 2 and not carrying:
+	if dead_allies >= 2 and not carrying and near_enemy == null:
+		ai_regrouping = true
 		ai_goal = _base_position()
 		return
 	var target: Node3D = _ai_pick_target()
@@ -2610,15 +2671,26 @@ func _ai_pick_goal() -> void:
 	if ai_retreating:
 		ai_goal = _base_position()
 		return
-	# Fountain coins are for everyone (nearest_gold_coin skips the player-only
-	# tutorial coins). Grab a nearby coin before the long walks to the crystal,
-	# the shell or the shop - but only when nobody is within fighting range.
+	# Fight first. Even when the hysteresis kept a farther target, the enemy
+	# standing next to the bot wins: ignoring it for a coin read as a broken
+	# bot.
+	var fight_target: Node3D = null
+	if target != null and is_instance_valid(target):
+		if global_position.distance_to(target.global_position) <= BOT_ENGAGE_HOLD_RADIUS:
+			fight_target = target
+	if fight_target == null and near_enemy != null:
+		fight_target = near_enemy
+	if fight_target != null:
+		ai_attack_target = fight_target
+		ai_goal = _combat_goal(fight_target)
+		return
+	# Nobody to fight: now the fountain coins, the dropped shard and the shell
+	# are worth the walk. Player-only tutorial coins never come out of
+	# nearest_gold_coin, and the 14 m limit keeps the detour local.
 	var nearby_coin: Node3D = game.nearest_gold_coin(global_position, BOT_COIN_SEEK_RADIUS)
 	if nearby_coin != null:
-		var coin_threat_distance := global_position.distance_to(target.global_position) if target != null else INF
-		if coin_threat_distance > BOT_COIN_COMBAT_RADIUS:
-			ai_goal = nearby_coin.global_position
-			return
+		ai_goal = nearby_coin.global_position
+		return
 	var crystal_node: Node3D = game.crystal_node
 	if game.crystal_state == "ground" and crystal_node != null and is_instance_valid(crystal_node):
 		ai_goal = _crystal_approach_point(crystal_node)
@@ -2641,20 +2713,59 @@ func _ai_pick_goal() -> void:
 			if game.bot_has_affordable_shop_item(self):
 				ai_goal = game.bot_shop_goal()
 				return
-		var coin: Node3D = game.nearest_gold_coin(global_position)
+		var coin: Node3D = game.nearest_gold_coin(global_position, BOT_COIN_SEEK_RADIUS)
 		if coin != null:
 			ai_goal = coin.global_position
 			return
 	if target != null:
-		var enemy_base := Vector3(0.0, 0.0, -BASE_POSITION_Z if team == 0 else BASE_POSITION_Z)
-		var goal: Vector3 = target.global_position
-		var from_base := goal - enemy_base
-		from_base.y = 0.0
-		if from_base.length() < 9.0:
-			goal = enemy_base + from_base.normalized() * 9.0
-		ai_goal = goal + ai_offset
+		ai_goal = _combat_goal(target)
 	else:
-		ai_goal = Vector3(0.0, 0.0, 0.0)
+		# No enemy, no shard, no shell, no local coin and nothing worth buying:
+		# standing on the old zero goal is how bots froze at the base while the
+		# enemy team was elsewhere. Always hand out a real patrol destination.
+		ai_goal = _ai_fallback_goal()
+
+
+## Last-resort destination for a bot with nothing to fight or collect. It never
+## returns Vector3.ZERO: that value means "no plan", and every bot that reached
+## it simply stopped (the `[BOT-STALL] ... goal=(0.0, 0.0)` field report).
+## The patrol alternates between a point near the arena centre and one near the
+## enemy base. Both points are offset by `ai_offset`, so they are never exactly
+## (0, 0), and arriving at one flips the side for the next leg - a bot with no
+## objective keeps moving across the map instead of parking on the spot.
+func _ai_fallback_goal() -> Vector3:
+	if game == null:
+		return Vector3.ZERO
+	var nearby_coin: Node3D = game.nearest_gold_coin(global_position, BOT_COIN_SEEK_RADIUS)
+	if nearby_coin != null:
+		return nearby_coin.global_position
+	var flat_position := Vector3(global_position.x, 0.0, global_position.z)
+	var center_point := Vector3.ZERO + ai_offset.limit_length(BOT_PATROL_CENTER_RADIUS)
+	var enemy_base := Vector3(0.0, 0.0, -BASE_POSITION_Z if team == 0 else BASE_POSITION_Z)
+	var base_point := enemy_base + ai_offset.limit_length(BOT_PATROL_BASE_RADIUS)
+	if game.has_method("clamp_to_arena"):
+		center_point = game.clamp_to_arena(center_point)
+		base_point = game.clamp_to_arena(base_point)
+	var point := center_point if ai_patrol_side == 0 else base_point
+	var flat_point := Vector3(point.x, 0.0, point.z)
+	if flat_position.distance_to(flat_point) <= BOT_PATROL_ARRIVE_RADIUS:
+		# Arrived: turn around, so the next leg is not a zero-length goal.
+		ai_patrol_side = 1 - ai_patrol_side
+		point = center_point if ai_patrol_side == 0 else base_point
+	return point
+
+
+## Where a bot stands to fight `target`. The approach point stays on the target
+## plus a small spread: `ai_offset` is +-4 m, which for a melee hero (range 3.5)
+## parked the bot next to its enemy but outside the swing forever.
+func _combat_goal(target: Node3D) -> Vector3:
+	var goal: Vector3 = target.global_position
+	var enemy_base := Vector3(0.0, 0.0, -BASE_POSITION_Z if team == 0 else BASE_POSITION_Z)
+	var from_base := goal - enemy_base
+	from_base.y = 0.0
+	if from_base.length() < 9.0:
+		goal = enemy_base + from_base.normalized() * 9.0
+	return goal + ai_offset.limit_length(maxf(attack_range * 0.5, 0.8))
 
 
 func _base_position() -> Vector3:
@@ -2806,10 +2917,9 @@ func _push_out_of_enemy_base() -> void:
 
 
 func _face_nearest_enemy(_delta: float) -> void:
-	# Used by the stationary tutorial duel target: it never walks, but it must
-	# keep the player in front of its crossbow. Target picking in
-	# `_attack_target()` is facing-gated, so without this the Huntress spawned
-	# looking away from the player and never fired a single bolt.
+	# Used by the stationary tutorial duel target: it never walks, so it must
+	# keep the player in front of its crossbow (the rifle/aim animation reads
+	# the body rotation even though target picking no longer filters by facing).
 	if game == null:
 		return
 	var target: HeroUnit = game.nearest_enemy(global_position, team, STATIONARY_FACE_RANGE, self)
@@ -2842,10 +2952,12 @@ func _try_auto_attack(movement_direction: Vector3) -> void:
 	if target_direction.length_squared() < 0.001:
 		return
 	target_direction = target_direction.normalized()
-	if tutorial_stationary and not is_player:
-		_face(target_direction, 1.0)
-	elif _facing_direction().dot(target_direction) < 0.0:
-		return
+	# Turn to the target instead of dropping it. A bot standing next to its
+	# enemy spends most of the fight with that enemy behind its back (75% of
+	# in-range samples had dot < 0), and the old "not in front, do not shoot"
+	# line meant it never attacked at all. `_face` only rotates the visual, so a
+	# moving hero still runs wherever it steered.
+	_face(target_direction, 1.0)
 	var planar_velocity := Vector3(velocity.x, 0.0, velocity.z)
 	var moving := movement_direction.length_squared() > 0.01 or planar_velocity.length() > 0.65
 	if not moving:
@@ -2915,10 +3027,9 @@ func _attack_target() -> Node3D:
 		var distance := global_position.distance_to(enemy.global_position)
 		if distance > attack_range:
 			continue
-		var direction_to_enemy := enemy.global_position - global_position
-		direction_to_enemy.y = 0.0
-		if _facing_direction().dot(direction_to_enemy.normalized()) < 0.0:
-			continue
+		# No facing gate: the hero turns to the target when it fires
+		# (`_try_auto_attack`). Rejecting everything outside the current cone
+		# was the "bot stands next to me and never attacks" bug.
 		if enemy.health < best_health or (is_equal_approx(enemy.health, best_health) and distance < best_distance):
 			best_enemy = enemy
 			best_health = enemy.health
@@ -2926,7 +3037,8 @@ func _attack_target() -> Node3D:
 	if best_enemy != null:
 		return best_enemy
 	if game.has_method("network_attack_target"):
-		var network_target: Node3D = game.call("network_attack_target", global_position, team, attack_range, _facing_direction(), Callable(self, "_blocked_attack_node"))
+		# Vector3.ZERO facing = no cone filter, same as the local loop above.
+		var network_target: Node3D = game.call("network_attack_target", global_position, team, attack_range, Vector3.ZERO, Callable(self, "_blocked_attack_node"))
 		if network_target != null:
 			return network_target
 	var shell_target: SkyShell = game.shell

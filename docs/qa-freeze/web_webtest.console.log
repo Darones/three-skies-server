@@ -1,0 +1,17 @@
+log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+error ERROR: Cannot open file 'res://tools/FreezeProbe.tscn'.
+error    at: load (scene/resources/resource_format_text.cpp:1442)
+error ERROR: Failed loading resource: res://tools/FreezeProbe.tscn.
+error    at: _load (core/io/resource_loader.cpp:317)
+error ERROR: Failed loading scene: res://tools/FreezeProbe.tscn.
+error    at: start (main/main.cpp:4767)
+log [UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+log [DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+log [DeviceProfile] quality=medium scale=1.00 web=true mobile=false msaa=0 screen_aa=0 pos_shadow=2048 max_fps=0
+log [Platform] id=standalone adapter=Standalone
+log [NET] REST URL: https://three-skies-server.relaxdev.ru
+log [NET] WebSocket URL: ws://127.0.0.1:8090/ws
+log [PlatformBridge] platform=none provider=bridge_none ready=true player=
+log [Ads] game started reported (platform=none)

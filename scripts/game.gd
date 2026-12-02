@@ -323,6 +323,19 @@ var zoom_speed := 1.0
 var min_zoom_distance := 12.0
 var max_zoom_distance := 42.0
 
+# --- TEMP freeze instrumentation (2026-12-02) -------------------------------
+# Enabled only with --hb / THREE_SKIES_HB. Read-only: prints one [HB] line per
+# second, one [HB] SLOW line per frame above 500 ms and the phase that owned
+# it, so a field freeze names the function instead of just "the tab froze".
+var debug_hb := false
+var debug_phase := "boot"
+var _hb_last_usec := 0
+var _hb_frames := 0
+var _hb_seconds := 0.0
+var _hb_max_ms := 0.0
+var _hb_slow_frames := 0
+var _hb_total_ms := 0.0
+
 var music: AudioStreamPlayer
 var ambient: AudioStreamPlayer
 var sfx_streams := {}
@@ -335,6 +348,7 @@ var _audio_muted_by_blur := false
 func _ready() -> void:
 	randomize()
 	shell_audit = OS.get_cmdline_user_args().has("--shell-audit")
+	debug_hb = _hb_requested()
 	tutorial_mode = bool(get_tree().get_meta("tutorial_mode", false))
 	network_play = bool(get_tree().get_meta("network_play", false))
 	network_host = bool(get_tree().get_meta("network_host", false))
@@ -529,7 +543,12 @@ func _warm_combat_world() -> void:
 		add_child(effect)
 		effect.global_position = Vector3(0.0, -100.0, 0.0)
 		effect.visible = true
-		for _frame in 2:
+		# The scene may ship with emission off. The particle *process* shader is
+		# linked by the first simulation step, not by the draw, so a silent scene
+		# warmed nothing and the first real burst still blocked the main thread
+		# for ~2.3 s on the Compatibility renderer (web).
+		_warm_particles(effect)
+		for _frame in 3:
 			await get_tree().process_frame
 		effect.queue_free()
 		await get_tree().process_frame
@@ -700,6 +719,21 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 	if _warm_aborted(camera):
 		return
 
+	# Pooled hit spark and stun ring. The first real auto hit links their
+	# additive billboard particle programs on the web Compatibility renderer
+	# (~5 s measured); they are pool nodes, so nothing else warms them.
+	burst(origin + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.8, 0.4), 10)
+	ring_fx(origin, Color(1.0, 0.8, 0.4), 1.5)
+	for _frame in 3:
+		await get_tree().process_frame
+	for entry in burst_pool:
+		var burst_node := entry.get("node") as CPUParticles3D
+		if burst_node != null:
+			burst_node.emitting = false
+			burst_node.visible = false
+	if _warm_aborted(camera):
+		return
+
 	# A RemotePlayer of every class: the puppet rig, the default gear and the
 	# 2D name/HP tag that a second human brings into the match.
 	for cls in [0, 1, 2]:
@@ -723,6 +757,20 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 			"rotation": 0.0,
 		})
 		remote.global_position = remote_spawn
+		# The fog rule would hide an enemy warm body's nickname and HP bar (the
+		# body is at y=-100, no ally within 10 m). RemotePlayer._refresh_visibility
+		# exempts warm ids; call it once so the tag is built for this draw.
+		remote.call("_refresh_visibility")
+		for _frame in 3:
+			await get_tree().process_frame
+		# Shadow pass: Godot only links the depth/shadow variants for a caster
+		# inside the DirectionalLight's shadow range. At y=-100 nothing casts, so
+		# the first real hero's shadow still linked two programs mid-fight (~5 s
+		# on the web Compatibility renderer). Put the same warm body on a real
+		# spawn spot for two frames: the class-select panel still covers it.
+		var shadow_spot: Vector3 = network_spot_for(cls % 2, cls)
+		remote.global_position = Vector3(shadow_spot.x, 0.76, shadow_spot.z)
+		remote.call("_refresh_visibility")
 		for _frame in 2:
 			await get_tree().process_frame
 		remote.queue_free()
@@ -733,6 +781,19 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 
 func _alive_warm(camera: Camera3D) -> bool:
 	return is_inside_tree() and camera != null and is_instance_valid(camera)
+
+
+## Starts every particle system inside a warm effect. A draw alone links the
+## surface shader; the particle process/velocity programs are linked on the first
+## simulation step, which is why the first real burst used to block the main
+## thread (~2.3 s per program on the web Compatibility renderer).
+func _warm_particles(effect: Node) -> void:
+	if effect == null:
+		return
+	for particles in effect.find_children("*", "GPUParticles3D", true, false):
+		(particles as GPUParticles3D).emitting = true
+	for particles in effect.find_children("*", "CPUParticles3D", true, false):
+		(particles as CPUParticles3D).emitting = true
 
 
 func _warm_first_clash_vfx() -> void:
@@ -760,7 +821,8 @@ func _warm_first_clash_vfx() -> void:
 			add_child(effect)
 			effect.global_position = Vector3(0.0, -100.0, 0.0)
 			effect.visible = true
-			for _frame in 2:
+			_warm_particles(effect)
+			for _frame in 3:
 				await get_tree().process_frame
 			effect.queue_free()
 	if is_instance_valid(warm_viewport):
@@ -3155,6 +3217,7 @@ func buy_item(item_id: String, from_afk := false) -> bool:
 
 
 func _process(delta: float) -> void:
+	_hb_tick(delta)
 	if not deny_log_counts.is_empty():
 		_flush_deny_log()
 	_update_effect_pools(delta)
@@ -3238,6 +3301,51 @@ func _process(delta: float) -> void:
 		shake(earthquake_intensity)
 	_update_shake(delta)
 	_update_crystal(delta)
+
+
+func _hb_requested() -> bool:
+	if OS.get_cmdline_user_args().has("--hb") or OS.has_environment("THREE_SKIES_HB"):
+		return true
+	if OS.has_feature("web") and Engine.has_singleton("JavaScriptBridge"):
+		var query := String(JavaScriptBridge.eval("window.location.search", true))
+		return query.contains("hb=1")
+	return false
+
+
+## Reads the frame clock only. `delta` is the real time the previous frame took,
+## so a freeze shows up here as a huge delta on the frame that finally returns.
+func _hb_tick(delta: float) -> void:
+	if not debug_hb:
+		return
+	var frame_ms := delta * 1000.0
+	_hb_frames += 1
+	_hb_total_ms += frame_ms
+	_hb_max_ms = maxf(_hb_max_ms, frame_ms)
+	if frame_ms >= 500.0:
+		_hb_slow_frames += 1
+		print("[HB] SLOW frame=%d ms=%.0f phase=%s state=%s bots=%d remotes=%d nodes=%d" % [
+			_hb_frames, frame_ms, debug_phase, state, network_bots.size(),
+			remote_players.size(), get_child_count(),
+		])
+	if _hb_last_usec > 0:
+		var wall_ms := float(Time.get_ticks_usec() - _hb_last_usec) / 1000.0
+		if wall_ms >= 2000.0 and frame_ms < wall_ms * 0.5:
+			# The frame reported a small delta but the wall clock jumped: the
+			# engine was busy outside _process (physics, loading, the main loop).
+			print("[HB] STALL_OUTSIDE_PROCESS wall_ms=%.0f phase=%s state=%s" % [
+				wall_ms, debug_phase, state,
+			])
+	_hb_last_usec = Time.get_ticks_usec()
+	_hb_seconds += delta
+	if _hb_seconds >= 1.0:
+		_hb_seconds = 0.0
+		print("[HB] frame=%d ms=%.1f avg=%.1f max=%.1f slow=%d state=%s phase=%s bots=%d remotes=%d nodes=%d" % [
+			_hb_frames, frame_ms, _hb_total_ms / float(maxi(_hb_frames, 1)),
+			_hb_max_ms, _hb_slow_frames, state, debug_phase, network_bots.size(),
+			remote_players.size(), get_child_count(),
+		])
+		_hb_total_ms = 0.0
+		_hb_frames = 0
 
 
 func _create_fog_of_war() -> void:
@@ -3525,6 +3633,8 @@ func _update_shake(delta: float) -> void:
 
 
 func _update_match(delta: float) -> void:
+	if debug_hb:
+		debug_phase = "match"
 	if tutorial_mode:
 		return
 	if sudden_death:
@@ -5303,6 +5413,8 @@ func _setup_network_play() -> void:
 
 
 func _on_remote_player_joined(player_id: int, info: Dictionary) -> void:
+	if debug_hb:
+		debug_phase = "remote_join:%d" % player_id
 	if not network_play or remote_root == null:
 		return
 	if player_id == 0:
@@ -5340,6 +5452,8 @@ func _on_remote_player_joined(player_id: int, info: Dictionary) -> void:
 
 
 func _on_remote_player_state(player_id: int, position: Vector3, rotation_y: float) -> void:
+	if debug_hb:
+		debug_phase = "remote_state:%d" % player_id
 	if not network_play or player_id <= 0:
 		return
 	var remote = remote_players.get(player_id)
@@ -5450,6 +5564,8 @@ func _on_remote_damage_received(source_id: int, target_id: int, amount: float, s
 ## ground ring when the server also confirmed a stun. Skipped on the client that
 ## already played its own impact VFX, so a hit never renders twice at the source.
 func _victim_hit_fx(source_id: int, target_node: Node3D, skill: String, stun: float, amount: float) -> void:
+	if debug_hb:
+		debug_phase = "hit_fx:%s" % skill
 	if target_node == null or not is_instance_valid(target_node):
 		return
 	# Source-side duplicate guard: the client that owns the attacker already
@@ -5606,12 +5722,16 @@ func _on_remote_heal_received(source_id: int, target_id: int, amount: float) -> 
 
 
 func _on_remote_stats_updated(player_id: int, max_hp: float, hp: float, attack_damage: float) -> void:
+	if debug_hb:
+		debug_phase = "stats:%d" % player_id
 	var remote = remote_players.get(player_id)
 	if remote != null and is_instance_valid(remote):
 		remote.apply_stats(max_hp, hp, attack_damage)
 
 
 func _on_bot_state_updated(bot_id: int, info: Dictionary) -> void:
+	if debug_hb:
+		debug_phase = "bot_state:%d" % bot_id
 	if not network_play:
 		return
 	if network_host:
@@ -5947,6 +6067,8 @@ func _queue_bot_spawn(info: Dictionary) -> void:
 ## from this host; a later bot_roster only adds the replacement for the
 ## dropped player's slot.
 func _queue_known_bots_for_adoption() -> void:
+	if debug_hb:
+		debug_phase = "adopt_queue"
 	if not network_host or not network_play:
 		return
 	var known: Dictionary = {}
@@ -6077,7 +6199,21 @@ func _drain_bot_spawn_queue() -> void:
 	_bot_spawn_running = true
 	var total_started := Time.get_ticks_usec()
 	var spawned := 0
+	var iterations := 0
 	while not _bot_spawn_order.is_empty():
+		iterations += 1
+		if iterations > 64:
+			# A roster can never be longer than six slots; a longer drain is a
+			# loop that is not advancing. Drop the rest instead of freezing.
+			print("[HB] DRAIN_GUARD iterations=%d pending=%d" % [
+				iterations, _bot_spawn_order.size(),
+			])
+			print_stack()
+			_bot_spawn_order.clear()
+			_bot_spawn_pending.clear()
+			break
+		if debug_hb:
+			debug_phase = "drain:%d/%d" % [iterations, _bot_spawn_order.size()]
 		if not network_play or not network_host:
 			# Left the match (or lost the host role) while the roster was being
 			# adopted: drop the rest instead of building orphan heroes.
@@ -6121,6 +6257,8 @@ func _await_bot_drain() -> void:
 
 
 func _on_bot_roster_received(bots: Array) -> void:
+	if debug_hb:
+		debug_phase = "roster:%d" % bots.size()
 	if not network_play:
 		return
 	var roster_started := Time.get_ticks_usec()
@@ -6163,6 +6301,8 @@ func _on_bot_roster_received(bots: Array) -> void:
 
 
 func _spawn_network_bot_from_info(info: Dictionary) -> HeroUnit:
+	if debug_hb:
+		debug_phase = "bot_spawn:%d" % int(info.get("id", 0))
 	var bot_id := int(info.get("id", 0))
 	var bot_class := clampi(int(info.get("class", 0)), 0, 2)
 	var bot_team := clampi(int(info.get("team", 0)), 0, 1)

@@ -1,0 +1,68 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6578
+[MCPRegistry] runtime port 6578 registered for c:/mygames3d/three-skies
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8095/ws
+[NET] probe connection_failed role=AFK5 reason=Таймаут подключения к серверу. at=0ms
+AFK6_JSON_BEGIN
+{
+  "afk_at_msec": -1,
+  "class": 1,
+  "coins_local": 0,
+  "crystal_owner_changes_without_death": 0,
+  "crystal_timeline": [],
+  "deaths": [],
+  "dmg": {
+    "bot_to_human": 0,
+    "by_me": 0,
+    "events": 0,
+    "from_sources": {},
+    "human_to_human": 0,
+    "on_me": 0,
+    "to_targets": {}
+  },
+  "dropped": false,
+  "frames": 0,
+  "frozen": false,
+  "gold_local": 0,
+  "hang_events": 0,
+  "hang_max_ms": 0,
+  "identity": {},
+  "is_host_end": false,
+  "live_msec": 0,
+  "match_finished_at_msec": -1,
+  "max_frame_at_msec": 0,
+  "max_frame_ms": 0.0,
+  "name": "AFK5",
+  "net": {
+    "denied": {},
+    "disconnect_count": 0,
+    "host_changes": [],
+    "resume_failed": "",
+    "rx": 0,
+    "tx": 0
+  },
+  "p95_frame_ms": 0.0,
+  "peer_id": 0,
+  "player_id": 105,
+  "reason": "no_match_start",
+  "role": "AFK5",
+  "room_id": 0,
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "hostfreeze-1-AFK5",
+  "ws_url": "ws://127.0.0.1:8095/ws"
+}
+AFK6_JSON_END
+AFK6_RESULT role=AFK5 reason=no_match_start frames=0 max_ms=0.0 p95_ms=0.0 slow500=0 stall2000=0 hang_ms=0 afk_ms=-1 coins=0 deaths=0 crystal_changes=0
+AFK6_SAVED C:\myGames3D\three-skies\docs\qa-afk6\hostfreeze-1\hostfreeze-1_AFK5.json

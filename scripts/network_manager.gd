@@ -109,6 +109,16 @@ var match_players: Array = []
 var bot_difficulty := "normal"
 var last_match_end_reason := ""
 var server_protocol := 0
+# Private room from the launch URL (?room=owner, optionally &open=1). Empty
+# means ordinary matchmaking: the join packet is unchanged.
+var private_room_code := ""
+var private_room_open := false
+# What the server confirmed about the room. The launch URL is only a request:
+# with TEST_ROOM_CODES unset the server ignores it and these stay false, so the
+# test-room label can never appear for a moderator.
+var test_room := false
+var test_room_code := ""
+var test_room_open := false
 
 var _pending_class := 0
 var _pending_team := 0
@@ -208,6 +218,10 @@ func _ready() -> void:
 			override_url = override_url.uri_decode()
 			if override_url.begins_with("ws://") or override_url.begins_with("wss://"):
 				ws_url = override_url
+		var hash := str(bridge.call("eval", "window.location.hash", true))
+		_read_private_room_url(search, hash)
+	if not private_room_code.is_empty():
+		print("[NET] private room code=%s open=%s" % [private_room_code, str(private_room_open)])
 	print("[NET] WebSocket URL: ", ws_url)
 	# AppFocus — автолоад, объявленный в project.godot после NetworkManager:
 	# на своём _ready() он ещё не в дереве, поэтому подписка отложена.
@@ -297,6 +311,9 @@ func connect_to_server(hero_class: int = 0, team: int = 0, player_name := "", pl
 	_match_live = false
 	_resume_info.clear()
 	_reset_reconnect_state()
+	test_room = false
+	test_room_code = ""
+	test_room_open = false
 
 	_connection_expected = true
 	var error := _open_socket()
@@ -340,6 +357,9 @@ func disconnect_from_server(notify := true) -> void:
 	_match_live = false
 	_resume_info.clear()
 	_connection_expected = false
+	test_room = false
+	test_room_code = ""
+	test_room_open = false
 	if socket != null:
 		socket.close()
 		socket = null
@@ -364,6 +384,29 @@ func disconnect_from_server(notify := true) -> void:
 		connection_state_changed.emit(state)
 		if notify:
 			disconnected.emit()
+
+
+## Host command for a test room: bots fill every free slot and the match
+## starts on the server. Ordinary rooms never send this.
+func request_test_room_start() -> void:
+	if state != State.CONNECTED or not test_room or not test_room_open or not is_host:
+		return
+	_send_json({"type": "start_room"})
+	print("[NET] test room start requested room=", room_id)
+
+
+## The server is the only authority on whether a test room exists: room_joined
+## and lobby_state carry its confirmation. Without it the label and the start
+## button stay hidden, even when the launch URL asked for a room.
+func _apply_test_room(message: Dictionary) -> void:
+	var confirmed := bool(message.get("test_room", false))
+	test_room = confirmed
+	if not confirmed:
+		test_room_code = ""
+		test_room_open = false
+		return
+	test_room_code = String(message.get("room_code", ""))
+	test_room_open = bool(message.get("open_room", false))
 
 
 func register_local_player(hero: Node3D) -> void:
@@ -403,15 +446,24 @@ func get_remote_info(player_id: int) -> Dictionary:
 ## Remember a server refusal so the same dead end is not retried on every tick.
 ## The client used to attack a shielded or unreachable target dozens of times a
 ## second; every one of those cost a round trip and a denied packet.
-func note_attack_denied(target_id: int, skill: String, reason: String) -> void:
+func note_attack_denied(target_id: int, skill: String, reason: String, source_id := 0) -> void:
 	var now := Time.get_ticks_msec()
 	match reason:
 		"base_shield", "protected":
 			if target_id != 0:
 				_deny_ignore_until[target_id] = now + DENY_SHIELD_IGNORE_MSEC
-		"invalid_target", "invalid_source":
+		"invalid_target":
 			if target_id != 0:
 				_deny_ignore_until[target_id] = now + DENY_INVALID_IGNORE_MSEC
+		"invalid_source":
+			# The refusal is about the attacker, not the target: the server
+			# resolved a source that is dead or no longer in the room (a bot
+			# killed a frame after it sent the intent). A target-wide ignore
+			# here silenced auto attacks for *every* bot of the host for three
+			# seconds, so one dead bot froze the whole fight. Scope the memo to
+			# the source that was refused, and only when the caller knows it.
+			if source_id != 0:
+				_deny_hold_until[_source_intent_key(target_id, skill, source_id)] = now + DENY_INVALID_IGNORE_MSEC
 		"cooldown":
 			_deny_hold_until[_intent_key(target_id, skill)] = now + DENY_COOLDOWN_HOLD_MSEC
 		"out_of_range":
@@ -421,6 +473,13 @@ func note_attack_denied(target_id: int, skill: String, reason: String) -> void:
 
 func _intent_key(target_id: int, skill: String) -> String:
 	return "%d|%s" % [target_id, skill.to_lower()]
+
+
+## One refused (target, skill, source) intent. Weapon skills and auto attacks
+## from another bot on the same target stay allowed: the source is the part
+## that was wrong.
+func _source_intent_key(target_id: int, skill: String, source_id: int) -> String:
+	return "%d|%s|%d" % [target_id, skill.to_lower(), source_id]
 
 
 func _remember_range_denial(target_id: int) -> void:
@@ -501,6 +560,18 @@ func _attack_send_blocked(target_id: int, skill: String, local_source := true) -
 		_deny_blocked_sends += 1
 		_deny_blocked_last = "ignore:%d" % target_id
 		return true
+	# Source-scoped refusal (invalid_source): it only holds the caster it was
+	# about. The local player's own intents name that caster (local_peer_id);
+	# a host-simulated bot's do not, and they must not inherit another bot's
+	# refusal anyway - that was the "one dead bot stops every bot" bug.
+	if local_source and target_id != 0:
+		var own_key := _source_intent_key(target_id, skill, local_peer_id)
+		if _deny_hold_until.has(own_key):
+			if int(_deny_hold_until[own_key]) > now:
+				_deny_blocked_sends += 1
+				_deny_blocked_last = "source:%s" % own_key
+				return true
+			_deny_hold_until.erase(own_key)
 	if target_id != 0 and _deny_range_until.has(target_id):
 		if int(_deny_range_until[target_id]) > now:
 			_deny_blocked_sends += 1
@@ -921,7 +992,52 @@ func _process(delta: float) -> void:
 			connection_failed.emit("Таймаут подключения к серверу.")
 
 
-func _send_join() -> void:
+## Reads the private-room launch parameters. `?room=owner` fixes the room key,
+## `&open=1` makes that room take code-less joins first. An invalid key is
+## dropped here, so the server only ever sees a safe one.
+func _read_private_room_url(search: String, hash: String) -> void:
+	var raw := _url_query_param(search, "room")
+	if raw.is_empty():
+		raw = _url_query_param(hash, "room")
+	private_room_code = sanitize_private_room_code(raw)
+	if not raw.is_empty() and private_room_code.is_empty():
+		push_warning("[NET] private room code ignored: %s" % raw)
+		return
+	if private_room_code.is_empty():
+		return
+	var open_raw := _url_query_param(search, "open").to_lower()
+	if open_raw.is_empty():
+		open_raw = _url_query_param(hash, "open").to_lower()
+	private_room_open = open_raw == "1" or open_raw == "true"
+
+
+## One parameter out of "a=1&b=2" (query or hash, with or without ?/#).
+func _url_query_param(source: String, param_name: String) -> String:
+	var text := source.strip_edges().trim_prefix("?").trim_prefix("#")
+	var question := text.find("?")
+	if question >= 0:
+		text = text.substr(question + 1)
+	var prefix := param_name + "="
+	for pair in text.split("&", false):
+		if pair.begins_with(prefix):
+			return pair.substr(prefix.length()).uri_decode().strip_edges()
+	return ""
+
+
+## A room key is lowercase ASCII [a-z0-9_-], at most 32 chars. Anything else
+## is a typo, not a room: dropping it keeps the URL from steering matchmaking.
+static func sanitize_private_room_code(raw: String) -> String:
+	var code := raw.strip_edges().to_lower()
+	if code.length() > 32:
+		return ""
+	for index in code.length():
+		if not "abcdefghijklmnopqrstuvwxyz0123456789_-".contains(code[index]):
+			return ""
+	return code
+
+
+## The join packet, built separately so probes can check it without a socket.
+func _build_join_payload() -> Dictionary:
 	var payload := {
 		"type": "join",
 		"name": _pending_name if not _pending_name.is_empty() else "Игрок",
@@ -932,6 +1048,12 @@ func _send_join() -> void:
 	}
 	if not NetworkClient.session_token.is_empty():
 		payload["token"] = NetworkClient.session_token
+	# Extra keys are ignored by an older server, so a private room never
+	# breaks the ordinary join path.
+	if not private_room_code.is_empty():
+		payload["room"] = private_room_code
+		if private_room_open:
+			payload["open"] = true
 	if _resume_pending and not _resume_info.is_empty():
 		# Просим сервер вернуть нас в тот же бой, а не в очередь матчмейкинга.
 		# Старый сервер лишние поля просто проигнорирует.
@@ -943,7 +1065,13 @@ func _send_join() -> void:
 		payload["class"] = int(_resume_info.get("class", _pending_class))
 		payload["class_name"] = ["warrior", "mage", "fairy"][clampi(int(payload["class"]), 0, 2)]
 		print("[NET] resume request room=%d peer=%d" % [resume_room, int(payload["peer_id"])])
-	_send_json(payload)
+	return payload
+
+
+func _send_join() -> void:
+	if not private_room_code.is_empty():
+		print("[NET] join room=%s open=%s" % [private_room_code, str(private_room_open)])
+	_send_json(_build_join_payload())
 
 
 ## One periodic tick (12 Hz): the local player's state and, on the host, every
@@ -1072,17 +1200,23 @@ func _tx_heartbeat() -> void:
 
 
 func _drain_packets() -> void:
-	var drain_started := Time.get_ticks_usec() if net_profile else 0
+	var drain_started := Time.get_ticks_usec()
+	var drained := 0
 	while socket != null and socket.get_available_packet_count() > 0:
 		var packet := socket.get_packet()
+		drained += 1
 		_handle_message(packet.get_string_from_utf8(), packet.size() if net_profile else 0)
+	var drain_usec := Time.get_ticks_usec() - drain_started
 	if net_profile:
-		var drain_usec := Time.get_ticks_usec() - drain_started
 		net_drain_usec_total += drain_usec
 		net_drain_usec_max = maxi(net_drain_usec_max, drain_usec)
 		net_drain_calls += 1
 		if socket != null and socket.get_available_packet_count() > 0:
 			net_drain_frames += 1
+	# TEMP freeze instrumentation: one frame that drains a long backlog is
+	# reported with its size, so the field log shows the burst, not a hang.
+	if drain_usec >= 200_000:
+		print("[NET] DRAIN_BURST packets=%d ms=%.0f" % [drained, float(drain_usec) / 1000.0])
 
 
 func _handle_message(text: String, net_packet_bytes := 0) -> void:
@@ -1103,7 +1237,7 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 		net_rx_bytes[message_type] = int(net_rx_bytes.get(message_type, 0)) + net_packet_bytes
 		net_rx_messages += 1
 		net_rx_total_bytes += net_packet_bytes
-	var handler_started := Time.get_ticks_usec() if net_profile else 0
+	var handler_started := Time.get_ticks_usec()
 	match String(message.get("type", "")):
 		"welcome":
 			_handle_welcome(message)
@@ -1139,6 +1273,7 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 			if _resume_pending:
 				# Сервер поставил нас в очередь, а не в наш бой: слот истёк.
 				_handle_resume_failed("slot_expired")
+			_apply_test_room(message)
 			var lobby_players: Variant = message.get("match_players", [])
 			lobby_state_received.emit(
 				lobby_players if lobby_players is Array else [],
@@ -1236,10 +1371,16 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 			is_host = host_id == local_peer_id
 			host_changed.emit(host_id)
 			_migrate_log("net.host_changed local=%s host=%d" % [str(is_host), host_id], host_started)
+	var handle_usec := Time.get_ticks_usec() - handler_started
 	if net_profile:
-		var handle_usec := Time.get_ticks_usec() - handler_started
 		net_handle_usec_total += handle_usec
 		net_handle_usec_max = maxi(net_handle_usec_max, handle_usec)
+	# TEMP freeze instrumentation (2026-12-02): a single relayed packet must
+	# never own hundreds of ms. When one does, the type is in the line.
+	if handle_usec >= 200_000:
+		print("[NET] SLOW type=%s ms=%.0f" % [
+			String(message.get("type", "?")), float(handle_usec) / 1000.0,
+		])
 
 
 func _handle_welcome(message: Dictionary) -> void:
@@ -1508,6 +1649,8 @@ func _handle_room_joined(message: Dictionary) -> void:
 	host_id = int(message.get("host_id", 0))
 	assigned_team = int(message.get("team", assigned_team))
 	local_class = clampi(int(message.get("class", local_class)), 0, 2)
+	is_host = host_id == local_peer_id and local_peer_id > 0
+	_apply_test_room(message)
 	print("[NET] room=", room_id, " team=", assigned_team, " host=", host_id)
 	if _resume_pending and room_id > 0 and room_id == int(_resume_info.get("room_id", 0)):
 		# Сервер вернул нас в тот же room_id — слот наш.

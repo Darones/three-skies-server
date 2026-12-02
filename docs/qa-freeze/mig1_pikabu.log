@@ -1,0 +1,999 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6573
+[MCPRegistry] runtime port 6573 registered for c:/mygames3d/three-skies
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8090/ws
+[NET] Подключено
+[NET] match_start room=7184956758342922 host=false team=1 players=6 bots=normal
+[NET] peer=6 class=1 name=OK model=res://art/generated/mage/character.tscn
+[NET] peer=-2 class=0 name=БОТ 5325 model=res://art/generated/warrior/character.tscn
+[NET] peer=-3 class=2 name=БОТ 5536 model=res://art/generated/fairy/character.tscn
+[NET] peer=-5 class=0 name=БОТ 5958 model=res://art/generated/warrior/character.tscn
+[NET] peer=-6 class=1 name=БОТ 6169 model=res://art/generated/mage/character.tscn
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=19 ms=33.3 avg=53.0 max=143.1 slow=0 state=starting phase=bot_state:-6 bots=0 remotes=5 nodes=162
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=starting phase=bot_state:-6 bots=0 remotes=5 nodes=163
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=starting phase=bot_state:-6 bots=0 remotes=5 nodes=163
+[DEATH] player=-5 anim=Death_A t=10.634
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=starting phase=bot_state:-6 bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=0.00m
+[BOT] id=-3 ai=on host=0 moved=0.00m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m
+FREEZE live role=pikabu peer=7 host=false players=6 room=7184956758342922
+[HB] probe frame=1 fps=30 max_ms=33 slow=0 state=live phase=match host=false
+[SCORE] server=0:1 local=0:0
+[HB] frame=30 ms=33.4 avg=33.3 max=143.1 slow=0 state=live phase=hit_fx:auto bots=0 remotes=5 nodes=160
+[NET] tx rate=3/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=160
+[BOT] id=-2 ai=on host=0 moved=6.82m
+[BOT] id=-3 ai=on host=0 moved=7.80m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=6.07m
+[HB] frame=31 ms=33.4 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=160
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=160
+[BOT] id=-2 ai=on host=0 moved=0.98m
+[BOT] id=-3 ai=on host=0 moved=0.95m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=2.68m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=160
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=160
+[BOT] id=-2 ai=on host=0 moved=3.98m
+[BOT] id=-3 ai=on host=0 moved=3.22m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=6.43m
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[DEATH] player=-6 anim=Death_A t=17.834
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=160
+[HB] frame=30 ms=33.4 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=160
+[BOT] id=-2 ai=on host=0 moved=1.45m
+[BOT] id=-3 ai=on host=0 moved=1.50m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=1.49m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=160
+[HB] probe frame=302 fps=30 max_ms=33 slow=0 state=live phase=match host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=160
+[BOT] id=-2 ai=on host=0 moved=12.99m
+[BOT] id=-3 ai=on host=0 moved=8.94m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=30 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=160
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=160
+[BOT] id=-2 ai=on host=0 moved=11.71m
+[BOT] id=-3 ai=on host=0 moved=9.01m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=160
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=160
+[BOT] id=-2 ai=on host=0 moved=8.35m
+[BOT] id=-3 ai=on host=0 moved=8.12m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=160
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=160
+[BOT] id=-2 ai=on host=0 moved=6.55m
+[BOT] id=-3 ai=on host=0 moved=8.90m
+[BOT] id=-5 ai=on host=0 moved=22.83m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=161
+[BOT] id=-2 ai=on host=0 moved=7.50m
+[BOT] id=-3 ai=on host=0 moved=7.59m
+[BOT] id=-5 ai=on host=0 moved=12.29m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] probe frame=603 fps=30 max_ms=33 slow=0 state=live phase=bot_state:-6 host=false
+[BOT] id=-2 ai=on host=0 moved=5.04m
+[BOT] id=-3 ai=on host=0 moved=5.33m
+[BOT] id=-5 ai=on host=0 moved=10.82m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=161
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[BOT] id=-2 ai=on host=0 moved=7.40m
+[BOT] id=-3 ai=on host=0 moved=0.86m
+[BOT] id=-5 ai=on host=0 moved=0.73m
+[BOT] id=-6 ai=on host=0 moved=27.18m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=161
+[BOT] id=-2 ai=on host=0 moved=11.87m
+[BOT] id=-3 ai=on host=0 moved=4.85m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=11.92m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=8.41m
+[BOT] id=-3 ai=on host=0 moved=0.98m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=12.09m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[BOT] id=-2 ai=on host=0 moved=15.26m
+[BOT] id=-3 ai=on host=0 moved=6.70m
+[BOT] id=-5 ai=on host=0 moved=5.00m
+[BOT] id=-6 ai=on host=0 moved=5.18m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=161
+[HB] probe frame=904 fps=30 max_ms=33 slow=0 state=live phase=match host=false
+[BOT] id=-2 ai=on host=0 moved=0.05m
+[BOT] id=-3 ai=on host=0 moved=3.42m
+[BOT] id=-5 ai=on host=0 moved=4.68m
+[BOT] id=-6 ai=on host=0 moved=4.29m
+[HB] frame=30 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=164
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=2.22m
+[BOT] id=-3 ai=on host=0 moved=1.12m
+[BOT] id=-5 ai=on host=0 moved=6.01m
+[BOT] id=-6 ai=on host=0 moved=8.65m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=12.75m
+[BOT] id=-3 ai=on host=0 moved=9.13m
+[BOT] id=-5 ai=on host=0 moved=6.49m
+[BOT] id=-6 ai=on host=0 moved=4.99m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=8.45m
+[BOT] id=-3 ai=on host=0 moved=9.07m
+[BOT] id=-5 ai=on host=0 moved=6.46m
+[BOT] id=-6 ai=on host=0 moved=11.91m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=164
+[SCORE] server=0:2 local=0:1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=6.37m
+[BOT] id=-3 ai=on host=0 moved=6.97m
+[BOT] id=-5 ai=on host=0 moved=8.15m
+[BOT] id=-6 ai=on host=0 moved=5.95m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163
+[HB] probe frame=1205 fps=30 max_ms=33 slow=0 state=live phase=match host=false
+[BOT] id=-2 ai=on host=0 moved=0.61m
+[BOT] id=-3 ai=on host=0 moved=5.96m
+[BOT] id=-5 ai=on host=0 moved=4.06m
+[BOT] id=-6 ai=on host=0 moved=1.99m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=4.27m
+[BOT] id=-3 ai=on host=0 moved=3.61m
+[BOT] id=-5 ai=on host=0 moved=4.07m
+[BOT] id=-6 ai=on host=0 moved=5.88m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=hit_fx:auto bots=0 remotes=5 nodes=163
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=2.24m
+[BOT] id=-3 ai=on host=0 moved=2.19m
+[BOT] id=-5 ai=on host=0 moved=1.93m
+[BOT] id=-6 ai=on host=0 moved=7.77m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=2.13m
+[BOT] id=-3 ai=on host=0 moved=2.56m
+[BOT] id=-5 ai=on host=0 moved=6.22m
+[BOT] id=-6 ai=on host=0 moved=3.47m
+[HB] frame=30 ms=33.4 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=6.85m
+[BOT] id=-3 ai=on host=0 moved=2.33m
+[BOT] id=-5 ai=on host=0 moved=0.69m
+[BOT] id=-6 ai=on host=0 moved=5.13m
+[DEATH] player=-6 anim=Death_A t=60.434
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[HB] probe frame=1506 fps=30 max_ms=33 slow=0 state=live phase=bot_state:-6 host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=13.02m
+[BOT] id=-3 ai=on host=0 moved=0.98m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=0.20m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=12.81m
+[BOT] id=-3 ai=on host=0 moved=9.14m
+[BOT] id=-5 ai=on host=0 moved=6.23m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=12.92m
+[BOT] id=-3 ai=on host=0 moved=9.09m
+[BOT] id=-5 ai=on host=0 moved=12.93m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=9.44m
+[BOT] id=-3 ai=on host=0 moved=2.16m
+[BOT] id=-5 ai=on host=0 moved=16.61m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=0.54m
+[BOT] id=-3 ai=on host=0 moved=1.29m
+[BOT] id=-5 ai=on host=0 moved=3.31m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[DEATH] player=-3 anim=Death_A t=70.967
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163
+[AFK] Игрок неактивен 60 секунд — управление передано ИИ.
+[HB] probe frame=1807 fps=30 max_ms=33 slow=0 state=live phase=match host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=3.70m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=4.35m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163
+[BOT] id=-2 ai=on host=0 moved=10.20m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=3.73m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=163
+[DEATH] player=7 anim=Death_A t=75.867
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=2.21m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=7.05m
+[BOT] id=-6 ai=on host=0 moved=3.74m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=164
+[NET] tx rate=6/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=10.84m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=2.54m
+[BOT] id=-6 ai=on host=0 moved=10.98m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=15.30m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=6.22m
+[BOT] id=-6 ai=on host=0 moved=5.79m
+[HB] frame=30 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=164
+[HB] probe frame=2108 fps=30 max_ms=33 slow=0 state=live phase=match host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=1.39m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=10.32m
+[BOT] id=-6 ai=on host=0 moved=11.16m
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=1.80m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=1.50m
+[BOT] id=-6 ai=on host=0 moved=2.71m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=2.66m
+[BOT] id=-3 ai=on host=0 moved=46.84m
+[BOT] id=-5 ai=on host=0 moved=5.29m
+[BOT] id=-6 ai=on host=0 moved=1.38m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=164
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=0.05m
+[BOT] id=-3 ai=on host=0 moved=4.95m
+[BOT] id=-5 ai=on host=0 moved=13.00m
+[BOT] id=-6 ai=on host=0 moved=6.04m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=4.40m
+[BOT] id=-3 ai=on host=0 moved=9.09m
+[BOT] id=-5 ai=on host=0 moved=12.92m
+[BOT] id=-6 ai=on host=0 moved=5.32m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[HB] probe frame=2409 fps=30 max_ms=33 slow=0 state=live phase=bot_state:-6 host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=4.01m
+[BOT] id=-3 ai=on host=0 moved=9.18m
+[BOT] id=-5 ai=on host=0 moved=11.56m
+[BOT] id=-6 ai=on host=0 moved=3.87m
+[NET] tx rate=4/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=164
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=2.50m
+[BOT] id=-3 ai=on host=0 moved=6.88m
+[BOT] id=-5 ai=on host=0 moved=0.78m
+[BOT] id=-6 ai=on host=0 moved=8.10m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=164
+[BOT] id=-2 ai=on host=0 moved=4.37m
+[BOT] id=-3 ai=on host=0 moved=5.20m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=6.39m
+[HB] frame=30 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=165
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=invalid_target x1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=1.28m
+[BOT] id=-3 ai=on host=0 moved=1.97m
+[BOT] id=-5 ai=on host=0 moved=4.20m
+[BOT] id=-6 ai=on host=0 moved=6.27m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=4.00m
+[BOT] id=-3 ai=on host=0 moved=3.94m
+[BOT] id=-5 ai=on host=0 moved=13.00m
+[BOT] id=-6 ai=on host=0 moved=5.94m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[HB] probe frame=2710 fps=30 max_ms=33 slow=0 state=live phase=match host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=2.12m
+[BOT] id=-3 ai=on host=0 moved=6.20m
+[BOT] id=-5 ai=on host=0 moved=12.93m
+[BOT] id=-6 ai=on host=0 moved=4.22m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=hit_fx:auto bots=0 remotes=5 nodes=166
+[NET] denied reason=invalid_target x1
+[DEATH] player=-6 anim=Death_A t=103.700
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=2.08m
+[BOT] id=-3 ai=on host=0 moved=0.21m
+[BOT] id=-5 ai=on host=0 moved=13.12m
+[BOT] id=-6 ai=on host=0 moved=3.35m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=1.51m
+[BOT] id=-3 ai=on host=0 moved=5.83m
+[BOT] id=-5 ai=on host=0 moved=2.76m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=5.13m
+[BOT] id=-3 ai=on host=0 moved=6.43m
+[BOT] id=-5 ai=on host=0 moved=14.84m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=5.08m
+[BOT] id=-3 ai=on host=0 moved=3.80m
+[BOT] id=-5 ai=on host=0 moved=14.98m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] probe frame=3011 fps=30 max_ms=33 slow=0 state=live phase=match host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[NET] tx rate=14/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=3.02m
+[BOT] id=-3 ai=on host=0 moved=4.94m
+[BOT] id=-5 ai=on host=0 moved=14.94m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[HB] frame=30 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=7.29m
+[BOT] id=-3 ai=on host=0 moved=5.64m
+[BOT] id=-5 ai=on host=0 moved=17.60m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[NET] denied reason=invalid_target x1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=1.24m
+[BOT] id=-3 ai=on host=0 moved=4.04m
+[BOT] id=-5 ai=on host=0 moved=5.57m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=0.03m
+[BOT] id=-3 ai=on host=0 moved=4.30m
+[BOT] id=-5 ai=on host=0 moved=1.50m
+[BOT] id=-6 ai=on host=0 moved=30.78m
+[NET] denied reason=invalid_target x1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=5.16m
+[BOT] id=-3 ai=on host=0 moved=5.45m
+[BOT] id=-5 ai=on host=0 moved=4.32m
+[BOT] id=-6 ai=on host=0 moved=8.86m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] probe frame=3312 fps=30 max_ms=34 slow=0 state=live phase=bot_state:-6 host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=3.66m
+[BOT] id=-3 ai=on host=0 moved=0.24m
+[BOT] id=-5 ai=on host=0 moved=4.19m
+[BOT] id=-6 ai=on host=0 moved=12.08m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=5.24m
+[BOT] id=-3 ai=on host=0 moved=4.22m
+[BOT] id=-5 ai=on host=0 moved=4.64m
+[BOT] id=-6 ai=on host=0 moved=11.93m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] frame=30 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=5.20m
+[BOT] id=-3 ai=on host=0 moved=2.36m
+[BOT] id=-5 ai=on host=0 moved=1.84m
+[BOT] id=-6 ai=on host=0 moved=6.04m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=3.77m
+[BOT] id=-3 ai=on host=0 moved=2.12m
+[BOT] id=-5 ai=on host=0 moved=0.16m
+[BOT] id=-6 ai=on host=0 moved=7.97m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=3.51m
+[BOT] id=-3 ai=on host=0 moved=2.19m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=5.27m
+[HB] frame=30 ms=33.4 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[HB] probe frame=3613 fps=30 max_ms=34 slow=0 state=live phase=match host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT-STALL] РђР»РµРєСЃР°РЅРґСЂ77 forced rescan: no target, no movement for 3 s, goal=(-2.5, 28.8)
+[BOT] id=-2 ai=on host=0 moved=0.59m
+[BOT] id=-3 ai=on host=0 moved=0.00m
+[BOT] id=-5 ai=on host=0 moved=0.17m
+[BOT] id=-6 ai=on host=0 moved=10.03m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[DEATH] player=-5 anim=Death_A t=134.400
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=2.92m
+[BOT] id=-3 ai=on host=0 moved=2.83m
+[BOT] id=-5 ai=on host=0 moved=0.01m dead=1
+[BOT] id=-6 ai=on host=0 moved=5.62m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT-STALL] РђР»РµРєСЃР°РЅРґСЂ77 forced rescan: no target, no movement for 3 s, goal=(-2.5, 28.8)
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[DEATH] player=-6 anim=Death_A t=137.433
+[BOT] id=-2 ai=on host=0 moved=3.90m
+[BOT] id=-3 ai=on host=0 moved=4.96m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=3.50m dead=1
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT-STALL] РђР»РµРєСЃР°РЅРґСЂ77 forced rescan: no target, no movement for 3 s, goal=(-2.5, 28.8)
+[BOT] id=-2 ai=on host=0 moved=7.30m
+[BOT] id=-3 ai=on host=0 moved=4.16m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=11.82m
+[BOT] id=-3 ai=on host=0 moved=8.81m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] probe frame=3914 fps=30 max_ms=34 slow=0 state=live phase=match host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=12.99m
+[BOT] id=-3 ai=on host=0 moved=9.13m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[BOT-STALL] РђР»РµРєСЃР°РЅРґСЂ77 forced rescan: no target, no movement for 3 s, goal=(2.9, 26.5)
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=12.87m
+[BOT] id=-3 ai=on host=0 moved=6.68m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[BOT-STALL] РђР»РµРєСЃР°РЅРґСЂ77 forced rescan: no target, no movement for 3 s, goal=(2.9, 26.5)
+[BOT] id=-2 ai=on host=0 moved=6.90m
+[BOT] id=-3 ai=on host=0 moved=8.37m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=0.00m
+[BOT] id=-3 ai=on host=0 moved=6.75m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT-STALL] РђР»РµРєСЃР°РЅРґСЂ77 forced rescan: no target, no movement for 3 s, goal=(2.8, 28.5)
+[BOT] id=-2 ai=on host=0 moved=0.00m
+[BOT] id=-3 ai=on host=0 moved=7.73m
+[BOT] id=-5 ai=on host=0 moved=45.86m
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[HB] probe frame=4215 fps=30 max_ms=34 slow=0 state=live phase=bot_state:-6 host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=1.01m
+[BOT] id=-3 ai=on host=0 moved=6.51m
+[BOT] id=-5 ai=on host=0 moved=3.88m
+[BOT] id=-6 ai=on host=0 moved=50.04m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT-STALL] РђР»РµРєСЃР°РЅРґСЂ77 forced rescan: no target, no movement for 3 s, goal=(2.8, 28.5)
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=0.13m
+[BOT] id=-3 ai=on host=0 moved=3.30m
+[BOT] id=-5 ai=on host=0 moved=1.05m
+[BOT] id=-6 ai=on host=0 moved=10.37m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=0.00m
+[BOT] id=-3 ai=on host=0 moved=0.74m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=6.03m
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=0.56m
+[BOT] id=-3 ai=on host=0 moved=2.64m
+[BOT] id=-5 ai=on host=0 moved=11.96m
+[BOT] id=-6 ai=on host=0 moved=3.13m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=166
+[BOT] id=-2 ai=on host=0 moved=1.49m
+[BOT] id=-3 ai=on host=0 moved=7.75m
+[BOT] id=-5 ai=on host=0 moved=14.89m
+[BOT] id=-6 ai=on host=0 moved=6.42m
+[HB] probe frame=4516 fps=30 max_ms=34 slow=0 state=live phase=match host=false
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=166
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=30 ms=33.4 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=168
+[BOT] id=-2 ai=on host=0 moved=0.35m
+[BOT] id=-3 ai=on host=0 moved=5.50m
+[BOT] id=-5 ai=on host=0 moved=3.53m
+[BOT] id=-6 ai=on host=0 moved=11.92m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=168
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=168
+[BOT] id=-2 ai=on host=0 moved=0.20m
+[BOT] id=-3 ai=on host=0 moved=1.83m
+[BOT] id=-5 ai=on host=0 moved=0.60m
+[BOT] id=-6 ai=on host=0 moved=10.48m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=168
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=169
+[BOT] id=-2 ai=on host=0 moved=0.04m
+[BOT] id=-3 ai=on host=0 moved=6.18m
+[BOT] id=-5 ai=on host=0 moved=0.68m
+[BOT] id=-6 ai=on host=0 moved=1.12m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=169
+[NET] denied reason=invalid_target x1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=169
+[BOT] id=-2 ai=on host=0 moved=0.41m
+[BOT] id=-3 ai=on host=0 moved=6.77m
+[BOT] id=-5 ai=on host=0 moved=7.16m
+[BOT] id=-6 ai=on host=0 moved=0.00m
+[NET] denied reason=invalid_target x1
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=169
+[HB] probe frame=4817 fps=30 max_ms=34 slow=0 state=live phase=match host=false
+[BOT] id=-2 ai=on host=0 moved=0.46m
+[BOT] id=-3 ai=on host=0 moved=9.18m
+[BOT] id=-5 ai=on host=0 moved=7.54m
+[BOT] id=-6 ai=on host=0 moved=0.00m
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=match bots=0 remotes=5 nodes=169
+[NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=169
+[NET] denied reason=invalid_target x1
+[SCORE] server=0:3 local=0:2
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=over phase=match bots=0 remotes=5 nodes=168
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=over phase=match bots=0 remotes=5 nodes=168
+[HB] frame=31 ms=33.3 avg=33.3 max=143.1 slow=0 state=over phase=match bots=0 remotes=5 nodes=168
+[ADS] results x2 visible=false reason=legacy_unavailable
+[REWARD] not confirmed room=7184956758342922 bonus=false error=Invalid session; kept for next profile
+[HB] WATCHDOG HANG stale_ms=2595 phase=? role=
+[HB] WATCHDOG HANG stale_ms=2847 phase=? role=
+[HB] WATCHDOG HANG stale_ms=3098 phase=? role=
+[HB] WATCHDOG HANG stale_ms=3349 phase=? role=
+[HB] WATCHDOG HANG stale_ms=3600 phase=? role=
+[HB] WATCHDOG HANG stale_ms=3852 phase=? role=
+[HB] WATCHDOG HANG stale_ms=4103 phase=? role=
+[HB] WATCHDOG HANG stale_ms=4354 phase=? role=
+[HB] WATCHDOG HANG stale_ms=4606 phase=? role=
+[HB] WATCHDOG HANG stale_ms=4856 phase=? role=
+[HB] WATCHDOG HANG stale_ms=5107 phase=? role=
+[HB] WATCHDOG HANG stale_ms=5359 phase=? role=
+[HB] WATCHDOG HANG stale_ms=5610 phase=? role=
+[HB] WATCHDOG HANG stale_ms=5861 phase=? role=
+[HB] WATCHDOG HANG stale_ms=6113 phase=? role=
+[HB] WATCHDOG HANG stale_ms=6364 phase=? role=
+[HB] WATCHDOG HANG stale_ms=6615 phase=? role=
+[HB] WATCHDOG HANG stale_ms=6867 phase=? role=
+[HB] WATCHDOG HANG stale_ms=7118 phase=? role=
+[HB] WATCHDOG HANG stale_ms=7370 phase=? role=
+[HB] WATCHDOG HANG stale_ms=7621 phase=? role=
+[HB] WATCHDOG HANG stale_ms=7872 phase=? role=
+[HB] WATCHDOG HANG stale_ms=8123 phase=? role=
+[HB] WATCHDOG HANG stale_ms=8374 phase=? role=
+[HB] WATCHDOG HANG stale_ms=8626 phase=? role=
+[HB] WATCHDOG HANG stale_ms=8876 phase=? role=
+[HB] WATCHDOG HANG stale_ms=9128 phase=? role=
+[HB] WATCHDOG HANG stale_ms=9379 phase=? role=
+[HB] WATCHDOG HANG stale_ms=9631 phase=? role=
+[HB] WATCHDOG HANG stale_ms=9882 phase=? role=
+[HB] WATCHDOG HANG stale_ms=10133 phase=? role=
+[HB] WATCHDOG HANG stale_ms=10384 phase=? role=
+[HB] WATCHDOG HANG stale_ms=10635 phase=? role=
+[HB] WATCHDOG HANG stale_ms=10887 phase=? role=
+[HB] WATCHDOG HANG stale_ms=11138 phase=? role=
+[HB] WATCHDOG HANG stale_ms=11389 phase=? role=
+[HB] WATCHDOG HANG stale_ms=11641 phase=? role=
+[HB] WATCHDOG HANG stale_ms=11892 phase=? role=
+[HB] WATCHDOG HANG stale_ms=12144 phase=? role=
+[HB] WATCHDOG HANG stale_ms=12395 phase=? role=
+[HB] WATCHDOG HANG stale_ms=12646 phase=? role=
+[HB] WATCHDOG HANG stale_ms=12898 phase=? role=
+[HB] WATCHDOG HANG stale_ms=13149 phase=? role=
+[HB] WATCHDOG HANG stale_ms=13399 phase=? role=
+[HB] WATCHDOG HANG stale_ms=13651 phase=? role=
+[HB] WATCHDOG HANG stale_ms=13903 phase=? role=
+[HB] WATCHDOG HANG stale_ms=14153 phase=? role=
+[HB] WATCHDOG HANG stale_ms=14404 phase=? role=
+[HB] WATCHDOG HANG stale_ms=14656 phase=? role=
+[HB] WATCHDOG HANG stale_ms=14907 phase=? role=
+[HB] WATCHDOG HANG stale_ms=15159 phase=? role=
+[HB] WATCHDOG HANG stale_ms=15410 phase=? role=
+[HB] WATCHDOG HANG stale_ms=15661 phase=? role=
+[HB] WATCHDOG HANG stale_ms=15912 phase=? role=
+[HB] WATCHDOG HANG stale_ms=16164 phase=? role=
+[HB] WATCHDOG HANG stale_ms=16416 phase=? role=
+[HB] WATCHDOG HANG stale_ms=16667 phase=? role=
+[HB] WATCHDOG HANG stale_ms=16917 phase=? role=
+[HB] WATCHDOG HANG stale_ms=17169 phase=? role=
+[HB] WATCHDOG HANG stale_ms=17420 phase=? role=
+[HB] WATCHDOG HANG stale_ms=17671 phase=? role=
+[HB] WATCHDOG HANG stale_ms=17922 phase=? role=
+[HB] WATCHDOG HANG stale_ms=18174 phase=? role=
+[HB] WATCHDOG HANG stale_ms=18425 phase=? role=
+[HB] WATCHDOG HANG stale_ms=18676 phase=? role=
+[HB] WATCHDOG HANG stale_ms=18928 phase=? role=
+[HB] WATCHDOG HANG stale_ms=19179 phase=? role=
+[HB] WATCHDOG HANG stale_ms=19431 phase=? role=
+[HB] WATCHDOG HANG stale_ms=19682 phase=? role=
+[HB] WATCHDOG HANG stale_ms=19933 phase=? role=
+[HB] WATCHDOG HANG stale_ms=20184 phase=? role=
+[HB] WATCHDOG HANG stale_ms=20435 phase=? role=
+[HB] WATCHDOG HANG stale_ms=20687 phase=? role=
+[HB] WATCHDOG HANG stale_ms=20938 phase=? role=
+[HB] WATCHDOG HANG stale_ms=21189 phase=? role=
+[HB] WATCHDOG HANG stale_ms=21441 phase=? role=
+[HB] WATCHDOG HANG stale_ms=21692 phase=? role=
+[HB] WATCHDOG HANG stale_ms=21943 phase=? role=
+[HB] WATCHDOG HANG stale_ms=22195 phase=? role=
+[HB] WATCHDOG HANG stale_ms=22446 phase=? role=
+[HB] WATCHDOG HANG stale_ms=22697 phase=? role=
+[HB] WATCHDOG HANG stale_ms=22948 phase=? role=
+[HB] WATCHDOG HANG stale_ms=23199 phase=? role=
+[HB] WATCHDOG HANG stale_ms=23450 phase=? role=
+[HB] WATCHDOG HANG stale_ms=23701 phase=? role=
+[HB] WATCHDOG HANG stale_ms=23953 phase=? role=
+[HB] WATCHDOG HANG stale_ms=24204 phase=? role=
+[HB] WATCHDOG HANG stale_ms=24455 phase=? role=
+[HB] WATCHDOG HANG stale_ms=24706 phase=? role=
+[HB] WATCHDOG HANG stale_ms=24957 phase=? role=
+[HB] WATCHDOG HANG stale_ms=25208 phase=? role=
+[HB] WATCHDOG HANG stale_ms=25459 phase=? role=
+[HB] WATCHDOG HANG stale_ms=25711 phase=? role=
+[HB] WATCHDOG HANG stale_ms=25962 phase=? role=
+[HB] WATCHDOG HANG stale_ms=26214 phase=? role=
+[HB] WATCHDOG HANG stale_ms=26464 phase=? role=
+[HB] WATCHDOG HANG stale_ms=26716 phase=? role=
+[HB] WATCHDOG HANG stale_ms=26967 phase=? role=
+[HB] WATCHDOG HANG stale_ms=27218 phase=? role=
+[HB] WATCHDOG HANG stale_ms=27469 phase=? role=
+[HB] WATCHDOG HANG stale_ms=27720 phase=? role=
+[HB] WATCHDOG HANG stale_ms=27971 phase=? role=
+[HB] WATCHDOG HANG stale_ms=28222 phase=? role=
+[HB] WATCHDOG HANG stale_ms=28473 phase=? role=
+[HB] WATCHDOG HANG stale_ms=28724 phase=? role=
+[HB] WATCHDOG HANG stale_ms=28975 phase=? role=
+[HB] WATCHDOG HANG stale_ms=29226 phase=? role=
+[HB] WATCHDOG HANG stale_ms=29478 phase=? role=
+[HB] WATCHDOG HANG stale_ms=29729 phase=? role=
+[HB] WATCHDOG HANG stale_ms=29980 phase=? role=
+[HB] WATCHDOG HANG stale_ms=30232 phase=? role=
+[HB] WATCHDOG HANG stale_ms=30483 phase=? role=
+[HB] WATCHDOG HANG stale_ms=30734 phase=? role=
+[HB] WATCHDOG HANG stale_ms=30985 phase=? role=
+[HB] WATCHDOG HANG stale_ms=31236 phase=? role=
+[HB] WATCHDOG HANG stale_ms=31487 phase=? role=
+[HB] WATCHDOG HANG stale_ms=31738 phase=? role=
+[HB] WATCHDOG HANG stale_ms=31989 phase=? role=
+[HB] WATCHDOG HANG stale_ms=32241 phase=? role=
+[HB] WATCHDOG HANG stale_ms=32492 phase=? role=
+[HB] WATCHDOG HANG stale_ms=32743 phase=? role=
+[HB] WATCHDOG HANG stale_ms=32994 phase=? role=
+[HB] WATCHDOG HANG stale_ms=33245 phase=? role=
+[HB] WATCHDOG HANG stale_ms=33496 phase=? role=
+[HB] WATCHDOG HANG stale_ms=33747 phase=? role=
+[HB] WATCHDOG HANG stale_ms=33999 phase=? role=
+[HB] WATCHDOG HANG stale_ms=34250 phase=? role=
+[HB] WATCHDOG HANG stale_ms=34501 phase=? role=
+[HB] WATCHDOG HANG stale_ms=34752 phase=? role=
+[HB] WATCHDOG HANG stale_ms=35003 phase=? role=
+[HB] WATCHDOG HANG stale_ms=35254 phase=? role=
+[HB] WATCHDOG HANG stale_ms=35505 phase=? role=
+[HB] WATCHDOG HANG stale_ms=35757 phase=? role=
+[HB] WATCHDOG HANG stale_ms=36008 phase=? role=
+[HB] WATCHDOG HANG stale_ms=36260 phase=? role=
+[HB] WATCHDOG HANG stale_ms=36511 phase=? role=
+[HB] WATCHDOG HANG stale_ms=36762 phase=? role=
+[HB] WATCHDOG HANG stale_ms=37014 phase=? role=
+[HB] WATCHDOG HANG stale_ms=37265 phase=? role=
+[HB] WATCHDOG HANG stale_ms=37517 phase=? role=
+[HB] WATCHDOG HANG stale_ms=37768 phase=? role=
+[HB] WATCHDOG HANG stale_ms=38020 phase=? role=
+[HB] WATCHDOG HANG stale_ms=38271 phase=? role=
+[HB] WATCHDOG HANG stale_ms=38523 phase=? role=
+[HB] WATCHDOG HANG stale_ms=38775 phase=? role=
+[HB] WATCHDOG HANG stale_ms=39026 phase=? role=
+[HB] WATCHDOG HANG stale_ms=39278 phase=? role=
+[HB] WATCHDOG HANG stale_ms=39529 phase=? role=
+[HB] WATCHDOG HANG stale_ms=39779 phase=? role=
+[HB] WATCHDOG HANG stale_ms=40031 phase=? role=
+[HB] WATCHDOG HANG stale_ms=40283 phase=? role=
+[HB] WATCHDOG HANG stale_ms=40534 phase=? role=
+[HB] WATCHDOG HANG stale_ms=40785 phase=? role=
+[HB] WATCHDOG HANG stale_ms=41036 phase=? role=
+[HB] WATCHDOG HANG stale_ms=41288 phase=? role=
+[HB] WATCHDOG HANG stale_ms=41539 phase=? role=
+[HB] WATCHDOG HANG stale_ms=41790 phase=? role=
+[HB] WATCHDOG HANG stale_ms=42041 phase=? role=
+[HB] WATCHDOG HANG stale_ms=42292 phase=? role=
+[HB] WATCHDOG HANG stale_ms=42544 phase=? role=
+[HB] WATCHDOG HANG stale_ms=42794 phase=? role=
+[HB] WATCHDOG HANG stale_ms=43046 phase=? role=
+[HB] WATCHDOG HANG stale_ms=43297 phase=? role=
+[HB] WATCHDOG HANG stale_ms=43548 phase=? role=
+[HB] WATCHDOG HANG stale_ms=43799 phase=? role=
+[HB] WATCHDOG HANG stale_ms=44051 phase=? role=
+[HB] WATCHDOG HANG stale_ms=44303 phase=? role=
+[HB] WATCHDOG HANG stale_ms=44554 phase=? role=
+[HB] WATCHDOG HANG stale_ms=44805 phase=? role=
+[HB] WATCHDOG HANG stale_ms=45057 phase=? role=
+[HB] WATCHDOG HANG stale_ms=45308 phase=? role=
+[HB] WATCHDOG HANG stale_ms=45559 phase=? role=
+[HB] WATCHDOG HANG stale_ms=45811 phase=? role=
+[HB] WATCHDOG HANG stale_ms=46062 phase=? role=
+[HB] WATCHDOG HANG stale_ms=46313 phase=? role=
+[HB] WATCHDOG HANG stale_ms=46564 phase=? role=
+[HB] WATCHDOG HANG stale_ms=46815 phase=? role=
+[HB] WATCHDOG HANG stale_ms=47067 phase=? role=
+[HB] WATCHDOG HANG stale_ms=47318 phase=? role=
+[HB] WATCHDOG HANG stale_ms=47570 phase=? role=
+[HB] WATCHDOG HANG stale_ms=47820 phase=? role=
+[HB] WATCHDOG HANG stale_ms=48072 phase=? role=
+[HB] WATCHDOG HANG stale_ms=48323 phase=? role=
+[HB] WATCHDOG HANG stale_ms=48574 phase=? role=
+[HB] WATCHDOG HANG stale_ms=48825 phase=? role=
+[HB] WATCHDOG HANG stale_ms=49077 phase=? role=
+[HB] WATCHDOG HANG stale_ms=49328 phase=? role=
+[HB] WATCHDOG HANG stale_ms=49579 phase=? role=
+[HB] WATCHDOG HANG stale_ms=49831 phase=? role=
+[HB] WATCHDOG HANG stale_ms=50082 phase=? role=
+[HB] WATCHDOG HANG stale_ms=50334 phase=? role=
+[HB] WATCHDOG HANG stale_ms=50585 phase=? role=
+[HB] WATCHDOG HANG stale_ms=50836 phase=? role=
+[HB] WATCHDOG HANG stale_ms=51088 phase=? role=
+[HB] WATCHDOG HANG stale_ms=51339 phase=? role=
+[HB] WATCHDOG HANG stale_ms=51591 phase=? role=
+[HB] WATCHDOG HANG stale_ms=51842 phase=? role=
+[HB] WATCHDOG HANG stale_ms=52093 phase=? role=
+[HB] WATCHDOG HANG stale_ms=52344 phase=? role=
+[HB] WATCHDOG HANG stale_ms=52596 phase=? role=
+[HB] WATCHDOG HANG stale_ms=52847 phase=? role=
+[HB] WATCHDOG HANG stale_ms=53098 phase=? role=
+[HB] WATCHDOG HANG stale_ms=53349 phase=? role=
+[HB] WATCHDOG HANG stale_ms=53601 phase=? role=
+[HB] WATCHDOG HANG stale_ms=53852 phase=? role=
+[HB] WATCHDOG HANG stale_ms=54104 phase=? role=
+[HB] WATCHDOG HANG stale_ms=54354 phase=? role=
+[HB] WATCHDOG HANG stale_ms=54606 phase=? role=
+[HB] WATCHDOG HANG stale_ms=54857 phase=? role=
+[HB] WATCHDOG HANG stale_ms=55108 phase=? role=
+[HB] WATCHDOG HANG stale_ms=55359 phase=? role=
+[HB] WATCHDOG HANG stale_ms=55611 phase=? role=
+[HB] WATCHDOG HANG stale_ms=55862 phase=? role=
+[HB] WATCHDOG HANG stale_ms=56114 phase=? role=
+[HB] WATCHDOG HANG stale_ms=56365 phase=? role=
+[HB] WATCHDOG HANG stale_ms=56616 phase=? role=
+[HB] WATCHDOG HANG stale_ms=56868 phase=? role=
+[HB] WATCHDOG HANG stale_ms=57119 phase=? role=
+[HB] WATCHDOG HANG stale_ms=57371 phase=? role=
+[HB] WATCHDOG HANG stale_ms=57622 phase=? role=
+[HB] WATCHDOG HANG stale_ms=57874 phase=? role=
+[HB] WATCHDOG HANG stale_ms=58125 phase=? role=
+[HB] WATCHDOG HANG stale_ms=58376 phase=? role=
+[HB] WATCHDOG HANG stale_ms=58627 phase=? role=
+[HB] WATCHDOG HANG stale_ms=58879 phase=? role=
+[HB] WATCHDOG HANG stale_ms=59130 phase=? role=
+[HB] WATCHDOG HANG stale_ms=59381 phase=? role=
+[HB] WATCHDOG HANG stale_ms=59632 phase=? role=
+[HB] WATCHDOG HANG stale_ms=59883 phase=? role=
+[HB] WATCHDOG HANG stale_ms=60133 phase=? role=
+[HB] WATCHDOG HANG stale_ms=60385 phase=? role=
+[HB] WATCHDOG HANG stale_ms=60636 phase=? role=
+[HB] WATCHDOG HANG stale_ms=60888 phase=? role=
+[HB] WATCHDOG HANG stale_ms=61139 phase=? role=
+[HB] WATCHDOG HANG stale_ms=61390 phase=? role=
+[HB] WATCHDOG HANG stale_ms=61642 phase=? role=
+[HB] WATCHDOG HANG stale_ms=61894 phase=? role=
+[HB] WATCHDOG HANG stale_ms=62145 phase=? role=
+[HB] WATCHDOG HANG stale_ms=62396 phase=? role=
+[HB] WATCHDOG HANG stale_ms=62647 phase=? role=
+[HB] WATCHDOG HANG stale_ms=62898 phase=? role=
+[HB] WATCHDOG HANG stale_ms=63149 phase=? role=
+[HB] WATCHDOG HANG stale_ms=63400 phase=? role=
+[HB] WATCHDOG HANG stale_ms=63651 phase=? role=
+[HB] WATCHDOG HANG stale_ms=63902 phase=? role=
+[HB] WATCHDOG HANG stale_ms=64153 phase=? role=
+[HB] WATCHDOG HANG stale_ms=64405 phase=? role=
+[HB] WATCHDOG HANG stale_ms=64656 phase=? role=
+[HB] WATCHDOG HANG stale_ms=64907 phase=? role=
+[HB] WATCHDOG HANG stale_ms=65158 phase=? role=
+[HB] WATCHDOG HANG stale_ms=65409 phase=? role=
+[HB] WATCHDOG HANG stale_ms=65661 phase=? role=
+[HB] WATCHDOG HANG stale_ms=65912 phase=? role=
+[HB] WATCHDOG HANG stale_ms=66163 phase=? role=
+[HB] WATCHDOG HANG stale_ms=66415 phase=? role=
+[HB] WATCHDOG HANG stale_ms=66666 phase=? role=
+[HB] WATCHDOG HANG stale_ms=66916 phase=? role=
+[HB] WATCHDOG HANG stale_ms=67168 phase=? role=
+[HB] WATCHDOG HANG stale_ms=67419 phase=? role=
+[HB] WATCHDOG HANG stale_ms=67670 phase=? role=
+[HB] WATCHDOG HANG stale_ms=67921 phase=? role=
+[HB] WATCHDOG HANG stale_ms=68172 phase=? role=
+[HB] WATCHDOG HANG stale_ms=68424 phase=? role=
+[HB] WATCHDOG HANG stale_ms=68675 phase=? role=
+[HB] WATCHDOG HANG stale_ms=68926 phase=? role=
+[HB] WATCHDOG HANG stale_ms=69178 phase=? role=
+[HB] WATCHDOG HANG stale_ms=69429 phase=? role=
+[HB] WATCHDOG HANG stale_ms=69680 phase=? role=
+[HB] WATCHDOG HANG stale_ms=69932 phase=? role=
+[HB] WATCHDOG HANG stale_ms=70183 phase=? role=
+[HB] WATCHDOG HANG stale_ms=70434 phase=? role=
+[HB] WATCHDOG HANG stale_ms=70686 phase=? role=
+[HB] WATCHDOG HANG stale_ms=70937 phase=? role=
+[HB] WATCHDOG HANG stale_ms=71188 phase=? role=
+[HB] WATCHDOG HANG stale_ms=71439 phase=? role=
+[HB] WATCHDOG HANG stale_ms=71690 phase=? role=
+[HB] WATCHDOG HANG stale_ms=71942 phase=? role=
+[HB] WATCHDOG HANG stale_ms=72193 phase=? role=
+[HB] WATCHDOG HANG stale_ms=72445 phase=? role=
+[HB] WATCHDOG HANG stale_ms=72697 phase=? role=
+[HB] WATCHDOG HANG stale_ms=72948 phase=? role=
+[HB] WATCHDOG HANG stale_ms=73199 phase=? role=
+[HB] WATCHDOG HANG stale_ms=73450 phase=? role=
+[HB] WATCHDOG HANG stale_ms=73700 phase=? role=
+[HB] WATCHDOG HANG stale_ms=73952 phase=? role=
+[HB] WATCHDOG HANG stale_ms=74203 phase=? role=
+[HB] WATCHDOG HANG stale_ms=74454 phase=? role=
+[HB] WATCHDOG HANG stale_ms=74705 phase=? role=
+[HB] WATCHDOG HANG stale_ms=74956 phase=? role=
+[HB] WATCHDOG HANG stale_ms=75208 phase=? role=
+[HB] WATCHDOG HANG stale_ms=75459 phase=? role=
+[HB] WATCHDOG HANG stale_ms=75710 phase=? role=
+[HB] WATCHDOG HANG stale_ms=75960 phase=? role=
+[HB] WATCHDOG HANG stale_ms=76212 phase=? role=
+[HB] WATCHDOG HANG stale_ms=76464 phase=? role=
+[HB] WATCHDOG HANG stale_ms=76715 phase=? role=
+[HB] WATCHDOG HANG stale_ms=76967 phase=? role=
+[HB] WATCHDOG HANG stale_ms=77218 phase=? role=
+[HB] WATCHDOG HANG stale_ms=77469 phase=? role=
+[HB] WATCHDOG HANG stale_ms=77720 phase=? role=
+[HB] WATCHDOG HANG stale_ms=77972 phase=? role=
+[HB] WATCHDOG HANG stale_ms=78223 phase=? role=
+[HB] WATCHDOG HANG stale_ms=78474 phase=? role=
+[HB] WATCHDOG HANG stale_ms=78726 phase=? role=
+[HB] WATCHDOG HANG stale_ms=78977 phase=? role=
+[HB] WATCHDOG HANG stale_ms=79228 phase=? role=
+[HB] WATCHDOG HANG stale_ms=79479 phase=? role=
+[HB] WATCHDOG HANG stale_ms=79730 phase=? role=
+[HB] WATCHDOG HANG stale_ms=79981 phase=? role=
+[HB] WATCHDOG HANG stale_ms=80233 phase=? role=
+[HB] WATCHDOG HANG stale_ms=80484 phase=? role=
+[HB] WATCHDOG HANG stale_ms=80735 phase=? role=
+[HB] WATCHDOG HANG stale_ms=80986 phase=? role=
+[HB] WATCHDOG HANG stale_ms=81237 phase=? role=
+[HB] WATCHDOG HANG stale_ms=81489 phase=? role=
+[HB] WATCHDOG HANG stale_ms=81740 phase=? role=
+[HB] WATCHDOG HANG stale_ms=81991 phase=? role=
+[HB] WATCHDOG HANG stale_ms=82242 phase=? role=
+[HB] WATCHDOG HANG stale_ms=82493 phase=? role=
+[HB] WATCHDOG HANG stale_ms=82744 phase=? role=
+[HB] WATCHDOG HANG stale_ms=82995 phase=? role=
+[HB] WATCHDOG HANG stale_ms=83247 phase=? role=
+[HB] WATCHDOG HANG stale_ms=83498 phase=? role=
+[HB] WATCHDOG HANG stale_ms=83750 phase=? role=
+[HB] WATCHDOG HANG stale_ms=84001 phase=? role=
+[HB] WATCHDOG HANG stale_ms=84252 phase=? role=
+[HB] WATCHDOG HANG stale_ms=84503 phase=? role=
+[HB] WATCHDOG HANG stale_ms=84754 phase=? role=
+[HB] WATCHDOG HANG stale_ms=85006 phase=? role=
+[HB] WATCHDOG HANG stale_ms=85257 phase=? role=
+[HB] WATCHDOG HANG stale_ms=85509 phase=? role=
+[HB] WATCHDOG HANG stale_ms=85760 phase=? role=
+[HB] WATCHDOG HANG stale_ms=86011 phase=? role=
+[HB] WATCHDOG HANG stale_ms=86262 phase=? role=
+[HB] WATCHDOG HANG stale_ms=86513 phase=? role=
+[HB] WATCHDOG HANG stale_ms=86764 phase=? role=
+[HB] WATCHDOG HANG stale_ms=87016 phase=? role=
+[HB] WATCHDOG HANG stale_ms=87267 phase=? role=
+[HB] WATCHDOG HANG stale_ms=87518 phase=? role=
+[HB] WATCHDOG HANG stale_ms=87770 phase=? role=
+[HB] WATCHDOG HANG stale_ms=88021 phase=? role=
+[HB] WATCHDOG HANG stale_ms=88273 phase=? role=
+[HB] WATCHDOG HANG stale_ms=88524 phase=? role=
+[HB] WATCHDOG HANG stale_ms=88776 phase=? role=
+[HB] WATCHDOG HANG stale_ms=89027 phase=? role=
+[HB] WATCHDOG HANG stale_ms=89278 phase=? role=
+[HB] WATCHDOG HANG stale_ms=89529 phase=? role=
+[HB] WATCHDOG HANG stale_ms=89781 phase=? role=
+[HB] WATCHDOG HANG stale_ms=90032 phase=? role=
+[HB] WATCHDOG HANG stale_ms=90283 phase=? role=
+[HB] WATCHDOG HANG stale_ms=90534 phase=? role=
+[HB] WATCHDOG HANG stale_ms=90786 phase=? role=
+[HB] WATCHDOG HANG stale_ms=91037 phase=? role=
+[HB] WATCHDOG HANG stale_ms=91289 phase=? role=
+[HB] WATCHDOG HANG stale_ms=91540 phase=? role=
+[HB] WATCHDOG HANG stale_ms=91791 phase=? role=
+[HB] WATCHDOG HANG stale_ms=92042 phase=? role=
+[HB] WATCHDOG HANG stale_ms=92293 phase=? role=
+[HB] WATCHDOG HANG stale_ms=92545 phase=? role=
+[HB] WATCHDOG HANG stale_ms=92796 phase=? role=
+[HB] WATCHDOG HANG stale_ms=93047 phase=? role=
+[HB] WATCHDOG HANG stale_ms=93298 phase=? role=
+[HB] WATCHDOG HANG stale_ms=93549 phase=? role=
+[HB] WATCHDOG HANG stale_ms=93801 phase=? role=
+[HB] WATCHDOG HANG stale_ms=94052 phase=? role=
+[HB] WATCHDOG HANG stale_ms=94303 phase=? role=
+[HB] WATCHDOG HANG stale_ms=94555 phase=? role=
+[HB] WATCHDOG HANG stale_ms=94806 phase=? role=
+[HB] WATCHDOG HANG stale_ms=95057 phase=? role=
+[HB] WATCHDOG HANG stale_ms=95308 phase=? role=
+[HB] WATCHDOG HANG stale_ms=95559 phase=? role=
+[HB] WATCHDOG HANG stale_ms=95810 phase=? role=
+[HB] WATCHDOG HANG stale_ms=96062 phase=? role=
+[HB] WATCHDOG HANG stale_ms=96313 phase=? role=
+[HB] WATCHDOG HANG stale_ms=96564 phase=? role=
+[HB] WATCHDOG HANG stale_ms=96816 phase=? role=
+[HB] WATCHDOG HANG stale_ms=97067 phase=? role=
+[HB] WATCHDOG HANG stale_ms=97318 phase=? role=
+[HB] WATCHDOG HANG stale_ms=97569 phase=? role=
+[HB] WATCHDOG HANG stale_ms=97821 phase=? role=
+[HB] WATCHDOG HANG stale_ms=98071 phase=? role=
+[HB] WATCHDOG HANG stale_ms=98323 phase=? role=
+[HB] WATCHDOG HANG stale_ms=98574 phase=? role=
+[HB] WATCHDOG HANG stale_ms=98825 phase=? role=
+[HB] WATCHDOG HANG stale_ms=99076 phase=? role=
+[HB] WATCHDOG HANG stale_ms=99327 phase=? role=
+[HB] WATCHDOG HANG stale_ms=99578 phase=? role=
+[HB] WATCHDOG HANG stale_ms=99830 phase=? role=
+[HB] WATCHDOG HANG stale_ms=100081 phase=? role=
+[HB] WATCHDOG HANG stale_ms=100332 phase=? role=
+[HB] WATCHDOG HANG stale_ms=100583 phase=? role=
+[HB] WATCHDOG HANG stale_ms=100834 phase=? role=
+[HB] WATCHDOG HANG stale_ms=101086 phase=? role=
+[HB] WATCHDOG HANG stale_ms=101337 phase=? role=
+[HB] WATCHDOG HANG stale_ms=101588 phase=? role=
+[HB] WATCHDOG HANG stale_ms=101839 phase=? role=
+[HB] WATCHDOG HANG stale_ms=102090 phase=? role=
+[HB] WATCHDOG HANG stale_ms=102341 phase=? role=
+[HB] WATCHDOG HANG stale_ms=102592 phase=? role=
+[HB] WATCHDOG HANG stale_ms=102842 phase=? role=
+[HB] WATCHDOG HANG stale_ms=103093 phase=? role=
+[HB] WATCHDOG HANG stale_ms=103345 phase=? role=
+[HB] WATCHDOG HANG stale_ms=103596 phase=? role=
+[HB] WATCHDOG HANG stale_ms=103847 phase=? role=
+[HB] WATCHDOG HANG stale_ms=104098 phase=? role=
+[HB] WATCHDOG HANG stale_ms=104350 phase=? role=
+[HB] WATCHDOG HANG stale_ms=104601 phase=? role=
+[HB] WATCHDOG HANG stale_ms=104852 phase=? role=
+[HB] WATCHDOG HANG stale_ms=105103 phase=? role=
+[HB] WATCHDOG HANG stale_ms=105354 phase=? role=
+[HB] WATCHDOG HANG stale_ms=105606 phase=? role=
+[HB] WATCHDOG HANG stale_ms=105858 phase=? role=
+[HB] WATCHDOG HANG stale_ms=106108 phase=? role=

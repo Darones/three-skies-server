@@ -92,6 +92,14 @@ var load_failed := false
 var network_flow := false
 var network_player_slots: Dictionary = {}
 var back_button: Button
+## Host-only "Начать бой (N/6)" button of an open test room.
+var start_button: Button
+## Re-enables the start button if the server never answers the command.
+var start_retry_timer: Timer
+## The screen currently shows the test-room waiting rows.
+var test_room_waiting := false
+## Humans in the test room, for the button label.
+var test_room_count := 1
 var wait_seconds_left := NETWORK_WAIT_SECONDS
 var wait_countdown_active := false
 # Battle warmup (WarmupFlow) state. The full arena/fighters/weapons/VFX pass
@@ -111,6 +119,8 @@ var tutorial_mode := false
 var tutorial_warmup_token := 0
 var welcome_card: WelcomeOverlay
 var title_label: Label
+## Small line under the title: the private room key from the launch URL.
+var room_code_label: Label
 ## Points at the VS badge (a Control, not a Label): the tutorial card hides it.
 var versus_label: Control
 var versus_badge: Control
@@ -151,6 +161,8 @@ func _ready() -> void:
 	network_flow = bool(get_tree().get_meta('network_play', false))
 	tutorial_mode = bool(get_tree().get_meta('tutorial_mode', true))
 	_build_screen()
+	if network_flow:
+		_update_private_room_indicator()
 	# The roster cards are sized from the real panel height, so the first pass
 	# has to wait for the anchors to resolve; every window resize redoes it.
 	resized.connect(_on_screen_resized)
@@ -541,17 +553,110 @@ func _on_network_player_joined(player_id: int, info: Dictionary) -> void:
 	wait_countdown_active = true
 
 
+## "Тестовая комната: owner" / "… · открыта". The line is server-confirmed
+## (test_room is only set from room_joined/lobby_state), so a launch URL alone
+## can never make it appear. Empty when the room is not confirmed.
+static func private_room_status_text(test_room: bool, code: String, open: bool) -> String:
+	if not test_room:
+		return ""
+	if code.is_empty():
+		return 'Тестовая комната'
+	if open:
+		return 'Тестовая комната: %s · открыта' % code
+	return 'Тестовая комната: %s' % code
+
+
+func _update_private_room_indicator() -> void:
+	if room_code_label == null:
+		return
+	room_code_label.text = private_room_status_text(
+		NetworkManager.test_room,
+		NetworkManager.test_room_code,
+		NetworkManager.test_room_open
+	)
+	room_code_label.visible = not room_code_label.text.is_empty()
+
+
 func _on_lobby_state(players: Array, starts_in_ms: int) -> void:
 	if transition_started:
 		return
 	_fill_lobby_slots(players)
 	network_player_slots.clear()
+	_update_private_room_indicator()
+	if NetworkManager.test_room and NetworkManager.test_room_open:
+		# The host starts the test room by hand: no countdown, no bot fill.
+		wait_countdown_active = false
+		_show_test_room_wait(players.size())
+		return
+	_hide_test_room_wait()
 	wait_seconds_left = maxf(0.0, float(starts_in_ms) / 1000.0)
 	wait_countdown_active = true
 	if starts_in_ms <= 0:
 		search_label.text = 'Бой начинается...'
 	else:
 		search_label.text = 'Бой начнётся через %d сек' % int(ceil(wait_seconds_left))
+
+
+## Test room waiting state: the host sees the start button, everyone else sees
+## "Ожидание хоста · N/6". Both count the real humans in the room.
+func _show_test_room_wait(count: int) -> void:
+	test_room_count = count
+	test_room_waiting = true
+	var host := NetworkManager.is_host
+	if start_button != null and is_instance_valid(start_button):
+		start_button.visible = host
+		start_button.disabled = false
+		start_button.text = 'НАЧАТЬ БОЙ (%d/6)' % count
+	if host:
+		search_label.text = 'Комната открыта · %d/6' % count
+		connection_hint.text = 'Ждём игроков · боты доберут остальных'
+	else:
+		search_label.text = 'Ожидание хоста · %d/6' % count
+		connection_hint.text = 'Хост начнёт бой, когда все соберутся'
+	# The start button owns the tip slot; the tips would sit under it.
+	_set_search_tips_visible(not host)
+
+
+func _hide_test_room_wait() -> void:
+	if start_button != null and is_instance_valid(start_button):
+		start_button.visible = false
+	if test_room_waiting:
+		test_room_waiting = false
+		# The room became ordinary (the host left): the countdown takes over.
+		connection_hint.text = 'Ожидание игроков'
+	_set_search_tips_visible(true)
+
+
+func _set_search_tips_visible(visible_now: bool) -> void:
+	if tip_caption_label != null and is_instance_valid(tip_caption_label):
+		tip_caption_label.visible = visible_now
+	if tip_label != null and is_instance_valid(tip_label):
+		tip_label.visible = visible_now
+
+
+func _on_start_test_room_pressed() -> void:
+	if start_button == null or not is_instance_valid(start_button):
+		return
+	start_button.disabled = true
+	start_button.text = 'НАЧИНАЕМ...'
+	NetworkManager.request_test_room_start()
+	# A lost or refused command must not leave the host without the button.
+	# A child timer dies with the screen, so no callback outlives the scene.
+	if start_retry_timer == null:
+		start_retry_timer = Timer.new()
+		start_retry_timer.one_shot = true
+		start_retry_timer.wait_time = 5.0
+		start_retry_timer.timeout.connect(_on_start_retry_timeout)
+		add_child(start_retry_timer)
+	start_retry_timer.start()
+
+
+func _on_start_retry_timeout() -> void:
+	if transition_started:
+		return
+	if start_button != null and is_instance_valid(start_button) and start_button.visible and start_button.disabled:
+		start_button.disabled = false
+		start_button.text = 'НАЧАТЬ БОЙ (%d/6)' % test_room_count
 
 
 func _fill_lobby_slots(players: Array) -> void:
@@ -580,6 +685,8 @@ func _on_network_match_started(room_id: int, _host_id: int, players: Array) -> v
 	transition_started = true
 	wait_countdown_active = false
 	network_player_slots.clear()
+	if start_button != null and is_instance_valid(start_button):
+		start_button.visible = false
 	_fill_lobby_slots(players)
 	_fill_open_slots_with_bots()
 	progress_bar.value = 100.0
@@ -636,6 +743,40 @@ func _add_back_button() -> void:
 	# Sits in the tip slot above the bottom progress group (see
 	# _layout_back_button): the old 0.91/0.94 anchors landed on the scale now.
 	_layout_back_button(maxf(1.0, get_viewport_rect().size.y))
+
+
+## Host-only start control of an open test room. It shares the tip slot with
+## the failure back button; only one of the two is ever visible.
+func _add_start_button() -> void:
+	if start_button != null:
+		return
+	start_button = Button.new()
+	start_button.name = 'TestRoomStart'
+	start_button.text = '\u041d\u0410\u0427\u0410\u0422\u042c \u0411\u041e\u0419 (1/6)'
+	start_button.custom_minimum_size = Vector2(280, 46)
+	start_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	start_button.add_theme_font_override('font', FONT_BOLD)
+	start_button.add_theme_font_size_override('font_size', _fs(20))
+	start_button.add_theme_color_override('font_color', Color(0.16, 0.1, 0.02))
+	start_button.add_theme_color_override('font_hover_color', Color(0.1, 0.06, 0.01))
+	start_button.add_theme_color_override('font_pressed_color', Color(0.1, 0.06, 0.01))
+	start_button.add_theme_color_override('font_disabled_color', Color(0.32, 0.24, 0.1))
+	start_button.add_theme_stylebox_override(
+		'normal', _progress_style(Color(0.9, 0.7, 0.34), Color(1.0, 0.87, 0.58))
+	)
+	start_button.add_theme_stylebox_override(
+		'hover', _progress_style(Color(0.98, 0.8, 0.44), Color(1.0, 0.92, 0.68))
+	)
+	start_button.add_theme_stylebox_override(
+		'pressed', _progress_style(Color(0.8, 0.62, 0.28), Color(0.95, 0.8, 0.5))
+	)
+	start_button.add_theme_stylebox_override(
+		'disabled', _progress_style(Color(0.35, 0.3, 0.2), Color(0.55, 0.48, 0.34))
+	)
+	start_button.visible = false
+	start_button.pressed.connect(_on_start_test_room_pressed)
+	add_child(start_button)
+	_layout_start_button(maxf(1.0, get_viewport_rect().size.y))
 
 func _process(delta: float) -> void:
 	if transition_started:
@@ -893,6 +1034,18 @@ func _build_screen() -> void:
 	title.anchor_bottom = 0.26 if mobile else 0.33
 	add_child(title)
 	title_label = title
+	# Private room chip: a small corner line, so the owner never forgets which
+	# key the launch URL put him in. Hidden unless the server confirmed one.
+	room_code_label = _make_label('', 12 if mobile else 13, Color(0.72, 0.84, 1.0))
+	room_code_label.name = 'RoomCode'
+	room_code_label.anchor_left = 0.02
+	room_code_label.anchor_right = 0.34
+	room_code_label.anchor_top = 0.02
+	room_code_label.anchor_bottom = 0.055
+	room_code_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	room_code_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	room_code_label.visible = false
+	add_child(room_code_label)
 	_layout_header()
 	_build_team_panel(0)
 	_build_team_panel(1)
@@ -955,6 +1108,7 @@ func _build_screen() -> void:
 	for team_index in range(2):
 		for slot_index in range(SLOTS_PER_TEAM):
 			_apply_slot_visual(team_index, slot_index)
+	_add_start_button()
 	_update_search_progress()
 	_layout_bottom_block()
 
@@ -1256,6 +1410,7 @@ func _layout_bottom_block() -> void:
 	progress_block_top = cursor - head_h
 	_layout_tip_block(gap, h)
 	_layout_back_button(h)
+	_layout_start_button(h)
 
 
 ## The footer row holds two labels or one: with the found count present it is
@@ -1346,6 +1501,24 @@ func _layout_back_button(h: float) -> void:
 	back_button.offset_right = width * 0.5
 	back_button.offset_top = clampf(bottom - height, 0.0, h)
 	back_button.offset_bottom = clampf(bottom, height, h)
+
+
+## The start button uses the same slot as the failure back button.
+func _layout_start_button(h: float) -> void:
+	if start_button == null or not is_instance_valid(start_button):
+		return
+	var mobile := DeviceProfile.mobile_ui
+	var width := 280.0 if mobile else 340.0
+	var height := 46.0 if mobile else 56.0
+	var bottom := maxf(height + 4.0, progress_block_top - 8.0)
+	start_button.anchor_left = 0.5
+	start_button.anchor_right = 0.5
+	start_button.anchor_top = 0.0
+	start_button.anchor_bottom = 0.0
+	start_button.offset_left = -width * 0.5
+	start_button.offset_right = width * 0.5
+	start_button.offset_top = clampf(bottom - height, 0.0, h)
+	start_button.offset_bottom = clampf(bottom, height, h)
 
 
 ## Logo band above the roster. The title moved down onto the column-heading row

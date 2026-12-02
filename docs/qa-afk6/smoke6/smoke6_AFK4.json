@@ -1,0 +1,83 @@
+{
+  "afk_at_msec": 60066,
+  "class": 0,
+  "coins_local": 13,
+  "crystal_owner_changes_without_death": 0,
+  "crystal_timeline": [
+    {
+      "at_msec": 0,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    }
+  ],
+  "deaths": [
+    {
+      "at_msec": 79034,
+      "id": 6,
+      "source_id": 2
+    }
+  ],
+  "dmg": {
+    "bot_to_human": 0,
+    "by_me": 7,
+    "events": 43,
+    "from_sources": {
+      "1": 6,
+      "2": 7,
+      "3": 10,
+      "4": 7,
+      "5": 8,
+      "6": 5
+    },
+    "human_to_human": 43,
+    "on_me": 9,
+    "to_targets": {
+      "1": 10,
+      "2": 6,
+      "3": 4,
+      "4": 9,
+      "5": 4,
+      "6": 10
+    }
+  },
+  "dropped": false,
+  "frames": 2400,
+  "frozen": false,
+  "gold_local": 13,
+  "hang_events": 0,
+  "hang_max_ms": 0,
+  "identity": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "5": true,
+    "6": true
+  },
+  "is_host_end": false,
+  "live_msec": 80004,
+  "match_finished_at_msec": -1,
+  "max_frame_at_msec": 8966,
+  "max_frame_ms": 33.5,
+  "name": "AFK4",
+  "net": {
+    "denied": {
+      "cooldown": 1
+    },
+    "disconnect_count": 0,
+    "host_changes": [],
+    "resume_failed": "",
+    "rx": 4819,
+    "tx": 831
+  },
+  "p95_frame_ms": 33.3,
+  "peer_id": 4,
+  "player_id": 104,
+  "reason": "elapsed",
+  "role": "AFK4",
+  "room_id": 7184962054138289,
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "smoke6-AFK4",
+  "ws_url": "ws://127.0.0.1:8093/ws"
+}

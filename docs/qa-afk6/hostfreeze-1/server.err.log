@@ -1,0 +1,19 @@
+# three-skies-server
+.\ws.go:868:68: not enough arguments in call to h.dropCrystalForLocked
+	have (*wsRoom, int64, float64, float64)
+	want (*wsRoom, int64, float64, float64, string)
+.\ws.go:2571:63: not enough arguments in call to h.dropCrystalForLocked
+	have (*wsRoom, int64, float64, float64)
+	want (*wsRoom, int64, float64, float64, string)
+.\ws.go:2980:72: not enough arguments in call to h.dropCrystalForLocked
+	have (*wsRoom, int64, float64, float64)
+	want (*wsRoom, int64, float64, float64, string)
+.\ws.go:2982:78: not enough arguments in call to h.dropCrystalForLocked
+	have (*wsRoom, int64, float64, float64)
+	want (*wsRoom, int64, float64, float64, string)
+.\ws.go:3203:57: not enough arguments in call to h.dropCrystalForLocked
+	have (*wsRoom, int64, float64, float64)
+	want (*wsRoom, int64, float64, float64, string)
+.\ws.go:3443:63: not enough arguments in call to h.dropCrystalForLocked
+	have (*wsRoom, int64, float64, float64)
+	want (*wsRoom, int64, float64, float64, string)

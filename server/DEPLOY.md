@@ -55,6 +55,19 @@ DATABASE_URL=postgres://USER:PASSWORD@HOST:5432/DB?sslmode=require
 
 Do not put the database password into the repository or Dockerfile.
 
+### Test rooms (owner only)
+
+`TEST_ROOM_CODES` is an opt-in allow-list of launch-URL room keys:
+
+```text
+TEST_ROOM_CODES=owner
+```
+
+Only then does `?room=owner` (and `&open=1`) create a test room; with the
+variable unset every `room`/`open` parameter is ignored and matchmaking is the
+normal one. The owner sets it in **Project → Variables** when he needs the
+feature and removes it afterwards.
+
 ## PostgreSQL
 
 1. Open **Project → Databases → PostgreSQL** and create a database.

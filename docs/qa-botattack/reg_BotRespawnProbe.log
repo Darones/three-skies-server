@@ -1,0 +1,160 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+godot_console.exe : WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:3 - ext_resou
+rce, invalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/scrip
+t/VFXImpactBB.gd
+строка:1 знак:146
++ ... eg_$p.log"; & godot_console --headless --path . "tools/$p.tscn" 2>&1  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: res://.../VFXImpactBB.gd:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:4 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:7 - ext_resource, invalid UID: ui
+d://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:8 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:3 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:4 - ext_resource, invalid UID: ui
+d://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:7 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:3 - ext_resource, i
+nvalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXI
+mpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:9 - ext_resource, i
+nvalid UID: uid://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:3 - ext_resource, i
+nvalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXI
+mpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:3 - ext_resource, invalid U
+ID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.
+gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:4 - ext_resource, invalid U
+ID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_sphere.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:5 - ext_resource, invalid U
+ID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_slash
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:6 - ext_resource, invalid U
+ID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_core.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:7 - ext_resource, invalid U
+ID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshade
+r
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:8 - ext_resource, invalid U
+ID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6580
+[MCPRegistry] runtime port 6580 registered for c:/mygames3d/three-skies
+[Ads] game started reported (platform=none)
+--- respawn with nobody on the base ---
+[DEATH] player=0 anim=Death_A t=6.068
+PASS: far: bot respawned
+PASS: far: respawn kept the old spread point (got (2.0, 0.0, 29.0), want (2.0, 0.0, 29.0))
+PASS: far: bot is on its own base
+--- ally bot respawns where the player stands ---
+[DEATH] player=0 anim=Death_A t=6.105
+PASS: ally: bot is dead before respawn
+PASS: ally: bot respawned
+PASS: ally: bot respawned at full HP
+PASS: ally: bot respawned on its own base (2.60 m from center)
+PASS: ally: distance to player 2.60 m >= 2.5 m
+--- enemy bot respawns where the player stands ---
+[DEATH] player=0 anim=Death_A t=6.106
+PASS: enemy: bot respawned
+PASS: enemy: bot respawned on its own base
+PASS: enemy: distance to player 2.60 m >= 2.5 m
+--- network-host bot respawn uses the same guard ---
+[DEATH] player=-9101 anim=Death_A t=6.108
+PASS: network host: bot respawned from alive=true snapshot
+PASS: network host: bot respawned on its own base
+PASS: network host: distance to player 2.60 m >= 2.5 m
+--- player respawn is untouched ---
+[DEATH] player=0 anim=Death_A t=6.109
+PASS: player: dead after a lethal hit
+PASS: player: respawned
+PASS: player: respawn is on the own base (2.33 m)
+PASS: player: respawn point is the old spread point (got (2.280386, 0.0, 27.54385), want (2.280386, 0.0, 27.54385))
+BOT_RESPAWN_CHECKS=18 FAILURES=0

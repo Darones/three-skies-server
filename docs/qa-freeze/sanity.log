@@ -1,0 +1,335 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6571
+[MCPRegistry] runtime port 6571 registered for c:/mygames3d/three-skies
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8090/ws
+[NET] Подключено
+[NET] room=7184956758342921 team=0 host=1
+[HB] WATCHDOG HANG stale_ms=2506 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=2758 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=3009 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=3260 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=3511 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=3763 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=4014 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=4265 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=4515 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=4767 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=5018 phase=? role=sanity
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] WATCHDOG HANG stale_ms=5270 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=5521 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=5772 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=6023 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=6275 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=6526 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=6777 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=7029 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=7280 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=7531 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=7783 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=8034 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=8285 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=8537 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=8788 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=9039 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=9290 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=9542 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=9793 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=10045 phase=? role=sanity
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] WATCHDOG HANG stale_ms=10296 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=10547 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=10799 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=11051 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=11302 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=11553 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=11804 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=12054 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=12305 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=12557 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=12808 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=13059 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=13310 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=13562 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=13812 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=14063 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=14314 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=14566 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=14817 phase=? role=sanity
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] WATCHDOG HANG stale_ms=15068 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=15319 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=15570 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=15821 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=16073 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=16324 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=16575 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=16827 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=17078 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=17329 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=17581 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=17832 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=18083 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=18335 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=18586 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=18837 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=19088 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=19341 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=19591 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=19842 phase=? role=sanity
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] WATCHDOG HANG stale_ms=20094 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=20345 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=20596 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=20847 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=21099 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=21350 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=21601 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=21853 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=22104 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=22355 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=22607 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=22858 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=23109 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=23361 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=23612 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=23863 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=24114 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=24365 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=24616 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=24868 phase=? role=sanity
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] WATCHDOG HANG stale_ms=25119 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=25371 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=25622 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=25873 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=26124 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=26376 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=26627 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=26878 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=27129 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=27381 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=27632 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=27883 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=28134 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=28385 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=28637 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=28889 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=29139 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=29391 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=29643 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=29894 phase=? role=sanity
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] WATCHDOG HANG stale_ms=30145 phase=? role=sanity
+[NET] match_start room=7184956758342921 host=true team=0 players=6 bots=normal
+[HB] WATCHDOG HANG stale_ms=30397 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=30647 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=30899 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=31150 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=31401 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=31653 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=31904 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=32155 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=32406 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=32657 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=32909 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=33160 phase=? role=sanity
+[HB] WATCHDOG HANG stale_ms=33411 phase=boot role=sanity
+[HB] WATCHDOG HANG stale_ms=33663 phase=boot role=sanity
+[HB] WATCHDOG HANG stale_ms=33914 phase=boot role=sanity
+[HB] WATCHDOG HANG stale_ms=34165 phase=boot role=sanity
+[HB] WATCHDOG HANG stale_ms=34416 phase=boot role=sanity
+[HB] WATCHDOG HANG stale_ms=34668 phase=boot role=sanity
+[HB] WATCHDOG HANG stale_ms=34919 phase=boot role=sanity
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] WATCHDOG HANG stale_ms=35170 phase=boot role=sanity
+[HB] WATCHDOG HANG stale_ms=35421 phase=bot_state:-6 role=sanity
+[HB] frame=19 ms=33.3 avg=52.9 max=137.8 slow=0 state=starting phase=bot_state:-6 bots=5 remotes=0 nodes=167
+[HB] WATCHDOG HANG stale_ms=35673 phase=bot_state:-6 role=sanity
+[HB] WATCHDOG HANG stale_ms=35924 phase=bot_state:-6 role=sanity
+[HB] WATCHDOG HANG stale_ms=36175 phase=bot_state:-6 role=sanity
+[HB] WATCHDOG HANG stale_ms=36427 phase=bot_state:-6 role=sanity
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=starting phase=bot_state:-6 bots=5 remotes=0 nodes=168
+[HB] WATCHDOG HANG stale_ms=36678 phase=bot_state:-6 role=sanity
+[HB] WATCHDOG HANG stale_ms=36930 phase=bot_state:-6 role=sanity
+[HB] WATCHDOG HANG stale_ms=37181 phase=bot_state:-6 role=sanity
+[HB] WATCHDOG HANG stale_ms=37432 phase=bot_state:-6 role=sanity
+[HB] frame=30 ms=33.4 avg=33.3 max=137.8 slow=0 state=starting phase=bot_state:-6 bots=5 remotes=0 nodes=168
+[HB] WATCHDOG HANG stale_ms=37684 phase=bot_state:-6 role=sanity
+[HB] WATCHDOG HANG stale_ms=37935 phase=bot_state:-6 role=sanity
+[HB] WATCHDOG HANG stale_ms=38186 phase=bot_state:-6 role=sanity
+[HB] WATCHDOG HANG stale_ms=38437 phase=bot_state:-6 role=sanity
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=starting phase=bot_state:-6 bots=5 remotes=0 nodes=168
+[HB] WATCHDOG HANG stale_ms=38688 phase=bot_state:-6 role=sanity
+[BOT] id=-2 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-4 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+FREEZE live role=sanity peer=1 host=true players=6 room=7184956758342921
+[HB] probe frame=1 fps=30 max_ms=33 slow=0 state=live phase=match host=true
+[SCORE] server=0:0 local=0:0
+[HB] WATCHDOG RECOVERED stale_ms=15 role=sanity
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=173
+[NET] tx rate=16/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=182
+[BOT] id=-2 ai=on host=1 moved=6.58m
+[BOT] id=-3 ai=on host=1 moved=3.89m
+[BOT] id=-4 ai=on host=1 moved=6.91m
+[BOT] id=-5 ai=on host=1 moved=6.44m
+[BOT] id=-6 ai=on host=1 moved=8.00m
+[NET] denied reason=cooldown x1
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=184
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=186
+[BOT] id=-2 ai=on host=1 moved=1.00m
+[BOT] id=-3 ai=on host=1 moved=6.58m
+[BOT] id=-4 ai=on host=1 moved=3.28m
+[BOT] id=-5 ai=on host=1 moved=9.71m
+[BOT] id=-6 ai=on host=1 moved=3.97m
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=187
+[DEATH] player=-2 anim=Death_A t=47.208
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187
+[BOT] id=-2 ai=on host=1 moved=3.39m dead=1
+[BOT] id=-3 ai=on host=1 moved=5.39m
+[BOT] id=-4 ai=on host=1 moved=0.91m
+[BOT] id=-5 ai=on host=1 moved=9.95m
+[BOT] id=-6 ai=on host=1 moved=5.82m
+[NET] tx rate=33/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=187
+[NET] denied reason=cooldown x1
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=187
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=6.53m
+[BOT] id=-4 ai=on host=1 moved=8.16m
+[BOT] id=-5 ai=on host=1 moved=5.76m
+[BOT] id=-6 ai=on host=1 moved=5.81m
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187
+[HB] probe frame=302 fps=30 max_ms=33 slow=0 state=live phase=match host=true
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=187
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=5.76m
+[BOT] id=-4 ai=on host=1 moved=2.21m
+[BOT] id=-5 ai=on host=1 moved=3.52m
+[BOT] id=-6 ai=on host=1 moved=3.19m
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=187
+[NET] tx rate=30/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=3.11m
+[BOT] id=-4 ai=on host=1 moved=1.83m
+[BOT] id=-5 ai=on host=1 moved=7.11m
+[BOT] id=-6 ai=on host=1 moved=5.23m
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=187
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=4.03m
+[BOT] id=-4 ai=on host=1 moved=2.05m
+[BOT] id=-5 ai=on host=1 moved=3.35m
+[BOT] id=-6 ai=on host=1 moved=3.96m
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=187
+[DEATH] player=-3 anim=Death_A t=56.473
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.01m dead=1
+[BOT] id=-4 ai=on host=1 moved=2.89m
+[BOT] id=-5 ai=on host=1 moved=2.41m
+[BOT] id=-6 ai=on host=1 moved=9.03m
+[NET] tx rate=31/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=186
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=186
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=6.85m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=186
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=186
+[HB] probe frame=603 fps=30 max_ms=33 slow=0 state=live phase=bot_state:-6 host=true
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=13.01m
+[BOT] id=-5 ai=on host=1 moved=11.76m
+[BOT] id=-6 ai=on host=1 moved=4.72m
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=186
+[NET] tx rate=28/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=186
+[BOT] id=-2 ai=on host=1 moved=21.27m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=6.00m
+[BOT] id=-5 ai=on host=1 moved=11.71m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=186
+[BOT-STALL] БОТ 6132 forced rescan: no target, no movement for 3 s, goal=(2.9, -28.0)
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=186
+[BOT] id=-2 ai=on host=1 moved=11.90m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=4.65m
+[BOT] id=-5 ai=on host=1 moved=8.14m
+[BOT] id=-6 ai=on host=1 moved=3.16m
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=186
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=186
+[NET] tx rate=29/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=11.94m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=5.23m
+[BOT] id=-5 ai=on host=1 moved=3.72m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=186
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=186
+[BOT] id=-2 ai=on host=1 moved=11.99m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-4 ai=on host=1 moved=1.70m
+[BOT] id=-5 ai=on host=1 moved=5.32m
+[BOT] id=-6 ai=on host=1 moved=6.79m
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=186
+[HB] frame=31 ms=33.3 avg=33.3 max=137.8 slow=0 state=live phase=match bots=5 remotes=0 nodes=186
+FREEZE_JSON_BEGIN
+{
+  "frames": 901,
+  "is_host_end": true,
+  "live_msec": 30141,
+  "max_frame_at_msec": 25232,
+  "max_frame_ms": 33.5,
+  "phase_end": "match",
+  "player_id": 1,
+  "reason": "elapsed",
+  "role": "sanity",
+  "rx": {
+    "attack_denied": 2,
+    "bot_states": 338,
+    "damage": 51,
+    "death": 2,
+    "heal": 1,
+    "lobby_state": 1,
+    "match_start": 1,
+    "room_joined": 1,
+    "shell_state": 247,
+    "sync": 29,
+    "welcome": 1
+  },
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "run",
+  "tx": {
+    "attack_intent": 53,
+    "bot_states": 338,
+    "heal": 7,
+    "join": 1,
+    "shell_state": 247,
+    "state": 300,
+    "stats": 1
+  }
+}
+FREEZE_JSON_END
+FREEZE_RESULT=PASS role=sanity max_frame_ms=33 slow=0 stalls=0 live=30s
+FREEZE_SAVED docs/qa-freeze/sanity.json

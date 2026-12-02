@@ -1,0 +1,162 @@
+{
+  "afk_at_msec": 60033,
+  "class": 0,
+  "coins_local": 120,
+  "crystal_owner_changes_without_death": 0,
+  "crystal_timeline": [
+    {
+      "at_msec": 0,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    },
+    {
+      "at_msec": 129665,
+      "carrier_id": 1,
+      "carrier_name": "РђР»РµРєСЃР°РЅРґСЂ77",
+      "state": "carried"
+    },
+    {
+      "at_msec": 136600,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    },
+    {
+      "at_msec": 241598,
+      "carrier_id": 1,
+      "carrier_name": "РђР»РµРєСЃР°РЅРґСЂ77",
+      "state": "carried"
+    },
+    {
+      "at_msec": 244264,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "ground"
+    },
+    {
+      "at_msec": 246398,
+      "carrier_id": 4,
+      "carrier_name": "AFK4",
+      "state": "carried"
+    },
+    {
+      "at_msec": 254931,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    }
+  ],
+  "deaths": [
+    {
+      "at_msec": 75968,
+      "id": 2,
+      "source_id": 4
+    },
+    {
+      "at_msec": 85367,
+      "id": 3,
+      "source_id": 6
+    },
+    {
+      "at_msec": 98903,
+      "id": 1,
+      "source_id": 5
+    },
+    {
+      "at_msec": 99332,
+      "id": 1,
+      "local": true,
+      "name": "РђР»РµРєСЃР°РЅРґСЂ77"
+    },
+    {
+      "at_msec": 140100,
+      "id": 4,
+      "source_id": 2
+    },
+    {
+      "at_msec": 178400,
+      "id": -6,
+      "source_id": 2
+    },
+    {
+      "at_msec": 198236,
+      "id": -4,
+      "source_id": 1
+    },
+    {
+      "at_msec": 244264,
+      "id": 1,
+      "local": true,
+      "name": "РђР»РµРєСЃР°РЅРґСЂ77"
+    }
+  ],
+  "dmg": {
+    "bot_to_human": 64,
+    "by_me": 48,
+    "events": 283,
+    "from_sources": {
+      "-6": 27,
+      "-4": 37,
+      "0": 3,
+      "1": 48,
+      "2": 58,
+      "3": 34,
+      "4": 55,
+      "5": 9,
+      "6": 12
+    },
+    "human_to_human": 160,
+    "on_me": 46,
+    "to_targets": {
+      "-6": 26,
+      "-4": 30,
+      "1": 46,
+      "2": 56,
+      "3": 40,
+      "4": 66,
+      "5": 13,
+      "6": 6
+    }
+  },
+  "dropped": false,
+  "frames": 9001,
+  "frozen": false,
+  "gold_local": 263,
+  "hang_events": 0,
+  "hang_max_ms": 0,
+  "identity": {
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true
+  },
+  "is_host_end": true,
+  "live_msec": 300068,
+  "match_finished_at_msec": -1,
+  "max_frame_at_msec": 99606,
+  "max_frame_ms": 40.8,
+  "name": "AFK1",
+  "net": {
+    "denied": {
+      "cooldown": 16,
+      "invalid_source": 1
+    },
+    "disconnect_count": 0,
+    "host_changes": [],
+    "resume_failed": "",
+    "rx": 14401,
+    "tx": 6889
+  },
+  "p95_frame_ms": 33.3,
+  "peer_id": 1,
+  "player_id": 101,
+  "reason": "elapsed",
+  "role": "AFK1",
+  "room_id": 7184964704411073,
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "main-afk6-1-AFK1",
+  "ws_url": "ws://127.0.0.1:8094/ws"
+}

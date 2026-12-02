@@ -1,0 +1,19 @@
+﻿samples=300 attacks=118
+attackable_target_samples 177/300 (59%)
+enemy_within_range      162/300 (54%)
+has_ai_target           281/300 (94%)
+
+goal_kind distribution (samples / share / with attackable target):
+  enemy         194   64.7%   attackable 130
+  retreat        84   28.0%   attackable 42
+  crystal        14    4.7%   attackable 0
+  enemy_far       8    2.7%   attackable 5
+
+per bot:
+  \u2568\u0421\u2568\u042e\u2568\u0432 2374 team=1 range=3.5  dist_player med=9.4  enemy_in_range=6/60  attackable=5/60  goals={'crystal': 4, 'enemy': 44, 'enemy_far': 2, 'retreat': 10}
+  \u2568\u0421\u2568\u042e\u2568\u0432 6541 team=0 range=11.0  dist_player med=7.3  enemy_in_range=41/60  attackable=41/60  goals={'crystal': 1, 'enemy': 26, 'enemy_far': 2, 'retreat': 31}
+  \u2568\u0421\u2568\u042e\u2568\u0432 8313 team=1 range=11.0  dist_player med=14.8  enemy_in_range=34/60  attackable=49/60  goals={'crystal': 6, 'enemy': 37, 'retreat': 17}
+  \u2568\u0421\u2568\u042e\u2568\u0432 8423 team=0 range=9.0  dist_player med=8.6  enemy_in_range=43/60  attackable=42/60  goals={'crystal': 1, 'enemy': 48, 'enemy_far': 4, 'retreat': 7}
+  \u2568\u0421\u2568\u042e\u2568\u0432 8945 team=1 range=9.0  dist_player med=8.4  enemy_in_range=38/60  attackable=40/60  goals={'enemy': 39, 'retreat': 19, 'crystal': 2}
+
+attack log: {('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 8423', 0, False): 20, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 6541', 0, False): 26, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 8945', 1, False): 15, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 8313', 1, False): 25, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 2374', 1, False): 10, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 8945', 1, True): 11, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 8313', 1, True): 11}

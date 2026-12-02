@@ -1,0 +1,40 @@
+{
+  "frames": 1201,
+  "is_host_end": true,
+  "live_msec": 40038,
+  "max_frame_at_msec": 13961,
+  "max_frame_ms": 33.5,
+  "max_frame_scene": "Main",
+  "phase_end": "match",
+  "player_id": 8,
+  "reason": "killed",
+  "role": "vk",
+  "rx": {
+    "attack_denied": 1,
+    "bot_states": 438,
+    "damage": 33,
+    "death": 2,
+    "heal": 2,
+    "lobby_state": 3,
+    "match_start": 1,
+    "room_joined": 1,
+    "shell_state": 328,
+    "state": 805,
+    "stats": 2,
+    "sync": 38,
+    "welcome": 1
+  },
+  "scene_end": "Main",
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "mig2-vk",
+  "tx": {
+    "attack_intent": 34,
+    "bot_states": 438,
+    "heal": 2,
+    "join": 1,
+    "shell_state": 329,
+    "state": 400,
+    "stats": 1
+  }
+}

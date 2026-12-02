@@ -1,0 +1,683 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+godot_console : WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:3 - ext_resource,
+ invalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VF
+XImpactBB.gd
+строка:1 знак:30
++ ... hree-skies; godot_console --headless --path . tools/BotAttackDiagProb ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: res://.../VFXImpactBB.gd:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:4 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:7 - ext_resource, invalid UID: ui
+d://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:8 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:3 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:4 - ext_resource, invalid UID: ui
+d://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:7 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:3 - ext_resource, i
+nvalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXI
+mpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:9 - ext_resource, i
+nvalid UID: uid://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:3 - ext_resource, i
+nvalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXI
+mpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:3 - ext_resource, invalid U
+ID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.
+gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:4 - ext_resource, invalid U
+ID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_sphere.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:5 - ext_resource, invalid U
+ID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_slash
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:6 - ext_resource, invalid U
+ID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_core.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:7 - ext_resource, invalid U
+ID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshade
+r
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:8 - ext_resource, invalid U
+ID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6573
+[MCPRegistry] runtime port 6573 registered for c:/mygames3d/three-skies
+[Ads] game started reported (platform=none)
+DIAG_START difficulty=normal forced= heroes=6 player=╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77
+[DEATH] player=0 anim=Death_A t=12.958
+[DEATH] player=0 anim=Death_A t=17.842
+[DEATH] player=0 anim=Death_A t=19.629
+[DEATH] player=0 anim=Death_A t=39.156
+[DEATH] player=0 anim=Death_A t=45.470
+[DEATH] player=0 anim=Death_A t=49.963
+[DEATH] player=0 anim=Death_A t=66.287
+DIAG_JSON_BEGIN
+{
+  "attacks_total": 133,
+  "bots": {
+    "╨С╨Ю╨в 1578#1": {
+      "attacks": 38,
+      "attacks_on_player": 13,
+      "attacks_per_min": 38.0,
+      "class": 2,
+      "goals": {
+        "crystal": 1,
+        "enemy": 41,
+        "enemy_far": 2,
+        "retreat": 16
+      },
+      "interval": 0.86,
+      "no_target_samples": 16,
+      "out_of_range_samples": 0,
+      "player_blocked_samples": 0,
+      "range": 11.0,
+      "samples": 60
+    },
+    "╨С╨Ю╨в 3987#1": {
+      "attacks": 24,
+      "attacks_on_player": 8,
+      "attacks_per_min": 24.0,
+      "class": 0,
+      "goals": {
+        "crystal": 2,
+        "enemy": 46,
+        "retreat": 12
+      },
+      "interval": 0.69,
+      "no_target_samples": 30,
+      "out_of_range_samples": 0,
+      "player_blocked_samples": 0,
+      "range": 3.5,
+      "samples": 60
+    },
+    "╨С╨Ю╨в 6200#0": {
+      "attacks": 33,
+      "attacks_on_player": 0,
+      "attacks_per_min": 33.0,
+      "class": 2,
+      "goals": {
+        "crystal": 2,
+        "enemy": 35,
+        "enemy_far": 1,
+        "retreat": 17,
+        "wander": 5
+      },
+      "interval": 0.86,
+      "no_target_samples": 19,
+      "out_of_range_samples": 0,
+      "player_blocked_samples": 0,
+      "range": 11.0,
+      "samples": 60
+    },
+    "╨С╨Ю╨в 8599#0": {
+      "attacks": 19,
+      "attacks_on_player": 0,
+      "attacks_per_min": 19.0,
+      "class": 1,
+      "goals": {
+        "crystal": 2,
+        "enemy": 22,
+        "enemy_far": 6,
+        "retreat": 25,
+        "wander": 5
+      },
+      "interval": 1.15,
+      "no_target_samples": 23,
+      "out_of_range_samples": 0,
+      "player_blocked_samples": 0,
+      "range": 9.0,
+      "samples": 60
+    },
+    "╨С╨Ю╨в 9068#1": {
+      "attacks": 19,
+      "attacks_on_player": 6,
+      "attacks_per_min": 19.0,
+      "class": 1,
+      "goals": {
+        "crystal": 2,
+        "enemy": 24,
+        "retreat": 34
+      },
+      "interval": 1.15,
+      "no_target_samples": 22,
+      "out_of_range_samples": 0,
+      "player_blocked_samples": 0,
+      "range": 9.0,
+      "samples": 60
+    }
+  },
+  "difficulty": "normal",
+  "player_damage": 2938.0,
+  "player_hits": 32,
+  "seconds": 60.0
+}
+DIAG_JSON_END
+DIAG_ATTACKS_BEGIN
+{"dist":8.7,"on_player":false,"t":2.38,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":8.8,"on_player":false,"t":2.58,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":10.8,"on_player":false,"t":2.77,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":1.2,"on_player":false,"t":3.08,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":10.1,"on_player":false,"t":3.1,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":7.5,"on_player":false,"t":3.63,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":6.3,"on_player":false,"t":3.73,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":10.7,"on_player":false,"t":4.5,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":1.3,"on_player":false,"t":4.81,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":8.1,"on_player":false,"t":4.88,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":7.9,"on_player":false,"t":4.98,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":7.9,"on_player":false,"t":5.21,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":3.8,"on_player":false,"t":5.37,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":1.6,"on_player":false,"t":5.52,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":7.2,"on_player":false,"t":5.85,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":5.9,"on_player":false,"t":6.04,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":6.5,"on_player":false,"t":6.24,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":10.9,"on_player":true,"t":6.97,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":8.4,"on_player":false,"t":7.1,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":8.5,"on_player":false,"t":7.18,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":3.4,"on_player":false,"t":7.72,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":7.2,"on_player":true,"t":7.84,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":7.8,"on_player":false,"t":7.97,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":6.6,"on_player":false,"t":8.33,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":8.1,"on_player":true,"t":8.7,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":7.5,"on_player":false,"t":8.84,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":3.4,"on_player":false,"t":8.92,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":8.1,"on_player":true,"t":9.48,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":8.7,"on_player":true,"t":9.57,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":3.3,"on_player":false,"t":9.62,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":3.4,"on_player":false,"t":9.7,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":3.4,"on_player":false,"t":10.32,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":8.9,"on_player":false,"t":10.44,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":9.2,"on_player":false,"t":10.57,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":-1.0,"on_player":false,"t":10.65,"target":"none","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":2.0,"on_player":false,"t":11.02,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":3.3,"on_player":false,"t":11.3,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":0.9,"on_player":false,"t":11.44,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":1.6,"on_player":false,"t":11.72,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":4.1,"on_player":false,"t":12.17,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":4.3,"on_player":false,"t":12.3,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":-1.0,"on_player":false,"t":12.76,"target":"none","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":1.1,"on_player":true,"t":13.65,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":10.9,"on_player":true,"t":14.02,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":7.4,"on_player":true,"t":14.89,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":3.3,"on_player":true,"t":15.54,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":8.4,"on_player":true,"t":15.76,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":1.8,"on_player":true,"t":16.23,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":9.3,"on_player":true,"t":16.61,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":1.9,"on_player":true,"t":16.93,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":-1.0,"on_player":false,"t":17.63,"target":"none","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":7.9,"on_player":true,"t":17.81,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":7.9,"on_player":true,"t":18.68,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":8.8,"on_player":true,"t":19.55,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":8.2,"on_player":true,"t":21.13,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":7.7,"on_player":true,"t":22.0,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":8.8,"on_player":false,"t":22.15,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":6.2,"on_player":false,"t":23.2,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":6.3,"on_player":false,"t":23.3,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":8.0,"on_player":false,"t":24.45,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":7.7,"on_player":false,"t":24.89,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":5.2,"on_player":false,"t":25.6,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":5.4,"on_player":false,"t":25.76,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":6.6,"on_player":false,"t":26.62,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":6.8,"on_player":false,"t":26.76,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":9.0,"on_player":false,"t":27.49,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":9.0,"on_player":false,"t":28.28,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":8.9,"on_player":false,"t":28.35,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":7.1,"on_player":false,"t":29.21,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":10.9,"on_player":false,"t":29.3,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":6.2,"on_player":false,"t":29.43,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":6.8,"on_player":false,"t":30.08,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":6.5,"on_player":false,"t":30.17,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":8.1,"on_player":false,"t":30.59,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":7.3,"on_player":false,"t":31.03,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":8.8,"on_player":true,"t":31.53,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":6.9,"on_player":false,"t":31.73,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":6.5,"on_player":false,"t":31.84,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":9.9,"on_player":false,"t":31.9,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":5.5,"on_player":true,"t":32.68,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":8.1,"on_player":true,"t":33.84,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":10.9,"on_player":false,"t":34.91,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":5.5,"on_player":true,"t":34.99,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":6.3,"on_player":false,"t":35.77,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":3.0,"on_player":false,"t":35.79,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":3.4,"on_player":true,"t":36.49,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":8.2,"on_player":false,"t":36.62,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":6.3,"on_player":false,"t":36.64,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":2.7,"on_player":true,"t":37.19,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":8.8,"on_player":false,"t":37.77,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":2.5,"on_player":true,"t":37.89,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":6.1,"on_player":false,"t":38.39,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":2.6,"on_player":true,"t":38.59,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":5.5,"on_player":false,"t":38.92,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":3.9,"on_player":false,"t":39.25,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":5.7,"on_player":false,"t":40.07,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":5.7,"on_player":false,"t":40.12,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":9.9,"on_player":false,"t":40.98,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":3.4,"on_player":true,"t":41.22,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":8.9,"on_player":false,"t":41.76,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":9.2,"on_player":false,"t":41.85,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":7.0,"on_player":false,"t":42.36,"target":"╨С╨Ю╨в 6200","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":7.1,"on_player":false,"t":42.72,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":5.1,"on_player":false,"t":42.92,"target":"╨С╨Ю╨в 9068","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":10.8,"on_player":false,"t":49.15,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":8.8,"on_player":false,"t":49.39,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":7.3,"on_player":false,"t":50.02,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":10.9,"on_player":false,"t":50.25,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":7.3,"on_player":false,"t":51.96,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":7.4,"on_player":false,"t":52.83,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":7.9,"on_player":false,"t":53.67,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":9.7,"on_player":false,"t":53.67,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":7.9,"on_player":false,"t":53.7,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":7.2,"on_player":false,"t":54.54,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":6.6,"on_player":false,"t":54.56,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":-1.0,"on_player":false,"t":54.82,"target":"none","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":6.6,"on_player":false,"t":55.4,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":5.8,"on_player":false,"t":55.96,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":3.3,"on_player":false,"t":56.45,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":6.9,"on_player":false,"t":56.52,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":8.2,"on_player":false,"t":56.65,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":1.3,"on_player":false,"t":57.12,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":1.2,"on_player":false,"t":57.15,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":10.4,"on_player":false,"t":57.39,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":2.4,"on_player":false,"t":57.85,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":5.7,"on_player":false,"t":58.26,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":3.9,"on_player":false,"t":58.27,"target":"╨С╨Ю╨в 3987","team":0,"who":"╨С╨Ю╨в 8599"}
+{"dist":9.1,"on_player":false,"t":58.3,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":3.4,"on_player":false,"t":58.8,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 3987"}
+{"dist":8.9,"on_player":false,"t":59.02,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 9068"}
+{"dist":6.1,"on_player":false,"t":59.12,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 6200"}
+{"dist":7.8,"on_player":false,"t":59.17,"target":"╨С╨Ю╨в 8599","team":1,"who":"╨С╨Ю╨в 1578"}
+{"dist":7.4,"on_player":false,"t":59.99,"target":"╨С╨Ю╨в 1578","team":0,"who":"╨С╨Ю╨в 6200"}
+DIAG_ATTACKS_END
+DIAG_SAMPLES_BEGIN
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":3.1,"dot_player":0.97,"goal":"-2.4,1.8","goal_kind":"crystal","in_range_player":true,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":1,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":5.8,"dot_player":1.0,"goal":"-0.4,0.4","goal_kind":"crystal","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":1,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":21.6,"dist_player":21.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":false,"moving":6.40000104904175,"player_blocked":false,"player_dead":false,"range":3.5,"t":1,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":23.2,"dist_player":23.2,"dot_player":0.98,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":false,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":1,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":25.7,"dot_player":0.99,"goal":"-2.2,1.8","goal_kind":"crystal","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":1,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":12.6,"dist_player":3.0,"dot_player":-0.95,"goal":"-1.5,-5.6","goal_kind":"enemy","in_range_player":true,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":2,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":16.5,"dist_player":1.3,"dot_player":0.95,"goal":"0.6,-8.0","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":2,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":15.2,"dist_player":15.2,"dot_player":0.91,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":false,"moving":6.40000009536743,"player_blocked":false,"player_dead":false,"range":3.5,"t":2,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":17.4,"dist_player":17.4,"dot_player":0.97,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":false,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":2,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":18.4,"dist_player":21.3,"dot_player":0.97,"goal":"-3.2,11.2","goal_kind":"enemy","in_range_player":false,"moving":4.49999952316284,"player_blocked":false,"player_dead":false,"range":11.0,"t":2,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.6,"dead":false,"dist_ai_target":6.0,"dist_player":8.4,"dot_player":-0.79,"goal":"-0.4,-0.9","goal_kind":"enemy","in_range_player":true,"moving":5.89999961853027,"player_blocked":false,"player_dead":false,"range":9.0,"t":3,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":12.9,"dist_player":0.8,"dot_player":0.7,"goal":"1.0,-1.4","goal_kind":"enemy","in_range_player":true,"moving":1.16771793365479,"player_blocked":false,"player_dead":false,"range":11.0,"t":3,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":6.0,"dist_player":12.2,"dot_player":-0.95,"goal":"-1.8,3.4","goal_kind":"enemy","in_range_player":false,"moving":3.33269691467285,"player_blocked":false,"player_dead":false,"range":3.5,"t":3,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.8,"dead":false,"dist_ai_target":6.8,"dist_player":12.0,"dot_player":0.87,"goal":"-2.6,4.5","goal_kind":"enemy","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":3,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.6,"dead":false,"dist_ai_target":8.9,"dist_player":17.0,"dot_player":0.96,"goal":"-3.9,6.0","goal_kind":"enemy","in_range_player":false,"moving":4.50000047683716,"player_blocked":false,"player_dead":false,"range":11.0,"t":3,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.0,"dead":false,"dist_ai_target":1.3,"dist_player":9.4,"dot_player":-0.86,"goal":"-0.4,-0.9","goal_kind":"enemy","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":4,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.0,"dead":false,"dist_ai_target":10.7,"dist_player":0.8,"dot_player":-0.16,"goal":"-4.2,0.9","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":4,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.0,"dead":false,"dist_ai_target":1.3,"dist_player":10.4,"dot_player":-0.64,"goal":"-4.0,0.3","goal_kind":"enemy","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":4,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.8,"dead":false,"dist_ai_target":6.6,"dist_player":6.4,"dot_player":0.98,"goal":"-4.2,3.8","goal_kind":"enemy","in_range_player":true,"moving":5.89999961853027,"player_blocked":false,"player_dead":false,"range":9.0,"t":4,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.4,"dead":false,"dist_ai_target":7.9,"dist_player":15.1,"dot_player":0.84,"goal":"-6.6,3.5","goal_kind":"enemy","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":4,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.0,"dead":false,"dist_ai_target":1.3,"dist_player":9.4,"dot_player":-0.86,"goal":"-0.4,-0.9","goal_kind":"enemy","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":5,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.4,"dead":false,"dist_ai_target":9.0,"dist_player":1.6,"dot_player":-0.84,"goal":"-4.2,0.9","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":5,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.4,"dead":false,"dist_ai_target":1.3,"dist_player":10.4,"dot_player":0.76,"goal":"-4.0,0.3","goal_kind":"enemy","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":5,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":1.0,"dead":false,"dist_ai_target":1.9,"dist_player":3.0,"dot_player":0.18,"goal":"1.0,12.1","goal_kind":"enemy","in_range_player":true,"moving":5.02339506149292,"player_blocked":false,"player_dead":false,"range":9.0,"t":5,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.8,"dead":false,"dist_ai_target":7.9,"dist_player":15.0,"dot_player":0.32,"goal":"-6.6,3.5","goal_kind":"enemy","in_range_player":false,"moving":0.659966349601746,"player_blocked":false,"player_dead":false,"range":11.0,"t":5,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.4,"dead":false,"dist_ai_target":2.3,"dist_player":9.0,"dot_player":-0.73,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":2.36362934112549,"player_blocked":false,"player_dead":false,"range":9.0,"t":6,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.2,"dead":false,"dist_ai_target":5.8,"dist_player":3.0,"dot_player":-0.2,"goal":"2.0,11.6","goal_kind":"enemy","in_range_player":true,"moving":4.49999952316284,"player_blocked":false,"player_dead":false,"range":11.0,"t":6,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.2,"dead":false,"dist_ai_target":2.3,"dist_player":10.4,"dot_player":0.93,"goal":"-4.8,0.0","goal_kind":"enemy","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":6,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.0,"dead":false,"dist_ai_target":5.8,"dist_player":2.8,"dot_player":-0.32,"goal":"-1.8,10.0","goal_kind":"enemy","in_range_player":true,"moving":4.17249488830566,"player_blocked":false,"player_dead":false,"range":9.0,"t":6,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.8,"dead":false,"dist_ai_target":6.6,"dist_player":13.6,"dot_player":0.35,"goal":"-4.6,3.6","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":6,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.2,"dead":true,"dist_ai_target":4.4,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":7,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.0,"dead":false,"dist_ai_target":8.2,"dist_player":3.8,"dot_player":-0.38,"goal":"3.0,8.1","goal_kind":"enemy","in_range_player":true,"moving":2.38474941253662,"player_blocked":false,"player_dead":false,"range":11.0,"t":7,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":8.3,"dist_player":7.2,"dot_player":0.7,"goal":"-3.5,10.3","goal_kind":"enemy","in_range_player":false,"moving":6.40000009536743,"player_blocked":false,"player_dead":false,"range":3.5,"t":7,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.2,"dead":false,"dist_ai_target":4.5,"dist_player":4.5,"dot_player":-0.26,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":7,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.8,"dead":false,"dist_ai_target":10.7,"dist_player":10.7,"dot_player":0.99,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":7,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.2,"dead":true,"dist_ai_target":9.7,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":8,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.8,"dead":false,"dist_ai_target":7.7,"dist_player":6.7,"dot_player":-0.89,"goal":"-0.5,5.2","goal_kind":"enemy","in_range_player":true,"moving":4.50000047683716,"player_blocked":false,"player_dead":false,"range":11.0,"t":8,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":false,"dist_ai_target":3.2,"dist_player":3.5,"dot_player":0.25,"goal":"-4.4,10.7","goal_kind":"enemy","in_range_player":true,"moving":5.20206737518311,"player_blocked":false,"player_dead":false,"range":3.5,"t":8,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":false,"dist_ai_target":6.0,"dist_player":6.0,"dot_player":-0.26,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":8,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":false,"dist_ai_target":7.1,"dist_player":7.1,"dot_player":-0.25,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":4.25847625732422,"player_blocked":false,"player_dead":false,"range":11.0,"t":8,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.2,"dead":true,"dist_ai_target":10.6,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":9,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.6,"dead":false,"dist_ai_target":8.8,"dist_player":9.7,"dot_player":0.54,"goal":"-5.1,6.1","goal_kind":"enemy","in_range_player":true,"moving":3.60566258430481,"player_blocked":false,"player_dead":false,"range":11.0,"t":9,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.6,"dead":false,"dist_ai_target":3.0,"dist_player":6.9,"dot_player":-1.0,"goal":"-10.0,10.1","goal_kind":"enemy","in_range_player":false,"moving":6.53101825714111,"player_blocked":false,"player_dead":false,"range":3.5,"t":9,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":false,"dist_ai_target":7.4,"dist_player":7.4,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":5.89999961853027,"player_blocked":false,"player_dead":false,"range":9.0,"t":9,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":false,"dist_ai_target":8.6,"dist_player":8.6,"dot_player":-0.25,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":2.96091341972351,"player_blocked":false,"player_dead":false,"range":11.0,"t":9,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.2,"dead":true,"dist_ai_target":13.1,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":10,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.6,"dead":false,"dist_ai_target":10.6,"dist_player":7.4,"dot_player":0.54,"goal":"-2.8,1.9","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":10,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.4,"dead":false,"dist_ai_target":3.8,"dist_player":11.1,"dot_player":1.0,"goal":"-8.5,10.3","goal_kind":"enemy","in_range_player":false,"moving":1.31155037879944,"player_blocked":false,"player_dead":false,"range":3.5,"t":10,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.6,"dead":false,"dist_ai_target":9.7,"dist_player":9.7,"dot_player":-0.77,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":10,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":false,"dist_ai_target":8.7,"dist_player":8.7,"dot_player":-0.24,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":10,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.2,"dead":true,"dist_ai_target":9.1,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":11,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":false,"dist_ai_target":8.5,"dist_player":7.3,"dot_player":-0.44,"goal":"-5.9,0.0","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":11,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.0,"dead":false,"dist_ai_target":2.1,"dist_player":7.5,"dot_player":0.12,"goal":"-6.9,7.1","goal_kind":"enemy","in_range_player":false,"moving":6.40000009536743,"player_blocked":false,"player_dead":false,"range":3.5,"t":11,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.5,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":11,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.2,"dead":false,"dist_ai_target":9.4,"dist_player":9.4,"dot_player":-0.25,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":11,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":true,"dist_ai_target":5.3,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":12,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":false,"dist_ai_target":3.4,"dist_player":7.3,"dot_player":-0.6,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":4.04123687744141,"player_blocked":false,"player_dead":false,"range":11.0,"t":12,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":false,"dist_ai_target":3.4,"dist_player":9.7,"dot_player":0.58,"goal":"-6.8,3.5","goal_kind":"enemy","in_range_player":false,"moving":4.19850158691406,"player_blocked":false,"player_dead":false,"range":3.5,"t":12,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.5,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":12,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.2,"dead":false,"dist_ai_target":4.2,"dist_player":11.2,"dot_player":-0.51,"goal":"-8.5,6.8","goal_kind":"enemy","in_range_player":false,"moving":4.50000047683716,"player_blocked":false,"player_dead":false,"range":11.0,"t":12,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":true,"dist_ai_target":7.0,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":13,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":true,"dist_ai_target":2.5,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":13,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.4,"dead":false,"dist_ai_target":2.5,"dist_player":8.7,"dot_player":-0.55,"goal":"-7.3,4.8","goal_kind":"enemy","in_range_player":false,"moving":4.517165184021,"player_blocked":false,"player_dead":false,"range":3.5,"t":13,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":13,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":3.4,"dist_player":13.6,"dot_player":-0.32,"goal":"-9.9,8.4","goal_kind":"enemy","in_range_player":false,"moving":4.49999952316284,"player_blocked":false,"player_dead":false,"range":11.0,"t":13,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":true,"dist_ai_target":8.8,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":14,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":true,"dist_ai_target":8.7,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":14,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":false,"dist_ai_target":1.6,"dist_player":1.6,"dot_player":-0.92,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":5.02980899810791,"player_blocked":false,"player_dead":false,"range":3.5,"t":14,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":14,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.0,"dead":false,"dist_ai_target":11.0,"dist_player":11.0,"dot_player":0.97,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":14,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":true,"dist_ai_target":7.7,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":15,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":true,"dist_ai_target":4.3,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":15,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":5.9,"dist_player":5.9,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":false,"moving":2.83842396736145,"player_blocked":false,"player_dead":false,"range":3.5,"t":15,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":15,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.8,"dead":false,"dist_ai_target":7.4,"dist_player":7.4,"dot_player":-0.25,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":1.57767927646637,"player_blocked":false,"player_dead":false,"range":11.0,"t":15,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":true,"dist_ai_target":7.5,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":16,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":true,"dist_ai_target":9.6,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":16,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.2,"dead":false,"dist_ai_target":1.7,"dist_player":1.7,"dot_player":0.05,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":5.07026481628418,"player_blocked":false,"player_dead":false,"range":3.5,"t":16,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":16,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":false,"dist_ai_target":8.7,"dist_player":8.7,"dot_player":-0.25,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":16,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":true,"dist_ai_target":7.4,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":17,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":true,"dist_ai_target":8.7,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":17,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":false,"dist_ai_target":2.0,"dist_player":2.0,"dot_player":0.55,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":1.47250866889954,"player_blocked":false,"player_dead":false,"range":3.5,"t":17,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":17,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":false,"dist_ai_target":9.8,"dist_player":9.8,"dot_player":-0.25,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":17,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":true,"dist_ai_target":7.1,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":18,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":true,"dist_ai_target":4.8,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":18,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.4,"dead":false,"dist_ai_target":5.5,"dist_player":5.5,"dot_player":-0.74,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":6.40000009536743,"player_blocked":false,"player_dead":false,"range":3.5,"t":18,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":18,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":false,"dist_ai_target":7.4,"dist_player":7.4,"dot_player":-0.25,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":3.03887319564819,"player_blocked":false,"player_dead":false,"range":11.0,"t":18,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":true,"dist_ai_target":5.4,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":19,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":true,"dist_ai_target":5.4,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":19,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":11.2,"dist_player":11.2,"dot_player":-0.95,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":6.40000009536743,"player_blocked":false,"player_dead":false,"range":3.5,"t":19,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":19,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":false,"dist_ai_target":8.2,"dist_player":8.2,"dot_player":-0.25,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":19,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":true,"dist_ai_target":8.7,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":20,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":true,"dist_ai_target":11.0,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":20,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":16.9,"dist_player":16.9,"dot_player":-0.75,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":6.40000009536743,"player_blocked":false,"player_dead":false,"range":3.5,"t":20,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":20,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":false,"dist_ai_target":9.3,"dist_player":9.3,"dot_player":-0.25,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":20,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"none","carry":false,"cd":0.2,"dead":true,"dist_ai_target":13.1,"dist_player":9.2,"dot_player":-0.76,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":21,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":17.4,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":21,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":22.2,"dist_player":22.2,"dot_player":-0.87,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":6.40000104904175,"player_blocked":false,"player_dead":false,"range":3.5,"t":21,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":21,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.0,"dead":false,"dist_ai_target":8.8,"dist_player":8.8,"dot_player":0.99,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":4.22126054763794,"player_blocked":false,"player_dead":false,"range":11.0,"t":21,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":9.9,"dist_player":16.0,"dot_player":0.77,"goal":"-8.1,16.6","goal_kind":"enemy","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":22,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.4,"dead":true,"dist_ai_target":23.7,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":22,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":27.9,"dist_player":27.9,"dot_player":-0.92,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":6.40000057220459,"player_blocked":false,"player_dead":false,"range":3.5,"t":22,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":22,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.8,"dead":false,"dist_ai_target":7.7,"dist_player":7.7,"dot_player":-0.24,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":3.54629850387573,"player_blocked":false,"player_dead":false,"range":11.0,"t":22,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.2,"dead":false,"dist_ai_target":5.9,"dist_player":13.6,"dot_player":-0.42,"goal":"-7.7,17.8","goal_kind":"enemy","in_range_player":false,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":23,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.4,"dead":true,"dist_ai_target":30.0,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":23,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":33.6,"dot_player":-0.74,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":6.40000009536743,"player_blocked":false,"player_dead":false,"range":3.5,"t":23,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":23,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.9,"dist_player":7.9,"dot_player":1.0,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":23,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.4,"dead":false,"dist_ai_target":7.4,"dist_player":14.6,"dot_player":0.04,"goal":"-7.7,17.8","goal_kind":"enemy","in_range_player":false,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":24,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.4,"dead":true,"dist_ai_target":36.0,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":24,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":38.7,"dot_player":-0.82,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":6.40000009536743,"player_blocked":false,"player_dead":false,"range":3.5,"t":24,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":24,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.9,"dist_player":7.9,"dot_player":1.0,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":24,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.6,"dead":false,"dist_ai_target":7.0,"dist_player":13.6,"dot_player":0.66,"goal":"-7.7,17.7","goal_kind":"enemy","in_range_player":false,"moving":5.81933736801147,"player_blocked":false,"player_dead":false,"range":9.0,"t":25,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.4,"dead":true,"dist_ai_target":36.5,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":25,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":39.1,"dot_player":-1.0,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":2.08301544189453,"player_blocked":false,"player_dead":false,"range":3.5,"t":25,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":true,"dist_ai_target":8.4,"dist_player":14.5,"dot_player":-0.9,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":25,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.8,"dead":false,"dist_ai_target":7.9,"dist_player":7.9,"dot_player":-0.25,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":2.63986539840698,"player_blocked":false,"player_dead":false,"range":11.0,"t":25,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.8,"dead":false,"dist_ai_target":5.9,"dist_player":13.1,"dot_player":0.16,"goal":"-9.5,16.3","goal_kind":"enemy","in_range_player":false,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":26,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.4,"dead":true,"dist_ai_target":37.0,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":26,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":39.7,"dot_player":-1.0,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":26,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.8,"dead":false,"dist_ai_target":34.3,"dist_player":36.5,"dot_player":-0.5,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":26,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.6,"dead":false,"dist_ai_target":5.9,"dist_player":8.1,"dot_player":0.82,"goal":"-12.9,19.8","goal_kind":"enemy","in_range_player":true,"moving":3.69888973236084,"player_blocked":false,"player_dead":false,"range":11.0,"t":26,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":1.0,"dead":false,"dist_ai_target":7.4,"dist_player":12.8,"dot_player":-0.01,"goal":"-5.5,16.9","goal_kind":"enemy","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":27,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":37.0,"dist_player":10.2,"dot_player":-0.99,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":27,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":39.7,"dot_player":-1.0,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":27,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":34.6,"dot_player":0.99,"goal":"0.2,2.1","goal_kind":"crystal","in_range_player":false,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":27,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.4,"dead":false,"dist_ai_target":7.4,"dist_player":6.0,"dot_player":-0.32,"goal":"-9.5,22.3","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":27,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":9.3,"dist_player":11.0,"dot_player":0.56,"goal":"-3.3,18.6","goal_kind":"enemy","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":28,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"none","carry":false,"cd":0.4,"dead":false,"dist_ai_target":58.1,"dist_player":18.5,"dot_player":0.43,"goal":"-0.4,28.4","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":28,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":39.7,"dot_player":-1.0,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":28,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":28.7,"dot_player":0.99,"goal":"0.2,2.1","goal_kind":"crystal","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":28,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.4,"dead":false,"dist_ai_target":7.3,"dist_player":7.3,"dot_player":-0.25,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":28,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.4,"dead":false,"dist_ai_target":8.0,"dist_player":8.8,"dot_player":0.13,"goal":"0.6,18.9","goal_kind":"enemy","in_range_player":true,"moving":5.89999961853027,"player_blocked":false,"player_dead":false,"range":9.0,"t":29,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":12.4,"dist_player":17.7,"dot_player":0.95,"goal":"3.8,17.3","goal_kind":"enemy","in_range_player":false,"moving":4.50000047683716,"player_blocked":false,"player_dead":false,"range":11.0,"t":29,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":39.7,"dot_player":-1.0,"goal":"-0.8,-29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":29,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":22.9,"dist_player":22.9,"dot_player":0.98,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":false,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":29,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.2,"dead":false,"dist_ai_target":8.4,"dist_player":8.4,"dot_player":-0.24,"goal":"-2.2,11.8","goal_kind":"enemy","in_range_player":true,"moving":2.52279281616211,"player_blocked":false,"player_dead":false,"range":11.0,"t":29,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.6,"dead":false,"dist_ai_target":6.6,"dist_player":11.6,"dot_player":-1.0,"goal":"4.5,21.3","goal_kind":"enemy","in_range_player":false,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":30,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.2,"dead":false,"dist_ai_target":6.7,"dist_player":14.4,"dot_player":-0.95,"goal":"5.4,17.5","goal_kind":"enemy","in_range_player":false,"moving":1.97400903701782,"player_blocked":false,"player_dead":false,"range":11.0,"t":30,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":37.5,"dot_player":0.87,"goal":"-0.8,-2.8","goal_kind":"crystal","in_range_player":false,"moving":6.40000009536743,"player_blocked":false,"player_dead":false,"range":3.5,"t":30,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":17.1,"dist_player":17.1,"dot_player":0.97,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":30,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.0,"dead":false,"dist_ai_target":6.6,"dist_player":12.3,"dot_player":-0.99,"goal":"-3.7,20.4","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":30,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.8,"dead":false,"dist_ai_target":8.1,"dist_player":16.3,"dot_player":1.0,"goal":"6.4,24.3","goal_kind":"enemy","in_range_player":false,"moving":0.425673276185989,"player_blocked":false,"player_dead":false,"range":9.0,"t":31,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.3,"dist_player":18.1,"dot_player":-0.98,"goal":"8.9,23.5","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":31,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":32.4,"dot_player":0.99,"goal":"-0.8,-2.8","goal_kind":"crystal","in_range_player":false,"moving":6.29488515853882,"player_blocked":false,"player_dead":false,"range":3.5,"t":31,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":11.7,"dist_player":11.7,"dot_player":0.86,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":31,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":8.1,"dist_player":16.5,"dot_player":0.87,"goal":"2.1,21.9","goal_kind":"enemy","in_range_player":false,"moving":1.35847699642181,"player_blocked":false,"player_dead":false,"range":11.0,"t":31,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.8,"dead":false,"dist_ai_target":5.7,"dist_player":15.2,"dot_player":0.74,"goal":"6.2,22.3","goal_kind":"enemy","in_range_player":false,"moving":4.3694863319397,"player_blocked":false,"player_dead":false,"range":9.0,"t":32,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.8,"dead":false,"dist_ai_target":10.1,"dist_player":17.5,"dot_player":0.25,"goal":"9.0,23.1","goal_kind":"enemy","in_range_player":false,"moving":2.85150289535522,"player_blocked":false,"player_dead":false,"range":11.0,"t":32,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":26.8,"dist_player":26.8,"dot_player":0.97,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":false,"moving":6.40000057220459,"player_blocked":false,"player_dead":false,"range":3.5,"t":32,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":false,"dist_ai_target":6.0,"dist_player":6.0,"dot_player":-0.24,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":5.29724884033203,"player_blocked":false,"player_dead":false,"range":9.0,"t":32,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.6,"dead":false,"dist_ai_target":5.7,"dist_player":13.4,"dot_player":0.99,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":32,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":20.3,"dist_player":13.7,"dot_player":-0.94,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":3.1895067691803,"player_blocked":false,"player_dead":false,"range":9.0,"t":33,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":20.8,"dist_player":14.3,"dot_player":1.0,"goal":"0.4,5.4","goal_kind":"enemy","in_range_player":false,"moving":4.50000047683716,"player_blocked":false,"player_dead":false,"range":11.0,"t":33,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":20.7,"dist_player":20.7,"dot_player":0.95,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":false,"moving":6.40000009536743,"player_blocked":false,"player_dead":false,"range":3.5,"t":33,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.8,"dead":false,"dist_ai_target":6.6,"dist_player":6.6,"dot_player":-0.25,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":3.29459142684937,"player_blocked":false,"player_dead":false,"range":9.0,"t":33,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.4,"dead":true,"dist_ai_target":5.9,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":33,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":25.1,"dist_player":17.1,"dot_player":-0.69,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":34,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":17.8,"dist_player":9.8,"dot_player":0.99,"goal":"1.7,2.5","goal_kind":"enemy","in_range_player":true,"moving":4.49232864379883,"player_blocked":false,"player_dead":false,"range":11.0,"t":34,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":14.8,"dist_player":14.8,"dot_player":0.89,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":false,"moving":6.40000009536743,"player_blocked":false,"player_dead":false,"range":3.5,"t":34,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":1.0,"dead":false,"dist_ai_target":8.2,"dist_player":8.2,"dot_player":0.99,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":4.13625192642212,"player_blocked":false,"player_dead":false,"range":9.0,"t":34,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":true,"dist_ai_target":11.1,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":34,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":24.9,"dist_player":19.4,"dot_player":0.55,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":4.00558805465698,"player_blocked":false,"player_dead":false,"range":9.0,"t":35,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.8,"dead":false,"dist_ai_target":10.7,"dist_player":5.4,"dot_player":0.96,"goal":"1.9,5.1","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":35,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":9.2,"dist_player":9.2,"dot_player":0.98,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":false,"moving":6.31610345840454,"player_blocked":false,"player_dead":false,"range":3.5,"t":35,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":1.2,"dead":false,"dist_ai_target":5.5,"dist_player":5.5,"dot_player":-0.26,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":5.30206155776978,"player_blocked":false,"player_dead":false,"range":9.0,"t":35,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":true,"dist_ai_target":14.2,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":35,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":20.3,"dist_player":19.2,"dot_player":-0.83,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":36,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.6,"dead":false,"dist_ai_target":2.7,"dist_player":1.8,"dot_player":-0.49,"goal":"-0.3,9.6","goal_kind":"enemy","in_range_player":true,"moving":3.20264625549316,"player_blocked":false,"player_dead":false,"range":11.0,"t":36,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":false,"dist_ai_target":1.1,"dist_player":1.1,"dot_player":-1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":2.35203504562378,"player_blocked":false,"player_dead":false,"range":3.5,"t":36,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.2,"dead":false,"dist_ai_target":5.8,"dist_player":5.8,"dot_player":-0.42,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":36,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":true,"dist_ai_target":14.0,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":36,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":22.8,"dist_player":19.2,"dot_player":-0.83,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":37,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":false,"dist_ai_target":6.4,"dist_player":2.9,"dot_player":-0.29,"goal":"-0.4,6.7","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":37,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.2,"dead":false,"dist_ai_target":3.5,"dist_player":3.5,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":false,"moving":3.16897630691528,"player_blocked":false,"player_dead":false,"range":3.5,"t":37,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.8,"dead":false,"dist_ai_target":6.2,"dist_player":6.2,"dot_player":-0.26,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":5.61040830612183,"player_blocked":false,"player_dead":false,"range":9.0,"t":37,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":true,"dist_ai_target":14.0,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":37,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":22.1,"dist_player":19.2,"dot_player":-0.83,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":38,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.0,"dead":false,"dist_ai_target":6.2,"dist_player":3.5,"dot_player":0.97,"goal":"-0.4,8.4","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":38,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":false,"dist_ai_target":2.9,"dist_player":2.9,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":2.43102383613586,"player_blocked":false,"player_dead":false,"range":3.5,"t":38,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":1.0,"dead":false,"dist_ai_target":7.7,"dist_player":7.7,"dot_player":-0.25,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":5.89999961853027,"player_blocked":false,"player_dead":false,"range":9.0,"t":38,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":14.0,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":38,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":19.9,"dist_player":17.4,"dot_player":0.99,"goal":"-2.5,9.2","goal_kind":"enemy","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":39,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.2,"dead":false,"dist_ai_target":6.3,"dist_player":4.6,"dot_player":-0.57,"goal":"-0.4,8.4","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":39,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":39,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":1.0,"dead":false,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":1.0,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":39,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":12.7,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":39,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":13.6,"dist_player":13.7,"dot_player":0.51,"goal":"-4.4,11.2","goal_kind":"enemy","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":40,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.0,"dead":false,"dist_ai_target":5.7,"dist_player":7.5,"dot_player":-0.15,"goal":"-2.3,9.9","goal_kind":"enemy","in_range_player":true,"moving":3.58722496032715,"player_blocked":false,"player_dead":false,"range":11.0,"t":40,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":40,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.0,"dead":false,"dist_ai_target":1.9,"dist_player":1.9,"dot_player":-0.24,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":0.314325362443924,"player_blocked":false,"player_dead":false,"range":9.0,"t":40,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":13.4,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":40,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":11.7,"dist_player":8.6,"dot_player":0.92,"goal":"-3.3,9.6","goal_kind":"enemy","in_range_player":true,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":41,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.8,"dead":false,"dist_ai_target":10.1,"dist_player":7.6,"dot_player":0.9,"goal":"-0.3,7.8","goal_kind":"enemy","in_range_player":true,"moving":4.23122453689575,"player_blocked":false,"player_dead":false,"range":11.0,"t":41,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":41,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.2,"dead":false,"dist_ai_target":3.0,"dist_player":3.0,"dot_player":-0.27,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":41,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":12.9,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":41,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":1.0,"dead":false,"dist_ai_target":7.7,"dist_player":3.0,"dot_player":0.99,"goal":"-0.1,9.5","goal_kind":"enemy","in_range_player":true,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":42,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.6,"dead":false,"dist_ai_target":8.3,"dist_player":4.5,"dot_player":0.99,"goal":"2.6,7.5","goal_kind":"enemy","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":42,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":42,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":false,"dist_ai_target":4.9,"dist_player":4.9,"dot_player":-0.26,"goal":"0.2,12.1","goal_kind":"enemy","in_range_player":true,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":42,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":12.1,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":42,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":1.0,"dead":false,"dist_ai_target":5.0,"dist_player":4.3,"dot_player":-0.98,"goal":"-5.5,6.6","goal_kind":"enemy","in_range_player":true,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":43,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 9068","attack_target":"╨С╨Ю╨в 9068","carry":false,"cd":0.6,"dead":false,"dist_ai_target":7.8,"dist_player":2.5,"dot_player":-0.86,"goal":"-1.7,5.0","goal_kind":"enemy","in_range_player":true,"moving":3.04925513267517,"player_blocked":false,"player_dead":false,"range":11.0,"t":43,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":43,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":false,"dist_ai_target":6.4,"dist_player":6.4,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":43,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":15.2,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":43,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":6.5,"dot_player":0.54,"goal":"-3.0,4.8","goal_kind":"wander","in_range_player":true,"moving":2.32889199256897,"player_blocked":false,"player_dead":false,"range":9.0,"t":44,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":2.5,"dot_player":0.41,"goal":"-1.4,4.6","goal_kind":"wander","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":44,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":44,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":44,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":16.0,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":44,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":5.8,"dot_player":-0.34,"goal":"-3.0,4.8","goal_kind":"wander","in_range_player":true,"moving":5.90000057220459,"player_blocked":false,"player_dead":false,"range":9.0,"t":45,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":2.9,"dot_player":-0.92,"goal":"-1.4,4.6","goal_kind":"wander","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":45,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":45,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":45,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":17.9,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":45,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":6.5,"dot_player":-0.91,"goal":"-2.4,1.8","goal_kind":"crystal","in_range_player":true,"moving":2.97113060951233,"player_blocked":false,"player_dead":false,"range":9.0,"t":46,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":6.4,"dot_player":-0.83,"goal":"-0.4,0.4","goal_kind":"crystal","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":46,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":46,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":46,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":18.5,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":46,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":11.7,"dot_player":-0.96,"goal":"-2.5,-26.2","goal_kind":"wander","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":47,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":8.9,"dot_player":-0.91,"goal":"-0.4,-27.6","goal_kind":"wander","in_range_player":true,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":47,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":47,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":47,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.4,"dead":true,"dist_ai_target":23.3,"dist_player":12.3,"dot_player":1.0,"goal":"-2.2,-26.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":47,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":17.5,"dot_player":-0.98,"goal":"-2.5,-26.2","goal_kind":"wander","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":48,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":13.2,"dot_player":-0.96,"goal":"-0.4,-27.6","goal_kind":"wander","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":48,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":48,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":48,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":19.2,"dist_player":36.6,"dot_player":-0.79,"goal":"-2.2,-26.5","goal_kind":"enemy_far","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":48,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":23.3,"dot_player":-0.99,"goal":"-2.5,-26.2","goal_kind":"wander","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":49,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"none","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":-1.0,"dist_player":17.5,"dot_player":-0.98,"goal":"-0.4,-27.6","goal_kind":"wander","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":49,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":49,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":49,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":12.2,"dist_player":35.5,"dot_player":0.76,"goal":"-4.6,-8.9","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":49,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.6,"dead":false,"dist_ai_target":7.3,"dist_player":26.3,"dot_player":-0.5,"goal":"-9.0,-20.0","goal_kind":"enemy_far","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":50,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":11.7,"dist_player":21.9,"dot_player":-0.96,"goal":"-6.4,-20.8","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":50,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":50,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":50,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.3,"dist_player":33.6,"dot_player":-0.22,"goal":"-4.5,-13.1","goal_kind":"enemy","in_range_player":false,"moving":4.33633136749268,"player_blocked":false,"player_dead":false,"range":11.0,"t":50,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.9,"dist_player":26.3,"dot_player":-0.5,"goal":"-9.0,-20.0","goal_kind":"enemy_far","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":51,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"none","carry":false,"cd":0.2,"dead":false,"dist_ai_target":8.5,"dist_player":26.2,"dot_player":-0.86,"goal":"-3.3,-19.0","goal_kind":"enemy","in_range_player":false,"moving":4.19883728027344,"player_blocked":false,"player_dead":false,"range":11.0,"t":51,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":51,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":51,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.9,"dist_player":33.8,"dot_player":-0.04,"goal":"-5.7,-14.3","goal_kind":"enemy","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":51,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.2,"dist_player":28.2,"dot_player":-0.74,"goal":"-5.4,-17.7","goal_kind":"enemy_far","in_range_player":false,"moving":4.27621698379517,"player_blocked":false,"player_dead":false,"range":9.0,"t":52,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.3,"dist_player":26.5,"dot_player":0.23,"goal":"-3.3,-19.0","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":52,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":52,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":52,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.8,"dead":false,"dist_ai_target":7.2,"dist_player":33.7,"dot_player":0.37,"goal":"-5.7,-14.3","goal_kind":"enemy","in_range_player":false,"moving":1.31993269920349,"player_blocked":false,"player_dead":false,"range":11.0,"t":52,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.4,"dist_player":27.5,"dot_player":-0.25,"goal":"-5.4,-17.7","goal_kind":"enemy_far","in_range_player":false,"moving":2.64117479324341,"player_blocked":false,"player_dead":false,"range":9.0,"t":53,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":9.4,"dist_player":25.2,"dot_player":0.25,"goal":"-0.7,-18.6","goal_kind":"enemy_far","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":53,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.6,"dead":true,"dist_ai_target":2.6,"dist_player":2.6,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":3.5,"t":53,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":53,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.6,"dead":false,"dist_ai_target":7.4,"dist_player":34.6,"dot_player":-0.49,"goal":"-8.1,-15.9","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":53,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.8,"dead":false,"dist_ai_target":7.2,"dist_player":29.2,"dot_player":-0.7,"goal":"-10.0,-21.2","goal_kind":"enemy_far","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":54,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.6,"dead":false,"dist_ai_target":8.9,"dist_player":27.5,"dot_player":-0.83,"goal":"-8.5,-23.8","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":54,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"none","carry":false,"cd":0.4,"dead":false,"dist_ai_target":39.1,"dist_player":39.1,"dot_player":1.0,"goal":"-0.5,8.3","goal_kind":"enemy","in_range_player":false,"moving":3.26863574981689,"player_blocked":false,"player_dead":false,"range":3.5,"t":54,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":54,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.6,"dead":false,"dist_ai_target":7.2,"dist_player":36.3,"dot_player":-0.05,"goal":"-5.1,-15.6","goal_kind":"enemy","in_range_player":false,"moving":2.87681078910828,"player_blocked":false,"player_dead":false,"range":11.0,"t":54,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":1.0,"dead":false,"dist_ai_target":7.6,"dist_player":33.6,"dot_player":-0.9,"goal":"-10.9,-23.2","goal_kind":"enemy_far","in_range_player":false,"moving":5.90000009536743,"player_blocked":false,"player_dead":false,"range":9.0,"t":55,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":false,"dist_ai_target":7.5,"dist_player":29.6,"dot_player":-0.39,"goal":"-8.3,-23.3","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":55,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.2,"dist_player":34.7,"dot_player":-0.41,"goal":"-10.2,-22.6","goal_kind":"enemy","in_range_player":false,"moving":5.84638404846191,"player_blocked":false,"player_dead":false,"range":3.5,"t":55,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":55,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.4,"dead":false,"dist_ai_target":7.6,"dist_player":35.8,"dot_player":0.52,"goal":"-11.2,-18.7","goal_kind":"enemy","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":55,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":1.2,"dead":false,"dist_ai_target":5.5,"dist_player":35.6,"dot_player":-0.99,"goal":"-10.5,-22.1","goal_kind":"enemy","in_range_player":false,"moving":4.3270115852356,"player_blocked":false,"player_dead":false,"range":9.0,"t":56,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":false,"dist_ai_target":7.2,"dist_player":29.5,"dot_player":-0.8,"goal":"-8.0,-22.8","goal_kind":"enemy","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":56,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":5.5,"dist_player":35.5,"dot_player":-0.21,"goal":"-12.8,-25.9","goal_kind":"enemy","in_range_player":false,"moving":4.60069131851196,"player_blocked":false,"player_dead":false,"range":3.5,"t":56,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":56,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.4,"dist_player":35.8,"dot_player":0.52,"goal":"-11.2,-18.7","goal_kind":"enemy","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":56,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.0,"dead":false,"dist_ai_target":1.3,"dist_player":38.5,"dot_player":-0.07,"goal":"-12.2,-23.3","goal_kind":"enemy","in_range_player":false,"moving":4.40066909790039,"player_blocked":false,"player_dead":false,"range":9.0,"t":57,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.4,"dead":false,"dist_ai_target":8.4,"dist_player":29.4,"dot_player":-0.17,"goal":"-8.0,-22.8","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":57,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.2,"dead":false,"dist_ai_target":1.3,"dist_player":37.2,"dot_player":-0.99,"goal":"-13.2,-27.5","goal_kind":"enemy","in_range_player":false,"moving":4.87437582015991,"player_blocked":false,"player_dead":false,"range":3.5,"t":57,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":57,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.4,"dead":false,"dist_ai_target":8.9,"dist_player":34.8,"dot_player":1.0,"goal":"-11.2,-18.7","goal_kind":"enemy_far","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":57,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.2,"dead":false,"dist_ai_target":3.1,"dist_player":37.8,"dot_player":0.47,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":3.13727807998657,"player_blocked":false,"player_dead":false,"range":9.0,"t":58,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.2,"dead":false,"dist_ai_target":5.4,"dist_player":28.2,"dot_player":0.15,"goal":"-6.2,-20.7","goal_kind":"enemy","in_range_player":false,"moving":4.49999952316284,"player_blocked":false,"player_dead":false,"range":11.0,"t":58,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.6,"dead":false,"dist_ai_target":3.1,"dist_player":40.9,"dot_player":-0.71,"goal":"-14.7,-28.1","goal_kind":"enemy","in_range_player":false,"moving":5.78855991363525,"player_blocked":false,"player_dead":false,"range":3.5,"t":58,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","attack_target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","carry":false,"cd":0.4,"dead":true,"dist_ai_target":6.5,"dist_player":6.5,"dot_player":-0.26,"goal":"0.2,-26.5","goal_kind":"retreat","in_range_player":true,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":58,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.0,"dead":false,"dist_ai_target":10.4,"dist_player":33.6,"dot_player":1.0,"goal":"-15.3,-25.2","goal_kind":"enemy","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":11.0,"t":58,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.4,"dead":false,"dist_ai_target":2.6,"dist_player":39.1,"dot_player":0.99,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":2.65874910354614,"player_blocked":false,"player_dead":false,"range":9.0,"t":59,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.0,"dead":false,"dist_ai_target":6.3,"dist_player":26.3,"dot_player":0.42,"goal":"-6.0,-20.5","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":59,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.4,"dead":false,"dist_ai_target":2.6,"dist_player":39.3,"dot_player":0.77,"goal":"-13.5,-27.0","goal_kind":"enemy","in_range_player":false,"moving":5.76325702667236,"player_blocked":false,"player_dead":false,"range":3.5,"t":59,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":1.2,"dead":false,"dist_ai_target":8.9,"dist_player":36.1,"dot_player":0.08,"goal":"-12.0,-23.8","goal_kind":"enemy","in_range_player":false,"moving":5.89999961853027,"player_blocked":false,"player_dead":false,"range":9.0,"t":59,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 8599","carry":false,"cd":0.2,"dead":false,"dist_ai_target":8.1,"dist_player":32.5,"dot_player":0.81,"goal":"-15.3,-25.2","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":59,"team":1,"who":"╨С╨Ю╨в 1578"}
+{"ai_target":"╨С╨Ю╨в 3987","attack_target":"╨С╨Ю╨в 3987","carry":false,"cd":0.0,"dead":true,"dist_ai_target":3.9,"dist_player":37.6,"dot_player":0.96,"goal":"-2.5,29.5","goal_kind":"retreat","in_range_player":false,"moving":0.0,"player_blocked":false,"player_dead":false,"range":9.0,"t":60,"team":0,"who":"╨С╨Ю╨в 8599"}
+{"ai_target":"╨С╨Ю╨в 1578","attack_target":"╨С╨Ю╨в 1578","carry":false,"cd":0.8,"dead":false,"dist_ai_target":7.5,"dist_player":26.0,"dot_player":-0.22,"goal":"-5.7,-20.3","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":60,"team":0,"who":"╨С╨Ю╨в 6200"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"none","carry":false,"cd":0.0,"dead":false,"dist_ai_target":15.4,"dist_player":41.4,"dot_player":1.0,"goal":"-7.1,-16.7","goal_kind":"enemy","in_range_player":false,"moving":3.75654649734497,"player_blocked":false,"player_dead":false,"range":3.5,"t":60,"team":1,"who":"╨С╨Ю╨в 3987"}
+{"ai_target":"╨С╨Ю╨в 8599","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.2,"dead":false,"dist_ai_target":5.8,"dist_player":33.4,"dot_player":0.88,"goal":"-10.2,-25.1","goal_kind":"enemy","in_range_player":false,"moving":0.659966349601746,"player_blocked":false,"player_dead":false,"range":9.0,"t":60,"team":1,"who":"╨С╨Ю╨в 9068"}
+{"ai_target":"╨С╨Ю╨в 6200","attack_target":"╨С╨Ю╨в 6200","carry":false,"cd":0.0,"dead":false,"dist_ai_target":7.5,"dist_player":32.9,"dot_player":-0.58,"goal":"-7.9,-13.3","goal_kind":"enemy","in_range_player":false,"moving":4.5,"player_blocked":false,"player_dead":false,"range":11.0,"t":60,"team":1,"who":"╨С╨Ю╨в 1578"}
+DIAG_SAMPLES_END
+DIAG_RESULT seconds=60.0 attacks=133 on_player=27 hits_on_player=32
+[AFK] ╨Ш╨│╤А╨╛╨║ ╨╜╨╡╨░╨║╤В╨╕╨▓╨╡╨╜ 60 ╤Б╨╡╨║╤Г╨╜╨┤ тАФ ╤Г╨┐╤А╨░╨▓╨╗╨╡╨╜╨╕╨╡ ╨┐╨╡╤А╨╡╨┤╨░╨╜╨╛ ╨Ш╨Ш.
+WARNING: 11 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

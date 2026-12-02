@@ -1,0 +1,95 @@
+{
+  "tag": "web3-ok",
+  "result": {
+    "frames": 4865,
+    "is_host_end": false,
+    "live_msec": 180001,
+    "max_frame_at_msec": 64275,
+    "max_frame_ms": 137,
+    "max_frame_scene": "Main",
+    "phase_end": "match",
+    "player_id": 20,
+    "reason": "elapsed",
+    "role": "ok",
+    "rx": {
+      "attack": 78,
+      "attack_denied": 20,
+      "blessing": 1,
+      "bot_states": 1430,
+      "crystal_state": 5,
+      "crystal_sync": 77,
+      "damage": 191,
+      "death": 8,
+      "gold": 39,
+      "heal": 27,
+      "host_changed": 1,
+      "lobby_state": 2,
+      "match_event": 11,
+      "match_score": 1,
+      "match_start": 1,
+      "respawn": 1,
+      "room_joined": 1,
+      "shell_damage": 22,
+      "shell_state": 1220,
+      "state": 2977,
+      "stats": 13,
+      "sync": 141,
+      "welcome": 1
+    },
+    "scene_end": "Main",
+    "slow_frames_500": 0,
+    "stall_frames_2000": 0,
+    "tag": "run",
+    "tx": {
+      "attack": 43,
+      "attack_intent": 50,
+      "coin_pickup": 40,
+      "death": 1,
+      "heal": 9,
+      "join": 1,
+      "respawn": 1,
+      "shell_attack": 3,
+      "state": 1473,
+      "stats": 9
+    }
+  },
+  "hang": {
+    "atSec": 1,
+    "title": "Небесные осколки"
+  },
+  "frameDeltas": {
+    "n": 6486,
+    "p50": 33,
+    "p95": 33,
+    "p99": 34,
+    "max": 25515
+  },
+  "shader": {
+    "links": 231,
+    "linkBlockMs": 86215,
+    "worst": [
+      {
+        "ms": 2731,
+        "at": 189102
+      },
+      {
+        "ms": 2710,
+        "at": 1930
+      },
+      {
+        "ms": 2700,
+        "at": 186381
+      },
+      {
+        "ms": 2640,
+        "at": 174822
+      },
+      {
+        "ms": 2638,
+        "at": 4677
+      }
+    ]
+  },
+  "longTaskTotalMs": 98480,
+  "fpsMean": 26.789915966386555
+}

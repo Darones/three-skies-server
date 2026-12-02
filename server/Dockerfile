@@ -34,6 +34,10 @@ ENV WEB_OK_DIR=/app/web-ok
 # in by hand and is served at /game-dev/. Set DEV_BASIC_AUTH=user:pass to close
 # the channel, or unset WEB_DEV_DIR to disable it entirely.
 ENV WEB_DEV_DIR=/app/web-dev
+# Owner's test rooms (?room=owner&open=1). Empty = off: the room/open launch
+# parameters are ignored and matchmaking stays ordinary. Enable from the
+# platform environment (TEST_ROOM_CODES=owner), never from the repository.
+ENV TEST_ROOM_CODES=
 RUN chown -R app:app /app/web /app/web-vk /app/web-ok /app/web-dev
 USER app
 EXPOSE 8080

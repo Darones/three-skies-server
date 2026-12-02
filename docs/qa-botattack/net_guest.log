@@ -1,0 +1,262 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6574
+[MCPRegistry] runtime port 6574 registered for c:/mygames3d/three-skies
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8090/ws
+[NET] Подключено
+[NET] room=7184956758342925 team=1 host=12
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7184956758342925 host=false team=1 players=6 bots=normal
+[NET] peer=12 class=0 name=HostA model=res://art/generated/warrior/character.tscn
+[NET] peer=-2 class=1 name=БОТ 5436 model=res://art/generated/mage/character.tscn
+[NET] peer=-3 class=2 name=БОТ 5647 model=res://art/generated/fairy/character.tscn
+[NET] peer=-5 class=0 name=БОТ 6069 model=res://art/generated/warrior/character.tscn
+[NET] peer=-6 class=1 name=БОТ 6280 model=res://art/generated/mage/character.tscn
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=0.00m
+[BOT] id=-3 ai=on host=0 moved=0.00m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=0.00m
+NETDIAG_LIVE role=guest peer=13 host=false team=1 difficulty=normal bots=0 remotes=5
+[SCORE] server=0:0 local=0:0
+[BOT] id=-2 ai=on host=0 moved=10.70m
+[BOT] id=-3 ai=on host=0 moved=8.99m
+[BOT] id=-5 ai=on host=0 moved=12.61m
+[BOT] id=-6 ai=on host=0 moved=9.33m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=0 moved=6.91m
+[BOT] id=-3 ai=on host=0 moved=8.39m
+[BOT] id=-5 ai=on host=0 moved=14.18m
+[BOT] id=-6 ai=on host=0 moved=9.61m
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=0 moved=3.06m
+[BOT] id=-3 ai=on host=0 moved=1.90m
+[BOT] id=-5 ai=on host=0 moved=2.17m
+[BOT] id=-6 ai=on host=0 moved=11.53m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=0 moved=7.53m
+[BOT] id=-3 ai=on host=0 moved=3.53m
+[BOT] id=-5 ai=on host=0 moved=0.88m
+[BOT] id=-6 ai=on host=0 moved=11.86m
+[NET] tx rate=14/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=0 moved=8.05m
+[BOT] id=-3 ai=on host=0 moved=4.56m
+[BOT] id=-5 ai=on host=0 moved=12.26m
+[BOT] id=-6 ai=on host=0 moved=7.60m
+[DEATH] player=-2 anim=Death_A t=44.395
+[BOT] id=-2 ai=on host=0 moved=2.49m dead=1
+[BOT] id=-3 ai=on host=0 moved=3.46m
+[BOT] id=-5 ai=on host=0 moved=12.88m
+[BOT] id=-6 ai=on host=0 moved=8.69m
+[BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=0 moved=1.46m
+[BOT] id=-5 ai=on host=0 moved=6.89m
+[BOT] id=-6 ai=on host=0 moved=2.86m
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=0 moved=7.82m
+[BOT] id=-5 ai=on host=0 moved=0.23m
+[BOT] id=-6 ai=on host=0 moved=7.74m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=0 moved=7.95m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=6.10m
+[NET] tx rate=14/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=0 moved=3.51m
+[BOT] id=-5 ai=on host=0 moved=1.64m
+[BOT] id=-6 ai=on host=0 moved=7.13m
+[DEATH] player=-3 anim=Death_A t=55.510
+[BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=0 moved=6.29m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.84m
+[BOT] id=-6 ai=on host=0 moved=4.23m
+[BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.84m
+[BOT] id=-6 ai=on host=0 moved=3.71m
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=13.34m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.81m
+[BOT] id=-6 ai=on host=0 moved=4.10m
+[BOT] id=-2 ai=on host=0 moved=9.45m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=1.51m
+[BOT] id=-6 ai=on host=0 moved=2.71m
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=0 moved=7.70m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=4.18m
+[BOT] id=-6 ai=on host=0 moved=11.48m
+[BOT] id=-2 ai=on host=0 moved=4.60m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=9.11m
+[BOT] id=-6 ai=on host=0 moved=9.55m
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=0 moved=2.46m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=3.99m
+[BOT] id=-6 ai=on host=0 moved=5.50m
+[NET] tx rate=14/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-2 ai=on host=0 moved=0.17m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=4.60m
+[BOT] id=-6 ai=on host=0 moved=3.16m
+[DEATH] player=13 anim=Death_A t=70.601
+[NET] denied reason=invalid_source x1
+[BOT] id=-2 ai=on host=0 moved=9.94m
+[BOT] id=-3 ai=on host=0 moved=17.16m
+[BOT] id=-5 ai=on host=0 moved=7.04m
+[BOT] id=-6 ai=on host=0 moved=5.39m
+[NET] tx rate=7/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=4.23m
+[BOT] id=-3 ai=on host=0 moved=8.27m
+[BOT] id=-5 ai=on host=0 moved=4.75m
+[BOT] id=-6 ai=on host=0 moved=0.75m
+[BOT] id=-2 ai=on host=0 moved=0.55m
+[BOT] id=-3 ai=on host=0 moved=8.99m
+[BOT] id=-5 ai=on host=0 moved=1.68m
+[BOT] id=-6 ai=on host=0 moved=3.52m
+[BOT] id=-2 ai=on host=0 moved=6.98m
+[BOT] id=-3 ai=on host=0 moved=9.07m
+[BOT] id=-5 ai=on host=0 moved=6.99m
+[BOT] id=-6 ai=on host=0 moved=6.09m
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=10.61m
+[BOT] id=-3 ai=on host=0 moved=6.00m
+[BOT] id=-5 ai=on host=0 moved=5.66m
+[BOT] id=-6 ai=on host=0 moved=5.36m
+[BOT] id=-2 ai=on host=0 moved=6.12m
+[BOT] id=-3 ai=on host=0 moved=2.44m
+[BOT] id=-5 ai=on host=0 moved=5.03m
+[BOT] id=-6 ai=on host=0 moved=3.90m
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=11.78m
+[BOT] id=-3 ai=on host=0 moved=2.98m
+[BOT] id=-5 ai=on host=0 moved=2.54m
+[BOT] id=-6 ai=on host=0 moved=3.25m
+[BOT] id=-2 ai=on host=0 moved=9.38m
+[BOT] id=-3 ai=on host=0 moved=5.13m
+[BOT] id=-5 ai=on host=0 moved=12.80m
+[BOT] id=-6 ai=on host=0 moved=3.38m
+[NET] tx rate=5/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=0 moved=4.60m
+[BOT] id=-3 ai=on host=0 moved=8.04m
+[BOT] id=-5 ai=on host=0 moved=12.92m
+[BOT] id=-6 ai=on host=0 moved=4.85m
+[BOT] id=-2 ai=on host=0 moved=4.98m
+[BOT] id=-3 ai=on host=0 moved=3.76m
+[BOT] id=-5 ai=on host=0 moved=12.85m
+[BOT] id=-6 ai=on host=0 moved=2.11m
+[BOT] id=-2 ai=on host=0 moved=1.70m
+[BOT] id=-3 ai=on host=0 moved=2.16m
+[BOT] id=-5 ai=on host=0 moved=5.08m
+[BOT] id=-6 ai=on host=0 moved=6.05m
+[NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+NETDIAG_JSON_BEGIN
+{
+  "attacks_by_kind": {},
+  "attacks_per_min": 0.0,
+  "attacks_total": 0,
+  "blocked_sends": 4,
+  "denials": {
+    "cooldown": 9,
+    "invalid_source": 1
+  },
+  "difficulty": "normal",
+  "host": false,
+  "hp_damage": 1079.0,
+  "hp_drops": 14,
+  "peer": 13,
+  "role": "guest",
+  "seconds": 60.0,
+  "team": 1
+}
+NETDIAG_JSON_END
+NETDIAG_ATTACKS_BEGIN
+NETDIAG_ATTACKS_END
+NETDIAG_SAMPLES_BEGIN
+{"blocked_sends":0,"denials":{},"refusals":0,"t":0}
+{"blocked_sends":0,"denials":{},"refusals":0,"t":1}
+{"blocked_sends":0,"denials":{},"refusals":0,"t":2}
+{"blocked_sends":0,"denials":{"cooldown":1},"refusals":0,"t":3}
+{"blocked_sends":0,"denials":{"cooldown":1},"refusals":0,"t":4}
+{"blocked_sends":1,"denials":{"cooldown":2},"refusals":0,"t":5}
+{"blocked_sends":1,"denials":{"cooldown":2},"refusals":0,"t":6}
+{"blocked_sends":1,"denials":{"cooldown":2},"refusals":0,"t":7}
+{"blocked_sends":1,"denials":{"cooldown":3},"refusals":0,"t":8}
+{"blocked_sends":1,"denials":{"cooldown":3},"refusals":0,"t":9}
+{"blocked_sends":1,"denials":{"cooldown":4},"refusals":0,"t":10}
+{"blocked_sends":2,"denials":{"cooldown":4},"refusals":0,"t":11}
+{"blocked_sends":2,"denials":{"cooldown":4},"refusals":0,"t":12}
+{"blocked_sends":2,"denials":{"cooldown":4},"refusals":0,"t":13}
+{"blocked_sends":2,"denials":{"cooldown":4},"refusals":0,"t":14}
+{"blocked_sends":2,"denials":{"cooldown":4},"refusals":0,"t":15}
+{"blocked_sends":2,"denials":{"cooldown":4},"refusals":0,"t":16}
+{"blocked_sends":3,"denials":{"cooldown":5},"refusals":0,"t":17}
+{"blocked_sends":3,"denials":{"cooldown":5},"refusals":0,"t":18}
+{"blocked_sends":3,"denials":{"cooldown":5},"refusals":0,"t":19}
+{"blocked_sends":3,"denials":{"cooldown":5},"refusals":0,"t":20}
+{"blocked_sends":4,"denials":{"cooldown":6},"refusals":0,"t":21}
+{"blocked_sends":4,"denials":{"cooldown":6},"refusals":0,"t":22}
+{"blocked_sends":4,"denials":{"cooldown":6},"refusals":0,"t":23}
+{"blocked_sends":4,"denials":{"cooldown":6},"refusals":0,"t":24}
+{"blocked_sends":4,"denials":{"cooldown":6},"refusals":0,"t":25}
+{"blocked_sends":4,"denials":{"cooldown":6},"refusals":0,"t":26}
+{"blocked_sends":4,"denials":{"cooldown":6},"refusals":0,"t":27}
+{"blocked_sends":4,"denials":{"cooldown":6},"refusals":0,"t":28}
+{"blocked_sends":4,"denials":{"cooldown":6},"refusals":0,"t":29}
+{"blocked_sends":4,"denials":{"cooldown":7},"refusals":0,"t":30}
+{"blocked_sends":4,"denials":{"cooldown":7},"refusals":0,"t":31}
+{"blocked_sends":4,"denials":{"cooldown":7},"refusals":0,"t":32}
+{"blocked_sends":4,"denials":{"cooldown":8},"refusals":0,"t":33}
+{"blocked_sends":4,"denials":{"cooldown":8},"refusals":0,"t":34}
+{"blocked_sends":4,"denials":{"cooldown":9},"refusals":0,"t":35}
+{"blocked_sends":4,"denials":{"cooldown":9},"refusals":0,"t":36}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":37}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":38}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":39}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":40}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":41}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":42}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":43}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":44}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":45}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":46}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":47}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":48}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":49}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":50}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":51}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":1,"t":52}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":0,"t":53}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":0,"t":54}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":0,"t":55}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":0,"t":56}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":0,"t":57}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":0,"t":58}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":0,"t":59}
+{"blocked_sends":4,"denials":{"cooldown":9,"invalid_source":1},"refusals":0,"t":60}
+NETDIAG_SAMPLES_END
+NETDIAG_RESULT role=guest difficulty=normal attacks=0 on_humans=0 errors=1 hp_drops=14

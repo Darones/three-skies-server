@@ -1,0 +1,102 @@
+{
+  "tag": "web3-pikabu",
+  "result": {
+    "frames": 4686,
+    "is_host_end": true,
+    "live_msec": 184605,
+    "max_frame_at_msec": 17667,
+    "max_frame_ms": 142.5,
+    "max_frame_scene": "Main",
+    "phase_end": "match",
+    "player_id": 21,
+    "reason": "elapsed",
+    "role": "pikabu",
+    "rx": {
+      "attack": 80,
+      "attack_denied": 16,
+      "bot_states": 1428,
+      "crystal_state": 3,
+      "crystal_sync": 70,
+      "damage": 189,
+      "death": 8,
+      "gold": 14,
+      "heal": 27,
+      "host_changed": 1,
+      "lobby_state": 1,
+      "match_event": 2,
+      "match_score": 1,
+      "match_start": 1,
+      "respawn": 1,
+      "room_joined": 1,
+      "shell_damage": 18,
+      "shell_state": 1215,
+      "shop_purchase": 1,
+      "state": 2931,
+      "stats": 16,
+      "sync": 136,
+      "welcome": 1
+    },
+    "scene_end": "Main",
+    "slow_frames_500": 0,
+    "stall_frames_2000": 0,
+    "tag": "run",
+    "tx": {
+      "attack": 34,
+      "attack_intent": 138,
+      "blessing": 1,
+      "bot_damage": 2,
+      "bot_states": 1398,
+      "buy_item": 1,
+      "coin_pickup": 11,
+      "death": 1,
+      "heal": 6,
+      "join": 1,
+      "match_event": 8,
+      "respawn": 1,
+      "shell_attack": 11,
+      "shell_state": 1189,
+      "state": 1406,
+      "stats": 4,
+      "world_damage": 4
+    }
+  },
+  "hang": {
+    "atSec": 23,
+    "title": "Небесные осколки"
+  },
+  "frameDeltas": {
+    "n": 6501,
+    "p50": 33,
+    "p95": 33,
+    "p99": 34,
+    "max": 25482
+  },
+  "shader": {
+    "links": 235,
+    "linkBlockMs": 90562,
+    "worst": [
+      {
+        "ms": 2652,
+        "at": 184911
+      },
+      {
+        "ms": 2642,
+        "at": 182249
+      },
+      {
+        "ms": 2620,
+        "at": 118477
+      },
+      {
+        "ms": 2620,
+        "at": 126293
+      },
+      {
+        "ms": 2569,
+        "at": 115887
+      }
+    ]
+  },
+  "longTaskTotalMs": 103577,
+  "fpsMean": 26.40983606557377
+}

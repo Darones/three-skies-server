@@ -1,0 +1,535 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6580
+[MCPRegistry] runtime port 6580 registered for c:/mygames3d/three-skies
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8093/ws
+[NET] Подключено
+[NET] room=7184962054138289 team=1 host=1
+[NET] match_start room=7184962054138289 host=false team=1 players=6 bots=normal
+[ROSTER] probe role=AFK4 count=6
+[ROSTER] probe role=AFK4 id=1 bot=false name=AFK1 class=0 team=0 slot=0
+[ROSTER] probe role=AFK4 id=2 bot=false name=AFK2 class=1 team=0 slot=1
+[ROSTER] probe role=AFK4 id=3 bot=false name=AFK3 class=2 team=0 slot=2
+[ROSTER] probe role=AFK4 id=5 bot=false name=AFK5 class=1 team=1 slot=3
+[ROSTER] probe role=AFK4 id=4 bot=false name=AFK4 class=0 team=1 slot=4
+[ROSTER] probe role=AFK4 id=6 bot=false name=AFK6 class=2 team=1 slot=5
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=1 class=0 name=AFK1 model=res://art/generated/warrior/character.tscn
+[NET] peer=2 class=1 name=AFK2 model=res://art/generated/mage/character.tscn
+[NET] peer=3 class=2 name=AFK3 model=res://art/generated/fairy/character.tscn
+[NET] peer=5 class=1 name=AFK5 model=res://art/generated/mage/character.tscn
+[NET] peer=6 class=2 name=AFK6 model=res://art/generated/fairy/character.tscn
+[HB] frame=24 ms=33.3 avg=42.2 max=136.8 slow=0 state=starting phase=remote_join:6 bots=0 remotes=5 nodes=162
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=starting phase=remote_join:6 bots=0 remotes=5 nodes=163
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=starting phase=remote_join:6 bots=0 remotes=5 nodes=163
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=stats:2 bots=0 remotes=5 nodes=161
+AFK6 live role=AFK4 name=AFK4 class=0 pid=104 peer=4 host=false players=6 room=7184962054138289
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=0ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=0ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=0ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=0ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=0ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=0ms
+[IDENT] probe role=AFK4 id=1 roster_name=AFK1 roster_class=0 body_name=AFK1 body_class=0 model=res://art/generated/warrior/character.tscn at=0ms
+[IDENT] probe role=AFK4 id=2 roster_name=AFK2 roster_class=1 body_name=AFK2 body_class=1 model=res://art/generated/mage/character.tscn at=0ms
+[IDENT] probe role=AFK4 id=3 roster_name=AFK3 roster_class=2 body_name=AFK3 body_class=2 model=res://art/generated/fairy/character.tscn at=0ms
+[IDENT] probe role=AFK4 id=5 roster_name=AFK5 roster_class=1 body_name=AFK5 body_class=1 model=res://art/generated/mage/character.tscn at=0ms
+[IDENT] probe role=AFK4 id=6 roster_name=AFK6 roster_class=2 body_name=AFK6 body_class=2 model=res://art/generated/fairy/character.tscn at=0ms
+[CRYSTAL] probe role=AFK4 state=none carrier_id=0 carrier_name= at=0ms
+[HB] probe role=AFK4 frame=1 max_ms=33 slow=0 state=live phase=remote_state:5 host=false afk=false coins=0
+[SCORE] server=0:0 local=0:0
+[HB] probe role=AFK4 frame=17 max_ms=33 slow=0 state=live phase=remote_state:3 host=false afk=false coins=0
+[NET] tx rate=2/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=2133ms
+[AFK] moved id=1 name=AFK1 moved=0.63m team=0 bot=0 at=2133ms
+[AFK] moved id=2 name=AFK2 moved=0.63m team=0 bot=0 at=2133ms
+[AFK] moved id=3 name=AFK3 moved=0.25m team=0 bot=0 at=2133ms
+[AFK] moved id=5 name=AFK5 moved=0.63m team=1 bot=0 at=2133ms
+[AFK] moved id=6 name=AFK6 moved=0.25m team=1 bot=0 at=2133ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=4266ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=4266ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=4266ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=4266ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=4266ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=4266ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=6400ms
+[AFK] moved=0 id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 for=6400ms team=1 bot=0 at=6400ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=6400ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=6400ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=6400ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=6400ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=6400ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=8533ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=8533ms
+[AFK] moved=0 id=1 name=AFK1 for=6400ms team=0 bot=0 at=8533ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=8533ms
+[AFK] moved=0 id=2 name=AFK2 for=6400ms team=0 bot=0 at=8533ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=8533ms
+[AFK] moved=0 id=3 name=AFK3 for=6400ms team=0 bot=0 at=8533ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=8533ms
+[AFK] moved=0 id=5 name=AFK5 for=6400ms team=1 bot=0 at=8533ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=8533ms
+[AFK] moved=0 id=6 name=AFK6 for=6400ms team=1 bot=0 at=8533ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] probe role=AFK4 frame=304 max_ms=34 slow=0 state=live phase=remote_state:5 host=false afk=false coins=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=10633ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=10633ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=10633ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=10633ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=10633ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=10633ms
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.4 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=12766ms
+[AFK] moved=0 id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 for=12766ms team=1 bot=0 at=12766ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=12766ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=12766ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=12766ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=12766ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=12766ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=14900ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=14900ms
+[AFK] moved=0 id=1 name=AFK1 for=12767ms team=0 bot=0 at=14900ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=14900ms
+[AFK] moved=0 id=2 name=AFK2 for=12767ms team=0 bot=0 at=14900ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=14900ms
+[AFK] moved=0 id=3 name=AFK3 for=12767ms team=0 bot=0 at=14900ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=14900ms
+[AFK] moved=0 id=5 name=AFK5 for=12767ms team=1 bot=0 at=14900ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=14900ms
+[AFK] moved=0 id=6 name=AFK6 for=12767ms team=1 bot=0 at=14900ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=17033ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=17033ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=17033ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=17033ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=17033ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=17033ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=19166ms
+[AFK] moved=0 id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 for=19166ms team=1 bot=0 at=19166ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=19166ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=19166ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=19166ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=19166ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=19166ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[HB] probe role=AFK4 frame=607 max_ms=34 slow=0 state=live phase=remote_state:5 host=false afk=false coins=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=21266ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=21266ms
+[AFK] moved=0 id=1 name=AFK1 for=19133ms team=0 bot=0 at=21266ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=21266ms
+[AFK] moved=0 id=2 name=AFK2 for=19133ms team=0 bot=0 at=21266ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=21266ms
+[AFK] moved=0 id=3 name=AFK3 for=19133ms team=0 bot=0 at=21266ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=21266ms
+[AFK] moved=0 id=5 name=AFK5 for=19133ms team=1 bot=0 at=21266ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=21266ms
+[AFK] moved=0 id=6 name=AFK6 for=19133ms team=1 bot=0 at=21266ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=23399ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=23399ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=23399ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=23399ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=23399ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=23399ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=25499ms
+[AFK] moved=0 id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 for=25499ms team=1 bot=0 at=25499ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=25499ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=25499ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=25499ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=25499ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=25499ms
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=27633ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=27633ms
+[AFK] moved=0 id=1 name=AFK1 for=25500ms team=0 bot=0 at=27633ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=27633ms
+[AFK] moved=0 id=2 name=AFK2 for=25500ms team=0 bot=0 at=27633ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=27633ms
+[AFK] moved=0 id=3 name=AFK3 for=25500ms team=0 bot=0 at=27633ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=27633ms
+[AFK] moved=0 id=5 name=AFK5 for=25500ms team=1 bot=0 at=27633ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=27633ms
+[AFK] moved=0 id=6 name=AFK6 for=25500ms team=1 bot=0 at=27633ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=29766ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=29766ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=29766ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=29766ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=29766ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=29766ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[HB] probe role=AFK4 frame=910 max_ms=34 slow=0 state=live phase=remote_state:5 host=false afk=false coins=0
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=31899ms
+[AFK] moved=0 id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 for=31899ms team=1 bot=0 at=31899ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=31899ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=31899ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=31899ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=31899ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=31899ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=33999ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=33999ms
+[AFK] moved=0 id=1 name=AFK1 for=31866ms team=0 bot=0 at=33999ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=33999ms
+[AFK] moved=0 id=2 name=AFK2 for=31866ms team=0 bot=0 at=33999ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=33999ms
+[AFK] moved=0 id=3 name=AFK3 for=31866ms team=0 bot=0 at=33999ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=33999ms
+[AFK] moved=0 id=5 name=AFK5 for=31866ms team=1 bot=0 at=33999ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=33999ms
+[AFK] moved=0 id=6 name=AFK6 for=31866ms team=1 bot=0 at=33999ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=36133ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=36133ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=36133ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=36133ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=36133ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=36133ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=38266ms
+[AFK] moved=0 id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 for=38266ms team=1 bot=0 at=38266ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=38266ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=38266ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=38266ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=38266ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=38266ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=40399ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=40399ms
+[AFK] moved=0 id=1 name=AFK1 for=38266ms team=0 bot=0 at=40399ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=40399ms
+[AFK] moved=0 id=2 name=AFK2 for=38266ms team=0 bot=0 at=40399ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=40399ms
+[AFK] moved=0 id=3 name=AFK3 for=38266ms team=0 bot=0 at=40399ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=40399ms
+[AFK] moved=0 id=5 name=AFK5 for=38266ms team=1 bot=0 at=40399ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=40399ms
+[AFK] moved=0 id=6 name=AFK6 for=38266ms team=1 bot=0 at=40399ms
+[HB] probe role=AFK4 frame=1213 max_ms=34 slow=0 state=live phase=remote_state:5 host=false afk=false coins=0
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=42533ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=42533ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=42533ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=42533ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=42533ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=42533ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=44666ms
+[AFK] moved=0 id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 for=44666ms team=1 bot=0 at=44666ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=44666ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=44666ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=44666ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=44666ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=44666ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=46799ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=46799ms
+[AFK] moved=0 id=1 name=AFK1 for=44666ms team=0 bot=0 at=46799ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=46799ms
+[AFK] moved=0 id=2 name=AFK2 for=44666ms team=0 bot=0 at=46799ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=46799ms
+[AFK] moved=0 id=3 name=AFK3 for=44666ms team=0 bot=0 at=46799ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=46799ms
+[AFK] moved=0 id=5 name=AFK5 for=44666ms team=1 bot=0 at=46799ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=46799ms
+[AFK] moved=0 id=6 name=AFK6 for=44666ms team=1 bot=0 at=46799ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=48933ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=48933ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=48933ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=48933ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=48933ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=48933ms
+[HB] frame=30 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[HB] probe role=AFK4 frame=1517 max_ms=34 slow=0 state=live phase=remote_state:3 host=false afk=false coins=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=51066ms
+[AFK] moved=0 id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 for=51066ms team=1 bot=0 at=51066ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=51066ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=51066ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=51066ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=51066ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=51066ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=53166ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=53166ms
+[AFK] moved=0 id=1 name=AFK1 for=51033ms team=0 bot=0 at=53166ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=53166ms
+[AFK] moved=0 id=2 name=AFK2 for=51033ms team=0 bot=0 at=53166ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=53166ms
+[AFK] moved=0 id=3 name=AFK3 for=51033ms team=0 bot=0 at=53166ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=53166ms
+[AFK] moved=0 id=5 name=AFK5 for=51033ms team=1 bot=0 at=53166ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=53166ms
+[AFK] moved=0 id=6 name=AFK6 for=51033ms team=1 bot=0 at=53166ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=55266ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=55266ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=55266ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=55266ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=55266ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=55266ms
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=57399ms
+[AFK] moved=0 id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 for=57399ms team=1 bot=0 at=57399ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=57399ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=57399ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=57399ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=57399ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=57399ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=1 bot=0 at=59533ms
+[AFK] moved id=1 name=AFK1 moved=0.00m team=0 bot=0 at=59533ms
+[AFK] moved=0 id=1 name=AFK1 for=57400ms team=0 bot=0 at=59533ms
+[AFK] moved id=2 name=AFK2 moved=0.00m team=0 bot=0 at=59533ms
+[AFK] moved=0 id=2 name=AFK2 for=57400ms team=0 bot=0 at=59533ms
+[AFK] moved id=3 name=AFK3 moved=0.00m team=0 bot=0 at=59533ms
+[AFK] moved=0 id=3 name=AFK3 for=57400ms team=0 bot=0 at=59533ms
+[AFK] moved id=5 name=AFK5 moved=0.00m team=1 bot=0 at=59533ms
+[AFK] moved=0 id=5 name=AFK5 for=57400ms team=1 bot=0 at=59533ms
+[AFK] moved id=6 name=AFK6 moved=0.00m team=1 bot=0 at=59533ms
+[AFK] moved=0 id=6 name=AFK6 for=57400ms team=1 bot=0 at=59533ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[AFK] Игрок неактивен 60 секунд — управление передано ИИ.
+[AFK] probe role=AFK4 active=1 at=60066ms
+[HB] probe role=AFK4 frame=1803 max_ms=34 slow=0 state=live phase=match host=false afk=true coins=0
+[HB] probe role=AFK4 frame=1819 max_ms=34 slow=0 state=live phase=remote_state:5 host=false afk=true coins=0
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=9.80m team=1 bot=0 at=61666ms
+[AFK] moved id=1 name=AFK1 moved=8.40m team=0 bot=0 at=61666ms
+[AFK] moved id=2 name=AFK2 moved=8.45m team=0 bot=0 at=61666ms
+[AFK] moved id=3 name=AFK3 moved=7.07m team=0 bot=0 at=61666ms
+[AFK] moved id=5 name=AFK5 moved=8.62m team=1 bot=0 at=61666ms
+[AFK] moved id=6 name=AFK6 moved=7.06m team=1 bot=0 at=61666ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=13.65m team=1 bot=0 at=63799ms
+[AFK] moved id=1 name=AFK1 moved=13.64m team=0 bot=0 at=63799ms
+[AFK] moved id=2 name=AFK2 moved=12.57m team=0 bot=0 at=63799ms
+[AFK] moved id=3 name=AFK3 moved=9.59m team=0 bot=0 at=63799ms
+[AFK] moved id=5 name=AFK5 moved=12.50m team=1 bot=0 at=63799ms
+[AFK] moved id=6 name=AFK6 moved=9.59m team=1 bot=0 at=63799ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=161
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=161
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=13.60m team=1 bot=0 at=65933ms
+[AFK] moved id=1 name=AFK1 moved=13.56m team=0 bot=0 at=65933ms
+[AFK] moved id=2 name=AFK2 moved=12.50m team=0 bot=0 at=65933ms
+[AFK] moved id=3 name=AFK3 moved=9.54m team=0 bot=0 at=65933ms
+[AFK] moved id=5 name=AFK5 moved=12.68m team=1 bot=0 at=65933ms
+[AFK] moved id=6 name=AFK6 moved=9.54m team=1 bot=0 at=65933ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=161
+[COIN] probe role=AFK4 total=5 gold=5 at=66466ms
+[ATTACK] probe role=AFK4 source=2 target=4 amount=87 skill=auto at=66566ms
+[ATTACK] probe role=AFK4 source=1 target=4 amount=79 skill=auto at=66800ms
+[COIN] probe role=AFK4 total=8 gold=8 at=66999ms
+[ATTACK] probe role=AFK4 source=3 target=4 amount=103 skill=auto at=67066ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=162
+[ATTACK] probe role=AFK4 source=1 target=4 amount=100 skill=auto at=67634ms
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=1.51m team=1 bot=0 at=68066ms
+[AFK] moved id=1 name=AFK1 moved=11.46m team=0 bot=0 at=68066ms
+[AFK] moved id=2 name=AFK2 moved=8.08m team=0 bot=0 at=68066ms
+[AFK] moved id=3 name=AFK3 moved=8.13m team=0 bot=0 at=68066ms
+[AFK] moved id=5 name=AFK5 moved=9.07m team=1 bot=0 at=68066ms
+[AFK] moved id=6 name=AFK6 moved=7.18m team=1 bot=0 at=68066ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=hit_fx:auto bots=0 remotes=5 nodes=163
+[COIN] probe role=AFK4 total=10 gold=10 at=68599ms
+[ATTACK] probe role=AFK4 source=1 target=4 amount=74 skill=auto at=68833ms
+[COIN] probe role=AFK4 total=12 gold=12 at=69133ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[COIN] probe role=AFK4 total=13 gold=13 at=69667ms
+[ATTACK] probe role=AFK4 source=1 target=4 amount=82 skill=auto at=69766ms
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=8.09m team=1 bot=0 at=70199ms
+[AFK] moved id=1 name=AFK1 moved=6.99m team=0 bot=0 at=70199ms
+[AFK] moved id=2 name=AFK2 moved=4.95m team=0 bot=0 at=70199ms
+[AFK] moved id=3 name=AFK3 moved=5.25m team=0 bot=0 at=70199ms
+[AFK] moved id=5 name=AFK5 moved=9.04m team=1 bot=0 at=70199ms
+[AFK] moved id=6 name=AFK6 moved=8.54m team=1 bot=0 at=70199ms
+[HB] probe role=AFK4 frame=2107 max_ms=34 slow=0 state=live phase=remote_state:5 host=false afk=true coins=13
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=164
+[ATTACK] probe role=AFK4 source=1 target=4 amount=81 skill=auto at=70601ms
+[NET] tx rate=15/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=164
+[ATTACK] probe role=AFK4 source=1 target=4 amount=78 skill=auto at=71966ms
+[HB] frame=30 ms=33.4 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=164
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=3.35m team=1 bot=0 at=72333ms
+[AFK] moved id=1 name=AFK1 moved=5.17m team=0 bot=0 at=72333ms
+[AFK] moved id=2 name=AFK2 moved=6.13m team=0 bot=0 at=72333ms
+[AFK] moved id=3 name=AFK3 moved=5.37m team=0 bot=0 at=72333ms
+[AFK] moved id=5 name=AFK5 moved=8.79m team=1 bot=0 at=72333ms
+[AFK] moved id=6 name=AFK6 moved=9.11m team=1 bot=0 at=72333ms
+[NET] attack_denied role=AFK4 target=1 skill=auto reason=cooldown at=72400ms
+[NET] denied reason=cooldown x1
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=164
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=3.26m team=1 bot=0 at=74466ms
+[AFK] moved id=1 name=AFK1 moved=12.22m team=0 bot=0 at=74466ms
+[AFK] moved id=2 name=AFK2 moved=9.46m team=0 bot=0 at=74466ms
+[AFK] moved id=3 name=AFK3 moved=4.37m team=0 bot=0 at=74466ms
+[AFK] moved id=5 name=AFK5 moved=2.75m team=1 bot=0 at=74466ms
+[AFK] moved id=6 name=AFK6 moved=6.05m team=1 bot=0 at=74466ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=164
+[NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=13.42m team=1 bot=0 at=76566ms
+[AFK] moved id=1 name=AFK1 moved=13.44m team=0 bot=0 at=76566ms
+[AFK] moved id=2 name=AFK2 moved=10.40m team=0 bot=0 at=76566ms
+[AFK] moved id=3 name=AFK3 moved=6.01m team=0 bot=0 at=76566ms
+[AFK] moved id=5 name=AFK5 moved=6.64m team=1 bot=0 at=76566ms
+[AFK] moved id=6 name=AFK6 moved=5.30m team=1 bot=0 at=76566ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:5 bots=0 remotes=5 nodes=164
+[ATTACK] probe role=AFK4 source=3 target=4 amount=134 skill=auto at=77866ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=remote_state:3 bots=0 remotes=5 nodes=164
+[AFK] moved id=4 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=9.14m team=1 bot=0 at=78699ms
+[AFK] moved id=1 name=AFK1 moved=13.64m team=0 bot=0 at=78699ms
+[AFK] moved id=2 name=AFK2 moved=7.27m team=0 bot=0 at=78699ms
+[AFK] moved id=3 name=AFK3 moved=6.74m team=0 bot=0 at=78699ms
+[AFK] moved id=5 name=AFK5 moved=8.88m team=1 bot=0 at=78699ms
+[AFK] moved id=6 name=AFK6 moved=5.19m team=1 bot=0 at=78699ms
+[DEATH] player=6 anim=Death_A t=91.103
+[DEATH] probe role=AFK4 remote id=6 source=2 at=79034ms
+[HB] frame=31 ms=33.3 avg=33.3 max=136.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=164
+AFK6_JSON_BEGIN
+{
+  "afk_at_msec": 60066,
+  "class": 0,
+  "coins_local": 13,
+  "crystal_owner_changes_without_death": 0,
+  "crystal_timeline": [
+    {
+      "at_msec": 0,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    }
+  ],
+  "deaths": [
+    {
+      "at_msec": 79034,
+      "id": 6,
+      "source_id": 2
+    }
+  ],
+  "dmg": {
+    "bot_to_human": 0,
+    "by_me": 7,
+    "events": 43,
+    "from_sources": {
+      "1": 6,
+      "2": 7,
+      "3": 10,
+      "4": 7,
+      "5": 8,
+      "6": 5
+    },
+    "human_to_human": 43,
+    "on_me": 9,
+    "to_targets": {
+      "1": 10,
+      "2": 6,
+      "3": 4,
+      "4": 9,
+      "5": 4,
+      "6": 10
+    }
+  },
+  "dropped": false,
+  "frames": 2400,
+  "frozen": false,
+  "gold_local": 13,
+  "hang_events": 0,
+  "hang_max_ms": 0,
+  "identity": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "5": true,
+    "6": true
+  },
+  "is_host_end": false,
+  "live_msec": 80004,
+  "match_finished_at_msec": -1,
+  "max_frame_at_msec": 8966,
+  "max_frame_ms": 33.5,
+  "name": "AFK4",
+  "net": {
+    "denied": {
+      "cooldown": 1
+    },
+    "disconnect_count": 0,
+    "host_changes": [],
+    "resume_failed": "",
+    "rx": 4819,
+    "tx": 831
+  },
+  "p95_frame_ms": 33.3,
+  "peer_id": 4,
+  "player_id": 104,
+  "reason": "elapsed",
+  "role": "AFK4",
+  "room_id": 7184962054138289,
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "smoke6-AFK4",
+  "ws_url": "ws://127.0.0.1:8093/ws"
+}
+AFK6_JSON_END
+AFK6_RESULT role=AFK4 reason=elapsed frames=2400 max_ms=33.5 p95_ms=33.3 slow500=0 stall2000=0 hang_ms=0 afk_ms=60066 coins=13 deaths=1 crystal_changes=1
+AFK6_SAVED C:\myGames3D\three-skies\docs\qa-afk6\smoke6\smoke6_AFK4.json

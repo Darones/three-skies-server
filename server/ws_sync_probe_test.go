@@ -122,9 +122,10 @@ func TestHPTickOrderingContract(t *testing.T) {
 func TestCrystalHeartbeatRepairsDroppedState(t *testing.T) {
 	hub := newWebSocketHub(nil)
 	client := newTestClient(1, 0, 0, 0)
-	room := newTestRoom(client)
+	carrier := newTestClient(2, 1, 5, 6)
+	room := newTestRoom(client, carrier)
 	hub.rooms[room.id] = room
-	room.crystal = &wsCrystalState{State: "carried", CarrierID: 2, X: 5, Y: 1, Z: 6}
+	room.crystal = &wsCrystalState{State: "carried", CarrierID: carrier.id, X: 5, Y: 1, Z: 6}
 	room.score = [2]int{1, 2}
 	room.suddenDeath = true
 

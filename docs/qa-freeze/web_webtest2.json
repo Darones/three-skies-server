@@ -1,0 +1,1163 @@
+{
+  "tag": "webtest2",
+  "url": "http://127.0.0.1:8081/?role=webtest&pid=121&name=WebTest&class=0&team=0&ws=ws://127.0.0.1:8090/ws&seconds=60&hb=1",
+  "chrome": "Chrome/158.0.8127.89",
+  "bootMs": 71772,
+  "result": {
+    "frames": 1460,
+    "is_host_end": true,
+    "live_msec": 60000,
+    "max_frame_at_msec": 11767,
+    "max_frame_ms": 141.4,
+    "max_frame_scene": "Main",
+    "phase_end": "match",
+    "player_id": 18,
+    "reason": "elapsed",
+    "role": "webtest",
+    "rx": {
+      "attack_denied": 2,
+      "bot_states": 512,
+      "damage": 65,
+      "death": 3,
+      "heal": 3,
+      "lobby_state": 1,
+      "match_start": 1,
+      "room_joined": 1,
+      "shell_damage": 3,
+      "shell_state": 407,
+      "sync": 48,
+      "welcome": 1
+    },
+    "scene_end": "Main",
+    "slow_frames_500": 0,
+    "stall_frames_2000": 0,
+    "tag": "run",
+    "tx": {
+      "attack_intent": 66,
+      "bot_damage": 1,
+      "bot_states": 512,
+      "heal": 10,
+      "join": 1,
+      "match_event": 2,
+      "shell_attack": 4,
+      "shell_state": 404,
+      "state": 489,
+      "stats": 1
+    }
+  },
+  "hang": {
+    "atSec": 31,
+    "title": "Небесные осколки",
+    "consoleTail": [
+      "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+      "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+      "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.",
+      "[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2",
+      "[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false",
+      "[DeviceProfile] quality=medium scale=1.00 web=true mobile=false msaa=0 screen_aa=0 pos_shadow=2048 max_fps=0",
+      "[Platform] id=standalone adapter=Standalone",
+      "[NET] REST URL: https://three-skies-server.relaxdev.ru",
+      "[NET] WebSocket URL: ws://127.0.0.1:8090/ws",
+      "[PlatformBridge] platform=none provider=bridge_none ready=true player=",
+      "[Ads] game started reported (platform=none)",
+      "[HB] SCENE -> FreezeProbe (live=-1s)",
+      "[NET] Подключение к ws://127.0.0.1:8090/ws",
+      "[NET] Подключено",
+      "[NET] room=7184956758342928 team=0 host=18",
+      "[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0",
+      "[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0",
+      "[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0",
+      "[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0",
+      "[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0",
+      "[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0",
+      "[NET] match_start room=7184956758342928 host=true team=0 players=6 bots=normal",
+      "FREEZE opening Main role=webtest peer=18 host=true players=6 room=7184956758342928",
+      "[HB] SCENE -> none (live=-1s)"
+    ]
+  },
+  "fpsSeries": [
+    0,
+    1,
+    62,
+    60,
+    60,
+    61,
+    60,
+    60,
+    61,
+    61,
+    60,
+    61,
+    61,
+    60,
+    61,
+    60,
+    60,
+    61,
+    61,
+    61,
+    60,
+    60,
+    61,
+    60,
+    61,
+    60,
+    60,
+    61,
+    60,
+    61,
+    60,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    2,
+    3,
+    1,
+    28,
+    5,
+    13,
+    6,
+    23,
+    null,
+    null,
+    15,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    30,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    30,
+    0,
+    0,
+    0,
+    0
+  ],
+  "frameDeltas": {
+    "n": 3347,
+    "p50": 17,
+    "p95": 33,
+    "p99": 50,
+    "max": 23929
+  },
+  "shader": {
+    "links": 226,
+    "linkBlockMs": 75820,
+    "blocks": [
+      {
+        "ms": 2337,
+        "at": 1705
+      },
+      {
+        "ms": 2290,
+        "at": 4074
+      },
+      {
+        "ms": 2278,
+        "at": 40269
+      },
+      {
+        "ms": 2318,
+        "at": 42579
+      },
+      {
+        "ms": 2284,
+        "at": 45105
+      },
+      {
+        "ms": 2330,
+        "at": 47420
+      },
+      {
+        "ms": 2325,
+        "at": 50019
+      },
+      {
+        "ms": 2346,
+        "at": 52376
+      },
+      {
+        "ms": 75,
+        "at": 54738
+      },
+      {
+        "ms": 90,
+        "at": 54826
+      },
+      {
+        "ms": 74,
+        "at": 54929
+      },
+      {
+        "ms": 104,
+        "at": 55021
+      },
+      {
+        "ms": 230,
+        "at": 55144
+      },
+      {
+        "ms": 223,
+        "at": 55393
+      },
+      {
+        "ms": 233,
+        "at": 55635
+      },
+      {
+        "ms": 114,
+        "at": 55908
+      },
+      {
+        "ms": 76,
+        "at": 56042
+      },
+      {
+        "ms": 91,
+        "at": 56139
+      },
+      {
+        "ms": 64,
+        "at": 56333
+      },
+      {
+        "ms": 2308,
+        "at": 56426
+      },
+      {
+        "ms": 2357,
+        "at": 58765
+      },
+      {
+        "ms": 229,
+        "at": 61231
+      },
+      {
+        "ms": 77,
+        "at": 61602
+      },
+      {
+        "ms": 91,
+        "at": 61698
+      },
+      {
+        "ms": 84,
+        "at": 61939
+      },
+      {
+        "ms": 73,
+        "at": 62042
+      },
+      {
+        "ms": 87,
+        "at": 62135
+      },
+      {
+        "ms": 66,
+        "at": 62317
+      },
+      {
+        "ms": 2267,
+        "at": 62827
+      },
+      {
+        "ms": 2302,
+        "at": 65112
+      },
+      {
+        "ms": 90,
+        "at": 67427
+      },
+      {
+        "ms": 87,
+        "at": 67522
+      },
+      {
+        "ms": 93,
+        "at": 67644
+      },
+      {
+        "ms": 93,
+        "at": 67756
+      },
+      {
+        "ms": 83,
+        "at": 67952
+      },
+      {
+        "ms": 108,
+        "at": 68054
+      },
+      {
+        "ms": 112,
+        "at": 68182
+      },
+      {
+        "ms": 100,
+        "at": 68420
+      },
+      {
+        "ms": 101,
+        "at": 68539
+      },
+      {
+        "ms": 106,
+        "at": 68660
+      },
+      {
+        "ms": 75,
+        "at": 68780
+      },
+      {
+        "ms": 94,
+        "at": 68868
+      },
+      {
+        "ms": 95,
+        "at": 68978
+      },
+      {
+        "ms": 74,
+        "at": 69091
+      },
+      {
+        "ms": 90,
+        "at": 69184
+      },
+      {
+        "ms": 61,
+        "at": 69286
+      },
+      {
+        "ms": 77,
+        "at": 69359
+      },
+      {
+        "ms": 63,
+        "at": 69450
+      },
+      {
+        "ms": 2209,
+        "at": 69610
+      },
+      {
+        "ms": 2198,
+        "at": 71837
+      },
+      {
+        "ms": 238,
+        "at": 74447
+      },
+      {
+        "ms": 2328,
+        "at": 75470
+      },
+      {
+        "ms": 2297,
+        "at": 77829
+      },
+      {
+        "ms": 2321,
+        "at": 80296
+      },
+      {
+        "ms": 2335,
+        "at": 82648
+      },
+      {
+        "ms": 230,
+        "at": 85129
+      },
+      {
+        "ms": 234,
+        "at": 85378
+      },
+      {
+        "ms": 67,
+        "at": 85628
+      },
+      {
+        "ms": 76,
+        "at": 85712
+      },
+      {
+        "ms": 91,
+        "at": 85807
+      },
+      {
+        "ms": 69,
+        "at": 85998
+      },
+      {
+        "ms": 79,
+        "at": 86260
+      },
+      {
+        "ms": 2205,
+        "at": 86429
+      },
+      {
+        "ms": 2251,
+        "at": 88653
+      },
+      {
+        "ms": 82,
+        "at": 91171
+      },
+      {
+        "ms": 77,
+        "at": 91272
+      },
+      {
+        "ms": 94,
+        "at": 91368
+      },
+      {
+        "ms": 69,
+        "at": 91569
+      },
+      {
+        "ms": 66,
+        "at": 91658
+      },
+      {
+        "ms": 81,
+        "at": 91743
+      },
+      {
+        "ms": 55,
+        "at": 91938
+      },
+      {
+        "ms": 97,
+        "at": 92130
+      },
+      {
+        "ms": 111,
+        "at": 92247
+      },
+      {
+        "ms": 100,
+        "at": 92483
+      },
+      {
+        "ms": 98,
+        "at": 92602
+      },
+      {
+        "ms": 118,
+        "at": 92721
+      },
+      {
+        "ms": 86,
+        "at": 92852
+      },
+      {
+        "ms": 105,
+        "at": 92950
+      },
+      {
+        "ms": 106,
+        "at": 93070
+      },
+      {
+        "ms": 93,
+        "at": 93195
+      },
+      {
+        "ms": 94,
+        "at": 93308
+      },
+      {
+        "ms": 83,
+        "at": 93506
+      },
+      {
+        "ms": 85,
+        "at": 93604
+      },
+      {
+        "ms": 2229,
+        "at": 93743
+      },
+      {
+        "ms": 2223,
+        "at": 95989
+      },
+      {
+        "ms": 104,
+        "at": 98609
+      },
+      {
+        "ms": 70,
+        "at": 99383
+      },
+      {
+        "ms": 58,
+        "at": 99538
+      },
+      {
+        "ms": 63,
+        "at": 99615
+      },
+      {
+        "ms": 75,
+        "at": 99698
+      },
+      {
+        "ms": 56,
+        "at": 99880
+      },
+      {
+        "ms": 109,
+        "at": 100025
+      },
+      {
+        "ms": 2336,
+        "at": 100218
+      },
+      {
+        "ms": 2328,
+        "at": 102586
+      },
+      {
+        "ms": 233,
+        "at": 105055
+      },
+      {
+        "ms": 77,
+        "at": 105415
+      },
+      {
+        "ms": 92,
+        "at": 105512
+      },
+      {
+        "ms": 69,
+        "at": 105704
+      },
+      {
+        "ms": 105,
+        "at": 106003
+      },
+      {
+        "ms": 66,
+        "at": 106122
+      },
+      {
+        "ms": 68,
+        "at": 106455
+      },
+      {
+        "ms": 66,
+        "at": 106602
+      },
+      {
+        "ms": 71,
+        "at": 106688
+      },
+      {
+        "ms": 64,
+        "at": 106861
+      },
+      {
+        "ms": 76,
+        "at": 106944
+      },
+      {
+        "ms": 92,
+        "at": 107039
+      },
+      {
+        "ms": 70,
+        "at": 107231
+      },
+      {
+        "ms": 83,
+        "at": 108430
+      },
+      {
+        "ms": 104,
+        "at": 108529
+      },
+      {
+        "ms": 111,
+        "at": 108649
+      },
+      {
+        "ms": 87,
+        "at": 108775
+      },
+      {
+        "ms": 2428,
+        "at": 108904
+      },
+      {
+        "ms": 2452,
+        "at": 111352
+      },
+      {
+        "ms": 2411,
+        "at": 114033
+      },
+      {
+        "ms": 2472,
+        "at": 116463
+      },
+      {
+        "ms": 67,
+        "at": 119242
+      },
+      {
+        "ms": 68,
+        "at": 119443
+      },
+      {
+        "ms": 99,
+        "at": 119526
+      },
+      {
+        "ms": 105,
+        "at": 119643
+      },
+      {
+        "ms": 87,
+        "at": 119763
+      },
+      {
+        "ms": 60,
+        "at": 149290
+      }
+    ]
+  },
+  "longTasks": [
+    {
+      "start": 91,
+      "dur": 648
+    },
+    {
+      "start": 954,
+      "dur": 218
+    },
+    {
+      "start": 1193,
+      "dur": 6138
+    },
+    {
+      "start": 37619,
+      "dur": 23936
+    },
+    {
+      "start": 61560,
+      "dur": 825
+    },
+    {
+      "start": 62389,
+      "dur": 7129
+    },
+    {
+      "start": 69521,
+      "dur": 4758
+    },
+    {
+      "start": 74285,
+      "dur": 510
+    },
+    {
+      "start": 74828,
+      "dur": 11385
+    },
+    {
+      "start": 86217,
+      "dur": 133
+    },
+    {
+      "start": 86395,
+      "dur": 4724
+    },
+    {
+      "start": 91122,
+      "dur": 879
+    },
+    {
+      "start": 92088,
+      "dur": 1621
+    },
+    {
+      "start": 93712,
+      "dur": 4708
+    },
+    {
+      "start": 98585,
+      "dur": 156
+    },
+    {
+      "start": 99318,
+      "dur": 634
+    },
+    {
+      "start": 100000,
+      "dur": 165
+    },
+    {
+      "start": 100188,
+      "dur": 5136
+    },
+    {
+      "start": 105390,
+      "dur": 394
+    },
+    {
+      "start": 105858,
+      "dur": 71
+    },
+    {
+      "start": 105954,
+      "dur": 243
+    },
+    {
+      "start": 106432,
+      "dur": 102
+    },
+    {
+      "start": 106571,
+      "dur": 997
+    },
+    {
+      "start": 107572,
+      "dur": 156
+    },
+    {
+      "start": 108401,
+      "dur": 465
+    },
+    {
+      "start": 108867,
+      "dur": 10321
+    },
+    {
+      "start": 119204,
+      "dur": 110
+    },
+    {
+      "start": 119404,
+      "dur": 449
+    },
+    {
+      "start": 149266,
+      "dur": 88
+    }
+  ],
+  "longTaskTotalMs": 87099,
+  "consoleTail": [
+    {
+      "t": 1796241037647,
+      "type": "log",
+      "text": "[HB] SCENE -> FreezeProbe (live=-1s)"
+    },
+    {
+      "t": 1796241067887,
+      "type": "log",
+      "text": "FREEZE opening Main role=webtest peer=18 host=true players=6 room=7184956758342928"
+    },
+    {
+      "t": 1796241070260,
+      "type": "log",
+      "text": "[HB] SCENE -> none (live=-1s)"
+    },
+    {
+      "t": 1796241073911,
+      "type": "probe",
+      "text": "HANG: Runtime.evaluate did not answer while the page stopped ticking"
+    },
+    {
+      "t": 1796241091849,
+      "type": "log",
+      "text": "[HB] SCENE -> Main (live=-1s)"
+    },
+    {
+      "t": 1796241099837,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=6763 phase=boot state=select"
+    },
+    {
+      "t": 1796241104691,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=4854 phase=boot state=select"
+    },
+    {
+      "t": 1796241116499,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=10902 phase=boot state=starting"
+    },
+    {
+      "t": 1796241121406,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=4730 phase=bot_state:-6 state=starting"
+    },
+    {
+      "t": 1796241121406,
+      "type": "log",
+      "text": "[HB] frame=8 ms=127.5 avg=133.7 max=144.9 slow=0 state=starting phase=bot_state:-6 bots=5 remotes=0 nodes=170"
+    },
+    {
+      "t": 1796241128719,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=4727 phase=bot_state:-6 state=starting"
+    },
+    {
+      "t": 1796241129291,
+      "type": "log",
+      "text": "[HB] frame=18 ms=33.6 avg=56.3 max=144.9 slow=0 state=starting phase=bot_state:-6 bots=5 remotes=0 nodes=171"
+    },
+    {
+      "t": 1796241135609,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=5151 phase=bot_state:-6 state=starting"
+    },
+    {
+      "t": 1796241136177,
+      "type": "log",
+      "text": "[HB] frame=19 ms=46.7 avg=54.7 max=144.9 slow=0 state=starting phase=bot_state:-6 bots=5 remotes=0 nodes=170"
+    },
+    {
+      "t": 1796241137894,
+      "type": "log",
+      "text": "FREEZE live role=webtest peer=18 host=true scene=Main"
+    },
+    {
+      "t": 1796241138019,
+      "type": "log",
+      "text": "[HB] probe frame=1 fps=11 max_ms=130 slow=0 scene=Main phase=match host=true"
+    },
+    {
+      "t": 1796241138172,
+      "type": "log",
+      "text": "[HB] frame=22 ms=33.4 avg=46.6 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=167"
+    },
+    {
+      "t": 1796241149487,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=10339 phase=match state=live"
+    },
+    {
+      "t": 1796241150135,
+      "type": "log",
+      "text": "[HB] frame=20 ms=134.8 avg=53.6 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=174"
+    },
+    {
+      "t": 1796241151137,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=32.6 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=182"
+    },
+    {
+      "t": 1796241152137,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=184"
+    },
+    {
+      "t": 1796241153141,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=186"
+    },
+    {
+      "t": 1796241154171,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241155206,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.1 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=186"
+    },
+    {
+      "t": 1796241156204,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.0 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=186"
+    },
+    {
+      "t": 1796241157205,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.6 avg=33.4 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=186"
+    },
+    {
+      "t": 1796241158237,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241158904,
+      "type": "log",
+      "text": "[HB] probe frame=291 fps=30 max_ms=141 slow=0 scene=Main phase=match host=true"
+    },
+    {
+      "t": 1796241159272,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241160307,
+      "type": "log",
+      "text": "[HB] frame=31 ms=32.9 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241161304,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.1 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241162338,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241163337,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241164370,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241165371,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241166403,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241167436,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241168469,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241168937,
+      "type": "log",
+      "text": "[HB] probe frame=592 fps=30 max_ms=141 slow=0 scene=Main phase=match host=true"
+    },
+    {
+      "t": 1796241169503,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.1 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241170503,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241171503,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241172536,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241173570,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241174603,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241175636,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241176636,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241177670,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241178703,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241178972,
+      "type": "log",
+      "text": "[HB] probe frame=893 fps=30 max_ms=141 slow=0 scene=Main phase=match host=true"
+    },
+    {
+      "t": 1796241179726,
+      "type": "log",
+      "text": "[HB] frame=30 ms=34.0 avg=34.1 max=144.9 slow=0 state=live phase=hit_fx:shadow_assassin bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241180727,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.1 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241181759,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241182759,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241183793,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241184793,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.7 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241185825,
+      "type": "log",
+      "text": "[HB] frame=31 ms=32.8 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241186858,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241187858,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241188859,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.7 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241188993,
+      "type": "log",
+      "text": "[HB] probe frame=1193 fps=30 max_ms=141 slow=0 scene=Main phase=match host=true"
+    },
+    {
+      "t": 1796241189892,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241190892,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241191925,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.1 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241192925,
+      "type": "log",
+      "text": "[HB] frame=30 ms=32.5 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241193926,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.0 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241194925,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241195959,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=144.9 slow=0 state=live phase=match bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241196992,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=144.9 slow=0 state=live phase=bot_state:-6 bots=5 remotes=0 nodes=187"
+    },
+    {
+      "t": 1796241197894,
+      "type": "log",
+      "text": "FREEZE_JSON_BEGIN"
+    },
+    {
+      "t": 1796241197902,
+      "type": "log",
+      "text": "FREEZE_JSON_END"
+    },
+    {
+      "t": 1796241197902,
+      "type": "log",
+      "text": "FREEZE_RESULT=PASS role=webtest max_frame_ms=141 slow=0 stalls=0 live=60s scene=Main"
+    },
+    {
+      "t": 1796241197935,
+      "type": "error",
+      "text": "PAGE_ERROR Uncaught TypeError: Cannot read properties of null (reading 'currentTime')"
+    }
+  ]
+}

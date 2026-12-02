@@ -1,0 +1,2000 @@
+{
+  "tag": "web3-ok",
+  "url": "http://127.0.0.1:8081/?role=ok&pid=132&name=OK%20Web&class=1&team=1&ws=ws://127.0.0.1:8090/ws&seconds=180&hb=1",
+  "chrome": "Chrome/158.0.8127.89",
+  "bootMs": 84618,
+  "result": {
+    "frames": 4865,
+    "is_host_end": false,
+    "live_msec": 180001,
+    "max_frame_at_msec": 64275,
+    "max_frame_ms": 137,
+    "max_frame_scene": "Main",
+    "phase_end": "match",
+    "player_id": 20,
+    "reason": "elapsed",
+    "role": "ok",
+    "rx": {
+      "attack": 78,
+      "attack_denied": 20,
+      "blessing": 1,
+      "bot_states": 1430,
+      "crystal_state": 5,
+      "crystal_sync": 77,
+      "damage": 191,
+      "death": 8,
+      "gold": 39,
+      "heal": 27,
+      "host_changed": 1,
+      "lobby_state": 2,
+      "match_event": 11,
+      "match_score": 1,
+      "match_start": 1,
+      "respawn": 1,
+      "room_joined": 1,
+      "shell_damage": 22,
+      "shell_state": 1220,
+      "state": 2977,
+      "stats": 13,
+      "sync": 141,
+      "welcome": 1
+    },
+    "scene_end": "Main",
+    "slow_frames_500": 0,
+    "stall_frames_2000": 0,
+    "tag": "run",
+    "tx": {
+      "attack": 43,
+      "attack_intent": 50,
+      "coin_pickup": 40,
+      "death": 1,
+      "heal": 9,
+      "join": 1,
+      "respawn": 1,
+      "shell_attack": 3,
+      "state": 1473,
+      "stats": 9
+    }
+  },
+  "hang": {
+    "atSec": 1,
+    "title": "Небесные осколки",
+    "consoleTail": [
+      "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+      "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+      "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support."
+    ]
+  },
+  "fpsSeries": [
+    0,
+    null,
+    null,
+    60,
+    61,
+    60,
+    60,
+    60,
+    61,
+    60,
+    60,
+    61,
+    60,
+    61,
+    60,
+    60,
+    61,
+    60,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    60,
+    61,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    1,
+    null,
+    null,
+    2,
+    3,
+    1,
+    27,
+    5,
+    13,
+    5,
+    30,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    29,
+    31,
+    31,
+    31,
+    21,
+    null,
+    null,
+    28,
+    31,
+    31,
+    3,
+    20,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    30,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    28,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "frameDeltas": {
+    "n": 6486,
+    "p50": 33,
+    "p95": 33,
+    "p99": 34,
+    "max": 25515
+  },
+  "shader": {
+    "links": 231,
+    "linkBlockMs": 86215,
+    "blocks": [
+      {
+        "ms": 2710,
+        "at": 1930
+      },
+      {
+        "ms": 2638,
+        "at": 4677
+      },
+      {
+        "ms": 2513,
+        "at": 36909
+      },
+      {
+        "ms": 2431,
+        "at": 39457
+      },
+      {
+        "ms": 2427,
+        "at": 42103
+      },
+      {
+        "ms": 2492,
+        "at": 44563
+      },
+      {
+        "ms": 2524,
+        "at": 47333
+      },
+      {
+        "ms": 2504,
+        "at": 49891
+      },
+      {
+        "ms": 77,
+        "at": 52411
+      },
+      {
+        "ms": 95,
+        "at": 52502
+      },
+      {
+        "ms": 77,
+        "at": 52611
+      },
+      {
+        "ms": 117,
+        "at": 52705
+      },
+      {
+        "ms": 236,
+        "at": 52841
+      },
+      {
+        "ms": 234,
+        "at": 53096
+      },
+      {
+        "ms": 239,
+        "at": 53354
+      },
+      {
+        "ms": 119,
+        "at": 53636
+      },
+      {
+        "ms": 82,
+        "at": 53776
+      },
+      {
+        "ms": 112,
+        "at": 53879
+      },
+      {
+        "ms": 67,
+        "at": 54099
+      },
+      {
+        "ms": 2501,
+        "at": 54196
+      },
+      {
+        "ms": 2494,
+        "at": 56730
+      },
+      {
+        "ms": 235,
+        "at": 59335
+      },
+      {
+        "ms": 79,
+        "at": 59725
+      },
+      {
+        "ms": 97,
+        "at": 59826
+      },
+      {
+        "ms": 91,
+        "at": 60080
+      },
+      {
+        "ms": 82,
+        "at": 60190
+      },
+      {
+        "ms": 91,
+        "at": 60291
+      },
+      {
+        "ms": 69,
+        "at": 60481
+      },
+      {
+        "ms": 2338,
+        "at": 61008
+      },
+      {
+        "ms": 2401,
+        "at": 63364
+      },
+      {
+        "ms": 101,
+        "at": 65779
+      },
+      {
+        "ms": 95,
+        "at": 65885
+      },
+      {
+        "ms": 102,
+        "at": 66036
+      },
+      {
+        "ms": 99,
+        "at": 66157
+      },
+      {
+        "ms": 87,
+        "at": 66364
+      },
+      {
+        "ms": 115,
+        "at": 66470
+      },
+      {
+        "ms": 123,
+        "at": 66606
+      },
+      {
+        "ms": 51,
+        "at": 66792
+      },
+      {
+        "ms": 104,
+        "at": 66858
+      },
+      {
+        "ms": 114,
+        "at": 66981
+      },
+      {
+        "ms": 109,
+        "at": 67116
+      },
+      {
+        "ms": 81,
+        "at": 67239
+      },
+      {
+        "ms": 98,
+        "at": 67332
+      },
+      {
+        "ms": 100,
+        "at": 67447
+      },
+      {
+        "ms": 77,
+        "at": 67565
+      },
+      {
+        "ms": 93,
+        "at": 67661
+      },
+      {
+        "ms": 65,
+        "at": 67767
+      },
+      {
+        "ms": 80,
+        "at": 67844
+      },
+      {
+        "ms": 68,
+        "at": 67938
+      },
+      {
+        "ms": 2361,
+        "at": 68124
+      },
+      {
+        "ms": 2354,
+        "at": 70504
+      },
+      {
+        "ms": 251,
+        "at": 73318
+      },
+      {
+        "ms": 2451,
+        "at": 74401
+      },
+      {
+        "ms": 2451,
+        "at": 76884
+      },
+      {
+        "ms": 2481,
+        "at": 79519
+      },
+      {
+        "ms": 2415,
+        "at": 82032
+      },
+      {
+        "ms": 244,
+        "at": 84599
+      },
+      {
+        "ms": 241,
+        "at": 84861
+      },
+      {
+        "ms": 76,
+        "at": 85117
+      },
+      {
+        "ms": 78,
+        "at": 85212
+      },
+      {
+        "ms": 94,
+        "at": 85310
+      },
+      {
+        "ms": 71,
+        "at": 85508
+      },
+      {
+        "ms": 82,
+        "at": 85767
+      },
+      {
+        "ms": 2303,
+        "at": 85940
+      },
+      {
+        "ms": 2333,
+        "at": 88261
+      },
+      {
+        "ms": 84,
+        "at": 90860
+      },
+      {
+        "ms": 81,
+        "at": 90963
+      },
+      {
+        "ms": 98,
+        "at": 91063
+      },
+      {
+        "ms": 82,
+        "at": 91271
+      },
+      {
+        "ms": 67,
+        "at": 91373
+      },
+      {
+        "ms": 82,
+        "at": 91460
+      },
+      {
+        "ms": 57,
+        "at": 91663
+      },
+      {
+        "ms": 108,
+        "at": 91852
+      },
+      {
+        "ms": 114,
+        "at": 91980
+      },
+      {
+        "ms": 59,
+        "at": 92157
+      },
+      {
+        "ms": 105,
+        "at": 92232
+      },
+      {
+        "ms": 102,
+        "at": 92358
+      },
+      {
+        "ms": 125,
+        "at": 92480
+      },
+      {
+        "ms": 90,
+        "at": 92619
+      },
+      {
+        "ms": 110,
+        "at": 92720
+      },
+      {
+        "ms": 109,
+        "at": 92845
+      },
+      {
+        "ms": 96,
+        "at": 92973
+      },
+      {
+        "ms": 96,
+        "at": 93089
+      },
+      {
+        "ms": 88,
+        "at": 93294
+      },
+      {
+        "ms": 88,
+        "at": 93397
+      },
+      {
+        "ms": 2322,
+        "at": 93528
+      },
+      {
+        "ms": 2362,
+        "at": 95869
+      },
+      {
+        "ms": 108,
+        "at": 98630
+      },
+      {
+        "ms": 71,
+        "at": 99481
+      },
+      {
+        "ms": 60,
+        "at": 99568
+      },
+      {
+        "ms": 65,
+        "at": 99646
+      },
+      {
+        "ms": 79,
+        "at": 99730
+      },
+      {
+        "ms": 58,
+        "at": 99922
+      },
+      {
+        "ms": 112,
+        "at": 100053
+      },
+      {
+        "ms": 2442,
+        "at": 100248
+      },
+      {
+        "ms": 2451,
+        "at": 102721
+      },
+      {
+        "ms": 249,
+        "at": 105319
+      },
+      {
+        "ms": 78,
+        "at": 105687
+      },
+      {
+        "ms": 96,
+        "at": 105784
+      },
+      {
+        "ms": 72,
+        "at": 105985
+      },
+      {
+        "ms": 108,
+        "at": 106262
+      },
+      {
+        "ms": 68,
+        "at": 106385
+      },
+      {
+        "ms": 68,
+        "at": 106688
+      },
+      {
+        "ms": 68,
+        "at": 106834
+      },
+      {
+        "ms": 74,
+        "at": 106922
+      },
+      {
+        "ms": 68,
+        "at": 107101
+      },
+      {
+        "ms": 79,
+        "at": 107277
+      },
+      {
+        "ms": 95,
+        "at": 107376
+      },
+      {
+        "ms": 71,
+        "at": 107584
+      },
+      {
+        "ms": 69,
+        "at": 166880
+      },
+      {
+        "ms": 86,
+        "at": 171567
+      },
+      {
+        "ms": 108,
+        "at": 171669
+      },
+      {
+        "ms": 117,
+        "at": 171795
+      },
+      {
+        "ms": 93,
+        "at": 171929
+      },
+      {
+        "ms": 68,
+        "at": 172038
+      },
+      {
+        "ms": 94,
+        "at": 172124
+      },
+      {
+        "ms": 2553,
+        "at": 172249
+      },
+      {
+        "ms": 2640,
+        "at": 174822
+      },
+      {
+        "ms": 2577,
+        "at": 177704
+      },
+      {
+        "ms": 2612,
+        "at": 180301
+      },
+      {
+        "ms": 2700,
+        "at": 186381
+      },
+      {
+        "ms": 2731,
+        "at": 189102
+      },
+      {
+        "ms": 68,
+        "at": 192162
+      },
+      {
+        "ms": 83,
+        "at": 192251
+      },
+      {
+        "ms": 59,
+        "at": 192459
+      },
+      {
+        "ms": 61,
+        "at": 215921
+      }
+    ]
+  },
+  "longTasks": [
+    {
+      "start": 101,
+      "dur": 730
+    },
+    {
+      "start": 1097,
+      "dur": 248
+    },
+    {
+      "start": 1369,
+      "dur": 6963
+    },
+    {
+      "start": 34153,
+      "dur": 25521
+    },
+    {
+      "start": 59682,
+      "dur": 871
+    },
+    {
+      "start": 60557,
+      "dur": 7455
+    },
+    {
+      "start": 68016,
+      "dur": 5114
+    },
+    {
+      "start": 73136,
+      "dur": 547
+    },
+    {
+      "start": 73720,
+      "dur": 12009
+    },
+    {
+      "start": 85734,
+      "dur": 128
+    },
+    {
+      "start": 85913,
+      "dur": 4901
+    },
+    {
+      "start": 90818,
+      "dur": 910
+    },
+    {
+      "start": 91812,
+      "dur": 1691
+    },
+    {
+      "start": 93506,
+      "dur": 4946
+    },
+    {
+      "start": 98609,
+      "dur": 159
+    },
+    {
+      "start": 99307,
+      "dur": 112
+    },
+    {
+      "start": 99421,
+      "dur": 572
+    },
+    {
+      "start": 100035,
+      "dur": 159
+    },
+    {
+      "start": 100212,
+      "dur": 5396
+    },
+    {
+      "start": 105661,
+      "dur": 408
+    },
+    {
+      "start": 106135,
+      "dur": 73
+    },
+    {
+      "start": 106226,
+      "dur": 240
+    },
+    {
+      "start": 106667,
+      "dur": 102
+    },
+    {
+      "start": 106804,
+      "dur": 1041
+    },
+    {
+      "start": 107893,
+      "dur": 161
+    },
+    {
+      "start": 166855,
+      "dur": 114
+    },
+    {
+      "start": 171537,
+      "dur": 685
+    },
+    {
+      "start": 172224,
+      "dur": 10956
+    },
+    {
+      "start": 183316,
+      "dur": 73
+    },
+    {
+      "start": 186358,
+      "dur": 5708
+    },
+    {
+      "start": 192132,
+      "dur": 392
+    },
+    {
+      "start": 215891,
+      "dur": 95
+    }
+  ],
+  "longTaskTotalMs": 98480,
+  "consoleTail": [
+    {
+      "t": 1796241293796,
+      "type": "probe",
+      "text": "HANG: Runtime.evaluate did not answer while the page stopped ticking"
+    },
+    {
+      "t": 1796241294134,
+      "type": "log",
+      "text": "[HB] SCENE -> FreezeProbe (live=-1s)"
+    },
+    {
+      "t": 1796241319898,
+      "type": "log",
+      "text": "FREEZE opening Main role=ok peer=20 host=false players=6 room=7184956758342929"
+    },
+    {
+      "t": 1796241322361,
+      "type": "log",
+      "text": "[HB] SCENE -> none (live=-1s)"
+    },
+    {
+      "t": 1796241345450,
+      "type": "log",
+      "text": "[HB] SCENE -> Main (live=-1s)"
+    },
+    {
+      "t": 1796241353822,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=7096 phase=boot state=select"
+    },
+    {
+      "t": 1796241359034,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=5211 phase=boot state=select"
+    },
+    {
+      "t": 1796241359578,
+      "type": "log",
+      "text": "[NET] peer=19 class=0 name=VK Web model=res://art/generated/warrior/character.tscn"
+    },
+    {
+      "t": 1796241359645,
+      "type": "log",
+      "text": "[NET] peer=21 class=2 name=Pikabu Web model=res://art/generated/fairy/character.tscn"
+    },
+    {
+      "t": 1796241359712,
+      "type": "log",
+      "text": "[NET] peer=-3 class=1 name=БОТ 5795 model=res://art/generated/mage/character.tscn"
+    },
+    {
+      "t": 1796241359717,
+      "type": "log",
+      "text": "[NET] peer=-5 class=0 name=БОТ 6217 model=res://art/generated/warrior/character.tscn"
+    },
+    {
+      "t": 1796241359721,
+      "type": "log",
+      "text": "[NET] peer=-6 class=2 name=БОТ 6428 model=res://art/generated/fairy/character.tscn"
+    },
+    {
+      "t": 1796241371486,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=11470 phase=bot_state:-6 state=starting"
+    },
+    {
+      "t": 1796241376568,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=4905 phase=bot_state:-6 state=starting"
+    },
+    {
+      "t": 1796241376568,
+      "type": "log",
+      "text": "[HB] frame=8 ms=121.0 avg=133.1 max=145.8 slow=0 state=starting phase=bot_state:-6 bots=0 remotes=5 nodes=165"
+    },
+    {
+      "t": 1796241384221,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=4966 phase=bot_state:-6 state=starting"
+    },
+    {
+      "t": 1796241384821,
+      "type": "log",
+      "text": "[HB] frame=19 ms=33.0 avg=53.9 max=145.8 slow=0 state=starting phase=bot_state:-6 bots=0 remotes=5 nodes=165"
+    },
+    {
+      "t": 1796241391358,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=5397 phase=stats:21 state=starting"
+    },
+    {
+      "t": 1796241391865,
+      "type": "log",
+      "text": "[HB] frame=17 ms=47.2 avg=61.4 max=145.8 slow=0 state=starting phase=remote_state:21 bots=0 remotes=5 nodes=167"
+    },
+    {
+      "t": 1796241393699,
+      "type": "log",
+      "text": "FREEZE live role=ok peer=20 host=false scene=Main"
+    },
+    {
+      "t": 1796241393804,
+      "type": "log",
+      "text": "[HB] probe frame=1 fps=11 max_ms=129 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241393935,
+      "type": "log",
+      "text": "[HB] frame=22 ms=33.1 avg=46.4 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241394935,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241395968,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241397002,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241398002,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.6 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241399035,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241400068,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241401102,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241402102,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241403102,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241403803,
+      "type": "log",
+      "text": "[HB] probe frame=302 fps=30 max_ms=129 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241404135,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241404902,
+      "type": "log",
+      "text": "[MIGRATE] step=signal.received host=21 local=false ms=0.5"
+    },
+    {
+      "t": 1796241404902,
+      "type": "log",
+      "text": "[MIGRATE] step=handler.total ms=0.8"
+    },
+    {
+      "t": 1796241404903,
+      "type": "log",
+      "text": "[MIGRATE] step=net.host_changed local=false host=21 ms=1.2"
+    },
+    {
+      "t": 1796241405168,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241406167,
+      "type": "log",
+      "text": "[HB] frame=30 ms=32.8 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241407168,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241408201,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241409234,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241410234,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.1 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241411234,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241412234,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.1 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241413235,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241413835,
+      "type": "log",
+      "text": "[HB] probe frame=603 fps=30 max_ms=129 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241414268,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241415301,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241416302,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.0 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241417334,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241418369,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.8 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241419401,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241420401,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241421402,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.0 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241422434,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241423434,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241423868,
+      "type": "log",
+      "text": "[HB] probe frame=904 fps=30 max_ms=129 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241424467,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241425468,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241426468,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241427502,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241428501,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241429534,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241430534,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241431569,
+      "type": "log",
+      "text": "[HB] frame=31 ms=34.3 avg=33.4 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241432602,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.8 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241433634,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241433903,
+      "type": "log",
+      "text": "[HB] probe frame=1205 fps=30 max_ms=129 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241434634,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241435634,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241436635,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.6 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241437668,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241438701,
+      "type": "log",
+      "text": "[HB] frame=31 ms=32.9 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241439735,
+      "type": "log",
+      "text": "[HB] frame=31 ms=34.0 avg=33.4 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=162"
+    },
+    {
+      "t": 1796241440767,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241441767,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241442767,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.1 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241443801,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241443935,
+      "type": "log",
+      "text": "[HB] probe frame=1506 fps=30 max_ms=129 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241444801,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241445834,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241446834,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241447867,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241448868,
+      "type": "log",
+      "text": "[HB] frame=30 ms=34.2 avg=33.4 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241449900,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.1 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241450901,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241451901,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241452916,
+      "type": "log",
+      "text": "[HB] frame=29 ms=33.3 avg=35.0 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241453916,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241453952,
+      "type": "log",
+      "text": "[HB] probe frame=1805 fps=28 max_ms=129 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241454952,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.1 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241455950,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241456950,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=163"
+    },
+    {
+      "t": 1796241468979,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=11006 phase=remote_state:19 state=live"
+    },
+    {
+      "t": 1796241469371,
+      "type": "log",
+      "text": "[HB] frame=22 ms=26.4 avg=45.6 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=165"
+    },
+    {
+      "t": 1796241470372,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=167"
+    },
+    {
+      "t": 1796241471404,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=167"
+    },
+    {
+      "t": 1796241477817,
+      "type": "log",
+      "text": "[HB] STALL_OUTSIDE_PROCESS wall_ms=5714 phase=remote_state:21 state=live"
+    },
+    {
+      "t": 1796241478273,
+      "type": "log",
+      "text": "[HB] frame=24 ms=127.2 avg=42.4 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=170"
+    },
+    {
+      "t": 1796241479304,
+      "type": "log",
+      "text": "[HB] frame=32 ms=33.2 avg=32.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=172"
+    },
+    {
+      "t": 1796241480305,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=174"
+    },
+    {
+      "t": 1796241481239,
+      "type": "log",
+      "text": "[HB] probe frame=2092 fps=30 max_ms=137 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241481339,
+      "type": "log",
+      "text": "[HB] frame=31 ms=34.2 avg=33.4 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=174"
+    },
+    {
+      "t": 1796241482376,
+      "type": "log",
+      "text": "[HB] frame=31 ms=32.6 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=174"
+    },
+    {
+      "t": 1796241483372,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.1 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=175"
+    },
+    {
+      "t": 1796241484405,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241485438,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241486438,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241487471,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241488505,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241489538,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241490538,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241491241,
+      "type": "log",
+      "text": "[HB] probe frame=2392 fps=30 max_ms=137 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241491540,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241492571,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241493572,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.8 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241494605,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241495638,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241496672,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241497672,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241498704,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241499705,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241500706,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241501274,
+      "type": "log",
+      "text": "[HB] probe frame=2693 fps=30 max_ms=137 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241501736,
+      "type": "log",
+      "text": "[HB] frame=29 ms=96.5 avg=35.5 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241502767,
+      "type": "log",
+      "text": "[HB] frame=32 ms=33.6 avg=32.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241503801,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241504801,
+      "type": "log",
+      "text": "[HB] frame=30 ms=32.6 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241505834,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241506868,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241507903,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241508935,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241509968,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.7 avg=33.3 max=145.8 slow=0 state=live phase=hit_fx:auto bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241511002,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241511304,
+      "type": "log",
+      "text": "[HB] probe frame=2993 fps=30 max_ms=137 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241512034,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241513034,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241514067,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241515100,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241516133,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241517167,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.7 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241518200,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241519200,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241520200,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.1 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241521200,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241521334,
+      "type": "log",
+      "text": "[HB] probe frame=3294 fps=30 max_ms=137 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241522233,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241523266,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241524300,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241525333,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241526367,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.7 avg=33.3 max=145.8 slow=0 state=live phase=hit_fx:auto bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241527400,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241528401,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.1 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241529434,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241530434,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241531368,
+      "type": "log",
+      "text": "[HB] probe frame=3595 fps=30 max_ms=137 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241531434,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=hit_fx:auto bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241532466,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241533467,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=hit_fx:auto bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241534500,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241535500,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241536501,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241537533,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241538533,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241539567,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241540567,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241541374,
+      "type": "log",
+      "text": "[HB] probe frame=3895 fps=30 max_ms=137 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241541567,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.7 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241542600,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241543633,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241544633,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241545634,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241546668,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241547667,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241548668,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241549701,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241550700,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.6 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241551401,
+      "type": "log",
+      "text": "[HB] probe frame=4196 fps=30 max_ms=137 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241551733,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.1 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241552767,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241553800,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241554800,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.1 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241555801,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241556834,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241557834,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241558867,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241559901,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=176"
+    },
+    {
+      "t": 1796241560933,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241561434,
+      "type": "log",
+      "text": "[HB] probe frame=4497 fps=30 max_ms=137 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241561967,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:21 bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241563001,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241564033,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241565033,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241566034,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241567034,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241568068,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.2 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241569100,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.6 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241570133,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.1 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241571133,
+      "type": "log",
+      "text": "[HB] frame=30 ms=33.4 avg=33.3 max=145.8 slow=0 state=live phase=remote_state:19 bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241571467,
+      "type": "log",
+      "text": "[HB] probe frame=4798 fps=30 max_ms=137 slow=0 scene=Main phase=match host=false"
+    },
+    {
+      "t": 1796241572167,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.5 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=177"
+    },
+    {
+      "t": 1796241573200,
+      "type": "log",
+      "text": "[HB] frame=31 ms=33.3 avg=33.3 max=145.8 slow=0 state=live phase=match bots=0 remotes=5 nodes=178"
+    },
+    {
+      "t": 1796241573700,
+      "type": "log",
+      "text": "FREEZE_JSON_BEGIN"
+    },
+    {
+      "t": 1796241573710,
+      "type": "log",
+      "text": "FREEZE_JSON_END"
+    },
+    {
+      "t": 1796241573710,
+      "type": "log",
+      "text": "FREEZE_RESULT=PASS role=ok max_frame_ms=137 slow=0 stalls=0 live=180s scene=Main"
+    },
+    {
+      "t": 1796241573753,
+      "type": "error",
+      "text": "PAGE_ERROR Uncaught TypeError: Cannot read properties of null (reading 'currentTime')"
+    }
+  ]
+}

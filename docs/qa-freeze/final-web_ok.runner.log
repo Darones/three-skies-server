@@ -1,0 +1,96 @@
+{
+  "tag": "final-web-ok",
+  "result": {
+    "frames": 3414,
+    "is_host_end": false,
+    "live_msec": 120005,
+    "max_frame_at_msec": 48891,
+    "max_frame_ms": 136.4,
+    "max_frame_scene": "Main",
+    "phase_end": "match",
+    "player_id": 37,
+    "reason": "elapsed",
+    "role": "ok",
+    "rx": {
+      "attack": 56,
+      "attack_denied": 11,
+      "bot_states": 1167,
+      "crystal_state": 3,
+      "crystal_sync": 54,
+      "damage": 171,
+      "death": 11,
+      "gold": 2,
+      "heal": 6,
+      "lobby_state": 2,
+      "match_event": 5,
+      "match_score": 1,
+      "match_start": 1,
+      "respawn": 2,
+      "room_joined": 1,
+      "shell_damage": 11,
+      "shell_state": 995,
+      "state": 2026,
+      "stats": 5,
+      "sync": 95,
+      "welcome": 1
+    },
+    "scene_end": "Main",
+    "slow_frames_500": 0,
+    "stall_frames_2000": 0,
+    "tag": "run",
+    "tx": {
+      "attack": 29,
+      "attack_intent": 28,
+      "death": 1,
+      "heal": 2,
+      "join": 1,
+      "respawn": 1,
+      "state": 981,
+      "stats": 4
+    }
+  },
+  "hang": {
+    "atSec": 27,
+    "title": "Небесные осколки"
+  },
+  "frameDeltas": {
+    "n": 4452,
+    "p50": 33,
+    "p95": 33,
+    "p99": 34,
+    "max": 25198
+  },
+  "shader": {
+    "links": 230,
+    "linkBlockMs": 88408,
+    "worst": [
+      {
+        "ms": 2547,
+        "at": 168429,
+        "tag": " DISABLE_VELOCITY,MATERIAL_UNIFORMS_USED,MAX_VIEWS,MODE_3D,PROCESS_CODE_USED,START_CODE_USED,USERDATA1_USED"
+      },
+      {
+        "ms": 2535,
+        "at": 103154,
+        "tag": " DISABLE_VELOCITY,MATERIAL_UNIFORMS_USED,MAX_VIEWS,PROCESS_CODE_USED,START_CODE_USED,USERDATA1_USED"
+      },
+      {
+        "ms": 2531,
+        "at": 4280,
+        "tag": "V APPLY_TONEMAPPING,BASE_PASS,DISABLE_REFLECTION_PROBE,MAX_VIEWS,NORMAL_USED,REFLECTION_AMBIENT_ENVIRONMENT,SPECULAR_SCHLICK_GGX,TONEMAPPER_REINHARD,USE_INSTANCING,USE_RADIANCE_MAP"
+      },
+      {
+        "ms": 2528,
+        "at": 110756,
+        "tag": " DISABLE_VELOCITY,MATERIAL_UNIFORMS_USED,MAX_VIEWS,MODE_3D,PROCESS_CODE_USED,START_CODE_USED,USERDATA1_USED"
+      },
+      {
+        "ms": 2527,
+        "at": 105708,
+        "tag": " DISABLE_VELOCITY,MATERIAL_UNIFORMS_USED,MAX_VIEWS,MODE_3D,PROCESS_CODE_USED,START_CODE_USED,USERDATA1_USED"
+      }
+    ]
+  },
+  "longTaskTotalMs": 100369,
+  "fpsMean": 24.274725274725274
+}

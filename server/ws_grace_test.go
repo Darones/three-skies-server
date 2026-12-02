@@ -177,6 +177,66 @@ func TestGraceResumeRestoresState(t *testing.T) {
 	}
 }
 
+// A carrier who reconnects keeps the shard: the reconnect gets a fresh socket
+// id, so the server must move the carrier id with him. Before the fix every
+// delivery was rejected as "not the carrier" and the watchdog later dropped
+// the shard at the old point.
+func TestGraceResumeKeepsCrystalCarrier(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	hub.grace = time.Minute
+	host := newTestClient(1, 0, 4.5, 6.5)
+	guest := newTestClient(2, 1, 0, 3)
+	room := newTestRoom(host, guest)
+	host.playerID = 101
+	host.joined = true
+	guest.playerID = 102
+	guest.joined = true
+	hub.rooms[room.id] = room
+	hub.clients[host.id] = host
+	hub.clients[guest.id] = guest
+	room.crystal = &wsCrystalState{
+		State:        "carried",
+		CarrierID:    host.id,
+		X:            4.5,
+		Y:            0.5,
+		Z:            6.5,
+		CarriedSince: time.Now(),
+	}
+
+	hub.removeClient(host)
+	if room.crystal.State != "carried" || room.crystal.CarrierID != host.id {
+		t.Fatalf("grace must keep the carried shard: %+v", room.crystal)
+	}
+
+	revived := newTestClient(3, 0, 0, 0)
+	revived.playerID = 101
+	hub.clients[revived.id] = revived
+	if !hub.resumeDisconnectedPlayer(revived, wsIncoming{PlayerID: 101, RoomID: room.id, Resume: true}) {
+		t.Fatal("carrier was not resumed inside the grace window")
+	}
+	if room.crystal.State != "carried" || room.crystal.CarrierID != revived.id {
+		t.Fatalf("resume did not move the shard to the new socket id: %+v", room.crystal)
+	}
+	// The other clients must learn the new carrier immediately, not after the
+	// next heartbeat.
+	var rebroadcast *wsOutgoing
+	for _, message := range collectMessages(t, guest) {
+		if message.Type == "crystal_state" && message.Crystal != nil {
+			rebroadcast = &message
+		}
+	}
+	if rebroadcast == nil || rebroadcast.Crystal.CarrierID != revived.id {
+		t.Fatalf("guests were not told about the new carrier: %+v", rebroadcast)
+	}
+
+	// Delivery now works under the new id.
+	revived.x, revived.z = 0, 27.5
+	hub.handleCrystalDeliver(revived, wsIncoming{})
+	if room.score[0] != 1 {
+		t.Fatalf("resumed carrier could not deliver the shard: score=%v", room.score)
+	}
+}
+
 // After the window the slot is released exactly like an ordinary leave: a bot
 // takes it and the room does not shrink below the remaining humans.
 func TestGraceExpiryReleasesSlot(t *testing.T) {

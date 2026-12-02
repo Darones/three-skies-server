@@ -1,0 +1,298 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6573
+[MCPRegistry] runtime port 6573 registered for c:/mygames3d/three-skies
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8090/ws
+[NET] Подключено
+[NET] room=7184956758342925 team=0 host=12
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7184956758342925 host=true team=0 players=6 bots=normal
+[NET] peer=13 class=2 name=GuestB model=res://art/generated/fairy/character.tscn
+[BOT] id=-2 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+NETDIAG_LIVE role=host peer=12 host=true team=0 difficulty=normal bots=4 remotes=1
+[SCORE] server=0:0 local=0:0
+[NET] denied reason=out_of_range x1
+[NET] tx rate=8/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=10.00m
+[BOT] id=-3 ai=on host=1 moved=8.22m
+[BOT] id=-5 ai=on host=1 moved=12.59m
+[BOT] id=-6 ai=on host=1 moved=6.73m
+[BOT] id=-2 ai=on host=1 moved=4.13m
+[BOT] id=-3 ai=on host=1 moved=7.57m
+[BOT] id=-5 ai=on host=1 moved=12.06m
+[BOT] id=-6 ai=on host=1 moved=11.17m
+[NET] denied reason=cooldown x1
+[NET] tx rate=35/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.37m
+[BOT] id=-3 ai=on host=1 moved=2.70m
+[BOT] id=-5 ai=on host=1 moved=3.01m
+[BOT] id=-6 ai=on host=1 moved=11.58m
+[BOT] id=-2 ai=on host=1 moved=6.32m
+[BOT] id=-3 ai=on host=1 moved=1.29m
+[BOT] id=-5 ai=on host=1 moved=1.46m
+[BOT] id=-6 ai=on host=1 moved=11.81m
+[BOT] id=-2 ai=on host=1 moved=9.66m
+[BOT] id=-3 ai=on host=1 moved=2.66m
+[BOT] id=-5 ai=on host=1 moved=12.54m
+[BOT] id=-6 ai=on host=1 moved=6.56m
+[DEATH] player=-2 anim=Death_A t=47.494
+[NET] tx rate=34/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=1.48m dead=1
+[BOT] id=-3 ai=on host=1 moved=2.28m
+[BOT] id=-5 ai=on host=1 moved=12.91m
+[BOT] id=-6 ai=on host=1 moved=7.04m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=3.25m
+[BOT] id=-5 ai=on host=1 moved=4.38m
+[BOT] id=-6 ai=on host=1 moved=1.15m
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=5.79m
+[BOT] id=-5 ai=on host=1 moved=0.83m
+[BOT] id=-6 ai=on host=1 moved=4.71m
+[BOT-STALL] БОТ 6069 forced rescan: no target, no movement for 3 s, goal=(1.7, -29.5)
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=6.77m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=7.13m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=2.38m
+[BOT] id=-5 ai=on host=1 moved=3.50m
+[BOT] id=-6 ai=on host=1 moved=6.57m
+[NET] tx rate=33/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[DEATH] player=-3 anim=Death_A t=58.609
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=5.88m dead=1
+[BOT] id=-5 ai=on host=1 moved=12.91m
+[BOT] id=-6 ai=on host=1 moved=3.06m
+[BOT] id=-2 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=12.80m
+[BOT] id=-6 ai=on host=1 moved=4.49m
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=12.47m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=12.80m
+[BOT] id=-6 ai=on host=1 moved=3.33m
+[BOT] id=-2 ai=on host=1 moved=9.35m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=1.60m
+[BOT] id=-6 ai=on host=1 moved=4.42m
+[BOT] id=-2 ai=on host=1 moved=6.96m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=5.51m
+[BOT] id=-6 ai=on host=1 moved=10.04m
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=6.25m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=10.28m
+[BOT] id=-6 ai=on host=1 moved=11.22m
+[BOT] id=-2 ai=on host=1 moved=3.26m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=5.45m
+[BOT] id=-6 ai=on host=1 moved=5.08m
+[NET] tx rate=33/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=2.62m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=6.01m
+[BOT] id=-6 ai=on host=1 moved=1.25m
+[DEATH] player=13 anim=Death_A t=73.701
+[BOT] id=-2 ai=on host=1 moved=10.31m
+[BOT] id=-3 ai=on host=1 moved=16.56m
+[BOT] id=-5 ai=on host=1 moved=7.64m
+[BOT] id=-6 ai=on host=1 moved=5.94m
+[BOT] id=-2 ai=on host=1 moved=3.13m
+[BOT] id=-3 ai=on host=1 moved=8.24m
+[BOT] id=-5 ai=on host=1 moved=4.12m
+[BOT] id=-6 ai=on host=1 moved=0.88m
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=0.14m
+[BOT] id=-3 ai=on host=1 moved=9.05m
+[BOT] id=-5 ai=on host=1 moved=1.70m
+[BOT] id=-6 ai=on host=1 moved=5.14m
+[BOT] id=-2 ai=on host=1 moved=8.66m
+[BOT] id=-3 ai=on host=1 moved=8.98m
+[BOT] id=-5 ai=on host=1 moved=6.32m
+[BOT] id=-6 ai=on host=1 moved=6.54m
+[NET] tx rate=33/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=11.24m
+[BOT] id=-3 ai=on host=1 moved=4.73m
+[BOT] id=-5 ai=on host=1 moved=5.58m
+[BOT] id=-6 ai=on host=1 moved=5.59m
+[BOT] id=-2 ai=on host=1 moved=7.14m
+[BOT] id=-3 ai=on host=1 moved=2.45m
+[BOT] id=-5 ai=on host=1 moved=3.99m
+[BOT] id=-6 ai=on host=1 moved=2.55m
+[BOT] id=-2 ai=on host=1 moved=11.71m
+[BOT] id=-3 ai=on host=1 moved=3.00m
+[BOT] id=-5 ai=on host=1 moved=4.31m
+[BOT] id=-6 ai=on host=1 moved=5.36m
+[NET] tx rate=34/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=9.14m
+[BOT] id=-3 ai=on host=1 moved=6.58m
+[BOT] id=-5 ai=on host=1 moved=12.91m
+[BOT] id=-6 ai=on host=1 moved=2.70m
+[BOT] id=-2 ai=on host=1 moved=4.40m
+[BOT] id=-3 ai=on host=1 moved=8.56m
+[BOT] id=-5 ai=on host=1 moved=12.80m
+[BOT] id=-6 ai=on host=1 moved=6.51m
+[NET] tx rate=34/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-2 ai=on host=1 moved=5.12m
+[BOT] id=-3 ai=on host=1 moved=6.21m
+[BOT] id=-5 ai=on host=1 moved=12.80m
+[BOT] id=-6 ai=on host=1 moved=0.85m
+[BOT] id=-2 ai=on host=1 moved=1.83m
+[BOT] id=-3 ai=on host=1 moved=4.20m
+[BOT] id=-5 ai=on host=1 moved=3.33m
+[BOT] id=-6 ai=on host=1 moved=3.75m
+NETDIAG_JSON_BEGIN
+{
+  "attacks_by_kind": {
+    "bot": 23,
+    "none": 4,
+    "remote_human": 13,
+    "self_human": 1
+  },
+  "attacks_per_min": 41.0,
+  "attacks_total": 41,
+  "blocked_sends": 0,
+  "denials": {
+    "cooldown": 1,
+    "out_of_range": 1
+  },
+  "difficulty": "normal",
+  "host": true,
+  "hp_damage": 611.0,
+  "hp_drops": 4,
+  "peer": 12,
+  "role": "host",
+  "seconds": 60.0,
+  "team": 0
+}
+NETDIAG_JSON_END
+NETDIAG_ATTACKS_BEGIN
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":8.9,"kind":"remote_human","t":0.87,"target":"GuestB"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":10.9,"kind":"remote_human","t":0.94,"target":"GuestB"}
+{"bot":"БОТ 6069","bot_team":1,"class":0,"dist":-1.0,"kind":"none","t":3.14,"target":""}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":8.1,"kind":"remote_human","t":3.72,"target":"GuestB"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":8.4,"kind":"bot","t":5.06,"target":"БОТ 6069"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":10.3,"kind":"bot","t":5.92,"target":"БОТ 6069"}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":8.2,"kind":"remote_human","t":6.14,"target":"GuestB"}
+{"bot":"БОТ 6069","bot_team":1,"class":0,"dist":3.3,"kind":"self_human","t":6.54,"target":"РђР»РµРєСЃР°РЅРґСЂ77"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":9.1,"kind":"bot","t":7.12,"target":"БОТ 6069"}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":7.2,"kind":"bot","t":7.29,"target":"БОТ 6069"}
+{"bot":"БОТ 6069","bot_team":1,"class":0,"dist":-1.0,"kind":"none","t":7.39,"target":""}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":8.1,"kind":"remote_human","t":8.47,"target":"GuestB"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":9.9,"kind":"remote_human","t":9.32,"target":"GuestB"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":9.9,"kind":"remote_human","t":12.41,"target":"GuestB"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":9.9,"kind":"remote_human","t":15.75,"target":"GuestB"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":9.9,"kind":"remote_human","t":18.82,"target":"GuestB"}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":8.9,"kind":"remote_human","t":28.34,"target":"GuestB"}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":8.1,"kind":"remote_human","t":31.09,"target":"GuestB"}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":8.1,"kind":"remote_human","t":33.47,"target":"GuestB"}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":8.2,"kind":"remote_human","t":36.19,"target":"GuestB"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":10.7,"kind":"bot","t":44.74,"target":"БОТ 6069"}
+{"bot":"БОТ 6280","bot_team":1,"class":1,"dist":8.9,"kind":"bot","t":45.17,"target":"БОТ 5647"}
+{"bot":"БОТ 6280","bot_team":1,"class":1,"dist":7.7,"kind":"bot","t":46.33,"target":"БОТ 5647"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":6.6,"kind":"bot","t":46.34,"target":"БОТ 6069"}
+{"bot":"БОТ 6069","bot_team":1,"class":0,"dist":-1.0,"kind":"none","t":47.09,"target":""}
+{"bot":"БОТ 6280","bot_team":1,"class":1,"dist":8.2,"kind":"bot","t":48.36,"target":"БОТ 5647"}
+{"bot":"БОТ 6069","bot_team":1,"class":0,"dist":3.4,"kind":"bot","t":48.61,"target":"БОТ 5647"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":-1.0,"kind":"none","t":48.91,"target":""}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":8.0,"kind":"bot","t":49.78,"target":"БОТ 6280"}
+{"bot":"БОТ 6280","bot_team":1,"class":1,"dist":8.2,"kind":"bot","t":49.82,"target":"БОТ 5647"}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":7.3,"kind":"bot","t":50.4,"target":"БОТ 6280"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":6.1,"kind":"bot","t":50.65,"target":"БОТ 6280"}
+{"bot":"БОТ 5647","bot_team":0,"class":2,"dist":3.0,"kind":"bot","t":51.51,"target":"БОТ 6280"}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":5.4,"kind":"bot","t":51.54,"target":"БОТ 6280"}
+{"bot":"БОТ 6280","bot_team":1,"class":1,"dist":7.0,"kind":"bot","t":52.96,"target":"БОТ 5436"}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":8.2,"kind":"bot","t":53.79,"target":"БОТ 6280"}
+{"bot":"БОТ 6280","bot_team":1,"class":1,"dist":6.9,"kind":"bot","t":56.17,"target":"БОТ 5647"}
+{"bot":"БОТ 5436","bot_team":0,"class":1,"dist":8.2,"kind":"bot","t":57.13,"target":"БОТ 6280"}
+{"bot":"БОТ 6280","bot_team":1,"class":1,"dist":6.5,"kind":"bot","t":57.32,"target":"БОТ 5647"}
+{"bot":"БОТ 6280","bot_team":1,"class":1,"dist":8.6,"kind":"bot","t":58.47,"target":"БОТ 5647"}
+{"bot":"БОТ 6280","bot_team":1,"class":1,"dist":8.0,"kind":"bot","t":59.84,"target":"БОТ 5436"}
+NETDIAG_ATTACKS_END
+NETDIAG_SAMPLES_BEGIN
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"0.0,0.0","n":"БОТ 5436","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"0.0,0.0","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"0.0,0.0","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"0.0,0.0","n":"БОТ 6280","team":1}],"denials":{},"refusals":0,"t":0}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,3.2","n":"БОТ 6069","team":1},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"-1.8,8.9","n":"БОТ 6280","team":1}],"denials":{"out_of_range":1},"refusals":0,"t":1}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,3.2","n":"БОТ 6069","team":1},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"39.1,4.7","n":"БОТ 6280","team":1}],"denials":{"out_of_range":1},"refusals":0,"t":2}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,3.2","n":"БОТ 6069","team":1},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"40.5,-4.8","n":"БОТ 6280","team":1}],"denials":{"out_of_range":1},"refusals":0,"t":3}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,3.2","n":"БОТ 6069","team":1},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"32.9,4.6","n":"БОТ 6280","team":1}],"denials":{"out_of_range":1},"refusals":0,"t":4}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,3.2","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"34.4,-4.7","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":5}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,3.2","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"34.4,-4.7","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":6}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,3.2","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"34.4,-4.7","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":7}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"33.4,-4.9","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":8}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"39.3,-4.1","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":9}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"42.1,0.5","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":10}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"39.1,4.7","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":11}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"РђР»РµРєСЃР°РЅРґСЂ77","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"39.7,3.4","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":12}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"35.6,5.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":13}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"35.6,5.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":14}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"34.2,4.8","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":15}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"35.5,5.5","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":16}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"32.0,0.0","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":17}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"35.5,-4.9","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":18}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,8.3","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"35.1,-4.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":19}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,1.8","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"42.1,1.7","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":20}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,1.8","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"40.2,-0.9","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":21}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,1.8","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,1.8","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":22}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,1.8","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"39.0,-5.7","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":23}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,1.8","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,1.8","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":24}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":true,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,1.8","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,1.8","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":25}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"33.1,3.7","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"32.0,1.4","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"32.2,1.6","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":26}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"0.0,0.0","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"32.2,1.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":27}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"34.3,-3.4","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"0.0,0.0","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":28}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"0.0,0.0","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"0.0,0.0","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":29}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"32.9,3.2","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5436","carry":false,"dead":false,"goal":"32.9,3.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":30}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"32.9,3.2","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5436","carry":false,"dead":false,"goal":"32.9,3.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":31}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"40.4,-4.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5436","carry":false,"dead":false,"goal":"32.9,3.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":32}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"40.4,-4.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"40.4,-4.5","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":33}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,-3.9","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,-3.9","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":34}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"40.4,-4.5","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"32.5,-2.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":35}
+{"blocked_sends":0,"bots":[{"ai_t":"GuestB","carry":false,"dead":false,"goal":"-2.6,3.4","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":true,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"39.3,-4.4","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"40.4,-4.5","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":36}
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"GuestB","carry":false,"dead":false,"goal":"40.0,4.2","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"43.1,0.2","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"40.0,4.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":37}
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"0.0,0.0","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"40.0,4.2","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"40.0,4.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":38}
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"33.2,-3.8","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"33.2,-3.8","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"33.2,-3.8","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":39}
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"33.2,-3.8","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"33.2,-3.8","n":"БОТ 6069","team":1},{"ai_t":"none","carry":false,"dead":false,"goal":"33.2,-3.8","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":40}
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"32.3,2.2","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"33.2,-3.8","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"33.2,-3.8","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":41}
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"-2.6,26.5","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"33.9,-2.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"33.2,-3.8","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"33.4,-3.5","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":42}
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"33.7,0.3","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"34.2,-0.2","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"39.6,-4.6","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"35.0,-4.9","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":43}
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"37.9,-4.7","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"38.7,-1.9","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"25.6,4.7","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"22.5,10.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":44}
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"0.0,0.0","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"38.8,-0.3","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"31.1,1.8","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"27.4,7.5","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":45}
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"0.0,0.0","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"36.2,1.1","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"31.1,1.8","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"28.5,7.5","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":46}
+{"blocked_sends":0,"bots":[{"ai_t":"none","carry":false,"dead":false,"goal":"31.7,4.1","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"36.2,1.1","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"31.1,1.8","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"29.2,8.1","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":47}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"29.4,2.4","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"36.2,1.1","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"34.2,3.0","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"30.7,8.7","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":48}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"39.4,5.5","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"36.2,1.1","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"34.2,3.0","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"30.7,8.7","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":49}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"38.8,5.6","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"35.4,4.3","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"32.9,9.8","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":50}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"26.1,-5.0","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"32.1,0.8","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"31.7,11.6","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":51}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6069","carry":false,"dead":false,"goal":"22.3,-8.8","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"31.7,7.0","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5436","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"31.7,11.6","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":52}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"26.6,2.1","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"31.7,7.0","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5436","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"26.1,4.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":53}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"22.7,5.0","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"27.5,10.1","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5436","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"22.0,4.7","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":54}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"19.2,6.5","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"23.0,11.5","n":"БОТ 5647","team":0},{"ai_t":"БОТ 5436","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"20.1,4.1","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":55}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"17.8,4.7","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"23.9,9.2","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5436","carry":false,"dead":false,"goal":"22.4,6.9","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":56}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"25.7,7.1","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"31.4,11.8","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5436","carry":false,"dead":false,"goal":"24.0,6.0","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":57}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"27.8,5.6","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"31.8,11.2","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"25.5,5.6","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":58}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"22.7,7.9","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"29.4,13.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"24.2,5.2","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":59}
+{"blocked_sends":0,"bots":[{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"22.7,7.9","n":"БОТ 5436","team":0},{"ai_t":"БОТ 6280","carry":false,"dead":false,"goal":"2.5,29.5","n":"БОТ 5647","team":0},{"ai_t":"none","carry":false,"dead":false,"goal":"1.7,-29.5","n":"БОТ 6069","team":1},{"ai_t":"БОТ 5647","carry":false,"dead":false,"goal":"26.8,5.7","n":"БОТ 6280","team":1}],"denials":{"cooldown":1,"out_of_range":1},"refusals":0,"t":60}
+NETDIAG_SAMPLES_END
+NETDIAG_RESULT role=host difficulty=normal attacks=41 on_humans=14 errors=1 hp_drops=4
+[AFK] Игрок неактивен 60 секунд — управление передано ИИ.

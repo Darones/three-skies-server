@@ -1,0 +1,144 @@
+{
+  "afk_at_msec": 60433,
+  "class": 1,
+  "coins_local": 0,
+  "crystal_owner_changes_without_death": 0,
+  "crystal_timeline": [
+    {
+      "at_msec": 0,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    },
+    {
+      "at_msec": 153765,
+      "carrier_id": 10,
+      "carrier_name": "AFK4",
+      "state": "carried"
+    },
+    {
+      "at_msec": 161765,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    }
+  ],
+  "deaths": [
+    {
+      "at_msec": 69801,
+      "id": 7,
+      "source_id": 12
+    },
+    {
+      "at_msec": 76002,
+      "id": 9,
+      "source_id": 12
+    },
+    {
+      "at_msec": 102503,
+      "id": 11,
+      "source_id": 9
+    },
+    {
+      "at_msec": 102932,
+      "id": 11,
+      "local": true,
+      "name": "РђР»РµРєСЃР°РЅРґСЂ77"
+    },
+    {
+      "at_msec": 109433,
+      "id": 12,
+      "source_id": 9
+    },
+    {
+      "at_msec": 150467,
+      "id": -2,
+      "source_id": 12
+    },
+    {
+      "at_msec": 188431,
+      "id": 11,
+      "local": true,
+      "name": "РђР»РµРєСЃР°РЅРґСЂ77"
+    },
+    {
+      "at_msec": 208933,
+      "id": -1,
+      "source_id": 10
+    }
+  ],
+  "dmg": {
+    "bot_to_human": 52,
+    "by_me": 45,
+    "events": 278,
+    "from_sources": {
+      "-2": 31,
+      "-1": 21,
+      "0": 7,
+      "7": 13,
+      "8": 17,
+      "9": 64,
+      "10": 32,
+      "11": 45,
+      "12": 48
+    },
+    "human_to_human": 174,
+    "on_me": 54,
+    "to_targets": {
+      "-2": 24,
+      "-1": 22,
+      "7": 22,
+      "8": 15,
+      "9": 43,
+      "10": 52,
+      "11": 54,
+      "12": 46
+    }
+  },
+  "dropped": false,
+  "frames": 7201,
+  "frozen": false,
+  "gold_local": 250,
+  "hang_events": 0,
+  "hang_max_ms": 0,
+  "identity": {
+    "10": true,
+    "12": true,
+    "7": true,
+    "8": true,
+    "9": true
+  },
+  "is_host_end": false,
+  "live_msec": 240078,
+  "match_finished_at_msec": -1,
+  "max_frame_at_msec": 37877,
+  "max_frame_ms": 43.3,
+  "name": "AFK5",
+  "net": {
+    "denied": {
+      "cooldown": 21,
+      "invalid_target": 11
+    },
+    "disconnect_count": 0,
+    "host_changes": [
+      {
+        "at_msec": 100833,
+        "local_host": false,
+        "new_host_id": 9
+      }
+    ],
+    "resume_failed": "",
+    "rx": 11512,
+    "tx": 2291
+  },
+  "p95_frame_ms": 33.3,
+  "peer_id": 11,
+  "player_id": 105,
+  "reason": "elapsed",
+  "role": "AFK5",
+  "room_id": 7184964704411074,
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "hostfreeze-2-AFK5",
+  "ws_url": "ws://127.0.0.1:8094/ws"
+}

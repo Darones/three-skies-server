@@ -1,0 +1,153 @@
+{
+  "tag": "webtest",
+  "url": "http://127.0.0.1:8081/?role=webtest&pid=121&name=WebTest&class=0&team=0&ws=ws://127.0.0.1:8090/ws&seconds=60&hb=1",
+  "chrome": "Chrome/158.0.8127.89",
+  "bootMs": 6306,
+  "result": null,
+  "hang": null,
+  "fpsSeries": [
+    0,
+    1,
+    62,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    60,
+    60,
+    61,
+    60,
+    61,
+    61,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    60,
+    60,
+    60,
+    61,
+    60,
+    61,
+    61,
+    60,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    61,
+    61,
+    60,
+    61,
+    60,
+    60,
+    61,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    61,
+    60,
+    60,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    61,
+    60,
+    60,
+    61
+  ],
+  "frameDeltas": {
+    "n": 5331,
+    "p50": 17,
+    "p95": 17,
+    "p99": 17,
+    "max": 6062
+  },
+  "shader": {
+    "links": 20,
+    "linkBlockMs": 4884,
+    "blocks": [
+      {
+        "ms": 2369,
+        "at": 1708
+      },
+      {
+        "ms": 2344,
+        "at": 4110
+      }
+    ]
+  },
+  "longTasks": [
+    {
+      "start": 93,
+      "dur": 659
+    },
+    {
+      "start": 961,
+      "dur": 224
+    },
+    {
+      "start": 1208,
+      "dur": 6181
+    }
+  ],
+  "longTaskTotalMs": 7064,
+  "consoleTail": [
+    {
+      "t": 1796240906767,
+      "type": "error",
+      "text": "ERROR: Cannot open file 'res://tools/FreezeProbe.tscn'."
+    },
+    {
+      "t": 1796240906767,
+      "type": "error",
+      "text": "ERROR: Failed loading resource: res://tools/FreezeProbe.tscn."
+    },
+    {
+      "t": 1796240906767,
+      "type": "error",
+      "text": "ERROR: Failed loading scene: res://tools/FreezeProbe.tscn."
+    }
+  ]
+}

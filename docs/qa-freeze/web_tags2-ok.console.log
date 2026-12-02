@@ -1,0 +1,525 @@
+log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+log [UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+log [DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+log [DeviceProfile] quality=medium scale=1.00 web=true mobile=false msaa=0 screen_aa=0 pos_shadow=2048 max_fps=0
+log [Platform] id=standalone adapter=Standalone
+log [NET] REST URL: https://three-skies-server.relaxdev.ru
+log [NET] WebSocket URL: ws://127.0.0.1:8090/ws
+log [PlatformBridge] platform=none provider=bridge_none ready=true player=
+log [Ads] game started reported (platform=none)
+log [HB] SCENE -> FreezeProbe (live=-1s)
+log [NET] Подключение к ws://127.0.0.1:8090/ws
+log [NET] Подключено
+log [NET] room=7184956758342930 team=1 host=22
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] match_start room=7184956758342930 host=false team=1 players=6 bots=normal
+log FREEZE opening Main role=ok peer=23 host=false players=6 room=7184956758342930
+log [HB] SCENE -> none (live=-1s)
+probe HANG: Runtime.evaluate did not answer while the page stopped ticking
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] SCENE -> Main (live=-1s)
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=6808 phase=boot state=select
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=4935 phase=boot state=select
+log [NET] peer=22 class=0 name=VK Web model=res://art/generated/warrior/character.tscn
+log [NET] peer=-2 class=1 name=БОТ 5621 model=res://art/generated/mage/character.tscn
+log [NET] peer=-3 class=2 name=БОТ 5832 model=res://art/generated/fairy/character.tscn
+log [NET] peer=-5 class=0 name=БОТ 6254 model=res://art/generated/warrior/character.tscn
+log [NET] peer=-6 class=2 name=БОТ 6465 model=res://art/generated/fairy/character.tscn
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=11095 phase=bot_state:-6 state=starting
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=4792 phase=bot_state:-6 state=starting
+log [HB] frame=8 ms=125.9 avg=133.4 max=146.6 slow=0 state=starting phase=bot_state:-6 bots=0 remotes=5 nodes=165
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=4810 phase=bot_state:-6 state=starting
+log [HB] frame=19 ms=33.1 avg=53.9 max=146.6 slow=0 state=starting phase=bot_state:-6 bots=0 remotes=5 nodes=166
+log [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=5262 phase=bot_state:-6 state=starting
+log [HB] frame=19 ms=70.6 avg=54.9 max=146.6 slow=0 state=starting phase=bot_state:-6 bots=0 remotes=5 nodes=165
+log [BOT] id=-2 ai=on host=0 moved=0.00m
+log [BOT] id=-3 ai=on host=0 moved=0.00m
+log [BOT] id=-5 ai=on host=0 moved=0.00m
+log [BOT] id=-6 ai=on host=0 moved=0.00m
+log FREEZE live role=ok peer=23 host=false scene=Main
+log [HB] probe frame=1 fps=10 max_ms=130 slow=0 scene=Main phase=match host=false
+log [SCORE] server=0:0 local=0:0
+log [HB] frame=23 ms=38.9 avg=44.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=0 remotes=5 nodes=162
+log [HB] frame=31 ms=33.2 avg=33.1 max=146.6 slow=0 state=live phase=match bots=0 remotes=5 nodes=162
+log [BOT] id=-2 ai=on host=0 moved=6.58m
+log [BOT] id=-3 ai=on host=0 moved=5.39m
+log [BOT] id=-5 ai=on host=0 moved=13.15m
+log [BOT] id=-6 ai=on host=0 moved=5.47m
+log [HB] frame=30 ms=33.4 avg=33.3 max=146.6 slow=0 state=live phase=match bots=0 remotes=5 nodes=162
+log [NET] tx rate=6/s buffered=98 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] frame=31 ms=33.2 avg=33.3 max=146.6 slow=0 state=live phase=match bots=0 remotes=5 nodes=162
+log [BOT] id=-2 ai=on host=0 moved=0.00m
+log [BOT] id=-3 ai=on host=0 moved=0.00m
+log [BOT] id=-5 ai=on host=0 moved=0.00m
+log [BOT] id=-6 ai=on host=0 moved=0.00m
+log [HB] frame=31 ms=33.5 avg=33.3 max=146.6 slow=0 state=live phase=match bots=0 remotes=5 nodes=162
+log [HB] frame=30 ms=33.5 avg=33.3 max=146.6 slow=0 state=live phase=match bots=0 remotes=5 nodes=162
+log [BOT] id=-2 ai=on host=0 moved=0.00m
+log [BOT] id=-3 ai=on host=0 moved=0.00m
+log [BOT] id=-5 ai=on host=0 moved=0.00m
+log [BOT] id=-6 ai=on host=0 moved=0.00m
+log [HB] frame=30 ms=33.6 avg=33.3 max=146.6 slow=0 state=live phase=match bots=0 remotes=5 nodes=162
+log [HB] frame=31 ms=33.2 avg=33.3 max=146.6 slow=0 state=live phase=match bots=0 remotes=5 nodes=162
+log [NET] tx rate=10/s buffered=98 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [BOT] id=-2 ai=on host=0 moved=0.00m
+log [BOT] id=-3 ai=on host=0 moved=0.00m
+log [BOT] id=-5 ai=on host=0 moved=0.00m
+log [BOT] id=-6 ai=on host=0 moved=0.00m
+log [HB] frame=30 ms=33.1 avg=33.3 max=146.6 slow=0 state=live phase=match bots=0 remotes=5 nodes=162
+log [HB] frame=31 ms=33.5 avg=33.3 max=146.6 slow=0 state=live phase=match bots=0 remotes=5 nodes=162
+log [BOT] id=-2 ai=on host=0 moved=0.00m
+log [BOT] id=-3 ai=on host=0 moved=0.00m
+log [BOT] id=-5 ai=on host=0 moved=0.00m
+log [BOT] id=-6 ai=on host=0 moved=0.00m
+log [HB] probe frame=303 fps=30 max_ms=130 slow=0 scene=Main phase=match host=false
+log [HB] frame=31 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=match bots=0 remotes=5 nodes=162
+log [NET] host changed -> 23 local_host=true
+log [MIGRATE] step=signal.received host=23 local=true ms=0.4
+log [MIGRATE] step=shell.reset ms=0.0
+log [MIGRATE] step=handler.total ms=1.1
+log [MIGRATE] step=net.host_changed local=true host=23 ms=1.4
+log [MIGRATE] step=frame.yield ms=32.3
+log [MIGRATE] adoption from known state queued=4 bots=0
+log [MIGRATE] step=bot.spawn id=-2 ms=6.9
+log [MIGRATE] step=bot.spawn id=-3 ms=5.2
+log [MIGRATE] step=bot.spawn id=-5 ms=5.1
+log [MIGRATE] step=bot.spawn id=-6 ms=5.0
+log [HB] frame=28 ms=140.4 avg=37.2 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=1 nodes=170
+log [MIGRATE] step=total.bot_drain n=4 ms=11572.4
+log [MIGRATE] step=total.bots.adopt ms=11573.2
+log [MIGRATE] step=total.migration bots=4 ms=11606.3
+log [NET] tx rate=3/s buffered=671 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=10998 phase=hit_fx:auto state=live
+log [NET] host changed -> 22 local_host=false
+log [MIGRATE] step=signal.received host=22 local=false ms=0.5
+log [MIGRATE] step=handler.total ms=0.8
+log [MIGRATE] step=net.host_changed local=false host=22 ms=1.1
+log [NET] peer=-2 class=1 name=БОТ 5621 model=res://art/generated/mage/character.tscn
+log [NET] peer=-3 class=2 name=БОТ 5832 model=res://art/generated/fairy/character.tscn
+log [NET] peer=-5 class=0 name=БОТ 6254 model=res://art/generated/warrior/character.tscn
+log [NET] peer=-6 class=2 name=БОТ 6465 model=res://art/generated/fairy/character.tscn
+log [NET] denied reason=invalid_source x1
+log [BOT] id=-2 ai=on host=0 moved=8.38m
+log [BOT] id=-3 ai=on host=0 moved=7.16m
+log [BOT] id=-5 ai=on host=0 moved=12.48m
+log [BOT] id=-6 ai=on host=0 moved=7.46m
+log [HB] frame=20 ms=33.3 avg=50.9 max=146.6 slow=0 state=live phase=hit_fx:auto bots=4 remotes=5 nodes=176
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.4 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=177
+log [NET] denied reason=invalid_source x2
+log [BOT] id=-2 ai=on host=0 moved=7.05m
+log [BOT] id=-3 ai=on host=0 moved=4.26m
+log [BOT] id=-5 ai=on host=0 moved=3.05m
+log [BOT] id=-6 ai=on host=0 moved=3.07m
+log [HB] frame=30 ms=33.5 avg=33.4 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=178
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.5 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=180
+log [BOT] id=-2 ai=on host=0 moved=4.54m
+log [BOT] id=-3 ai=on host=0 moved=6.44m
+log [BOT] id=-5 ai=on host=0 moved=4.20m
+log [BOT] id=-6 ai=on host=0 moved=8.45m
+log [NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=hit_fx:stun bots=4 remotes=5 nodes=180
+log [NET] denied reason=invalid_source x2
+log [HB] frame=31 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=180
+log [BOT] id=-2 ai=on host=0 moved=3.82m
+log [BOT] id=-3 ai=on host=0 moved=5.16m
+log [BOT] id=-5 ai=on host=0 moved=0.07m
+log [BOT] id=-6 ai=on host=0 moved=7.91m
+log [HB] frame=30 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=180
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=32.9 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=180
+log [NET] denied reason=invalid_source x1
+log [HB] probe frame=590 fps=30 max_ms=140 slow=0 scene=Main phase=match host=false
+log [BOT] id=-2 ai=on host=0 moved=6.85m
+log [BOT] id=-3 ai=on host=0 moved=4.27m
+log [BOT] id=-5 ai=on host=0 moved=0.01m
+log [BOT] id=-6 ai=on host=0 moved=1.68m
+log [HB] frame=30 ms=33.4 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=181
+log [NET] denied reason=invalid_source x1
+log [NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] frame=31 ms=34.4 avg=33.4 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=181
+log [NET] denied reason=invalid_source x1
+log [BOT] id=-2 ai=on host=0 moved=5.61m
+log [BOT] id=-3 ai=on host=0 moved=5.37m
+log [BOT] id=-5 ai=on host=0 moved=1.39m
+log [BOT] id=-6 ai=on host=0 moved=3.03m
+log [HB] frame=31 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=181
+log [NET] denied reason=invalid_source x2
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.6 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=182
+log [BOT] id=-2 ai=on host=0 moved=6.53m
+log [BOT] id=-3 ai=on host=0 moved=1.99m
+log [BOT] id=-5 ai=on host=0 moved=1.12m
+log [BOT] id=-6 ai=on host=0 moved=2.60m
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=33.0 avg=33.3 max=146.6 slow=0 state=live phase=hit_fx:auto bots=4 remotes=5 nodes=182
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=34.1 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=182
+log [BOT] id=-2 ai=on host=0 moved=3.02m
+log [BOT] id=-3 ai=on host=0 moved=7.95m
+log [BOT] id=-5 ai=on host=0 moved=0.37m
+log [BOT] id=-6 ai=on host=0 moved=4.40m
+log [NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=182
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.1 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=182
+log [BOT] id=-2 ai=on host=0 moved=6.20m
+log [BOT] id=-3 ai=on host=0 moved=5.49m
+log [BOT] id=-5 ai=on host=0 moved=5.26m
+log [BOT] id=-6 ai=on host=0 moved=2.90m
+log [HB] frame=31 ms=33.5 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=182
+log [NET] denied reason=invalid_source x1
+log [DEATH] player=-5 anim=Death_A t=144.706
+log [DEATH] player=-5 anim=Death_A t=144.741
+log [HB] frame=30 ms=32.8 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=182
+log [HB] probe frame=890 fps=30 max_ms=140 slow=0 scene=Main phase=match host=false
+log [NET] denied reason=invalid_source x2
+log [BOT] id=-2 ai=on host=0 moved=0.86m
+log [BOT] id=-3 ai=on host=0 moved=2.69m
+log [BOT] id=-5 ai=on host=0 moved=6.50m dead=1
+log [BOT] id=-6 ai=on host=0 moved=5.32m
+log [HB] frame=30 ms=33.5 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=184
+log [DEATH] player=-2 anim=Death_A t=146.005
+log [NET] denied reason=invalid_source x1
+log [NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] frame=31 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=185
+log [BOT] id=-2 ai=on host=0 moved=4.05m
+log [BOT] id=-3 ai=on host=0 moved=4.81m
+log [BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-6 ai=on host=0 moved=1.85m
+log [HB] frame=31 ms=33.5 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=185
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=32.9 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=185
+log [BOT] id=-2 ai=on host=0 moved=7.10m
+log [BOT] id=-3 ai=on host=0 moved=4.15m
+log [BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-6 ai=on host=0 moved=3.36m
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.1 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=185
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=33.5 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=185
+log [BOT] id=-2 ai=on host=0 moved=11.66m
+log [BOT] id=-3 ai=on host=0 moved=8.20m
+log [BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-6 ai=on host=0 moved=4.51m
+log [NET] tx rate=11/s buffered=98 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] frame=31 ms=33.4 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=185
+log [NET] denied reason=invalid_source x1
+log [DEATH] player=-6 anim=Death_A t=152.503
+log [DEATH] player=-6 anim=Death_A t=152.538
+log [HB] frame=30 ms=32.9 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=186
+log [BOT] id=-2 ai=on host=0 moved=10.44m
+log [BOT] id=-3 ai=on host=0 moved=6.99m
+log [BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-6 ai=on host=0 moved=4.77m dead=1
+log [HB] frame=31 ms=33.4 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=186
+log [HB] frame=30 ms=36.1 avg=33.4 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=186
+log [HB] probe frame=1191 fps=30 max_ms=140 slow=0 scene=Main phase=match host=false
+log [BOT] id=-2 ai=on host=0 moved=0.83m
+log [BOT] id=-3 ai=on host=0 moved=7.45m
+log [BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+log [HB] frame=31 ms=34.0 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=186
+log [NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] frame=31 ms=32.8 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=186
+log [BOT] id=-2 ai=on host=0 moved=6.30m
+log [BOT] id=-3 ai=on host=0 moved=7.64m
+log [BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+log [HB] frame=30 ms=33.6 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=186
+log [HB] frame=31 ms=33.1 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=186
+log [BOT] id=-2 ai=on host=0 moved=12.04m
+log [BOT] id=-3 ai=on host=0 moved=4.26m
+log [BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+log [HB] frame=31 ms=33.2 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=186
+log [HB] frame=30 ms=33.6 avg=33.4 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=186
+log [BOT] id=-2 ai=on host=0 moved=0.83m
+log [BOT] id=-3 ai=on host=0 moved=3.98m
+log [BOT] id=-5 ai=on host=0 moved=32.38m
+log [BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+log [NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] frame=31 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=186
+log [HB] frame=30 ms=33.3 avg=33.4 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=186
+log [BOT] id=-2 ai=on host=0 moved=4.33m
+log [BOT] id=-3 ai=on host=0 moved=5.50m
+log [BOT] id=-5 ai=on host=0 moved=12.76m
+log [BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=186
+log [HB] probe frame=1491 fps=30 max_ms=140 slow=0 scene=Main phase=match host=false
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=33.4 avg=33.4 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=186
+log [BOT] id=-2 ai=on host=0 moved=3.13m
+log [BOT] id=-3 ai=on host=0 moved=4.34m
+log [BOT] id=-5 ai=on host=0 moved=6.04m
+log [BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+log [NET] tx rate=6/s buffered=98 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=5269 phase=remote_state:22 state=live
+log [HB] frame=27 ms=67.2 avg=38.2 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=187
+log [HB] frame=31 ms=33.4 avg=32.6 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=187
+log [NET] denied reason=invalid_source x1
+log [BOT] id=-2 ai=on host=0 moved=4.96m
+log [BOT] id=-3 ai=on host=0 moved=0.48m
+log [BOT] id=-5 ai=on host=0 moved=4.09m
+log [BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+log [HB] frame=30 ms=33.4 avg=33.4 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=188
+log [HB] frame=30 ms=48.8 avg=33.4 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=189
+log [BOT] id=-2 ai=on host=0 moved=9.37m
+log [BOT] id=-3 ai=on host=0 moved=3.56m
+log [BOT] id=-5 ai=on host=0 moved=0.41m
+log [BOT] id=-6 ai=on host=0 moved=29.59m
+log [HB] frame=31 ms=33.3 avg=32.9 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=189
+log [NET] denied reason=invalid_source x1
+log [NET] tx rate=13/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] frame=30 ms=33.4 avg=33.4 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=189
+log [BOT] id=-2 ai=on host=0 moved=10.69m
+log [BOT] id=-3 ai=on host=0 moved=7.86m
+log [BOT] id=-5 ai=on host=0 moved=0.75m
+log [BOT] id=-6 ai=on host=0 moved=9.10m
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=33.4 avg=33.4 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=191
+log [HB] frame=28 ms=34.0 avg=36.4 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=194
+log [NET] denied reason=invalid_source x1
+log [BOT] id=-2 ai=on host=0 moved=6.13m
+log [BOT] id=-3 ai=on host=0 moved=0.93m
+log [BOT] id=-5 ai=on host=0 moved=5.87m
+log [BOT] id=-6 ai=on host=0 moved=8.86m
+log [HB] frame=31 ms=33.0 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=195
+log [NET] denied reason=invalid_source x1
+log [AFK] Игрок неактивен 60 секунд — управление передано ИИ.
+log [HB] probe frame=1786 fps=31 max_ms=141 slow=0 scene=Main phase=match host=false
+log [HB] frame=30 ms=33.2 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=195
+log [NET] denied reason=invalid_source x1
+log [BOT] id=-2 ai=on host=0 moved=1.84m
+log [BOT] id=-3 ai=on host=0 moved=5.99m
+log [BOT] id=-5 ai=on host=0 moved=12.79m
+log [BOT] id=-6 ai=on host=0 moved=5.40m
+log [DEATH] player=-3 anim=Death_A t=180.825
+log [NET] tx rate=13/s buffered=123 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] frame=31 ms=33.6 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=195
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.5 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=195
+log [BOT] id=-2 ai=on host=0 moved=7.94m
+log [BOT] id=-3 ai=on host=0 moved=0.53m
+log [BOT] id=-5 ai=on host=0 moved=11.51m
+log [BOT] id=-6 ai=on host=0 moved=3.18m
+log [NET] denied reason=invalid_source x1
+log [NET] tx rate=3/s buffered=121 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=5562 phase=remote_state:22 state=live
+log [HB] frame=27 ms=22.3 avg=37.7 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=193
+log [DEATH] player=-3 anim=Death_A t=189.382
+log [HB] frame=31 ms=33.4 avg=32.4 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=192
+log [NET] denied reason=invalid_source x1
+log [BOT] id=-2 ai=on host=0 moved=1.53m
+log [BOT] id=-3 ai=on host=0 moved=5.32m dead=1
+log [BOT] id=-5 ai=on host=0 moved=0.22m
+log [BOT] id=-6 ai=on host=0 moved=2.18m
+log [HB] frame=28 ms=33.5 avg=36.0 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=192
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=192
+log [NET] denied reason=invalid_source x1
+log [BOT] id=-2 ai=on host=0 moved=0.00m
+log [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-5 ai=on host=0 moved=12.58m
+log [BOT] id=-6 ai=on host=0 moved=2.88m
+log [HB] frame=31 ms=33.2 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=192
+log [NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=32.8 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=192
+log [BOT] id=-2 ai=on host=0 moved=1.59m
+log [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-5 ai=on host=0 moved=12.62m
+log [BOT] id=-6 ai=on host=0 moved=3.90m
+log [HB] frame=30 ms=33.1 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=192
+log [NET] denied reason=cooldown x1
+log [HB] probe frame=2082 fps=30 max_ms=141 slow=0 scene=Main phase=match host=false
+log [HB] frame=30 ms=32.9 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=193
+log [BOT] id=-2 ai=on host=0 moved=9.07m
+log [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-5 ai=on host=0 moved=12.80m
+log [BOT] id=-6 ai=on host=0 moved=2.57m
+log [NET] denied reason=invalid_source x1
+log [SCORE] server=1:0 local=0:0
+log [HB] frame=31 ms=33.1 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=194
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=33.7 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=194
+log [BOT] id=-2 ai=on host=0 moved=0.78m
+log [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-5 ai=on host=0 moved=11.29m
+log [BOT] id=-6 ai=on host=0 moved=3.54m
+log [NET] denied reason=invalid_source x1
+log [NET] tx rate=14/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [DEATH] player=-2 anim=Death_A t=199.359
+log [HB] frame=30 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=194
+log [DEATH] player=-2 anim=Death_A t=199.490
+log [HB] frame=31 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=194
+log [BOT] id=-2 ai=on host=0 moved=4.69m dead=1
+log [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-5 ai=on host=0 moved=0.43m
+log [BOT] id=-6 ai=on host=0 moved=4.18m
+log [HB] frame=31 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=192
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=33.2 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=191
+log [BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-5 ai=on host=0 moved=0.47m
+log [BOT] id=-6 ai=on host=0 moved=8.56m
+log [HB] frame=30 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=191
+log [NET] tx rate=10/s buffered=120 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=33.4 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=191
+log [BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-5 ai=on host=0 moved=0.00m
+log [BOT] id=-6 ai=on host=0 moved=8.63m
+log [HB] frame=31 ms=33.1 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=191
+log [HB] probe frame=2383 fps=30 max_ms=141 slow=0 scene=Main phase=match host=false
+log [HB] frame=31 ms=33.6 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=191
+log [BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-3 ai=on host=0 moved=36.63m
+log [BOT] id=-5 ai=on host=0 moved=0.91m
+log [BOT] id=-6 ai=on host=0 moved=9.15m
+log [NET] denied reason=invalid_source x1
+log [HB] frame=28 ms=19.8 avg=35.9 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=191
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.2 avg=33.0 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=191
+log [BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-3 ai=on host=0 moved=5.32m
+log [BOT] id=-5 ai=on host=0 moved=0.13m
+log [BOT] id=-6 ai=on host=0 moved=9.03m
+log [NET] denied reason=invalid_source x2
+log [NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [HB] frame=31 ms=33.6 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=191
+log [BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-3 ai=on host=0 moved=1.53m
+log [BOT] id=-5 ai=on host=0 moved=0.55m
+log [BOT] id=-6 ai=on host=0 moved=6.60m
+log [HB] frame=31 ms=33.1 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=191
+log [HB] frame=30 ms=33.1 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=191
+log [HB] frame=30 ms=33.4 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=191
+log [BOT] id=-2 ai=on host=0 moved=0.00m dead=1
+log [BOT] id=-3 ai=on host=0 moved=8.78m
+log [BOT] id=-5 ai=on host=0 moved=0.66m
+log [BOT] id=-6 ai=on host=0 moved=5.53m
+log [HB] frame=31 ms=33.4 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=191
+log [NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [BOT] id=-2 ai=on host=0 moved=7.58m
+log [BOT] id=-3 ai=on host=0 moved=4.55m
+log [BOT] id=-5 ai=on host=0 moved=0.64m
+log [BOT] id=-6 ai=on host=0 moved=5.31m
+log [HB] frame=30 ms=33.6 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=191
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.1 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=191
+log [NET] denied reason=invalid_source x1
+log [HB] probe frame=2682 fps=30 max_ms=141 slow=0 scene=Main phase=match host=false
+log [BOT] id=-2 ai=on host=0 moved=5.61m
+log [BOT] id=-3 ai=on host=0 moved=2.76m
+log [BOT] id=-5 ai=on host=0 moved=5.46m
+log [BOT] id=-6 ai=on host=0 moved=7.61m
+log [HB] frame=30 ms=33.3 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=191
+log [NET] denied reason=invalid_source x1
+log [HB] frame=31 ms=33.7 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=191
+log [NET] denied reason=invalid_source x2
+log [BOT] id=-2 ai=on host=0 moved=4.98m
+log [BOT] id=-3 ai=on host=0 moved=6.18m
+log [BOT] id=-5 ai=on host=0 moved=0.35m
+log [BOT] id=-6 ai=on host=0 moved=6.05m
+log [HB] frame=31 ms=33.6 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=191
+log [NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+log [NET] denied reason=invalid_source x1
+log [HB] frame=30 ms=33.5 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=191
+log [NET] denied reason=invalid_source x3
+log [BOT] id=-2 ai=on host=0 moved=2.57m
+log [BOT] id=-3 ai=on host=0 moved=4.57m
+log [BOT] id=-5 ai=on host=0 moved=0.39m
+log [BOT] id=-6 ai=on host=0 moved=7.30m
+log [HB] frame=30 ms=33.7 avg=33.3 max=146.6 slow=0 state=live phase=match bots=4 remotes=5 nodes=191
+log [NET] denied reason=out_of_range x1
+log [HB] frame=30 ms=33.8 avg=33.3 max=146.6 slow=0 state=live phase=remote_state:22 bots=4 remotes=5 nodes=191
+log [NET] denied reason=invalid_source x3
+log [BOT] id=-2 ai=on host=0 moved=5.45m
+log [BOT] id=-3 ai=on host=0 moved=3.92m
+log [BOT] id=-5 ai=on host=0 moved=4.88m
+log [BOT] id=-6 ai=on host=0 moved=6.92m
+log [HB] frame=31 ms=33.6 avg=33.3 max=146.6 slow=0 state=live phase=bot_state:-6 bots=4 remotes=5 nodes=191
+log FREEZE_JSON_BEGIN
+log {
+log   "frames": 2902,
+log   "is_host_end": false,
+log   "live_msec": 120004,
+log   "max_frame_at_msec": 74481,
+log   "max_frame_ms": 140.9,
+log   "max_frame_scene": "Main",
+log   "phase_end": "match",
+log   "player_id": 23,
+log   "reason": "elapsed",
+log   "role": "ok",
+log   "rx": {
+log     "attack": 21,
+log     "attack_denied": 64,
+log     "blessing": 2,
+log     "bot_states": 897,
+log     "crystal_state": 3,
+log     "crystal_sync": 33,
+log     "damage": 109,
+log     "death": 4,
+log     "heal": 15,
+log     "host_changed": 2,
+log     "lobby_state": 1,
+log     "match_event": 9,
+log     "match_score": 1,
+log     "match_start": 1,
+log     "room_joined": 1,
+log     "shell_damage": 11,
+log     "shell_state": 737,
+log     "state": 967,
+log     "stats": 3,
+log     "sync": 95,
+log     "welcome": 1
+log   },
+log   "scene_end": "Main",
+log   "slow_frames_500": 0,
+log   "stall_frames_2000": 0,
+log   "tag": "run",
+log   "tx": {
+log     "attack": 10,
+log     "attack_intent": 74,
+log     "bot_states": 3,
+log     "heal": 12,
+log     "join": 1,
+log     "shell_attack": 37,
+log     "shell_state": 3,
+log     "state": 973,
+log     "stats": 2
+log   }
+log }
+log FREEZE_JSON_END
+log FREEZE_RESULT=PASS role=ok max_frame_ms=141 slow=0 stalls=0 live=120s scene=Main
+error PAGE_ERROR Uncaught TypeError: Cannot read properties of null (reading 'currentTime')
+exception TypeError: Cannot read properties of null (reading 'currentTime')
+    at SampleNode._pause (http://127.0.0.1:8081/index.js:1:143019)
+    at SampleNode.pause (http://127.0.0.1:8081/index.js:1:140086)
+    at SampleNode.pauseSampleNode (http://127.0.0.1:8081/index.js:1:138228)
+    at Object.sample_set_pause (http://127.0.0.1:8081/index.js:1:150310)
+    at _godot_audio_sample_set_pause (http://127.0.0.1:8081/index.js:1:155381)
+    at wasm://wasm/096bca0a:wasm-function[26735]:0x13e90cc
+    at wasm://wasm/096bca0a:wasm-function[5422]:0x30183d
+    at wasm://wasm/096bca0a:wasm-function[13168]:0x7c5195
+    at wasm://wasm/096bca0a:wasm-function[22600]:0xe63489
+    at wasm://wasm/096bca0a:wasm-function[57146]:0x1df58d9

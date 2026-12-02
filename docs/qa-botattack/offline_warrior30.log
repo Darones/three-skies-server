@@ -1,0 +1,252 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+godot_console : WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:3 - ext_resource,
+ invalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VF
+XImpactBB.gd
+строка:1 знак:30
++ ... hree-skies; godot_console --headless --path . tools/BotAttackDiagProb ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: res://.../VFXImpactBB.gd:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:4 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:7 - ext_resource, invalid UID: ui
+d://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:8 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:3 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:4 - ext_resource, invalid UID: ui
+d://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:7 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:3 - ext_resource, i
+nvalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXI
+mpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:9 - ext_resource, i
+nvalid UID: uid://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:3 - ext_resource, i
+nvalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXI
+mpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:3 - ext_resource, invalid U
+ID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.
+gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:4 - ext_resource, invalid U
+ID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_sphere.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:5 - ext_resource, invalid U
+ID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_slash
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:6 - ext_resource, invalid U
+ID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_core.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:7 - ext_resource, invalid U
+ID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshade
+r
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:8 - ext_resource, invalid U
+ID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6576
+[MCPRegistry] runtime port 6576 registered for c:/mygames3d/three-skies
+[Ads] game started reported (platform=none)
+DIAG_START difficulty=normal heroes=6 player=╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77
+DIAG_JSON_BEGIN
+{
+  "attacks_total": 40,
+  "bots": {
+    "╨С╨Ю╨в 1051#1": {
+      "attacks": 11,
+      "attacks_on_player": 11,
+      "attacks_per_min": 22.0,
+      "class": 1,
+      "interval": 1.15,
+      "no_target_samples": 0,
+      "out_of_range_samples": 0,
+      "player_blocked_samples": 0,
+      "range": 9.0,
+      "samples": 0
+    },
+    "╨С╨Ю╨в 3028#1": {
+      "attacks": 9,
+      "attacks_on_player": 9,
+      "attacks_per_min": 18.0,
+      "class": 2,
+      "interval": 0.86,
+      "no_target_samples": 0,
+      "out_of_range_samples": 0,
+      "player_blocked_samples": 0,
+      "range": 11.0,
+      "samples": 0
+    },
+    "╨С╨Ю╨в 3229#0": {
+      "attacks": 3,
+      "attacks_on_player": 0,
+      "attacks_per_min": 6.0,
+      "class": 2,
+      "interval": 0.86,
+      "no_target_samples": 0,
+      "out_of_range_samples": 0,
+      "player_blocked_samples": 0,
+      "range": 11.0,
+      "samples": 0
+    },
+    "╨С╨Ю╨в 5647#1": {
+      "attacks": 11,
+      "attacks_on_player": 0,
+      "attacks_per_min": 22.0,
+      "class": 0,
+      "interval": 0.69,
+      "no_target_samples": 0,
+      "out_of_range_samples": 0,
+      "player_blocked_samples": 0,
+      "range": 3.5,
+      "samples": 0
+    },
+    "╨С╨Ю╨в 9165#0": {
+      "attacks": 6,
+      "attacks_on_player": 0,
+      "attacks_per_min": 12.0,
+      "class": 1,
+      "interval": 1.15,
+      "no_target_samples": 0,
+      "out_of_range_samples": 0,
+      "player_blocked_samples": 0,
+      "range": 9.0,
+      "samples": 0
+    }
+  },
+  "difficulty": "normal",
+  "player_damage": 2340.0,
+  "player_hits": 24,
+  "seconds": 30.0
+}
+DIAG_JSON_END
+DIAG_ATTACKS_BEGIN
+{"dist":8.8,"on_player":true,"t":4.59,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1051"}
+{"dist":10.9,"on_player":true,"t":5.25,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3028"}
+{"dist":10.9,"on_player":false,"t":5.51,"target":"╨С╨Ю╨в 5647","team":0,"who":"╨С╨Ю╨в 3229"}
+{"dist":8.9,"on_player":false,"t":5.79,"target":"╨С╨Ю╨в 5647","team":0,"who":"╨С╨Ю╨в 9165"}
+{"dist":8.4,"on_player":true,"t":6.83,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3028"}
+{"dist":10.1,"on_player":false,"t":7.0,"target":"╨С╨Ю╨в 5647","team":0,"who":"╨С╨Ю╨в 3229"}
+{"dist":8.1,"on_player":true,"t":7.42,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1051"}
+{"dist":9.9,"on_player":true,"t":9.31,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3028"}
+{"dist":3.3,"on_player":false,"t":9.35,"target":"╨С╨Ю╨в 3229","team":1,"who":"╨С╨Ю╨в 5647"}
+{"dist":8.2,"on_player":true,"t":9.73,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1051"}
+{"dist":-1.0,"on_player":false,"t":9.75,"target":"none","team":0,"who":"╨С╨Ю╨в 3229"}
+{"dist":8.9,"on_player":false,"t":9.83,"target":"╨С╨Ю╨в 5647","team":0,"who":"╨С╨Ю╨в 9165"}
+{"dist":3.4,"on_player":false,"t":10.05,"target":"╨С╨Ю╨в 3229","team":1,"who":"╨С╨Ю╨в 5647"}
+{"dist":8.4,"on_player":false,"t":11.15,"target":"╨С╨Ю╨в 5647","team":0,"who":"╨С╨Ю╨в 9165"}
+{"dist":8.2,"on_player":true,"t":11.88,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1051"}
+{"dist":3.3,"on_player":false,"t":12.18,"target":"╨С╨Ю╨в 3229","team":1,"who":"╨С╨Ю╨в 5647"}
+{"dist":9.9,"on_player":true,"t":12.5,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3028"}
+{"dist":3.2,"on_player":false,"t":12.98,"target":"╨С╨Ю╨в 3229","team":1,"who":"╨С╨Ю╨в 5647"}
+{"dist":3.3,"on_player":false,"t":13.8,"target":"╨С╨Ю╨в 3229","team":1,"who":"╨С╨Ю╨в 5647"}
+{"dist":8.2,"on_player":true,"t":14.05,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1051"}
+{"dist":2.6,"on_player":false,"t":14.55,"target":"╨С╨Ю╨в 3229","team":1,"who":"╨С╨Ю╨в 5647"}
+{"dist":8.9,"on_player":false,"t":15.21,"target":"╨С╨Ю╨в 5647","team":0,"who":"╨С╨Ю╨в 9165"}
+{"dist":-1.0,"on_player":false,"t":15.25,"target":"none","team":1,"who":"╨С╨Ю╨в 5647"}
+{"dist":9.9,"on_player":true,"t":15.51,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3028"}
+{"dist":3.4,"on_player":false,"t":16.1,"target":"╨С╨Ю╨в 3229","team":1,"who":"╨С╨Ю╨в 5647"}
+{"dist":1.1,"on_player":false,"t":16.79,"target":"╨С╨Ю╨в 3229","team":1,"who":"╨С╨Ю╨в 5647"}
+{"dist":8.1,"on_player":true,"t":16.93,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1051"}
+{"dist":2.9,"on_player":false,"t":17.53,"target":"╨С╨Ю╨в 3229","team":1,"who":"╨С╨Ю╨в 5647"}
+{"dist":8.3,"on_player":false,"t":18.06,"target":"╨С╨Ю╨в 5647","team":0,"who":"╨С╨Ю╨в 9165"}
+{"dist":6.8,"on_player":true,"t":18.08,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1051"}
+{"dist":3.4,"on_player":false,"t":18.31,"target":"╨С╨Ю╨в 3229","team":1,"who":"╨С╨Ю╨в 5647"}
+{"dist":7.2,"on_player":false,"t":19.22,"target":"╨С╨Ю╨в 5647","team":0,"who":"╨С╨Ю╨в 9165"}
+{"dist":9.9,"on_player":true,"t":19.45,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3028"}
+{"dist":8.2,"on_player":true,"t":20.63,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1051"}
+{"dist":8.1,"on_player":true,"t":22.83,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1051"}
+{"dist":10.0,"on_player":true,"t":23.35,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3028"}
+{"dist":8.5,"on_player":true,"t":24.22,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3028"}
+{"dist":8.0,"on_player":true,"t":25.49,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 3028"}
+{"dist":8.1,"on_player":true,"t":25.87,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1051"}
+{"dist":8.2,"on_player":true,"t":29.54,"target":"╨а╤Т╨а┬╗╨а┬╡╨а╤Ф╨б╨Г╨а┬░╨а╨Е╨а╥С╨б╨В77","team":1,"who":"╨С╨Ю╨в 1051"}
+DIAG_ATTACKS_END
+DIAG_SAMPLES_BEGIN
+DIAG_SAMPLES_END
+DIAG_RESULT seconds=30.0 attacks=40 on_player=20 hits_on_player=24
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

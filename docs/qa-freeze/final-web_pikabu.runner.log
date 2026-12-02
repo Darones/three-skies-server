@@ -1,0 +1,95 @@
+{
+  "tag": "final-web-pikabu",
+  "result": {
+    "frames": 3574,
+    "is_host_end": false,
+    "live_msec": 120024,
+    "max_frame_at_msec": 43760,
+    "max_frame_ms": 135.4,
+    "max_frame_scene": "Main",
+    "phase_end": "match",
+    "player_id": 38,
+    "reason": "elapsed",
+    "role": "pikabu",
+    "rx": {
+      "attack": 54,
+      "attack_denied": 12,
+      "bot_states": 1164,
+      "crystal_state": 3,
+      "crystal_sync": 60,
+      "damage": 168,
+      "death": 11,
+      "gold": 2,
+      "heal": 6,
+      "lobby_state": 1,
+      "match_event": 5,
+      "match_score": 1,
+      "match_start": 1,
+      "respawn": 2,
+      "room_joined": 1,
+      "shell_damage": 11,
+      "shell_state": 993,
+      "state": 1958,
+      "stats": 7,
+      "sync": 101,
+      "welcome": 1
+    },
+    "scene_end": "Main",
+    "slow_frames_500": 0,
+    "stall_frames_2000": 0,
+    "tag": "run",
+    "tx": {
+      "attack": 30,
+      "attack_intent": 37,
+      "death": 1,
+      "join": 1,
+      "respawn": 1,
+      "state": 1042,
+      "stats": 2
+    }
+  },
+  "hang": {
+    "atSec": 23,
+    "title": "Небесные осколки"
+  },
+  "frameDeltas": {
+    "n": 5546,
+    "p50": 33,
+    "p95": 33,
+    "p99": 34,
+    "max": 25231
+  },
+  "shader": {
+    "links": 223,
+    "linkBlockMs": 83222,
+    "worst": [
+      {
+        "ms": 2601,
+        "at": 95849,
+        "tag": " DISABLE_VELOCITY,MATERIAL_UNIFORMS_USED,MAX_VIEWS,MODE_3D,PROCESS_CODE_USED,START_CODE_USED,USERDATA1_USED"
+      },
+      {
+        "ms": 2534,
+        "at": 93297,
+        "tag": " DISABLE_VELOCITY,MATERIAL_UNIFORMS_USED,MAX_VIEWS,PROCESS_CODE_USED,START_CODE_USED,USERDATA1_USED"
+      },
+      {
+        "ms": 2530,
+        "at": 106488,
+        "tag": " DISABLE_VELOCITY,MATERIAL_UNIFORMS_USED,MAX_VIEWS,MODE_3D,PROCESS_CODE_USED,START_CODE_USED,USERDATA1_USED"
+      },
+      {
+        "ms": 2524,
+        "at": 1802,
+        "tag": "V APPLY_TONEMAPPING,BASE_PASS,DISABLE_REFLECTION_PROBE,MAX_VIEWS,NORMAL_USED,REFLECTION_AMBIENT_ENVIRONMENT,SPECULAR_SCHLICK_GGX,TONEMAPPER_REINHARD,USE_RADIANCE_MAP"
+      },
+      {
+        "ms": 2501,
+        "at": 103969,
+        "tag": " DISABLE_VELOCITY,MATERIAL_UNIFORMS_USED,MAX_VIEWS,PROCESS_CODE_USED,START_CODE_USED,USERDATA1_USED"
+      }
+    ]
+  },
+  "longTaskTotalMs": 94893,
+  "fpsMean": 30.065934065934066
+}

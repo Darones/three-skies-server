@@ -1,0 +1,127 @@
+{
+  "afk_at_msec": 60166,
+  "class": 2,
+  "coins_local": 0,
+  "crystal_owner_changes_without_death": 0,
+  "crystal_timeline": [
+    {
+      "at_msec": 0,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    },
+    {
+      "at_msec": 118279,
+      "carrier_id": -5,
+      "carrier_name": "БОТ 6619",
+      "state": "carried"
+    },
+    {
+      "at_msec": 126814,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    }
+  ],
+  "deaths": [
+    {
+      "at_msec": 5569,
+      "id": -3,
+      "source_id": -6
+    },
+    {
+      "at_msec": 10868,
+      "id": 14,
+      "source_id": 15
+    },
+    {
+      "at_msec": 74968,
+      "id": -6,
+      "source_id": 15
+    },
+    {
+      "at_msec": 80248,
+      "id": -5,
+      "source_id": 15
+    },
+    {
+      "at_msec": 110049,
+      "id": 15,
+      "source_id": -5
+    },
+    {
+      "at_msec": 110313,
+      "id": 15,
+      "local": true,
+      "name": "РђР»РµРєСЃР°РЅРґСЂ77"
+    }
+  ],
+  "dmg": {
+    "bot_to_human": 38,
+    "by_me": 63,
+    "events": 187,
+    "from_sources": {
+      "-6": 36,
+      "-5": 44,
+      "-3": 33,
+      "-1": 8,
+      "13": 3,
+      "15": 63
+    },
+    "human_to_human": 39,
+    "on_me": 21,
+    "to_targets": {
+      "-6": 28,
+      "-5": 23,
+      "-3": 59,
+      "14": 56,
+      "15": 21
+    }
+  },
+  "dropped": false,
+  "frames": 4500,
+  "frozen": false,
+  "gold_local": 250,
+  "hang_events": 0,
+  "hang_max_ms": 0,
+  "identity": {
+    "-3": true,
+    "-5": true,
+    "-6": true,
+    "13": true,
+    "14": true
+  },
+  "is_host_end": true,
+  "live_msec": 150015,
+  "match_finished_at_msec": -1,
+  "max_frame_at_msec": 76222,
+  "max_frame_ms": 79.7,
+  "name": "AFK3",
+  "net": {
+    "denied": {
+      "cooldown": 37,
+      "invalid_source": 3
+    },
+    "disconnect_count": 0,
+    "host_changes": [
+      {
+        "at_msec": 76099,
+        "local_host": true,
+        "new_host_id": 15
+      }
+    ],
+    "resume_failed": "",
+    "rx": 4399,
+    "tx": 2950
+  },
+  "p95_frame_ms": 33.3,
+  "peer_id": 15,
+  "player_id": 203,
+  "reason": "elapsed",
+  "role": "AFK3",
+  "room_id": 7184964704411075,
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "hostbots-1-AFK3",
+  "ws_url": "ws://127.0.0.1:8094/ws"
+}

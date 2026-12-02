@@ -1,0 +1,99 @@
+{
+  "tag": "web3-vk",
+  "result": {
+    "frames": 4695,
+    "is_host_end": false,
+    "live_msec": 180024,
+    "max_frame_at_msec": 12470,
+    "max_frame_ms": 137.8,
+    "max_frame_scene": "Main",
+    "phase_end": "match",
+    "player_id": 19,
+    "reason": "elapsed",
+    "role": "vk",
+    "rx": {
+      "attack": 77,
+      "attack_denied": 70,
+      "blessing": 1,
+      "bot_states": 1430,
+      "crystal_state": 5,
+      "crystal_sync": 90,
+      "damage": 191,
+      "death": 8,
+      "gold": 18,
+      "heal": 27,
+      "host_changed": 1,
+      "lobby_state": 3,
+      "match_event": 11,
+      "match_score": 1,
+      "match_start": 1,
+      "respawn": 2,
+      "room_joined": 1,
+      "shell_damage": 22,
+      "shell_state": 1220,
+      "shop_purchase": 1,
+      "state": 2874,
+      "stats": 14,
+      "sync": 153,
+      "welcome": 1
+    },
+    "scene_end": "Main",
+    "slow_frames_500": 0,
+    "stall_frames_2000": 0,
+    "tag": "run",
+    "tx": {
+      "attack": 44,
+      "attack_intent": 104,
+      "bot_states": 33,
+      "buy_item": 1,
+      "coin_pickup": 13,
+      "crystal_deliver": 1,
+      "crystal_pickup": 2,
+      "heal": 13,
+      "join": 1,
+      "shell_attack": 24,
+      "shell_state": 10,
+      "state": 1571,
+      "stats": 7
+    }
+  },
+  "hang": {
+    "atSec": 32,
+    "title": "Небесные осколки"
+  },
+  "frameDeltas": {
+    "n": 6583,
+    "p50": 33,
+    "p95": 33,
+    "p99": 34,
+    "max": 25465
+  },
+  "shader": {
+    "links": 241,
+    "linkBlockMs": 90421,
+    "worst": [
+      {
+        "ms": 2653,
+        "at": 195631
+      },
+      {
+        "ms": 2628,
+        "at": 192983
+      },
+      {
+        "ms": 2592,
+        "at": 4198
+      },
+      {
+        "ms": 2577,
+        "at": 121145
+      },
+      {
+        "ms": 2566,
+        "at": 113201
+      }
+    ]
+  },
+  "longTaskTotalMs": 103617,
+  "fpsMean": 27.375
+}

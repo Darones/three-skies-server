@@ -1,0 +1,25 @@
+﻿samples=300 attacks=85 player_dead_samples=0
+player_in_attack_range      154/300 (51%)
+  ...player_in_FRONT (dot>=0) 38/154 (25% of in-range)
+  ...player_BEHIND (dot<0)    116/154 (75% of in-range)
+attackable_target_samples   85/300 (28%)
+median dot(to player) while in range = -0.37
+in-range samples where bot is nearly stopped (|v|<0.3): 54/154
+  of those, player behind: 52 (96%)
+
+goals:
+  enemy         213   71.0%
+  retreat        50   16.7%
+  coin           20    6.7%
+  enemy_far       9    3.0%
+  crystal         6    2.0%
+  wander          2    0.7%
+
+per bot:
+  \u2568\u0421\u2568\u042e\u2568\u0432 1125 t=0 rng=11.0 distP_med=10.1 in_range=41 behind=33 attackable=24/60
+  \u2568\u0421\u2568\u042e\u2568\u0432 6377 t=1 rng=9.0 distP_med=7.4 in_range=47 behind=35 attackable=21/60
+  \u2568\u0421\u2568\u042e\u2568\u0432 7443 t=0 rng=9.0 distP_med=14.8 in_range=19 behind=7 attackable=23/60
+  \u2568\u0421\u2568\u042e\u2568\u0432 7643 t=1 rng=3.5 distP_med=2.7 in_range=42 behind=38 attackable=8/60
+  \u2568\u0421\u2568\u042e\u2568\u0432 8254 t=1 rng=11.0 distP_med=25.6 in_range=5 behind=3 attackable=9/60
+
+attack log: {('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 7443', 0, False): 20, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 7643', 1, False): 7, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 1125', 0, False): 19, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 6377', 1, False): 9, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 8254', 1, False): 9, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 6377', 1, True): 15, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 7643', 1, True): 5, ('\\u2568\\u0421\\u2568\\u042e\\u2568\\u0432 8254', 1, True): 1}

@@ -1,0 +1,204 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+godot_console.exe : WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn
+:3 - ext_resource, invalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/Styli
+zedHitFX/script/VFXImpactBB.gd
+строка:1 знак:146
++ ... eg_$p.log"; & godot_console --headless --path . "tools/$p.tscn" 2>&1  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: res://.../VFXImpactBB.gd:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:3 - ext_resource, invalid U
+ID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.
+gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:4 - ext_resource, invalid U
+ID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_sphere.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:5 - ext_resource, invalid U
+ID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_slash
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:6 - ext_resource, invalid U
+ID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact_core.
+gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:7 - ext_resource, invalid U
+ID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshade
+r
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn:8 - ext_resource, invalid U
+ID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:3 - ext_resource, invalid UID: ui
+d://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:4 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:7 - ext_resource, invalid UID: ui
+d://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn:8 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:3 - ext_resource, invalid UID: ui
+d://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:4 - ext_resource, invalid UID: ui
+d://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:5 - ext_resource, invalid UID: ui
+d://dkenjalb0a7f6 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:6 - ext_resource, invalid UID: ui
+d://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn:7 - ext_resource, invalid UID: ui
+d://bndvdknhjeps4 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gd
+shader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:3 - ext_resource, i
+nvalid UID: uid://cmpof68vvmhk2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/script/VFXI
+mpactBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:4 - ext_resource, i
+nvalid UID: uid://8mnb5nsi3n2 - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impact
+_sphere.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:5 - ext_resource, i
+nvalid UID: uid://c3vn75lshe3xo - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_slash.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:6 - ext_resource, i
+nvalid UID: uid://bssccbrmdo0rm - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/impa
+ct_core.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:7 - ext_resource, i
+nvalid UID: uid://ddaykxb1ucbsl - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/glow
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:8 - ext_resource, i
+nvalid UID: uid://bwmucxp58uvvt - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/shared/script/VFXOmniLigh
+tBB.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn:9 - ext_resource, i
+nvalid UID: uid://n0hv5j1ofiye - using text path instead: res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/shader/flare
+.gdshader
+   at: load (scene/resources/resource_format_text.cpp:501)
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6580
+[MCPRegistry] runtime port 6580 registered for c:/mygames3d/three-skies
+--- real server capture, one simulated client per player ---
+[NET] peer=1 class=0 name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜ model=res://art/generated/warrior/character.tscn
+[NET] peer=3 class=2 name=╨У╨╛╤Б╤В╤М╨д╨╡╤П model=res://art/generated/fairy/character.tscn
+[NET] peer=-3 class=1 name=╨С╨Ю╨в 3251 model=res://art/generated/mage/character.tscn
+[NET] peer=-5 class=0 name=╨С╨Ю╨в 3673 model=res://art/generated/warrior/character.tscn
+[NET] peer=-6 class=2 name=╨С╨Ю╨в 3884 model=res://art/generated/fairy/character.tscn
+[NET] match_start room=7184924620251617 host=false team=1 players=6 bots=normal
+   ╨У╨╛╤Б╤В╤М╨Ь╨░╨│ (local peer 2)
+     peer=1    class=0 warrior name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜     model=character.tscn gear=["Spike_Shield", "1H_Sword"]
+     peer=3    class=2 fairy   name=╨У╨╛╤Б╤В╤М╨д╨╡╤П     model=character.tscn gear=["1H_Crossbow"]
+     peer=-3   class=1 mage    name=╨С╨Ю╨в 3251     model=character.tscn gear=["1H_Wand"]
+     peer=-5   class=0 warrior name=╨С╨Ю╨в 3673     model=character.tscn gear=["Spike_Shield", "1H_Sword"]
+     peer=-6   class=2 fairy   name=╨С╨Ю╨в 3884     model=character.tscn gear=["1H_Crossbow"]
+[NET] peer=1 class=0 name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜ model=res://art/generated/warrior/character.tscn
+[NET] peer=-3 class=1 name=╨С╨Ю╨в 3251 model=res://art/generated/mage/character.tscn
+[NET] peer=2 class=1 name=╨У╨╛╤Б╤В╤М╨Ь╨░╨│ model=res://art/generated/mage/character.tscn
+[NET] peer=-5 class=0 name=╨С╨Ю╨в 3673 model=res://art/generated/warrior/character.tscn
+[NET] peer=-6 class=2 name=╨С╨Ю╨в 3884 model=res://art/generated/fairy/character.tscn
+[NET] match_start room=7184924620251617 host=false team=0 players=6 bots=normal
+   ╨У╨╛╤Б╤В╤М╨д╨╡╤П (local peer 3)
+     peer=1    class=0 warrior name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜     model=character.tscn gear=["Spike_Shield", "1H_Sword"]
+     peer=-3   class=1 mage    name=╨С╨Ю╨в 3251     model=character.tscn gear=["1H_Wand"]
+     peer=2    class=1 mage    name=╨У╨╛╤Б╤В╤М╨Ь╨░╨│     model=character.tscn gear=["1H_Wand"]
+     peer=-5   class=0 warrior name=╨С╨Ю╨в 3673     model=character.tscn gear=["Spike_Shield", "1H_Sword"]
+     peer=-6   class=2 fairy   name=╨С╨Ю╨в 3884     model=character.tscn gear=["1H_Crossbow"]
+[NET] peer=3 class=2 name=╨У╨╛╤Б╤В╤М╨д╨╡╤П model=res://art/generated/fairy/character.tscn
+[NET] peer=2 class=1 name=╨У╨╛╤Б╤В╤М╨Ь╨░╨│ model=res://art/generated/mage/character.tscn
+[NET] match_start room=7184924620251617 host=true team=0 players=6 bots=normal
+   ╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜ (local peer 1)
+     peer=3    class=2 fairy   name=╨У╨╛╤Б╤В╤М╨д╨╡╤П     model=character.tscn gear=["1H_Crossbow"]
+     peer=2    class=1 mage    name=╨У╨╛╤Б╤В╤М╨Ь╨░╨│     model=character.tscn gear=["1H_Wand"]
+--- adverse orderings ---
+[NET] remote name missing peer=8 (waiting for roster)
+[NET] peer=8 class=1 name= model=res://art/generated/mage/character.tscn
+[NET] remote name missing peer=9 (waiting for roster)
+[NET] peer=9 class=0 name= model=res://art/generated/warrior/character.tscn
+[NET] peer=-2 class=2 name=╨С╨Ю╨в 1002 model=res://art/generated/fairy/character.tscn
+[NET] match_start room=1 host=false team=0 players=3 bots=normal
+   state-first (local peer 7)
+     peer=9    class=0 warrior name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜     model=character.tscn gear=["Spike_Shield", "1H_Sword"]
+     peer=8    class=1 mage    name=╨У╨╛╤Б╤В╤М╨Ь╨░╨│     model=character.tscn gear=["1H_Wand"]
+     peer=-2   class=2 fairy   name=╨С╨Ю╨в 1002     model=character.tscn gear=["1H_Crossbow"]
+[NET] remote class missing peer=8 (stats packet before identity)
+[NET] remote name missing peer=8 (waiting for roster)
+[NET] peer=8 class=1 name= model=res://art/generated/mage/character.tscn
+[NET] peer=9 class=0 name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜ model=res://art/generated/warrior/character.tscn
+[NET] peer=-2 class=2 name=╨С╨Ю╨в 1002 model=res://art/generated/fairy/character.tscn
+[NET] match_start room=1 host=false team=0 players=3 bots=normal
+   stats-first (local peer 7)
+     peer=9    class=0 warrior name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜     model=character.tscn gear=["Spike_Shield", "1H_Sword"]
+     peer=8    class=1 mage    name=╨У╨╛╤Б╤В╤М╨Ь╨░╨│     model=character.tscn gear=["1H_Wand"]
+     peer=-2   class=2 fairy   name=╨С╨Ю╨в 1002     model=character.tscn gear=["1H_Crossbow"]
+[NET] remote name missing peer=8 (waiting for roster)
+[NET] peer=8 class=1 name= model=res://art/generated/mage/character.tscn
+[NET] peer=9 class=0 name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜ model=res://art/generated/warrior/character.tscn
+[NET] match_start room=1 host=false team=0 players=2 bots=normal
+   player_joined (local peer 7)
+     peer=9    class=0 warrior name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜     model=character.tscn gear=["Spike_Shield", "1H_Sword"]
+     peer=8    class=1 mage    name=╨У╨╛╤Б╤В╤М╨Ь╨░╨│     model=character.tscn gear=["1H_Wand"]
+[NET] remote class missing peer=8 (first packet is state, no class)
+[NET] remote name missing peer=8 (waiting for roster)
+[NET] remote class missing peer=8 (spawn: placeholder body)
+[NET] peer=8 class=-1 name= model=<placeholder>
+[NET] peer=9 class=0 name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜ model=res://art/generated/warrior/character.tscn
+[NET] peer=8 class -1->1 name=╨У╨╛╤Б╤В╤М╨Ь╨░╨│ model=res://art/generated/mage/character.tscn
+[NET] match_start room=1 host=false team=0 players=2 bots=normal
+   class-late (local peer 7)
+     peer=9    class=0 warrior name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜     model=character.tscn gear=["Spike_Shield", "1H_Sword"]
+     peer=8    class=1 mage    name=╨У╨╛╤Б╤В╤М╨Ь╨░╨│     model=character.tscn gear=["1H_Wand"]
+[NET] peer=9 class=0 name=╨е╨╛╤Б╤В╨Т╨╛╨╕╨╜ model=res://art/generated/warrior/character.tscn
+[NET] match_start roster entry without id skipped name='' class=0.0
+[NET] match_start room=1 host=false team=0 players=2 bots=normal
+IDENTITY_PROBE pass=224 fail=0
+IDENTITY_PROBE_RESULT=PASS
+[Ads] game started reported (platform=none)

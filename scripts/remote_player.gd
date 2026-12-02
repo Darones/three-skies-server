@@ -704,13 +704,18 @@ func _is_bush_concealed_now() -> bool:
 ## body; death, bushes and occlusion hide the nickname/HP bar; an enemy
 ## nickname also needs a living local-team member within NAME_VIEW_DISTANCE.
 func _refresh_visibility() -> void:
+	# A warm body (peer 900000+) is drawn once behind the class-select panel so
+	# the first real remote player does not link its model, name tag and HP bar
+	# programs in the middle of a fight. The fog rule below would hide the tag of
+	# an enemy warm body (no ally within 10 m at y=-100), so the warm must skip it.
+	var warm_body := peer_id >= 900000
 	# A dead puppet keeps its body only while Death_A plays (death_anim_active)
 	# and only if it was on screen when it died; afterwards the corpse is hidden.
 	var show_death := death_anim_active and death_body_visible
 	var body_shown := (not dead or show_death) and not occluded_from_player
 	_set_body_visible(body_shown)
 	var name_shown := body_shown and not dead and not _bush_visual_hidden
-	if name_shown and not _is_ally() and not _has_ally_within_view():
+	if name_shown and not warm_body and not _is_ally() and not _has_ally_within_view():
 		name_shown = false
 	_set_name_visible(name_shown)
 	_update_health_bar()
