@@ -237,10 +237,120 @@ func isBotUserAgent(ua string) bool {
 	return false
 }
 
+// statsPlatform* are the canonical storefront keys the dashboard groups by.
+// They are exactly the values stored in players.platform ('standalone' is the
+// direct, own-site build) while page views arrive as raw strings such as
+// "VK/Android" or "Pikabu/Desktop" and are normalized by statsPlatformKey.
+const (
+	statsPlatformVK         = "vk"
+	statsPlatformOK         = "ok"
+	statsPlatformPikabu     = "pikabu"
+	statsPlatformStandalone = "standalone"
+	statsPlatformOther      = "other"
+)
+
+// statsPlatformKeys is the fixed display and filter order. Every key is always
+// present in the dashboard (zeros included) so a platform that has no traffic
+// yet stays visible instead of silently disappearing from the legend.
+var statsPlatformKeys = []string{
+	statsPlatformVK,
+	statsPlatformOK,
+	statsPlatformPikabu,
+	statsPlatformStandalone,
+	statsPlatformOther,
+}
+
+var statsPlatformLabels = map[string]string{
+	statsPlatformVK:         "ВКонтакте",
+	statsPlatformOK:         "Одноклассники",
+	statsPlatformPikabu:     "Пикабу",
+	statsPlatformStandalone: "Прямой вход",
+	statsPlatformOther:      "Другое",
+}
+
+var statsPlatformBadges = map[string]string{
+	statsPlatformVK:         "vk",
+	statsPlatformOK:         "ok",
+	statsPlatformPikabu:     "pikabu",
+	statsPlatformStandalone: "direct",
+	statsPlatformOther:      "other",
+}
+
+// statsPlatformKey maps any stored or reported platform string to one of the
+// canonical keys. An empty value means the traffic source was not recorded and
+// falls into "other" (it is definitely not a known storefront).
+func statsPlatformKey(raw string) string {
+	value := strings.ToLower(strings.TrimSpace(raw))
+	switch {
+	case value == "":
+		return statsPlatformOther
+	case strings.Contains(value, "pikabu"), strings.Contains(value, "пикабу"):
+		return statsPlatformPikabu
+	case strings.HasPrefix(value, "vk"), value == "vkontakte", value == "вконтакте":
+		return statsPlatformVK
+	case strings.HasPrefix(value, "ok"), value == "odnoklassniki", value == "одноклассники":
+		return statsPlatformOK
+	case value == "standalone", value == "direct", value == "own",
+		strings.HasPrefix(value, "web"), strings.HasPrefix(value, "site"):
+		return statsPlatformStandalone
+	}
+	return statsPlatformOther
+}
+
+func statsPlatformLabel(key string) string {
+	if label, ok := statsPlatformLabels[key]; ok {
+		return label
+	}
+	return key
+}
+
+func statsPlatformBadge(key string) string {
+	if badge, ok := statsPlatformBadges[key]; ok {
+		return badge
+	}
+	return statsPlatformOther
+}
+
+// statsPlatformFilter reads the optional ?platform= dashboard filter. It
+// accepts canonical keys, labels and the alias "direct" for the own-site build;
+// anything unknown means "all platforms" so old links keep working.
+func statsPlatformFilter(r *http.Request) string {
+	raw := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("platform")))
+	switch raw {
+	case "", "all", "все":
+		return ""
+	case "direct", "standalone", "прямой вход":
+		return statsPlatformStandalone
+	}
+	for _, key := range statsPlatformKeys {
+		if raw == key || raw == strings.ToLower(statsPlatformLabels[key]) {
+			return key
+		}
+	}
+	return ""
+}
+
+// isPikabuSurface recognises the Pikabu mini-app: the game is framed by
+// games.pikabu.ru and the SDK launch may carry pikabu_* / pkb_* parameters.
+func isPikabuSurface(r *http.Request) bool {
+	if strings.Contains(strings.ToLower(r.Referer()), "pikabu.ru") {
+		return true
+	}
+	for key := range r.URL.Query() {
+		lower := strings.ToLower(key)
+		if strings.HasPrefix(lower, "pikabu_") || strings.HasPrefix(lower, "pkb_") {
+			return true
+		}
+	}
+	return false
+}
+
 func guessPlatform(r *http.Request) string {
 	ua := strings.ToLower(r.UserAgent())
 	surface := ""
-	if strings.Contains(r.Referer(), "vk.com") || strings.Contains(r.Referer(), "vk.ru") ||
+	if isPikabuSurface(r) {
+		surface = "Pikabu"
+	} else if strings.Contains(r.Referer(), "vk.com") || strings.Contains(r.Referer(), "vk.ru") ||
 		r.URL.Query().Get("vk_app_id") != "" || r.URL.Query().Get("vk_platform") != "" {
 		surface = "VK"
 	} else if strings.Contains(r.Referer(), "ok.ru") || r.URL.Query().Get("vk_client") == "ok" {
@@ -343,12 +453,28 @@ type statsDay struct {
 	AdWatchRate int    `json:"ad_watch_rate"`
 }
 
+// statsPlatformSource is one row of the platform panel: a canonical storefront
+// (vk, ok, pikabu, standalone/direct, other) with its traffic and players.
+// players and new_players come from the players table, so a profile created by
+// /api/pikabu/session is counted even before its first page view.
+type statsPlatformSource struct {
+	Key        string `json:"key"`
+	Label      string `json:"label"`
+	Badge      string `json:"badge"`
+	PageViews  int    `json:"page_views"`
+	Players    int    `json:"players"`
+	NewPlayers int    `json:"new_players"`
+	Registered int    `json:"registered"`
+	Share      int    `json:"share"`
+}
+
 type statsSummary struct {
 	GeneratedAt      time.Time      `json:"generated_at"`
 	WindowDays       int            `json:"window_days"`
 	PageViews        int            `json:"page_views"`
 	JunkViews        int            `json:"junk_views"`
 	VKJunkViews      int            `json:"vk_junk_views"`
+	PikabuJunkViews  int            `json:"pikabu_junk_views"`
 	Sessions         int            `json:"sessions"`
 	UniquePlayers    int            `json:"unique_players"`
 	NewPlayers       int            `json:"new_players"`
@@ -359,9 +485,14 @@ type statsSummary struct {
 	Ads              statsAdSummary `json:"ads"`
 	Platforms        map[string]int `json:"platforms"`
 	JunkPlatforms    map[string]int `json:"junk_platforms"`
-	Classes          map[string]int `json:"classes"`
-	Results          map[string]int `json:"results"`
-	Days             []statsDay     `json:"days"`
+	// PlatformSources is the canonical platform breakdown (vk, ok, pikabu,
+	// standalone, other) used by the dashboard panel and the platform filter.
+	PlatformSources []statsPlatformSource `json:"platform_sources"`
+	// NewPlayersByPlatform feeds the "Новые" card breakdown.
+	NewPlayersByPlatform map[string]int `json:"new_players_by_platform"`
+	Classes              map[string]int `json:"classes"`
+	Results              map[string]int `json:"results"`
+	Days                 []statsDay     `json:"days"`
 	// DaysEvents keeps the old per-day event counter that the first dashboard
 	// version exposed as "days"; the new "days" is the per-day table.
 	DaysEvents map[string]int `json:"days_events"`
@@ -454,14 +585,16 @@ func summarizeWindow(events []statsEvent, days int, firstSeen map[int64]time.Tim
 	start := statsWindowStart(now, days)
 	today := statsDayKey(now)
 	summary := statsSummary{
-		GeneratedAt:   now,
-		WindowDays:    days,
-		Platforms:     map[string]int{},
-		JunkPlatforms: map[string]int{},
-		Classes:       map[string]int{},
-		Results:       map[string]int{},
-		Days:          make([]statsDay, 0, days),
-		DaysEvents:    map[string]int{},
+		GeneratedAt:          now,
+		WindowDays:           days,
+		Platforms:            map[string]int{},
+		JunkPlatforms:        map[string]int{},
+		PlatformSources:      make([]statsPlatformSource, 0, len(statsPlatformKeys)),
+		NewPlayersByPlatform: map[string]int{},
+		Classes:              map[string]int{},
+		Results:              map[string]int{},
+		Days:                 make([]statsDay, 0, days),
+		DaysEvents:           map[string]int{},
 		Ads: statsAdSummary{Formats: map[string]statsAdFormat{
 			"rewarded":     {},
 			"interstitial": {},
@@ -494,6 +627,9 @@ func summarizeWindow(events []statsEvent, days int, firstSeen map[int64]time.Tim
 			summary.JunkPlatforms[key]++
 			if strings.HasPrefix(key, "VK") {
 				summary.VKJunkViews++
+			}
+			if strings.HasPrefix(key, "Pikabu") {
+				summary.PikabuJunkViews++
 			}
 			continue
 		}
@@ -740,6 +876,153 @@ func (service *api) loadPlayerFirstSeen() map[int64]time.Time {
 	return out
 }
 
+// statsPlatformCounts is the per-storefront aggregate of the players table.
+type statsPlatformCounts struct {
+	registered map[string]int
+	players    map[string]int
+	newPlayers map[string]int
+}
+
+// loadPlatformCounts aggregates profiles by storefront. players.platform is the
+// only place that knows about a Pikabu profile registered through
+// /api/pikabu/session, so this aggregate is what puts Pikabu into the counters
+// even when no stats event from that client has arrived yet.
+func (service *api) loadPlatformCounts(since time.Time) statsPlatformCounts {
+	counts := statsPlatformCounts{
+		registered: map[string]int{},
+		players:    map[string]int{},
+		newPlayers: map[string]int{},
+	}
+	if service.db == nil || !service.dbReady.Load() {
+		return counts
+	}
+	rows, err := service.db.Query(
+		`SELECT COALESCE(NULLIF(LOWER(TRIM(platform)), ''), 'standalone'),
+		        COUNT(*),
+		        COUNT(*) FILTER (WHERE created_at >= $1),
+		        COUNT(*) FILTER (WHERE last_seen_at >= $1)
+		   FROM players GROUP BY 1`, since)
+	if err != nil {
+		log.Printf("[stats] platform counts: %v", err)
+		return counts
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var raw string
+		var registered, newPlayers, active int
+		if err := rows.Scan(&raw, &registered, &newPlayers, &active); err != nil {
+			continue
+		}
+		key := statsPlatformKey(raw)
+		counts.registered[key] += registered
+		counts.newPlayers[key] += newPlayers
+		counts.players[key] += active
+	}
+	return counts
+}
+
+// loadPlayerPlatforms returns the storefront of every known player. It lets the
+// platform filter apply to game events, which carry a player id but no platform
+// string (only page views know the surface directly).
+func (service *api) loadPlayerPlatforms() map[int64]string {
+	out := map[int64]string{}
+	if service.db == nil || !service.dbReady.Load() {
+		return out
+	}
+	rows, err := service.db.Query(
+		`SELECT id, COALESCE(NULLIF(LOWER(TRIM(platform)), ''), 'standalone') FROM players`)
+	if err != nil {
+		log.Printf("[stats] player platforms: %v", err)
+		return out
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var playerID int64
+		var platform string
+		if err := rows.Scan(&playerID, &platform); err != nil {
+			continue
+		}
+		out[playerID] = statsPlatformKey(platform)
+	}
+	return out
+}
+
+// filterStatsEvents keeps the events that belong to one canonical platform.
+// Player events have no platform of their own, so the player's storefront wins;
+// page views (player_id 0) fall back to the platform detected on the request.
+func filterStatsEvents(events []statsEvent, platform string, playerPlatforms map[int64]string) []statsEvent {
+	if platform == "" {
+		return events
+	}
+	out := make([]statsEvent, 0, len(events))
+	for _, event := range events {
+		if event.PlayerID > 0 {
+			if key, ok := playerPlatforms[event.PlayerID]; ok {
+				if key == platform {
+					out = append(out, event)
+				}
+				continue
+			}
+		}
+		if event.Platform != "" && statsPlatformKey(event.Platform) == platform {
+			out = append(out, event)
+		}
+	}
+	return out
+}
+
+// platformSources builds the fixed-order platform panel. Page views come from
+// the events of the window; players, registrations and new players come from
+// the players table, so ВК, ОК, Пикабу and the direct build are all listed the
+// same way and a new storefront is never invisible.
+func (service *api) platformSources(events []statsEvent, since time.Time) []statsPlatformSource {
+	views := map[string]int{}
+	players := map[string]map[int64]bool{}
+	for _, event := range events {
+		if event.IsBot {
+			continue
+		}
+		if event.Event == "page_view" {
+			views[statsPlatformKey(event.Platform)]++
+		}
+		if event.PlayerID > 0 && event.Platform != "" {
+			key := statsPlatformKey(event.Platform)
+			if players[key] == nil {
+				players[key] = map[int64]bool{}
+			}
+			players[key][event.PlayerID] = true
+		}
+	}
+	counts := service.loadPlatformCounts(since)
+	total := 0
+	for _, key := range statsPlatformKeys {
+		total += counts.players[key]
+	}
+	out := make([]statsPlatformSource, 0, len(statsPlatformKeys))
+	for _, key := range statsPlatformKeys {
+		source := statsPlatformSource{
+			Key:        key,
+			Label:      statsPlatformLabel(key),
+			Badge:      statsPlatformBadge(key),
+			PageViews:  views[key],
+			Players:    counts.players[key],
+			NewPlayers: counts.newPlayers[key],
+			Registered: counts.registered[key],
+		}
+		if source.Players == 0 {
+			source.Players = len(players[key])
+		}
+		if total > 0 {
+			source.Share = source.Players * 100 / total
+			if source.Share > 100 {
+				source.Share = 100
+			}
+		}
+		out = append(out, source)
+	}
+	return out
+}
+
 // statsForbiddenBody keeps the old error string for tools that already parse it
 // and adds a reason only when the environment is the actual problem.
 func statsForbiddenBody() map[string]any {
@@ -762,7 +1045,22 @@ func (service *api) handleStatsData(w http.ResponseWriter, r *http.Request) {
 	// just before midnight; the per-day aggregation cuts at the window start.
 	since := statsWindowStart(time.Now(), days).Add(-onlineWindow)
 	events := service.loadStatsSince(since)
-	writeJSON(w, http.StatusOK, summarizeWindow(events, days, service.loadPlayerFirstSeen()))
+	filter := statsPlatformFilter(r)
+	filtered := events
+	if filter != "" {
+		filtered = filterStatsEvents(events, filter, service.loadPlayerPlatforms())
+	}
+	summary := summarizeWindow(filtered, days, service.loadPlayerFirstSeen())
+	// The platform panel always lists every storefront (ВК, ОК, Пикабу, прямой
+	// вход); the ?platform= filter narrows the totals above it, not the legend.
+	summary.PlatformSources = service.platformSources(events, since)
+	if summary.NewPlayersByPlatform == nil {
+		summary.NewPlayersByPlatform = map[string]int{}
+	}
+	for _, source := range summary.PlatformSources {
+		summary.NewPlayersByPlatform[source.Key] = source.NewPlayers
+	}
+	writeJSON(w, http.StatusOK, summary)
 }
 
 func (service *api) handleStatsPlayer(w http.ResponseWriter, r *http.Request) {
@@ -924,6 +1222,12 @@ td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.04)}
 tr:last-child td{border-bottom:none}
 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;background:#1b2740;color:#a9b8d0}
 .tag.bot{background:#3a1620;color:#ff9aa3}
+.tag.vk{background:#12305c;color:#8fc2ff}
+.tag.ok{background:#3a2608;color:#ffb45e}
+.tag.pikabu{background:#12351a;color:#7ee08a}
+.tag.direct{background:#2a2313;color:var(--gold)}
+.tag.other{background:#1b2740;color:#a9b8d0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 8px}
 .bar{height:6px;background:#1b2740;border-radius:4px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold))}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
@@ -931,6 +1235,10 @@ tr:last-child td{border-bottom:none}
 .pbtn{background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 12px;color:var(--muted)}
 .pbtn:hover{color:var(--text)}
 .pbtn.active{background:linear-gradient(180deg,#2a2313,#1d1a10);border-color:var(--gold2);color:var(--gold);font-weight:600}
+.pbtn[data-platform="vk"].active{border-color:#2a6cb8;color:#8fc2ff}
+.pbtn[data-platform="ok"].active{border-color:#b06810;color:#ffb45e}
+.pbtn[data-platform="pikabu"].active{border-color:#3f8a35;color:#7ee08a}
+.pbtn[data-platform="standalone"].active{border-color:var(--gold2);color:var(--gold)}
 .rate{display:flex;align-items:center;gap:8px}
 .rate .bar{flex:1;margin-top:0}
 .rate b{font-weight:600;min-width:38px;text-align:right}
@@ -943,12 +1251,19 @@ button.danger{color:#ffb0b0;border-color:#5a2630}
 a{color:var(--blue)}
 </style></head><body><div class="wrap">
 <h1>Небесные осколки · статистика</h1>
-<div class="sub">Площадка, игроки, матчи, реклама и возвраты. Мусорный трафик (боты ВК, краулеры, превью ссылок) считается отдельно и в игроков не входит.</div>
+<div class="sub">Площадки: ВКонтакте, Одноклассники, Пикабу и прямой вход. Игроки, матчи, реклама и возвраты. Мусорный трафик (боты ВК/Пикабу, краулеры, превью ссылок) считается отдельно и в игроков не входит.</div>
 <div class="toolbar">
 <div class="period" id="period">
 <button class="pbtn" data-days="1">1 день</button>
 <button class="pbtn active" data-days="7">7 дней</button>
 <button class="pbtn" data-days="30">30 дней</button>
+</div>
+<div class="period" id="platformFilter">
+<button class="pbtn active" data-platform="">Все площадки</button>
+<button class="pbtn" data-platform="vk">ВКонтакте</button>
+<button class="pbtn" data-platform="ok">Одноклассники</button>
+<button class="pbtn" data-platform="pikabu">Пикабу</button>
+<button class="pbtn" data-platform="standalone">Прямой вход</button>
 </div>
 <button onclick="load()">Обновить</button>
 <button onclick="copyJson()">Скопировать JSON</button>
@@ -962,7 +1277,7 @@ a{color:var(--blue)}
 </div>
 <div class="panel"><h2>Активность по дням</h2><div id="days"></div></div>
 <div class="grid">
-<div class="panel"><h2>Площадки (реальные игроки)</h2><div id="platforms"></div></div>
+<div class="panel"><h2>Площадки (реальные игроки)</h2><div class="legend"><span class="tag vk">ВКонтакте</span><span class="tag ok">Одноклассники</span><span class="tag pikabu">Пикабу</span><span class="tag direct">Прямой вход</span></div><div id="platforms"></div></div>
 <div class="panel"><h2>Мусорный трафик</h2><div id="junk"></div></div>
 </div>
 <div class="grid">
@@ -974,9 +1289,35 @@ a{color:var(--blue)}
 const TOKEN = ` + string(tokenJSON) + `;
 let lastData = null;
 let currentDays = 7;
+let currentPlatform = '';
 const DAY_LABEL = {1:'1 день', 7:'7 дней', 30:'30 дней'};
+const PLATFORM_SHORT = {vk:'ВК', ok:'ОК', pikabu:'Пикабу', standalone:'прямой', other:'другое'};
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function platformTag(source){
+  const key = String((source&&source.key)||'other');
+  const badge = String((source&&source.badge)||key);
+  const label = String((source&&source.label)||PLATFORM_SHORT[key]||key);
+  return '<span class="tag '+esc(badge)+'">'+esc(label)+'</span>';
+}
+function platformName(raw){
+  const value = String(raw||'').toLowerCase();
+  if(!value) return '—';
+  if(value.indexOf('pikabu') >= 0 || value.indexOf('пикабу') >= 0) return 'Пикабу';
+  if(value.indexOf('vk') >= 0 || value.indexOf('вконтакте') >= 0) return 'ВКонтакте';
+  if(value.indexOf('ok') >= 0 || value.indexOf('одноклассники') >= 0) return 'Одноклассники';
+  if(value.indexOf('web') >= 0 || value.indexOf('standalone') >= 0 || value.indexOf('direct') >= 0) return 'Прямой вход';
+  return raw;
+}
+function renderPlatforms(sources){
+  sources = sources || [];
+  if(!sources.length) return '<div class="muted">пока пусто</div>';
+  return '<table><tr><th>Площадка</th><th>Игроки</th><th>Новые</th><th>Регистраций</th><th>Просмотры</th><th style="width:26%">Доля</th></tr>'+
+    sources.map(function(p){
+      const share = Math.max(0, Math.min(100, Number(p.share)||0));
+      return '<tr><td>'+platformTag(p)+'</td><td>'+(p.players||0)+'</td><td>'+(p.new_players||0)+'</td><td>'+(p.registered||0)+'</td><td>'+(p.page_views||0)+'</td><td><div class="rate"><div class="bar"><i style="width:'+share+'%"></i></div><b>'+share+'%</b></div></td></tr>';
+    }).join('')+'</table>';
+}
 function card(label,value,cls,hint){return '<div class="card '+cls+'"><div class="k">'+esc(label)+'</div><div class="v">'+esc(value)+'</div>'+(hint?'<div class="muted" style="font-size:12px;margin-top:2px">'+esc(hint)+'</div>':'')+'</div>'}
 function rateCell(rate){const value=Math.max(0,Math.min(100,Number(rate)||0));return '<div class="rate"><div class="bar"><i style="width:'+value+'%"></i></div><b>'+value+'%</b></div>'}
 function tableRows(map, total, firstHeader){
@@ -995,6 +1336,16 @@ document.getElementById('period').addEventListener('click', function(e){
   const button = e.target.closest('[data-days]');
   if(!button) return;
   setDays(Number(button.dataset.days));
+});
+function setPlatform(platform){
+  currentPlatform = platform || '';
+  document.querySelectorAll('[data-platform]').forEach(function(b){ b.classList.toggle('active', String(b.dataset.platform||'') === currentPlatform); });
+  load();
+}
+document.getElementById('platformFilter').addEventListener('click', function(e){
+  const button = e.target.closest('[data-platform]');
+  if(!button) return;
+  setPlatform(button.dataset.platform||'');
 });
 function renderAds(ads){
   ads = ads || {};
@@ -1036,7 +1387,8 @@ function renderDays(rows){
 async function load(){
   try{
     el('status').textContent = 'загрузка...';
-    const r = await fetch('/stats/data?token='+encodeURIComponent(TOKEN)+'&days='+currentDays);
+    const params = 'token='+encodeURIComponent(TOKEN)+'&days='+currentDays+(currentPlatform?'&platform='+encodeURIComponent(currentPlatform):'');
+    const r = await fetch('/stats/data?'+params);
     if(r.status === 403){
       let detail = '';
       try{ const body = await r.json(); detail = body.hint || body.reason || body.error || ''; }catch(e){}
@@ -1045,33 +1397,37 @@ async function load(){
     if(!r.ok) throw new Error('HTTP '+r.status);
     const d = await r.json(); lastData = d;
     const ads = d.ads || {};
+    const byPlatform = d.new_players_by_platform || {};
+    const newHint = ['vk','ok','pikabu','standalone'].map(function(key){
+      return PLATFORM_SHORT[key]+' '+(byPlatform[key]||0);
+    }).join(' · ');
     el('cards').innerHTML =
       card('Онлайн сейчас', d.online_now||0, 'ok')+
       card('DAU', d.unique_players||0, 'gold', 'уникальных за '+DAY_LABEL[currentDays])+
       card('Вернулись', d.returning_players||0, 'blue', 'играли 2+ дня')+
       card('Вернулись сегодня', d.returned_today||0, 'blue')+
-      card('Новые', d.new_players||0, '')+
+      card('Новые', d.new_players||0, '', newHint)+
       card('Сессий', d.sessions||0, '')+
       card('Матчей', d.matches||0, '')+
       card('Просмотров страницы', d.page_views||0, 'blue')+
       card('Реклама: посмотрели', ads.watched||0, 'ok')+
       card('Реклама: не посмотрели', ads.not_watched||0, 'bad')+
       card('Watch rate', (ads.watch_rate||0)+'%', 'gold')+
-      card('Мусорный трафик', d.junk_views||0, 'bad', 'из них ВК '+(d.vk_junk_views||0));
+      card('Мусорный трафик', d.junk_views||0, 'bad', 'из них ВК '+(d.vk_junk_views||0)+' · Пикабу '+(d.pikabu_junk_views||0));
     el('ads').innerHTML = renderAds(ads);
     el('adformats').innerHTML = renderAdFormats(ads);
     el('days').innerHTML = renderDays(d.days);
-    el('platforms').innerHTML = tableRows(d.platforms, d.page_views, 'Площадка');
+    el('platforms').innerHTML = renderPlatforms(d.platform_sources);
     el('junk').innerHTML = tableRows(d.junk_platforms, d.junk_views, 'Площадка');
     el('classes').innerHTML = tableRows(d.classes, 0, 'Класс');
     el('results').innerHTML = tableRows(d.results, 0, 'Исход');
     el('log').innerHTML = (d.recent||[]).map(e=>{
       const bot = e.is_bot ? ' <span class="tag bot">BOT</span>' : '';
       return '<div>'+esc(new Date(e.ts).toLocaleString())+' · <b>'+esc(e.event)+'</b>'+bot+
-        ' · '+esc(e.platform||'—')+' · player '+esc(e.player_id||'—')+
+        ' · '+esc(platformName(e.platform))+' · player '+esc(e.player_id||'—')+
         (e.screen?' · '+esc(e.screen):'')+'</div>';
     }).join('') || '<div class="muted">пока пусто</div>';
-    el('status').textContent = 'обновлено '+new Date(d.generated_at).toLocaleTimeString()+' · '+DAY_LABEL[currentDays];
+    el('status').textContent = 'обновлено '+new Date(d.generated_at).toLocaleTimeString()+' · '+DAY_LABEL[currentDays]+(currentPlatform?' · '+PLATFORM_SHORT[currentPlatform]:'');
   }catch(e){ el('status').textContent = 'ошибка: '+e.message; }
 }
 function copyJson(){ if(lastData){ navigator.clipboard.writeText(JSON.stringify(lastData,null,2)); el('status').textContent='JSON скопирован'; } }

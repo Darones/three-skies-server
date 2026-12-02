@@ -1157,6 +1157,9 @@ func createSchema(ctx context.Context, db *sql.DB) error {
 	if err := ensurePikabuSchema(ctx, db); err != nil {
 		return err
 	}
+	if err := ensureStatsSchema(ctx, db); err != nil {
+		return err
+	}
 	return backfillPlayerMatches(ctx, db)
 }
 
