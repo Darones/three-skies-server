@@ -1,0 +1,51 @@
+log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+error WARNING: 'res://qa_web/WarmSchedulerProbe.tscn': In external resource #0, invalid UID: 'uid://dj54vvt06c2yf' - using text path instead: 'res://qa_web/warm_scheduler_probe.gd'.
+error    at: open (core/io/resource_format_binary.cpp:1028)
+log [UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+log [DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+log [DeviceProfile] quality=medium scale=1.00 web=true mobile=false msaa=0 screen_aa=0 pos_shadow=2048 max_fps=0
+log [Platform] id=standalone adapter=Standalone
+log [NET] REST URL: https://three-skies-server.relaxdev.ru
+log [NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+log [PlatformBridge] platform=none provider=bridge_none ready=true player=
+log [WarmProbe] START mode=lobby lobby=60.0s run=120.0s web=true
+log [Ads] game started reported (platform=none)
+log [WarmSched] ENTER mode=lobby done=0/76 units=0 remaining=76
+probe HANG: Runtime.evaluate did not answer while the page stopped ticking
+error ERROR: Parse JSON failed. Error at line 0: Unknown error getting token
+error    at: parse_string (core/io/json.cpp:629)
+log [WarmProbe] LOBBY_VISIBLE
+log [WarmProbe] lobby scene=Lobby lobby=0.0s run=0.0s frames=1 p95=19.9 max=19.9 >33=0 >100=0 >500=0 calm=true/ welcome=false sched={"active":true,"backoffs":1,"baseline_ms":16.9,"frame_max_ms":0.0,"frame_p95_ms":0.0,"frames_warmed":0,"last_step":"","mode":"lobby","overhead_max_ms":0.0,"overhead_p95_ms":0.0,"retained_vfx_materials":0,"samples":0,"slow_frames":0,"stall_frames_100ms":0,"steps_done":0,"steps_failed":0,"steps_remaining":76,"steps_total":76,"units_drawn":0,"units_failed":0}
+log [WarmSched] PROGRESS mode=lobby done=0/76 units=0 remaining=76 p95=0.0 max=0.0 overhead_p95=0.0 overhead_max=0.0 slow=0 stall=0 backoff=1
+log [WarmSched] STALL ms=338 mode=lobby step=probe:health_bar done=0/76
+log [WarmSched] STALL ms=368 mode=lobby step=probe:name_label done=2/76
+log [WarmSched] STALL ms=372 mode=lobby step=probe:blob_shadow done=5/76
+log [WarmSched] STALL ms=562 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn done=11/76
+log [WarmProbe] lobby scene=Lobby lobby=15.2s run=0.0s frames=494 p95=19.8 max=4534.0 >33=11 >100=5 >500=2 calm=true/ welcome=false sched={"active":true,"backoffs":6,"baseline_ms":24.2,"frame_max_ms":562.0,"frame_p95_ms":337.8,"frames_warmed":72,"last_step":"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn","mode":"lobby","overhead_max_ms":537.8,"overhead_p95_ms":319.5,"retained_vfx_materials":7,"samples":72,"slow_frames":1,"stall_frames_100ms":4,"steps_done":11,"steps_failed":0,"steps_remaining":65,"steps_total":76,"units_drawn":72,"units_failed":0}
+log [WarmSched] STALL ms=495 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn done=11/76
+log [WarmSched] PROGRESS mode=lobby done=11/76 units=73 remaining=65 p95=367.8 max=562.0 overhead_p95=349.5 overhead_max=537.8 slow=1 stall=5 backoff=7
+log [WarmSched] STALL ms=416 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn done=11/76
+log [WarmSched] STALL ms=460 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn done=12/76
+log [WarmSched] STALL ms=572 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmSched] STALL ms=420 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmSched] PROGRESS mode=lobby done=13/76 units=80 remaining=63 p95=419.5 max=572.1 overhead_p95=396.4 overhead_max=549.0 slow=1 stall=9 backoff=13
+log [WarmProbe] lobby scene=Lobby lobby=34.2s run=0.0s frames=912 p95=18.4 max=4717.5 >33=19 >100=12 >500=5 calm=true/ welcome=false sched={"active":true,"backoffs":13,"baseline_ms":23.1,"frame_max_ms":572.1,"frame_p95_ms":419.5,"frames_warmed":80,"last_step":"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn","mode":"lobby","overhead_max_ms":549.0,"overhead_p95_ms":396.4,"retained_vfx_materials":25,"samples":80,"slow_frames":1,"stall_frames_100ms":9,"steps_done":13,"steps_failed":0,"steps_remaining":63,"steps_total":76,"units_drawn":80,"units_failed":0}
+log [WarmSched] STALL ms=133 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmSched] STALL ms=483 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmSched] STALL ms=416 mode=lobby step=probe:stun_ring done=21/76
+log [WarmSched] STALL ms=377 mode=lobby step=probe:root_spike done=26/76
+log [WarmSched] STALL ms=103 mode=lobby step=probe:shell_beam done=27/76
+log [WarmSched] STALL ms=253 mode=lobby step=probe:lightning done=29/76
+log [WarmProbe] lobby scene=Lobby lobby=49.2s run=0.0s frames=1514 p95=31.5 max=4717.5 >33=32 >100=18 >500=5 calm=true/ welcome=false sched={"active":true,"backoffs":20,"baseline_ms":23.8,"frame_max_ms":572.1,"frame_p95_ms":415.5,"frames_warmed":154,"last_step":"probe:lightning","mode":"lobby","overhead_max_ms":549.0,"overhead_p95_ms":391.3,"retained_vfx_materials":60,"samples":154,"slow_frames":1,"stall_frames_100ms":15,"steps_done":29,"steps_failed":0,"steps_remaining":47,"steps_total":76,"units_drawn":153,"units_failed":0}
+log [WarmSched] PROGRESS mode=lobby done=30/76 units=154 remaining=46 p95=415.5 max=572.1 overhead_p95=391.3 overhead_max=549.0 slow=1 stall=15 backoff=20
+log [WarmSched] STALL ms=378 mode=lobby step=probe:earthquake done=30/76
+log [WarmSched] STALL ms=347 mode=lobby step=probe:crit_sparks done=33/76
+log [WarmSched] STALL ms=324 mode=lobby step=probe:weapon_glow done=35/76
+log [WarmProbe] lobby_end scene=Lobby lobby=61.9s run=0.0s frames=1727 p95=32.0 max=4717.5 >33=41 >100=21 >500=5 calm=true/ welcome=false sched={"active":true,"backoffs":25,"baseline_ms":26.7,"frame_max_ms":572.1,"frame_p95_ms":378.2,"frames_warmed":162,"last_step":"probe:coin","mode":"lobby","overhead_max_ms":549.0,"overhead_p95_ms":354.7,"retained_vfx_materials":60,"samples":162,"slow_frames":2,"stall_frames_100ms":18,"steps_done":39,"steps_failed":0,"steps_remaining":37,"steps_total":76,"units_drawn":163,"units_failed":0}
+log [WarmProbe] final_lobby scene=Lobby lobby=61.9s run=0.0s frames=1727 p95=32.0 max=4717.5 >33=41 >100=21 >500=5 calm=true/ welcome=false sched={"active":true,"backoffs":25,"baseline_ms":26.7,"frame_max_ms":572.1,"frame_p95_ms":378.2,"frames_warmed":162,"last_step":"probe:coin","mode":"lobby","overhead_max_ms":549.0,"overhead_p95_ms":354.7,"retained_vfx_materials":60,"samples":162,"slow_frames":2,"stall_frames_100ms":18,"steps_done":39,"steps_failed":0,"steps_remaining":37,"steps_total":76,"units_drawn":163,"units_failed":0}
+log [WarmProbe] FINAL tag=lobby scene=Lobby lobby_frames=1727 p95=32.0 max=4717.5 lobby_slow33=41 run_frames=0 run_p95=0.0 run_max=0.0 stalls500=5 slow100=21 live_s=0.0 live_frames=0 live_p95=0.0 live_max=0.0 live_over500=0 live_over100=0 live_over33=0
+log [WarmSched] LEAVE mode=lobby done=39/76 units=163 p95=378.2 max=572.1 overhead_p95=354.7 overhead_max=549.0 slow=2 stall=18
+error ERROR: Pages in use exist at exit in PagedAllocator: N16WorkerThreadPool5GroupE
+error    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

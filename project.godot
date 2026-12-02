@@ -39,6 +39,7 @@ Stats="*res://scripts/stats.gd"
 Haptics="*res://scripts/Haptics.gd"
 AdManager="*res://scripts/AdManager.gd"
 AppFocus="*res://scripts/app_focus.gd"
+WarmScheduler="*res://scripts/warm_scheduler.gd"
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 
 [display]

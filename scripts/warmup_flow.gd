@@ -118,6 +118,17 @@ const STAGE_SHADERS := "Шейдеры"
 const STAGE_SWITCH := "Второй проход"
 const STAGE_FINAL := "Финальный рендер"
 const STAGE_DONE := "Готово"
+const STAGE_REMAINDER := "Остаток боя"
+
+## Probe ids the per-probe warm steps own; used to skip the batch when the
+## progressive lobby/tutorial scheduler already drew them.
+const COMBAT_PROP_BUNDLE := [
+	"probe:shell_label",
+	"probe:shell_light",
+	"probe:coin",
+	"probe:crystal",
+	"probe:blessing_rune",
+]
 
 ## Pacing. The player is already waiting for the match search (30 s), so the
 ## same amount of work is deliberately spread over ~21 s instead of ~10 s: a
@@ -441,8 +452,38 @@ func _run() -> void:
 		await _finish_truncated()
 		return
 
+	# Finish the progressive queue's remainder. Only when the player actually
+	# started it in the lobby/tutorial: a direct WarmupProbe run has no progress
+	# and must stay byte-for-byte the old 21 s flow.
+	var scheduler := _warm_scheduler()
+	if scheduler != null and bool(scheduler.call("has_progress")) and not _over_budget():
+		_set_stage(STAGE_REMAINDER)
+		var soft_deadline := Time.get_ticks_usec() + 2500000
+		var hard_deadline := (_started_ms + int(_budget_seconds() * 1000.0) - 2500) * 1000
+		var deadline_usec := mini(soft_deadline, hard_deadline)
+		if deadline_usec > Time.get_ticks_usec():
+			var began := bool(scheduler.call(
+				"begin_remaining",
+				self,
+				deadline_usec,
+				Callable(self, "_on_warm_remainder_step")
+			))
+			if began:
+				while bool(scheduler.call("is_remaining")):
+					if not _alive():
+						return
+					if _over_budget():
+						break
+					await get_tree().process_frame
+			report["scheduler_remainder_done"] = int(scheduler.call("remaining_finished"))
+		if not _alive():
+			return
+		# No extra pause here: the remainder has its own deadline and the flow
+		# is already at/over the pacing schedule. A pause would push the tutorial
+		# into its 32 s watchdog.
+
 	_set_stage(STAGE_FINAL)
-	_emit(94.0)
+	_emit(maxf(94.0, _progress))
 	await _render_final_views()
 	if not _alive():
 		return
@@ -568,6 +609,14 @@ func _warm_characters() -> void:
 		if _over_budget():
 			return
 		var path: String = _hero_scenes[index]
+		var group_id := "hero:" + path
+		if _warm_step_done(group_id):
+			# Already linked by the progressive lobby/tutorial warm: count it so
+			# the report and the probes still see every hero as warm.
+			report["heroes_warmed"] = int(report["heroes_warmed"]) + 1
+			_emit(34.0 + 20.0 * float(index + 1) / float(total))
+			await _pace()
+			continue
 		var packed := await _load_threaded(path)
 		if retain_early and packed is Resource:
 			_retain(packed)
@@ -583,6 +632,7 @@ func _warm_characters() -> void:
 				model.queue_free()
 				await _render_frames(1)
 				report["heroes_warmed"] = int(report["heroes_warmed"]) + 1
+				_warm_step_mark(group_id)
 		_emit(34.0 + 20.0 * float(index + 1) / float(total))
 		await _pace()
 	await _render_frames(1)
@@ -596,6 +646,12 @@ func _warm_props() -> void:
 			return
 		if _over_budget():
 			return
+		var group_id := "prop:" + String(PROP_SCENES[index])
+		if _warm_step_done(group_id):
+			report["props_warmed"] = int(report["props_warmed"]) + 1
+			_emit(54.0 + 10.0 * float(index + 1) / float(total))
+			await _pace()
+			continue
 		var packed := await _load_threaded(PROP_SCENES[index])
 		if retain_early and packed is Resource:
 			_retain(packed)
@@ -610,6 +666,7 @@ func _warm_props() -> void:
 				prop.queue_free()
 				await _render_frames(1)
 				report["props_warmed"] = int(report["props_warmed"]) + 1
+				_warm_step_mark(group_id)
 		_emit(54.0 + 10.0 * float(index + 1) / float(total))
 		await _pace()
 
@@ -641,26 +698,39 @@ func _warm_vfx() -> void:
 	await _render_frames(2)
 	await _pace()
 	# Hero hit-flash copies materials at runtime; render an emissive copy once.
-	await _warm_emissive_flash()
+	if not _warm_step_done("probe:emissive_flash"):
+		await _warm_emissive_flash()
+		_warm_step_mark("probe:emissive_flash")
 	await _pace()
 	# Mobile fireflies: the first GPUParticles3D draw compiles a separate
 	# particle shader, which used to hitch right after the arena appears.
-	await _warm_gpu_particles()
+	if not _warm_step_done("probe:gpu_particles"):
+		await _warm_gpu_particles()
+		_warm_step_mark("probe:gpu_particles")
 	await _pace()
 	# Shell label/light, gold coin, emissive shard and the blessing rune are
 	# created at runtime with material flag combinations no baked prop has.
-	await _warm_combat_props()
+	if not _warm_bundle_done(COMBAT_PROP_BUNDLE):
+		await _warm_combat_props()
+		_warm_bundle_mark(COMBAT_PROP_BUNDLE)
 	await _pace()
 	# Base spawn domes use the rim-lit transparent StandardMaterial variant.
 	# Low/medium no longer enable it (game.gd), so warming it there would link
 	# a variant the match never draws. High keeps the rim and the warmup.
 	if _quality() == DeviceProfile.QUALITY_HIGH:
-		await _warm_rim_material()
+		if not _warm_step_done("probe:rim_material"):
+			await _warm_rim_material()
+			_warm_step_mark("probe:rim_material")
 
 
 func _on_vfx_step(done: int, total: int) -> void:
 	var ratio := float(done) / float(maxi(1, total))
 	_emit(64.0 + 24.0 * ratio, STAGE_VFX)
+
+
+func _on_warm_remainder_step(done: int, total: int) -> void:
+	var ratio := float(done) / float(maxi(1, total))
+	_emit(94.0 + 4.0 * ratio, STAGE_REMAINDER)
 
 
 func _warm_emissive_flash() -> void:
@@ -832,6 +902,13 @@ func _warm_shaders() -> void:
 			return
 		if _over_budget():
 			return
+		var group_id := "shader:" + String(path)
+		if _warm_step_done(group_id):
+			done += 1
+			report["shaders_warmed"] = int(report["shaders_warmed"]) + 1
+			_emit(88.0 + 5.0 * float(done) / float(total))
+			await _pace()
+			continue
 		var shader := load(path) as Shader
 		if shader != null:
 			var quad := MeshInstance3D.new()
@@ -847,6 +924,7 @@ func _warm_shaders() -> void:
 			await _render_frames(2)
 			quad.queue_free()
 			report["shaders_warmed"] = int(report["shaders_warmed"]) + 1
+			_warm_step_mark(group_id)
 		done += 1
 		_emit(88.0 + 5.0 * float(done) / float(total))
 		await _pace()
@@ -871,6 +949,10 @@ func _warm_canvas_shaders() -> void:
 			return
 		if _over_budget():
 			return
+		var group_id := "shader:" + String(path)
+		if _warm_step_done(group_id):
+			report["shaders_warmed"] = int(report["shaders_warmed"]) + 1
+			continue
 		var shader := load(path) as Shader
 		if shader == null:
 			continue
@@ -884,6 +966,7 @@ func _warm_canvas_shaders() -> void:
 		await _render_frames(2)
 		rect.queue_free()
 		report["shaders_warmed"] = int(report["shaders_warmed"]) + 1
+		_warm_step_mark(group_id)
 		await _pace()
 	await _render_frames(1)
 	canvas.queue_free()
@@ -1103,6 +1186,38 @@ func _alive() -> bool:
 	_running = false
 	_done = true
 	return false
+
+
+# --- progressive scheduler bridge ------------------------------------------
+# The autoload is optional here: WarmupProbe and direct editor runs keep the
+# exact pre-scheduler behaviour when it has no progress.
+
+func _warm_scheduler() -> Node:
+	return get_node_or_null("/root/WarmScheduler")
+
+
+## True when the lobby/tutorial already drew this step and it never needs the
+## flow's own pass again.
+func _warm_step_done(id: String) -> bool:
+	var scheduler := _warm_scheduler()
+	return scheduler != null and bool(scheduler.call("is_group_done", id))
+
+
+func _warm_step_mark(id: String) -> void:
+	var scheduler := _warm_scheduler()
+	if scheduler != null:
+		scheduler.call("mark_group_done", id)
+
+
+func _warm_bundle_done(ids: Array) -> bool:
+	var scheduler := _warm_scheduler()
+	return scheduler != null and bool(scheduler.call("is_bundle_done", ids))
+
+
+func _warm_bundle_mark(ids: Array) -> void:
+	var scheduler := _warm_scheduler()
+	if scheduler != null:
+		scheduler.call("mark_bundle_done", ids)
 
 
 func _cleanup() -> void:

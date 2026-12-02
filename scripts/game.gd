@@ -178,6 +178,14 @@ var _crystal_soft_texture: Texture2D = null
 
 var state := "select"
 var match_started := false
+# Shared start instant of the new loading phase: a local Time.get_ticks_msec()
+# deadline computed in loading_screen.gd from match_begin. The match scene is
+# allowed to build behind the class-select panel, but the first live frame may
+# not happen before it. 0 = start immediately (solo, tutorial, takeover).
+var network_start_local_ms := 0
+# Server state of a late entry: the bot's live HP/position/attacks. Applied to
+# the local hero right after spawn so the fight continues exactly there.
+var network_takeover: Dictionary = {}
 # Set by WarmupFlow before the tutorial scene load; the scene still creates its
 # arena/HUD, but skips the expensive double warmup.
 var battle_prewarmed := false
@@ -218,6 +226,9 @@ var shop_pending_item := ""
 var shop_pending_timer := 0.0
 var tutorial_mode := false
 var tutorial_controller: Node = null
+## True while game.gd's own tutorial model warm draws. The progressive scheduler
+## stays out of that window so the tutorial never runs two warm viewports at once.
+var _tutorial_asset_warm_running := false
 var tutorial_dummy: HeroUnit = null
 var tutorial_bots: Array[HeroUnit] = []
 var tutorial_arrow: MeshInstance3D = null
@@ -354,7 +365,18 @@ func _ready() -> void:
 	network_host = bool(get_tree().get_meta("network_host", false))
 	network_room_id = int(get_tree().get_meta("network_room_id", 0))
 	var configured_players: Variant = get_tree().get_meta("network_match_players", [])
+	if network_play and not NetworkManager.match_players.is_empty():
+		# NetworkManager owns the live roster: a player_takeover that landed
+		# while this scene was still opening must win over the older meta copy.
+		configured_players = NetworkManager.match_players
 	network_match_players = configured_players if configured_players is Array else []
+	network_start_local_ms = int(get_tree().get_meta("network_start_local_ms", 0))
+	var configured_takeover: Variant = get_tree().get_meta("network_takeover", {})
+	network_takeover = configured_takeover if configured_takeover is Dictionary else {}
+	# One-shot metas: a later scene reload must never inherit a stale start
+	# instant or a takeover from the previous match.
+	get_tree().set_meta("network_start_local_ms", 0)
+	get_tree().set_meta("network_takeover", {})
 	bot_difficulty = "easy" if tutorial_mode else (NetworkManager.bot_difficulty if network_play else "normal")
 	battle_prewarmed = bool(get_tree().get_meta("battle_prewarmed", false))
 	if battle_prewarmed:
@@ -1099,13 +1121,43 @@ func _warm_tutorial_assets() -> void:
 	# was already live, and the web tutorial dropped to 2 FPS (2026-11-29).
 	if not tutorial_mode:
 		return
+	_tutorial_asset_warm_running = true
 	var started := Time.get_ticks_msec()
 	await _warm_class_models([HeroUnit.Cls.FAIRY])
 	if player != null and is_instance_valid(player):
 		player.call("_set_crit_buff_ring", true)
 		player.call("_set_crit_buff_ring", false)
 	await _warm_class_models([HeroUnit.Cls.MAGE, HeroUnit.Cls.FAIRY])
+	_tutorial_asset_warm_running = false
 	print("[Tutorial] warmup done ms=%d" % (Time.get_ticks_msec() - started))
+
+
+func _enter_tutorial_warm() -> void:
+	if not tutorial_mode or not is_inside_tree():
+		return
+	WarmScheduler.enter_scene(self, "tutorial", _warm_scheduler_calm)
+
+
+## Combat stages must never share the frame with a warm draw: the scheduler
+## simply stops until the lesson is calm again (walking, coins, shop).
+func _warm_scheduler_calm() -> bool:
+	if not tutorial_mode:
+		return false
+	if _tutorial_asset_warm_running:
+		return false
+	if shop_open:
+		return false
+	if hud != null and is_instance_valid(hud):
+		var pause_overlay: Variant = hud.get("pause_overlay")
+		if pause_overlay is CanvasItem and (pause_overlay as CanvasItem).visible:
+			return false
+	if state != "live":
+		return true
+	if tutorial_controller != null and is_instance_valid(tutorial_controller):
+		var stage := String(tutorial_controller.get("stage"))
+		if stage in ["duel", "team_fight", "team_fight_final", "destroy_shell", "shell_prepare", "shell_telegraph"]:
+			return false
+	return true
 
 
 func _warm_class_models(classes: Array) -> void:
@@ -2791,6 +2843,8 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 	if network_play:
 		player_spot = _network_local_spawn_spot(player_team, own_spots[0])
 	player = _spawn_hero(player_class, player_team, true, player_spot)
+	if network_play and not network_takeover.is_empty():
+		_apply_network_takeover_state(player)
 	if DeviceProfile.mobile_ui:
 		await get_tree().process_frame
 	if not tutorial_mode:
@@ -2846,6 +2900,12 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 		var crit_warmer: Node = player
 		if crit_warmer != null and is_instance_valid(crit_warmer) and crit_warmer.has_method("warm_crit_cast_visuals"):
 			await crit_warmer.call("warm_crit_cast_visuals")
+	# Shared network start: every client was given the same wall-clock instant
+	# by match_begin. Everything above may finish early; the first live frame
+	# may not happen before that instant, so nobody starts moving earlier.
+	if network_play and network_start_local_ms > 0:
+		while Time.get_ticks_msec() < network_start_local_ms:
+			await get_tree().process_frame
 	state = "live"
 	if network_play:
 		_setup_network_play()
@@ -2854,6 +2914,10 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 		# time; otherwise a long lobby eats most of the track.
 		music.play()
 	match_time = MATCH_LENGTH
+	if network_play and not network_takeover.is_empty():
+		var takeover_left := int(network_takeover.get('match_time_left_ms', -1))
+		if takeover_left >= 0:
+			match_time = maxf(0.0, float(takeover_left) / 1000.0)
 	shell_phase = "idle"
 	shell_last_boundary = 0
 	shell_cycle_timer = SHELL_SPAWN_INTERVAL
@@ -2877,6 +2941,11 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 				hud.connect("tutorial_skip_requested", Callable(tutorial_controller, "request_skip"))
 			hud.call("set_tutorial_skip_visible", true)
 			tutorial_controller.call("begin")
+			# Progressive warm continues in the lesson: the match-search flow
+			# already warmed the big set, this finishes the remaining probes in
+			# the calm walking stages. It is an autoload, so the queue survives
+			# back to the lobby and into the next battle.
+			call_deferred("_enter_tutorial_warm")
 			# Warm during the welcome card, not before it: the card is already
 			# on screen and the player still has to run to the arena center
 			# before the duel starts.
@@ -2905,6 +2974,38 @@ func _spawn_network_bots() -> void:
 			# start of a network match. Spread them over frames behind the
 			# class-select panel.
 			await get_tree().process_frame
+
+
+## Late entry: the server's bot played this slot while the scene was loading.
+## The local hero takes its live HP, position, attack damage and cooldowns, so
+## the takeover is a continuation and not a fresh spawn.
+func _apply_network_takeover_state(hero: HeroUnit) -> void:
+	if hero == null or not is_instance_valid(hero):
+		return
+	var slot := int(network_takeover.get('slot', -1))
+	if slot < 0:
+		slot = _network_local_slot()
+	if slot >= 0:
+		hero.team = clampi(slot / 3, 0, 1)
+	if network_takeover.has('x') or network_takeover.has('z'):
+		hero.global_position = Vector3(
+			float(network_takeover.get('x', hero.global_position.x)),
+			float(network_takeover.get('y', hero.global_position.y)),
+			float(network_takeover.get('z', hero.global_position.z))
+		)
+		hero.rotation.y = float(network_takeover.get('rotation', hero.rotation.y))
+	var max_hp := float(network_takeover.get('max_hp', hero.max_health))
+	var hp := float(network_takeover.get('hp', hero.health))
+	if max_hp > 0.0:
+		hero.max_health = max_hp
+	var damage := float(network_takeover.get('attack_damage', hero.attack_damage))
+	if damage > 0.0:
+		hero.attack_damage = damage
+	hero.apply_network_sync(hp, max_hp, bool(network_takeover.get('alive', true)))
+	hero._update_health_display()
+	print('[NET] takeover applied slot=%d hp=%.0f/%.0f pos=(%.1f, %.1f)' % [
+		slot, hero.health, hero.max_health, hero.global_position.x, hero.global_position.z,
+	])
 
 
 func _spawn_hero(cls: int, team: int, is_player: bool, pos: Vector3, difficulty := "normal") -> HeroUnit:
@@ -5378,6 +5479,8 @@ func _setup_network_play() -> void:
 		NetworkManager.crystal_state_received.connect(_on_crystal_state_received)
 	if not NetworkManager.bot_roster_received.is_connected(_on_bot_roster_received):
 		NetworkManager.bot_roster_received.connect(_on_bot_roster_received)
+	if not NetworkManager.player_takeover_received.is_connected(_on_player_takeover):
+		NetworkManager.player_takeover_received.connect(_on_player_takeover)
 	if not NetworkManager.host_changed.is_connected(_on_network_host_changed):
 		NetworkManager.host_changed.connect(_on_network_host_changed)
 	if not NetworkManager.gold_updated.is_connected(_on_gold_updated):
@@ -6299,6 +6402,69 @@ func _on_bot_roster_received(bots: Array) -> void:
 		_migrate_log("roster.remote n=%d" % bots.size(), roster_started)
 
 
+## A late client took its bot back: drop the bot body (AI on the host, puppet on
+## guests) and spawn the human at the exact point the bot was killed/stunned/
+## standing, with the same HP the server copied into his client.
+func _on_player_takeover(player_id: int, bot_id: int, info: Dictionary) -> void:
+	if not network_play or player_id == NetworkManager.local_peer_id:
+		return
+	_apply_player_takeover_roster(player_id, bot_id, info)
+	if network_bots.has(bot_id):
+		var bot = network_bots[bot_id]
+		network_bots.erase(bot_id)
+		NetworkManager.unregister_bot(bot)
+		if bot != null and is_instance_valid(bot):
+			bot.queue_free()
+	if remote_players.has(bot_id):
+		_on_remote_player_left(bot_id)
+	var existing = remote_players.get(player_id)
+	if existing != null and is_instance_valid(existing):
+		if existing.has_method("apply_identity"):
+			existing.apply_identity(info)
+		var position: Vector3 = info.get("position", existing.global_position)
+		existing.apply_state(position, float(info.get("rotation", 0.0)))
+		if existing.has_method("apply_stats"):
+			existing.apply_stats(
+				float(info.get("max_hp", 0.0)),
+				float(info.get("hp", 0.0)),
+				float(info.get("attack_damage", 0.0))
+			)
+		if not bool(info.get("alive", true)) and existing.has_method("apply_network_death"):
+			existing.apply_network_death()
+		return
+	_on_remote_player_joined(player_id, info)
+	print("[NET] takeover body player=%d bot=%d slot=%d" % [
+		player_id, bot_id, int(info.get("slot", -1)),
+	])
+
+
+## Keep the local frozen roster in step with a takeover: the old bot row is
+## replaced by the human row, so bot adoption and the heartbeat never treat a
+## human-occupied slot as an AI body that vanished.
+func _apply_player_takeover_roster(player_id: int, bot_id: int, info: Dictionary) -> void:
+	var slot := int(info.get("slot", -1))
+	for index in range(network_match_players.size()):
+		var entry: Variant = network_match_players[index]
+		if not entry is Dictionary:
+			continue
+		var entry_id := int(entry.get("id", 0))
+		var entry_slot := int(entry.get("slot", -1))
+		if entry_id != bot_id and not (slot >= 0 and entry_slot == slot and bool(entry.get("bot", false))):
+			continue
+		network_match_players[index] = {
+			"id": player_id,
+			"bot": false,
+			"name": String(info.get("name", "")),
+			"class": int(info.get("class", 0)),
+			"team": int(info.get("team", 0)),
+			"slot": slot,
+			"max_hp": float(info.get("max_hp", 0.0)),
+			"hp": float(info.get("hp", 0.0)),
+			"attack_damage": float(info.get("attack_damage", 0.0)),
+		}
+		return
+
+
 
 func _spawn_network_bot_from_info(info: Dictionary) -> HeroUnit:
 	if debug_hb:
@@ -6583,6 +6749,7 @@ func _on_network_match_resume_failed(reason: String) -> void:
 
 
 func _exit_tree() -> void:
+	WarmScheduler.leave_scene(self)
 	if music != null and is_instance_valid(music):
 		music.stop()
 	if ambient != null and is_instance_valid(ambient):

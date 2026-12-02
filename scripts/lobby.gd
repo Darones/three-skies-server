@@ -311,7 +311,48 @@ var moderation_warning_ok_button: Button
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
+		# Re-layout is a one-off burst of work; never stack a warm draw on it.
+		WarmScheduler.pause(0.8)
 		call_deferred("_layout_lobby_layout")
+
+
+func _exit_tree() -> void:
+	WarmScheduler.leave_scene(self)
+
+
+func _enter_warm_scheduler() -> void:
+	if not is_inside_tree():
+		return
+	WarmScheduler.enter_scene(self, "lobby", _warm_scheduler_calm)
+
+
+## The lobby is "calm" when no overlay that owns input is on screen. Warming
+## behind the welcome card or an open shop/inventory would fight the UI for the
+## frame, which is exactly what the scheduler's calm gate exists to avoid.
+func _warm_scheduler_calm() -> bool:
+	return _warm_scheduler_blocker().is_empty()
+
+
+func _warm_scheduler_blocker() -> String:
+	var overlays := {
+		"welcome": welcome_overlay,
+		"shop": shard_shop_overlay,
+		"topup": topup_panel,
+		"rules": rules_panel,
+		"settings": settings_panel,
+		"inventory": player_menu_overlay,
+		"quests": daily_quests_overlay,
+		"nickname": nickname_popup_overlay,
+		"report": report_overlay,
+		"rename": rename_confirm_overlay,
+		"info": info_overlay,
+		"auth": vk_auth_overlay,
+	}
+	for key in overlays.keys():
+		var overlay: Variant = overlays[key]
+		if overlay != null and is_instance_valid(overlay) and (overlay as CanvasItem).visible:
+			return String(key)
+	return ""
 
 
 func _ready() -> void:
@@ -436,6 +477,10 @@ func _ready() -> void:
 	# stays on top of the canvas until this scene has drawn a frame (see
 	# tools/web_export.py, TS_BOOT_SINGLE_BAR).
 	_notify_web_lobby_ready.call_deferred()
+	# Progressive battle warm: starts after the lobby's first own frame, so the
+	# warm never owns the frame that shows the lobby. It survives scene changes
+	# (autoload), so the tutorial and the match search continue where it stopped.
+	call_deferred("_enter_warm_scheduler")
 	if DeviceProfile.edit_mode and DeviceProfile.auto_battle:
 		_editor_start_battle()
 	elif DeviceProfile.edit_mode and DeviceProfile.edit_screen == "inventory":

@@ -1,0 +1,135 @@
+log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+error WARNING: 'res://qa_web/WarmSchedulerProbe.tscn': In external resource #0, invalid UID: 'uid://dj54vvt06c2yf' - using text path instead: 'res://qa_web/warm_scheduler_probe.gd'.
+error    at: open (core/io/resource_format_binary.cpp:1028)
+log [UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+log [DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+log [DeviceProfile] quality=medium scale=1.00 web=true mobile=false msaa=0 screen_aa=0 pos_shadow=2048 max_fps=0
+log [Platform] id=standalone adapter=Standalone
+log [NET] REST URL: https://three-skies-server.relaxdev.ru
+log [NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+log [PlatformBridge] platform=none provider=bridge_none ready=true player=
+log [WarmProbe] START mode=battle lobby=130.0s run=90.0s web=true
+log [Ads] game started reported (platform=none)
+log [WarmSched] ENTER mode=lobby done=0/76 units=0 remaining=76
+probe HANG: Runtime.evaluate did not answer while the page stopped ticking
+error ERROR: Parse JSON failed. Error at line 0: Unknown error getting token
+error    at: parse_string (core/io/json.cpp:629)
+log [WarmProbe] LOBBY_VISIBLE
+log [WarmProbe] lobby scene=Lobby lobby=0.0s run=0.0s frames=1 p95=15.6 max=15.6 >33=0 >100=0 >500=0 calm=true/ welcome=false sched={"active":true,"backoffs":1,"baseline_ms":16.7,"frame_max_ms":0.0,"frame_p95_ms":0.0,"frames_warmed":0,"last_step":"","mode":"lobby","overhead_max_ms":0.0,"overhead_p95_ms":0.0,"retained_vfx_materials":0,"samples":0,"slow_frames":0,"stall_frames_100ms":0,"steps_done":0,"steps_failed":0,"steps_remaining":76,"steps_total":76,"units_drawn":0,"units_failed":0}
+log [WarmSched] PROGRESS mode=lobby done=0/76 units=0 remaining=76 p95=0.0 max=0.0 overhead_p95=0.0 overhead_max=0.0 slow=0 stall=0 backoff=2
+log [WarmSched] STALL ms=347 mode=lobby step=probe:health_bar done=0/76
+log [WarmSched] STALL ms=380 mode=lobby step=probe:name_label done=2/76
+log [WarmSched] STALL ms=104 mode=lobby step=probe:damage_in done=3/76
+log [WarmSched] STALL ms=382 mode=lobby step=probe:blob_shadow done=5/76
+log [WarmProbe] lobby scene=Lobby lobby=15.0s run=0.0s frames=444 p95=32.2 max=381.8 >33=18 >100=4 >500=0 calm=true/ welcome=false sched={"active":true,"backoffs":8,"baseline_ms":36.2,"frame_max_ms":382.3,"frame_p95_ms":104.1,"frames_warmed":64,"last_step":"hero:res://art/generated/fairy_hooded/character.tscn","mode":"lobby","overhead_max_ms":351.2,"overhead_p95_ms":73.1,"retained_vfx_materials":0,"samples":64,"slow_frames":0,"stall_frames_100ms":4,"steps_done":10,"steps_failed":0,"steps_remaining":66,"steps_total":76,"units_drawn":64,"units_failed":0}
+log [WarmSched] STALL ms=565 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn done=11/76
+log [WarmSched] PROGRESS mode=lobby done=11/76 units=72 remaining=65 p95=347.0 max=565.3 overhead_p95=316.0 overhead_max=529.6 slow=0 stall=5 backoff=10
+log [WarmSched] STALL ms=506 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn done=11/76
+log [WarmSched] STALL ms=420 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn done=11/76
+log [WarmSched] STALL ms=472 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn done=12/76
+log [WarmProbe] lobby scene=Lobby lobby=31.1s run=0.0s frames=604 p95=32.3 max=4818.7 >33=27 >100=10 >500=4 calm=true/ welcome=false sched={"active":true,"backoffs":13,"baseline_ms":35.3,"frame_max_ms":565.3,"frame_p95_ms":420.3,"frames_warmed":75,"last_step":"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn","mode":"lobby","overhead_max_ms":529.6,"overhead_p95_ms":384.6,"retained_vfx_materials":14,"samples":75,"slow_frames":0,"stall_frames_100ms":8,"steps_done":12,"steps_failed":0,"steps_remaining":64,"steps_total":76,"units_drawn":75,"units_failed":0}
+log [WarmSched] STALL ms=568 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmSched] STALL ms=416 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmSched] PROGRESS mode=lobby done=13/76 units=80 remaining=63 p95=420.3 max=568.0 overhead_p95=384.6 overhead_max=533.1 slow=0 stall=10 backoff=17
+log [WarmSched] STALL ms=128 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmSched] STALL ms=473 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmProbe] lobby scene=Lobby lobby=46.2s run=0.0s frames=895 p95=32.2 max=4818.7 >33=35 >100=15 >500=6 calm=true/ welcome=false sched={"active":true,"backoffs":20,"baseline_ms":34.5,"frame_max_ms":568.0,"frame_p95_ms":472.1,"frames_warmed":88,"last_step":"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":436.8,"retained_vfx_materials":36,"samples":88,"slow_frames":0,"stall_frames_100ms":12,"steps_done":14,"steps_failed":0,"steps_remaining":62,"steps_total":76,"units_drawn":88,"units_failed":0}
+log [WarmSched] STALL ms=406 mode=lobby step=probe:stun_ring done=21/76
+log [WarmSched] STALL ms=371 mode=lobby step=probe:root_spike done=26/76
+log [WarmSched] STALL ms=240 mode=lobby step=probe:lightning done=29/76
+log [WarmSched] PROGRESS mode=lobby done=30/76 units=154 remaining=46 p95=405.6 max=568.0 overhead_p95=371.3 overhead_max=533.1 slow=1 stall=15 backoff=25
+log [WarmSched] STALL ms=374 mode=lobby step=probe:earthquake done=30/76
+log [WarmSched] STALL ms=346 mode=lobby step=probe:crit_sparks done=33/76
+log [WarmProbe] lobby scene=Lobby lobby=61.2s run=0.0s frames=1326 p95=32.2 max=4818.7 >33=52 >100=20 >500=6 calm=true/ welcome=false sched={"active":true,"backoffs":27,"baseline_ms":33.0,"frame_max_ms":568.0,"frame_p95_ms":405.6,"frames_warmed":158,"last_step":"probe:crit_sparks","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":371.3,"retained_vfx_materials":60,"samples":158,"slow_frames":1,"stall_frames_100ms":17,"steps_done":33,"steps_failed":0,"steps_remaining":43,"steps_total":76,"units_drawn":157,"units_failed":0}
+log [WarmSched] STALL ms=324 mode=lobby step=probe:weapon_glow done=35/76
+log [WarmSched] PROGRESS mode=lobby done=39/76 units=163 remaining=37 p95=382.3 max=568.0 overhead_p95=351.2 overhead_max=533.1 slow=2 stall=18 backoff=32
+log [WarmProbe] lobby scene=Lobby lobby=78.2s run=0.0s frames=1550 p95=32.2 max=4898.4 >33=57 >100=23 >500=8 calm=true/ welcome=false sched={"active":true,"backoffs":32,"baseline_ms":31.3,"frame_max_ms":568.0,"frame_p95_ms":382.3,"frames_warmed":162,"last_step":"probe:crystal","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":351.2,"retained_vfx_materials":60,"samples":162,"slow_frames":2,"stall_frames_100ms":18,"steps_done":40,"steps_failed":0,"steps_remaining":36,"steps_total":76,"units_drawn":164,"units_failed":0}
+log [WarmSched] STALL ms=148 mode=lobby step=probe:crystal done=40/76
+log [WarmSched] STALL ms=147 mode=lobby step=probe:emissive_flash done=41/76
+log [WarmSched] STALL ms=148 mode=lobby step=prop:res://addons/low_poly_rpg_items/models/battle_axe_model.glb done=43/76
+log [WarmSched] PROGRESS mode=lobby done=44/76 units=168 remaining=32 p95=382.3 max=568.0 overhead_p95=351.2 overhead_max=533.1 slow=2 stall=21 backoff=40
+log [WarmSched] STALL ms=150 mode=lobby step=prop:res://addons/low_poly_rpg_items/models/short_bow_model.glb done=44/76
+log [WarmSched] STALL ms=148 mode=lobby step=prop:res://addons/low_poly_rpg_items/models/staff_wizard_model.glb done=45/76
+log [WarmProbe] lobby scene=Lobby lobby=93.2s run=0.0s frames=2005 p95=32.2 max=4898.4 >33=66 >100=31 >500=8 calm=true/ welcome=false sched={"active":true,"backoffs":42,"baseline_ms":46.0,"frame_max_ms":568.0,"frame_p95_ms":382.3,"frames_warmed":173,"last_step":"prop:res://addons/low_poly_rpg_items/models/staff_wizard_model.glb","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":351.2,"retained_vfx_materials":60,"samples":173,"slow_frames":2,"stall_frames_100ms":23,"steps_done":45,"steps_failed":0,"steps_remaining":31,"steps_total":76,"units_drawn":174,"units_failed":0}
+log [WarmSched] STALL ms=150 mode=lobby step=prop:res://addons/low_poly_rpg_items/models/longsword_model.glb done=46/76
+log [WarmSched] STALL ms=147 mode=lobby step=prop:res://addons/low_poly_rpg_items/models/round_shield_model.glb done=47/76
+log [WarmSched] STALL ms=148 mode=lobby step=prop:res://addons/low_poly_rpg_items/models/helmet_nasal_model.glb done=48/76
+log [WarmSched] PROGRESS mode=lobby done=49/76 units=180 remaining=27 p95=382.3 max=568.0 overhead_p95=351.2 overhead_max=533.1 slow=2 stall=26 backoff=46
+log [WarmSched] STALL ms=117 mode=lobby step=prop:res://assets/models/detail-crystal.glb done=52/76
+log [WarmProbe] lobby scene=Lobby lobby=108.2s run=0.0s frames=2309 p95=32.2 max=4924.9 >33=76 >100=39 >500=9 calm=true/ welcome=false sched={"active":true,"backoffs":47,"baseline_ms":42.5,"frame_max_ms":568.0,"frame_p95_ms":379.5,"frames_warmed":184,"last_step":"prop:res://assets/kaykit_arena/dungeon/coin_stack_large.glb","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":348.5,"retained_vfx_materials":60,"samples":184,"slow_frames":2,"stall_frames_100ms":27,"steps_done":56,"steps_failed":0,"steps_remaining":20,"steps_total":76,"units_drawn":187,"units_failed":0}
+log [WarmSched] STALL ms=364 mode=lobby step=shader:res://shaders/cloud_wall.gdshader done=63/76
+log [WarmSched] STALL ms=367 mode=lobby step=shader:res://shaders/fog_of_war.gdshader done=64/76
+log [WarmSched] PROGRESS mode=lobby done=68/76 units=199 remaining=8 p95=379.5 max=568.0 overhead_p95=348.5 overhead_max=533.1 slow=4 stall=29 backoff=52
+log [WarmSched] ALL DONE mode=lobby done=76 units=207 p95=373.9 max=568.0 overhead_p95=340.6 overhead_max=533.1
+log [WarmProbe] lobby scene=Lobby lobby=123.2s run=0.0s frames=2618 p95=32.2 max=4924.9 >33=91 >100=42 >500=10 calm=true/ welcome=false sched={"active":true,"backoffs":53,"baseline_ms":31.5,"frame_max_ms":568.0,"frame_p95_ms":373.9,"frames_warmed":203,"last_step":"probe:heal_number","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":340.6,"retained_vfx_materials":60,"samples":203,"slow_frames":5,"stall_frames_100ms":29,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":207,"units_failed":0}
+log [WarmProbe] lobby_end scene=Lobby lobby=130.0s run=0.0s frames=2835 p95=32.2 max=4924.9 >33=91 >100=42 >500=10 calm=true/ welcome=false sched={"active":true,"backoffs":53,"baseline_ms":31.2,"frame_max_ms":568.0,"frame_p95_ms":373.9,"frames_warmed":203,"last_step":"probe:heal_number","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":340.6,"retained_vfx_materials":60,"samples":203,"slow_frames":5,"stall_frames_100ms":29,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":207,"units_failed":0}
+log [WarmProbe] SWITCH mode=battle after_lobby_s=130.0
+log [WarmSched] LEAVE mode=lobby done=76/76 units=207 p95=373.9 max=568.0 overhead_p95=340.6 overhead_max=533.1 slow=5 stall=29
+log [WarmProbe] run scene=LoadingScreen lobby=133.3s run=3.2s frames=2925 p95=32.2 max=4924.9 >33=93 >100=44 >500=10 calm=n/a welcome=n/a sched={"active":false,"backoffs":53,"baseline_ms":31.2,"frame_max_ms":568.0,"frame_p95_ms":373.9,"frames_warmed":203,"last_step":"probe:heal_number","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":340.6,"retained_vfx_materials":60,"samples":203,"slow_frames":5,"stall_frames_100ms":29,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":207,"units_failed":0}
+log [WarmProbe] run scene=LoadingScreen lobby=143.3s run=13.3s frames=3037 p95=32.2 max=4924.9 >33=109 >100=47 >500=10 calm=n/a welcome=n/a sched={"active":false,"backoffs":53,"baseline_ms":31.2,"frame_max_ms":568.0,"frame_p95_ms":373.9,"frames_warmed":203,"last_step":"probe:heal_number","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":340.6,"retained_vfx_materials":60,"samples":203,"slow_frames":5,"stall_frames_100ms":29,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":207,"units_failed":0}
+log [WarmupFlow] pacing total=20.27s work=10.83s pauses=9.44s frames=419 avg=32.5ms p95=32.1ms max=136.2ms first2s_max=136.2ms(settled 32.1ms) target=21.0s truncated=false
+log [LoadingScreen] battle assets kept=47 keep=8s
+log [WarmProbe] run scene=Main lobby=158.9s run=28.9s frames=3330 p95=32.2 max=4924.9 >33=117 >100=49 >500=11 calm=n/a welcome=n/a sched={"active":false,"backoffs":53,"baseline_ms":31.2,"frame_max_ms":568.0,"frame_p95_ms":373.9,"frames_warmed":203,"last_step":"probe:heal_number","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":340.6,"retained_vfx_materials":60,"samples":203,"slow_frames":5,"stall_frames_100ms":29,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":207,"units_failed":0}
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=5240 phase=boot state=select
+log [HB] frame=13 ms=31.0 avg=79.3 max=139.8 slow=0 state=starting phase=boot bots=0 remotes=0 nodes=167
+log [HB] frame=29 ms=28.2 avg=34.9 max=139.8 slow=0 state=starting phase=boot bots=0 remotes=0 nodes=168
+log [HB] frame=21 ms=20.1 avg=48.2 max=139.8 slow=0 state=starting phase=boot bots=0 remotes=0 nodes=169
+log [WarmProbe] run scene=Main lobby=169.4s run=39.4s frames=3391 p95=32.2 max=4924.9 >33=132 >100=59 >500=14 calm=n/a welcome=n/a sched={"active":false,"backoffs":53,"baseline_ms":31.2,"frame_max_ms":568.0,"frame_p95_ms":373.9,"frames_warmed":203,"last_step":"probe:heal_number","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":340.6,"retained_vfx_materials":60,"samples":203,"slow_frames":5,"stall_frames_100ms":29,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":207,"units_failed":0}
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=4703 phase=boot state=starting
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=5105 phase=boot state=starting
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=5081 phase=boot state=starting
+log [WarmProbe] run scene=Main lobby=184.7s run=54.7s frames=3406 p95=32.2 max=4924.9 >33=136 >100=60 >500=15 calm=n/a welcome=n/a sched={"active":false,"backoffs":53,"baseline_ms":31.2,"frame_max_ms":568.0,"frame_p95_ms":373.9,"frames_warmed":203,"last_step":"probe:heal_number","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":340.6,"retained_vfx_materials":60,"samples":203,"slow_frames":5,"stall_frames_100ms":29,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":207,"units_failed":0}
+log [HB] frame=19 ms=88.1 avg=55.3 max=141.6 slow=0 state=starting phase=boot bots=0 remotes=0 nodes=167
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=5037 phase=boot state=starting
+log [HB] frame=22 ms=31.5 avg=45.9 max=145.1 slow=0 state=starting phase=boot bots=0 remotes=0 nodes=176
+log [WarmProbe] LIVE time_to_live_s=61.3
+log [HB] frame=30 ms=32.0 avg=33.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=177
+log [HB] frame=33 ms=30.8 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=182
+log [HB] frame=32 ms=30.6 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=186
+log [WarmProbe] run scene=Main lobby=194.8s run=64.8s frames=3551 p95=32.5 max=4924.9 >33=153 >100=62 >500=15 calm=n/a welcome=n/a sched={"active":false,"backoffs":53,"baseline_ms":31.2,"frame_max_ms":568.0,"frame_p95_ms":373.9,"frames_warmed":203,"last_step":"probe:heal_number","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":340.6,"retained_vfx_materials":60,"samples":203,"slow_frames":5,"stall_frames_100ms":29,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":207,"units_failed":0}
+log [HB] frame=32 ms=31.5 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=190
+log [HB] frame=32 ms=31.9 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=191
+log [DEATH] player=0 anim=Death_A t=222.561
+log [HB] frame=33 ms=30.9 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=191
+log [DEATH] player=0 anim=Death_A t=223.373
+log [HB] frame=33 ms=31.7 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=191
+log [HB] frame=33 ms=30.8 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=191
+log [DEATH] player=0 anim=Death_A t=226.090
+log [HB] frame=32 ms=31.1 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=191
+log [HB] frame=33 ms=32.3 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=191
+log [HB] frame=33 ms=31.5 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [HB] frame=33 ms=31.1 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [HB] frame=33 ms=31.3 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [WarmProbe] run scene=Main lobby=204.8s run=74.8s frames=3872 p95=32.5 max=4924.9 >33=162 >100=62 >500=15 calm=n/a welcome=n/a sched={"active":false,"backoffs":53,"baseline_ms":31.2,"frame_max_ms":568.0,"frame_p95_ms":373.9,"frames_warmed":203,"last_step":"probe:heal_number","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":340.6,"retained_vfx_materials":60,"samples":203,"slow_frames":5,"stall_frames_100ms":29,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":207,"units_failed":0}
+log [HB] frame=32 ms=31.4 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [HB] frame=32 ms=31.5 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [HB] frame=33 ms=31.0 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [HB] frame=32 ms=32.1 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [HB] frame=33 ms=31.2 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [HB] frame=32 ms=31.0 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [HB] frame=33 ms=32.0 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [HB] frame=32 ms=31.8 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [HB] frame=33 ms=31.9 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=187
+log [HB] frame=33 ms=31.0 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=188
+log [WarmProbe] run scene=Main lobby=214.8s run=84.8s frames=4192 p95=32.6 max=4924.9 >33=175 >100=62 >500=15 calm=n/a welcome=n/a sched={"active":false,"backoffs":53,"baseline_ms":31.2,"frame_max_ms":568.0,"frame_p95_ms":373.9,"frames_warmed":203,"last_step":"probe:heal_number","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":340.6,"retained_vfx_materials":60,"samples":203,"slow_frames":5,"stall_frames_100ms":29,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":207,"units_failed":0}
+log [HB] frame=32 ms=31.3 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=188
+log [HB] frame=32 ms=31.8 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=188
+log [HB] frame=33 ms=31.9 avg=31.3 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=190
+log [HB] frame=33 ms=31.4 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=190
+log [HB] frame=33 ms=31.4 avg=31.2 max=145.1 slow=0 state=live phase=match bots=0 remotes=0 nodes=189
+log [WarmProbe] final_run scene=Main lobby=220.0s run=90.0s frames=4359 p95=32.8 max=4924.9 >33=190 >100=62 >500=15 calm=n/a welcome=n/a sched={"active":false,"backoffs":53,"baseline_ms":31.2,"frame_max_ms":568.0,"frame_p95_ms":373.9,"frames_warmed":203,"last_step":"probe:heal_number","mode":"lobby","overhead_max_ms":533.1,"overhead_p95_ms":340.6,"retained_vfx_materials":60,"samples":203,"slow_frames":5,"stall_frames_100ms":29,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":207,"units_failed":0}
+log [WarmProbe] FINAL tag=run scene=Main lobby_frames=2835 p95=32.2 max=4924.9 lobby_slow33=190 run_frames=1524 run_p95=33.5 run_max=4703.1 stalls500=15 slow100=62 live_s=61.3 live_frames=917 live_p95=33.1 live_max=79.8 live_over500=0 live_over100=0 live_over33=46
+error PAGE_ERROR Uncaught TypeError: Cannot read properties of null (reading 'currentTime')
+exception TypeError: Cannot read properties of null (reading 'currentTime')
+    at SampleNode._pause (http://127.0.0.1:8081/index.js:1:143019)
+    at SampleNode.pause (http://127.0.0.1:8081/index.js:1:140086)
+    at SampleNode.pauseSampleNode (http://127.0.0.1:8081/index.js:1:138228)
+    at Object.sample_set_pause (http://127.0.0.1:8081/index.js:1:150310)
+    at _godot_audio_sample_set_pause (http://127.0.0.1:8081/index.js:1:155381)
+    at wasm://wasm/096bca0a:wasm-function[26735]:0x13e90cc
+    at wasm://wasm/096bca0a:wasm-function[5422]:0x30183d
+    at wasm://wasm/096bca0a:wasm-function[13168]:0x7c5195
+    at wasm://wasm/096bca0a:wasm-function[22600]:0xe63489
+    at wasm://wasm/096bca0a:wasm-function[57146]:0x1df58d9

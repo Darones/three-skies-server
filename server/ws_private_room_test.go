@@ -48,7 +48,11 @@ func lobbyCount(messages []wsOutgoing) int {
 func newTestRoomHub(t *testing.T) *wsHub {
 	t.Helper()
 	t.Setenv("TEST_ROOM_CODES", "owner,alpha,beta")
-	return newWebSocketHub(nil)
+	hub := newWebSocketHub(nil)
+	// These tests exercise the waiting room, not the loading timeout; a long
+	// timer keeps unrelated rooms from starting after the test is done.
+	hub.loadingTimeout = time.Hour
+	return hub
 }
 
 // Three profiles that open ?room=owner must share one room, and that room must
@@ -121,6 +125,7 @@ func TestPrivateRoomStartsWithBots(t *testing.T) {
 	if start.RoomID != roomID {
 		t.Fatalf("match_start room %d, want %d", start.RoomID, roomID)
 	}
+	readyDirectClients(t, hub, clients...)
 	if len(start.MatchPlayers) != roomSlots {
 		t.Fatalf("expected %d combatants, got %d", roomSlots, len(start.MatchPlayers))
 	}
@@ -601,6 +606,10 @@ func TestWebSocketTestRoomStartByHost(t *testing.T) {
 	guestStart := readUntilType(t, guest, "match_start")
 	if hostStart.RoomID != hostJoined.RoomID || guestStart.RoomID != hostJoined.RoomID {
 		t.Fatalf("start went to another room: %d / %d", hostStart.RoomID, guestStart.RoomID)
+	}
+	begins := readySockets(t, host, guest)
+	if begins[0].StartAtMS == 0 || begins[1].StartAtMS != begins[0].StartAtMS {
+		t.Fatalf("test room did not share one start instant: %+v %+v", begins[0], begins[1])
 	}
 	humans, bots := 0, 0
 	for _, player := range hostStart.MatchPlayers {

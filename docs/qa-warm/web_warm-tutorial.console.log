@@ -1,0 +1,119 @@
+log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+error WARNING: 'res://qa_web/WarmSchedulerProbe.tscn': In external resource #0, invalid UID: 'uid://dj54vvt06c2yf' - using text path instead: 'res://qa_web/warm_scheduler_probe.gd'.
+error    at: open (core/io/resource_format_binary.cpp:1028)
+log [UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+log [DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+log [DeviceProfile] quality=medium scale=1.00 web=true mobile=false msaa=0 screen_aa=0 pos_shadow=2048 max_fps=0
+log [Platform] id=standalone adapter=Standalone
+log [NET] REST URL: https://three-skies-server.relaxdev.ru
+log [NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+log [PlatformBridge] platform=none provider=bridge_none ready=true player=
+log [WarmProbe] START mode=tutorial lobby=60.0s run=80.0s web=true
+log [Ads] game started reported (platform=none)
+log [WarmSched] ENTER mode=lobby done=0/76 units=0 remaining=76
+probe HANG: Runtime.evaluate did not answer while the page stopped ticking
+error ERROR: Parse JSON failed. Error at line 0: Unknown error getting token
+error    at: parse_string (core/io/json.cpp:629)
+log [WarmProbe] LOBBY_VISIBLE
+log [WarmProbe] lobby scene=Lobby lobby=0.0s run=0.0s frames=1 p95=19.5 max=19.5 >33=0 >100=0 >500=0 calm=true/ welcome=false sched={"active":true,"backoffs":1,"baseline_ms":16.8,"frame_max_ms":0.0,"frame_p95_ms":0.0,"frames_warmed":0,"last_step":"","mode":"lobby","overhead_max_ms":0.0,"overhead_p95_ms":0.0,"retained_vfx_materials":0,"samples":0,"slow_frames":0,"stall_frames_100ms":0,"steps_done":0,"steps_failed":0,"steps_remaining":76,"steps_total":76,"units_drawn":0,"units_failed":0}
+log [WarmSched] PROGRESS mode=lobby done=0/76 units=0 remaining=76 p95=0.0 max=0.0 overhead_p95=0.0 overhead_max=0.0 slow=0 stall=0 backoff=2
+log [WarmSched] STALL ms=349 mode=lobby step=probe:health_bar done=0/76
+log [WarmSched] STALL ms=376 mode=lobby step=probe:name_label done=2/76
+log [WarmSched] STALL ms=380 mode=lobby step=probe:blob_shadow done=5/76
+log [WarmSched] STALL ms=568 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn done=11/76
+log [WarmSched] PROGRESS mode=lobby done=11/76 units=72 remaining=65 p95=349.3 max=568.1 overhead_p95=318.3 overhead_max=532.4 slow=1 stall=4 backoff=8
+log [WarmProbe] lobby scene=Lobby lobby=18.8s run=0.0s frames=403 p95=33.9 max=4615.9 >33=22 >100=6 >500=2 calm=true/ welcome=false sched={"active":true,"backoffs":8,"baseline_ms":35.7,"frame_max_ms":568.1,"frame_p95_ms":349.3,"frames_warmed":72,"last_step":"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn","mode":"lobby","overhead_max_ms":532.4,"overhead_p95_ms":318.3,"retained_vfx_materials":7,"samples":72,"slow_frames":1,"stall_frames_100ms":4,"steps_done":11,"steps_failed":0,"steps_remaining":65,"steps_total":76,"units_drawn":72,"units_failed":0}
+log [WarmSched] STALL ms=501 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn done=11/76
+log [WarmSched] STALL ms=418 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn done=11/76
+log [WarmSched] STALL ms=460 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn done=12/76
+log [WarmSched] STALL ms=579 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmSched] STALL ms=423 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmSched] PROGRESS mode=lobby done=13/76 units=80 remaining=63 p95=422.8 max=579.2 overhead_p95=388.0 overhead_max=544.4 slow=1 stall=9 backoff=15
+log [WarmProbe] lobby scene=Lobby lobby=38.0s run=0.0s frames=652 p95=32.5 max=4717.0 >33=31 >100=13 >500=6 calm=true/ welcome=false sched={"active":true,"backoffs":15,"baseline_ms":34.8,"frame_max_ms":579.2,"frame_p95_ms":422.8,"frames_warmed":80,"last_step":"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn","mode":"lobby","overhead_max_ms":544.4,"overhead_p95_ms":388.0,"retained_vfx_materials":25,"samples":80,"slow_frames":1,"stall_frames_100ms":9,"steps_done":13,"steps_failed":0,"steps_remaining":63,"steps_total":76,"units_drawn":80,"units_failed":0}
+log [WarmSched] STALL ms=131 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmSched] STALL ms=479 mode=lobby step=vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn done=13/76
+log [WarmSched] STALL ms=415 mode=lobby step=probe:stun_ring done=21/76
+log [WarmSched] STALL ms=373 mode=lobby step=probe:root_spike done=26/76
+log [WarmSched] STALL ms=101 mode=lobby step=probe:shell_beam done=27/76
+log [WarmSched] STALL ms=244 mode=lobby step=probe:lightning done=29/76
+log [WarmProbe] lobby scene=Lobby lobby=53.1s run=0.0s frames=1085 p95=32.3 max=4717.0 >33=47 >100=19 >500=6 calm=true/ welcome=false sched={"active":true,"backoffs":22,"baseline_ms":33.4,"frame_max_ms":579.2,"frame_p95_ms":414.7,"frames_warmed":154,"last_step":"probe:lightning","mode":"lobby","overhead_max_ms":544.4,"overhead_p95_ms":380.4,"retained_vfx_materials":60,"samples":154,"slow_frames":1,"stall_frames_100ms":15,"steps_done":29,"steps_failed":0,"steps_remaining":47,"steps_total":76,"units_drawn":153,"units_failed":0}
+log [WarmSched] PROGRESS mode=lobby done=30/76 units=154 remaining=46 p95=414.7 max=579.2 overhead_p95=380.4 overhead_max=544.4 slow=1 stall=15 backoff=23
+log [WarmSched] STALL ms=376 mode=lobby step=probe:earthquake done=30/76
+log [WarmSched] STALL ms=345 mode=lobby step=probe:crit_sparks done=33/76
+log [WarmProbe] lobby_end scene=Lobby lobby=60.0s run=0.0s frames=1285 p95=32.3 max=4717.0 >33=51 >100=21 >500=6 calm=true/ welcome=false sched={"active":true,"backoffs":26,"baseline_ms":32.9,"frame_max_ms":579.2,"frame_p95_ms":414.7,"frames_warmed":159,"last_step":"probe:blessing_rune","mode":"lobby","overhead_max_ms":544.4,"overhead_p95_ms":380.4,"retained_vfx_materials":60,"samples":159,"slow_frames":2,"stall_frames_100ms":17,"steps_done":34,"steps_failed":0,"steps_remaining":42,"steps_total":76,"units_drawn":158,"units_failed":0}
+log [WarmProbe] SWITCH mode=tutorial after_lobby_s=60.0
+log [WarmSched] LEAVE mode=lobby done=34/76 units=158 p95=414.7 max=579.2 overhead_p95=380.4 overhead_max=544.4 slow=2 stall=17
+log [WarmProbe] run scene=LoadingScreen lobby=63.2s run=3.2s frames=1376 p95=32.3 max=4717.0 >33=53 >100=23 >500=6 calm=n/a welcome=n/a sched={"active":false,"backoffs":26,"baseline_ms":32.9,"frame_max_ms":579.2,"frame_p95_ms":414.7,"frames_warmed":159,"last_step":"probe:blessing_rune","mode":"lobby","overhead_max_ms":544.4,"overhead_p95_ms":380.4,"retained_vfx_materials":60,"samples":159,"slow_frames":2,"stall_frames_100ms":17,"steps_done":34,"steps_failed":0,"steps_remaining":42,"steps_total":76,"units_drawn":158,"units_failed":0}
+log [WarmProbe] run scene=LoadingScreen lobby=73.7s run=13.6s frames=1377 p95=32.3 max=4717.0 >33=53 >100=23 >500=6 calm=n/a welcome=n/a sched={"active":false,"backoffs":26,"baseline_ms":32.9,"frame_max_ms":579.2,"frame_p95_ms":414.7,"frames_warmed":159,"last_step":"probe:blessing_rune","mode":"lobby","overhead_max_ms":544.4,"overhead_p95_ms":380.4,"retained_vfx_materials":60,"samples":159,"slow_frames":2,"stall_frames_100ms":17,"steps_done":34,"steps_failed":0,"steps_remaining":42,"steps_total":76,"units_drawn":158,"units_failed":0}
+log [WarmProbe] run scene=LoadingScreen lobby=83.7s run=23.7s frames=1504 p95=32.3 max=4717.0 >33=62 >100=27 >500=6 calm=n/a welcome=n/a sched={"active":false,"backoffs":26,"baseline_ms":32.9,"frame_max_ms":579.2,"frame_p95_ms":414.7,"frames_warmed":159,"last_step":"probe:blessing_rune","mode":"lobby","overhead_max_ms":544.4,"overhead_p95_ms":380.4,"retained_vfx_materials":60,"samples":159,"slow_frames":2,"stall_frames_100ms":17,"steps_done":46,"steps_failed":0,"steps_remaining":30,"steps_total":76,"units_drawn":158,"units_failed":0}
+log [WarmupFlow] pacing total=31.53s work=27.03s pauses=4.50s frames=308 avg=33.8ms p95=32.2ms max=138.5ms first2s_max=132.5ms(settled 32.7ms) target=21.0s truncated=true
+error WARNING: [WarmupFlow] прогрев прерван по бюджету 28 с
+error    at: push_warning (core/variant/variant_utility.cpp:1033)
+log [LoadingScreen] battle assets kept=16 keep=8s
+log [WarmProbe] run scene=Main lobby=97.6s run=37.5s frames=1593 p95=33.4 max=4717.0 >33=88 >100=28 >500=6 calm=n/a welcome=n/a sched={"active":false,"backoffs":26,"baseline_ms":32.9,"frame_max_ms":579.2,"frame_p95_ms":414.7,"frames_warmed":159,"last_step":"probe:blessing_rune","mode":"lobby","overhead_max_ms":544.4,"overhead_p95_ms":380.4,"retained_vfx_materials":60,"samples":159,"slow_frames":2,"stall_frames_100ms":17,"steps_done":59,"steps_failed":0,"steps_remaining":17,"steps_total":76,"units_drawn":158,"units_failed":0}
+log [WarmSched] ENTER mode=tutorial done=59/76 units=158 remaining=17
+log [WarmProbe] LIVE time_to_live_s=38.4
+log [HB] frame=16 ms=64.0 avg=65.3 max=139.1 slow=0 state=live phase=boot bots=0 remotes=0 nodes=166
+log [Tutorial] warmup done ms=947
+log [WarmSched] STALL ms=338 mode=tutorial step=probe:weapon_glow done=59/76
+log [HB] frame=30 ms=30.9 avg=33.9 max=139.1 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [HB] frame=32 ms=30.9 avg=31.3 max=139.1 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [HB] STALL_OUTSIDE_PROCESS wall_ms=4956 phase=boot state=live
+log [HB] frame=30 ms=31.1 avg=33.7 max=139.1 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [WarmProbe] run scene=Main lobby=107.6s run=47.5s frames=1709 p95=33.7 max=4955.8 >33=100 >100=33 >500=8 calm=n/a welcome=n/a sched={"active":true,"backoffs":28,"baseline_ms":33.2,"frame_max_ms":579.2,"frame_p95_ms":380.5,"frames_warmed":162,"last_step":"shader:res://shaders/cloud_wall.gdshader","mode":"tutorial","overhead_max_ms":544.4,"overhead_p95_ms":349.5,"retained_vfx_materials":60,"samples":162,"slow_frames":2,"stall_frames_100ms":18,"steps_done":63,"steps_failed":0,"steps_remaining":13,"steps_total":76,"units_drawn":162,"units_failed":0}
+log [HB] frame=33 ms=31.0 avg=31.2 max=139.1 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [HB] frame=32 ms=31.0 avg=31.2 max=139.1 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [WarmSched] STALL ms=379 mode=tutorial step=shader:res://shaders/cloud_wall.gdshader done=63/76
+log [HB] frame=29 ms=31.5 avg=34.5 max=139.1 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [HB] frame=33 ms=31.0 avg=31.2 max=139.1 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [HB] frame=32 ms=31.8 avg=31.3 max=139.1 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [WarmSched] STALL ms=375 mode=tutorial step=shader:res://shaders/fog_of_war.gdshader done=64/76
+log [HB] frame=30 ms=31.2 avg=33.9 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [WarmSched] PROGRESS mode=tutorial done=65/76 units=164 remaining=11 p95=380.5 max=579.2 overhead_p95=349.5 overhead_max=544.4 slow=2 stall=20 backoff=32
+log [WarmSched] STALL ms=156 mode=tutorial step=shader:res://shaders/preview_contact_shadow.gdshader done=65/76
+log [HB] frame=30 ms=121.0 avg=34.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [HB] frame=33 ms=31.1 avg=30.4 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [HB] frame=32 ms=32.1 avg=31.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=164
+log [WarmProbe] run scene=Main lobby=117.6s run=57.5s frames=2005 p95=33.2 max=4955.8 >33=104 >100=36 >500=8 calm=n/a welcome=n/a sched={"active":true,"backoffs":34,"baseline_ms":31.3,"frame_max_ms":579.2,"frame_p95_ms":380.5,"frames_warmed":165,"last_step":"shader:res://shaders/preview_contact_shadow.gdshader","mode":"tutorial","overhead_max_ms":544.4,"overhead_p95_ms":349.5,"retained_vfx_materials":60,"samples":165,"slow_frames":2,"stall_frames_100ms":21,"steps_done":65,"steps_failed":0,"steps_remaining":11,"steps_total":76,"units_drawn":164,"units_failed":0}
+log [HB] frame=33 ms=32.1 avg=31.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=33 ms=31.0 avg=31.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=33 ms=31.6 avg=31.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=32 ms=31.1 avg=31.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [WarmSched] ALL DONE mode=tutorial done=76 units=175 p95=380.5 max=579.2 overhead_p95=349.5 overhead_max=544.4
+log [HB] frame=33 ms=31.8 avg=31.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=33 ms=32.2 avg=31.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=33 ms=31.1 avg=31.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=31 ms=31.0 avg=32.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=32 ms=31.9 avg=31.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=33 ms=31.6 avg=31.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [WarmProbe] run scene=Main lobby=127.6s run=67.6s frames=2325 p95=32.8 max=4955.8 >33=112 >100=36 >500=8 calm=n/a welcome=n/a sched={"active":true,"backoffs":37,"baseline_ms":31.2,"frame_max_ms":579.2,"frame_p95_ms":380.5,"frames_warmed":175,"last_step":"probe:heal_number","mode":"tutorial","overhead_max_ms":544.4,"overhead_p95_ms":349.5,"retained_vfx_materials":60,"samples":175,"slow_frames":5,"stall_frames_100ms":21,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":175,"units_failed":0}
+log [HB] frame=33 ms=32.2 avg=31.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=33 ms=30.9 avg=31.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [WarmSched] PROGRESS mode=tutorial done=76/76 units=175 remaining=0 p95=380.5 max=579.2 overhead_p95=349.5 overhead_max=544.4 slow=5 stall=21 backoff=37
+log [HB] frame=33 ms=31.3 avg=31.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=32 ms=32.0 avg=31.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=33 ms=30.7 avg=31.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=32 ms=32.0 avg=31.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=33 ms=32.1 avg=31.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=33 ms=31.4 avg=31.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=33 ms=31.0 avg=31.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=33 ms=31.4 avg=31.3 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [WarmProbe] run scene=Main lobby=137.6s run=77.6s frames=2645 p95=32.3 max=4955.8 >33=112 >100=36 >500=8 calm=n/a welcome=n/a sched={"active":true,"backoffs":37,"baseline_ms":31.3,"frame_max_ms":579.2,"frame_p95_ms":380.5,"frames_warmed":175,"last_step":"probe:heal_number","mode":"tutorial","overhead_max_ms":544.4,"overhead_p95_ms":349.5,"retained_vfx_materials":60,"samples":175,"slow_frames":5,"stall_frames_100ms":21,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":175,"units_failed":0}
+log [HB] frame=33 ms=31.0 avg=31.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [HB] frame=32 ms=31.4 avg=31.2 max=140.4 slow=0 state=live phase=boot bots=0 remotes=0 nodes=165
+log [WarmProbe] final_run scene=Main lobby=140.0s run=80.0s frames=2723 p95=32.3 max=4955.8 >33=112 >100=36 >500=8 calm=n/a welcome=n/a sched={"active":true,"backoffs":37,"baseline_ms":31.3,"frame_max_ms":579.2,"frame_p95_ms":380.5,"frames_warmed":175,"last_step":"probe:heal_number","mode":"tutorial","overhead_max_ms":544.4,"overhead_p95_ms":349.5,"retained_vfx_materials":60,"samples":175,"slow_frames":5,"stall_frames_100ms":21,"steps_done":76,"steps_failed":0,"steps_remaining":0,"steps_total":76,"units_drawn":175,"units_failed":0}
+log [WarmProbe] FINAL tag=run scene=Main lobby_frames=1285 p95=32.3 max=4717.0 lobby_slow33=112 run_frames=1438 run_p95=32.3 run_max=4955.8 stalls500=8 slow100=36 live_s=38.4 live_frames=1125 live_p95=32.1 live_max=4955.8 live_over500=2 live_over100=7 live_over33=21
+error PAGE_ERROR Uncaught TypeError: Cannot read properties of null (reading 'currentTime')
+exception TypeError: Cannot read properties of null (reading 'currentTime')
+    at SampleNode._pause (http://127.0.0.1:8081/index.js:1:143019)
+    at SampleNode.pause (http://127.0.0.1:8081/index.js:1:140086)
+    at SampleNode.pauseSampleNode (http://127.0.0.1:8081/index.js:1:138228)
+    at Object.sample_set_pause (http://127.0.0.1:8081/index.js:1:150310)
+    at _godot_audio_sample_set_pause (http://127.0.0.1:8081/index.js:1:155381)
+    at wasm://wasm/096bca0a:wasm-function[26735]:0x13e90cc
+    at wasm://wasm/096bca0a:wasm-function[5422]:0x30183d
+    at wasm://wasm/096bca0a:wasm-function[13168]:0x7c5195
+    at wasm://wasm/096bca0a:wasm-function[20890]:0xd97306
+    at wasm://wasm/096bca0a:wasm-function[51631]:0x1cd103c

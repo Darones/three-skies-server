@@ -113,6 +113,22 @@ var warmup_panel: PanelContainer
 var warmup_percent_label: Label
 var warmup_stage_label: Label
 var match_load_requested := false
+# Battle loading phase (protocol 5): match_start opens the battle loading card,
+# the screen finishes the warmup and the threaded Main load, sends client_ready
+# and waits for the shared match_begin. match_begin never starts the fight
+# before start_at_ms.
+var battle_loading := false
+var battle_ready_sent := false
+var battle_ready_count := 0
+var battle_ready_total := 1
+var battle_begin_received := false
+var battle_prepare_running := false
+var battle_start_local_ms := 0
+## Safety net for the loading phase: a room that never sends match_begin or
+## match_takeover (server gone, match already finished) must not leave the
+## player on a frozen card forever. The real budget is 10 s + start delay.
+var battle_loading_started_ms := 0
+const BATTLE_LOADING_TIMEOUT_MS := 45000
 # Tutorial loading mode: owned by the tutorial (lobby sets tutorial_mode +
 # warmup_pending), no match search, no network — warmup then Main.
 var tutorial_mode := false
@@ -253,7 +269,16 @@ func _build_warmup_status() -> void:
 	warmup_panel.visible = false
 
 
-func _on_battle_warmup_progress(percent: float, _elapsed: float, stage: String) -> void:
+func _on_battle_warmup_progress(percent: float, elapsed: float, stage: String) -> void:
+	if battle_loading:
+		progress_bar.value = clampf(percent, 0.0, 100.0)
+		if not battle_ready_sent:
+			var battle_stage := stage.strip_edges()
+			if battle_stage.is_empty():
+				battle_stage = 'Подготовка боя'
+			connection_hint.text = '%d%% · %s · %.1f с' % [
+				int(round(percent)), battle_stage, maxf(0.0, elapsed)
+			]
 	if not is_instance_valid(warmup_percent_label):
 		return
 	warmup_percent_label.text = 'Прогрев боя: %d%%' % int(round(percent))
@@ -364,6 +389,14 @@ func _start_tutorial_warmup() -> void:
 ## line. Only the Play button is replaced by the warmup progress, which keeps
 ## the exact match-search bar position (same anchors as progress_bar).
 func _show_tutorial_card() -> void:
+	_show_loading_card('ЗАГРУЗКА ОБУЧЕНИЯ', false)
+	connection_hint.text = '0% · Загрузка арены · 0.0 с'
+
+
+## Shared loading card of the tutorial and the network battle loading phase:
+## same art and logo, different title and status rows. show_ready adds the
+## "Игроки готовы N/M" line above the bar.
+func _show_loading_card(heading: String, show_ready: bool) -> void:
 	welcome_card = WelcomeOverlay.new()
 	welcome_card.name = 'TutorialWelcomeCard'
 	# The card logo sits above the three heroes on the key art: it is 25%
@@ -403,12 +436,12 @@ func _show_tutorial_card() -> void:
 	# The Welcome card sets z_index 200; keep the progress block above it.
 	for node in [search_label, found_count_label, progress_bar, connection_hint]:
 		node.z_index = 201
-	search_label.text = 'ЗАГРУЗКА ОБУЧЕНИЯ'
+	search_label.text = heading
 	search_label.add_theme_color_override('font_color', Color(1.0, 0.84, 0.53))
 	# The percentage, stage and time share one line under the bar.
 	found_count_label.text = ''
-	found_count_label.visible = false
-	connection_hint.text = '0% · Загрузка арены · 0.0 с'
+	found_count_label.visible = show_ready
+	connection_hint.text = '0% · Подготовка боя · 0.0 с'
 	progress_bar.value = 0.0
 	# The "found" row is gone here, so the group closes up: heading, scale and
 	# the percent line stay one block at the bottom edge.
@@ -494,6 +527,14 @@ func _start_network_flow() -> void:
 		NetworkManager.remote_player_joined.connect(_on_network_player_joined)
 	if not NetworkManager.match_started.is_connected(_on_network_match_started):
 		NetworkManager.match_started.connect(_on_network_match_started)
+	if not NetworkManager.match_loading_progress.is_connected(_on_match_loading_progress):
+		NetworkManager.match_loading_progress.connect(_on_match_loading_progress)
+	if not NetworkManager.match_began.is_connected(_on_match_began):
+		NetworkManager.match_began.connect(_on_match_began)
+	if not NetworkManager.match_takeover_received.is_connected(_on_match_takeover):
+		NetworkManager.match_takeover_received.connect(_on_match_takeover)
+	if not NetworkManager.disconnected.is_connected(_on_battle_loading_disconnected):
+		NetworkManager.disconnected.connect(_on_battle_loading_disconnected)
 	if not NetworkManager.lobby_state_received.is_connected(_on_lobby_state):
 		NetworkManager.lobby_state_received.connect(_on_lobby_state)
 	var hero_class := clampi(int(get_tree().get_meta('selected_class', 0)), 0, 2)
@@ -578,7 +619,7 @@ func _update_private_room_indicator() -> void:
 
 
 func _on_lobby_state(players: Array, starts_in_ms: int) -> void:
-	if transition_started:
+	if transition_started or battle_loading:
 		return
 	_fill_lobby_slots(players)
 	network_player_slots.clear()
@@ -680,19 +721,12 @@ func _fill_lobby_slots(players: Array) -> void:
 
 
 func _on_network_match_started(room_id: int, _host_id: int, players: Array) -> void:
-	if transition_started:
+	if transition_started or battle_loading:
 		return
-	transition_started = true
-	wait_countdown_active = false
 	network_player_slots.clear()
+	wait_countdown_active = false
 	if start_button != null and is_instance_valid(start_button):
 		start_button.visible = false
-	_fill_lobby_slots(players)
-	_fill_open_slots_with_bots()
-	progress_bar.value = 100.0
-	found_count_label.text = '\u0421\u043e\u0441\u0442\u0430\u0432 \u0441\u043e\u0431\u0440\u0430\u043d: 6 / 6'
-	search_label.text = '\u041c\u0430\u0442\u0447 \u043d\u0430\u0439\u0434\u0435\u043d!'
-	connection_hint.text = '\u041a\u043e\u043c\u0430\u043d\u0434\u044b \u0433\u043e\u0442\u043e\u0432\u044b \u043a \u0431\u043e\u044e'
 	get_tree().set_meta('network_play', true)
 	get_tree().set_meta('tutorial_mode', false)
 	get_tree().set_meta('selected_class', NetworkManager.local_class)
@@ -700,7 +734,175 @@ func _on_network_match_started(room_id: int, _host_id: int, players: Array) -> v
 	get_tree().set_meta('network_host', NetworkManager.is_host)
 	get_tree().set_meta('network_room_id', room_id)
 	get_tree().set_meta('network_match_players', players)
+	if NetworkManager.server_protocol < 5:
+		# Legacy server: it starts the fight itself and has no match_begin.
+		_legacy_network_transition(players)
+		return
+	# Battle loading phase: always show the loading card after match_start,
+	# even when the warmup was already done on the search screen.
+	battle_loading = true
+	battle_begin_received = false
+	battle_ready_sent = false
+	battle_ready_count = 0
+	battle_ready_total = maxi(1, players.size())
+	battle_loading_started_ms = Time.get_ticks_msec()
+	_show_loading_card('ЗАГРУЗКА БОЯ', true)
+	search_label.text = 'ЗАГРУЗКА БОЯ'
+	if not warmup_active:
+		# The search screen already finished the warmup: only the Main.tscn
+		# handoff is left, so do not show a zero bar while it happens.
+		progress_bar.value = 90.0
+		connection_hint.text = '90% · Подготовка боя'
+	_update_battle_loading_status()
+	_prepare_battle_loading()
+
+
+## Old server path (protocol < 5): the match starts on match_start, as before.
+func _legacy_network_transition(players: Array) -> void:
+	transition_started = true
+	_fill_lobby_slots(players)
+	_fill_open_slots_with_bots()
+	progress_bar.value = 100.0
+	found_count_label.text = '\u0421\u043e\u0441\u0442\u0430\u0432 \u0441\u043e\u0431\u0440\u0430\u043d: 6 / 6'
+	search_label.text = '\u041c\u0430\u0442\u0447 \u043d\u0430\u0439\u0434\u0435\u043d!'
+	connection_hint.text = '\u041a\u043e\u043c\u0430\u043d\u0434\u044b \u0433\u043e\u0442\u043e\u0432\u044b \u043a \u0431\u043e\u044e'
 	_transition_when_ready()
+
+
+## Finishes the warmup and the Main.tscn load behind the battle loading card,
+## then announces readiness. The card stays until match_begin.
+func _prepare_battle_loading() -> void:
+	if battle_prepare_running:
+		return
+	battle_prepare_running = true
+	# Let the card draw before the warmup finishes on a fast machine.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree() or transition_started:
+		return
+	await _wait_for_battle_warmup()
+	if not is_inside_tree() or transition_started:
+		return
+	_start_match_scene_loading()
+	while not load_failed and match_scene == null:
+		_poll_match_scene_load()
+		if match_scene == null and not load_failed:
+			await get_tree().process_frame
+	if not is_inside_tree() or transition_started:
+		return
+	if load_failed:
+		_on_network_failed('Не удалось загрузить бой')
+		return
+	_send_battle_ready()
+
+
+func _send_battle_ready() -> void:
+	if battle_ready_sent or not network_flow:
+		return
+	battle_ready_sent = true
+	NetworkManager.send_client_ready()
+	print('[LOAD] ready sent')
+	if progress_bar.value < 100.0:
+		progress_bar.value = 100.0
+	_update_battle_loading_status()
+
+
+func _on_match_loading_progress(ready: int, total: int) -> void:
+	battle_ready_count = maxi(0, ready)
+	battle_ready_total = maxi(1, total)
+	if battle_loading:
+		_update_battle_loading_status()
+
+
+func _update_battle_loading_status() -> void:
+	if not battle_loading:
+		return
+	if found_count_label != null and is_instance_valid(found_count_label):
+		found_count_label.visible = true
+		found_count_label.text = 'Игроки готовы %d/%d' % [battle_ready_count, battle_ready_total]
+	if not battle_ready_sent:
+		return
+	if battle_ready_count < battle_ready_total:
+		connection_hint.text = 'Ожидание игроков…'
+	else:
+		connection_hint.text = 'Все готовы · бой начинается'
+
+
+## Shared start: all ready clients open the match scene at once. game.gd holds
+## the first live frame until this exact local instant, so network jitter does
+## not turn into a staggered start.
+func _on_match_began(start_at_ms: int, server_now_ms: int, players: Array) -> void:
+	if not battle_loading or transition_started:
+		return
+	battle_begin_received = true
+	if not battle_ready_sent:
+		# The server timed out while this client was still loading. It keeps
+		# this socket and the bot in its slot; match_takeover will open the
+		# match the moment the preparation finishes.
+		return
+	var delay_ms := clampi(start_at_ms - server_now_ms, 0, 5000)
+	battle_start_local_ms = Time.get_ticks_msec() + delay_ms
+	print('[LOAD] begin at=%d start_at=%d' % [battle_start_local_ms, start_at_ms])
+	get_tree().set_meta('network_start_local_ms', battle_start_local_ms)
+	get_tree().set_meta('network_match_players', players)
+	_open_match_scene()
+
+
+## Late entry: the server gave this client back the bot that played its slot
+## while the scene was loading. The state is applied to the local hero in
+## game.gd, so HP, position and cooldowns continue instead of a fresh spawn.
+func _on_match_takeover(payload: Dictionary) -> void:
+	if not battle_loading or transition_started:
+		return
+	var slot := int(payload.get('slot', -1))
+	if slot < 0:
+		var takeover_bot := int(payload.get('bot_id', 0))
+		if takeover_bot < 0:
+			slot = -takeover_bot - 1
+		else:
+			slot = _slot_in_players(payload.get('match_players', []), NetworkManager.local_peer_id)
+	print('[LOAD] takeover slot=%d' % slot)
+	battle_ready_sent = true
+	battle_start_local_ms = 0
+	var players: Variant = payload.get('match_players', [])
+	get_tree().set_meta('network_start_local_ms', 0)
+	get_tree().set_meta('network_takeover', payload)
+	get_tree().set_meta('network_match_players', players if players is Array else [])
+	get_tree().set_meta('selected_class', NetworkManager.local_class)
+	get_tree().set_meta('selected_team', NetworkManager.assigned_team)
+	get_tree().set_meta('network_host', NetworkManager.is_host)
+	_open_match_scene()
+
+
+func _slot_in_players(players: Variant, player_id: int) -> int:
+	if not players is Array:
+		return -1
+	for entry in players:
+		if entry is Dictionary and int(entry.get('id', 0)) == player_id:
+			return int(entry.get('slot', -1))
+	return -1
+
+
+func _on_battle_loading_disconnected() -> void:
+	if not network_flow or transition_started or not battle_loading:
+		return
+	_on_network_failed('Соединение с сервером потеряно')
+
+
+## The scene is already loaded by the time ready is sent; change to it now.
+## The shared start instant travels in the meta and is enforced by game.gd.
+func _open_match_scene() -> void:
+	if transition_started:
+		return
+	transition_started = true
+	if match_scene != null:
+		var result := get_tree().change_scene_to_packed(match_scene)
+		if result != OK:
+			push_error('Could not open match scene: %s' % error_string(result))
+		return
+	var fallback_result := get_tree().change_scene_to_file(MATCH_PATH)
+	if fallback_result != OK:
+		push_error('Could not open match scene: %s' % error_string(fallback_result))
 
 
 func _on_network_failed(reason: String) -> void:
@@ -738,6 +940,9 @@ func _add_back_button() -> void:
 	back_button.custom_minimum_size = Vector2(200, 46)
 	back_button.add_theme_font_override('font', FONT)
 	back_button.add_theme_font_size_override('font_size', _fs(20))
+	# Above the Welcome card (z_index 200) when the failure happens on the
+	# battle loading card, invisible-but-present otherwise.
+	back_button.z_index = 201
 	back_button.pressed.connect(func() -> void: get_tree().change_scene_to_file('res://scenes/Lobby.tscn'))
 	add_child(back_button)
 	# Sits in the tip slot above the bottom progress group (see
@@ -780,6 +985,13 @@ func _add_start_button() -> void:
 
 func _process(delta: float) -> void:
 	if transition_started:
+		return
+	if battle_loading:
+		# The battle loading card only keeps the scene load alive; readiness
+		# and the shared start instant are handled by the network signals.
+		_poll_match_scene_load()
+		if Time.get_ticks_msec() - battle_loading_started_ms > BATTLE_LOADING_TIMEOUT_MS:
+			_on_network_failed('Бой не начался')
 		return
 	if tutorial_mode:
 		# Tutorial loading: only WarmupFlow drives this screen — no search,

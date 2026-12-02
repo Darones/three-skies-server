@@ -76,8 +76,8 @@ func TestWebSocketBotSyncAndServerValidation(t *testing.T) {
 	guest := dialTestClient(t, server.URL)
 	hostWelcome := readUntilType(t, host, "welcome")
 	guestWelcome := readUntilType(t, guest, "welcome")
-	if hostWelcome.Protocol != 4 || guestWelcome.Protocol != 4 {
-		t.Fatalf("expected protocol 4, got host=%d guest=%d", hostWelcome.Protocol, guestWelcome.Protocol)
+	if hostWelcome.Protocol != 5 || guestWelcome.Protocol != 5 {
+		t.Fatalf("expected protocol 5, got host=%d guest=%d", hostWelcome.Protocol, guestWelcome.Protocol)
 	}
 
 	// The server makes the first processed join the room host, so the join order
@@ -90,6 +90,7 @@ func TestWebSocketBotSyncAndServerValidation(t *testing.T) {
 	hub.startRoom(hostJoined.RoomID)
 	hostStart := readUntilType(t, host, "match_start")
 	guestStart := readUntilType(t, guest, "match_start")
+	readySockets(t, host, guest)
 	if hostStart.HostID != hostJoined.ID || guestStart.HostID != hostJoined.ID {
 		t.Fatalf("server host %d is not the client that joined first (%d)", hostStart.HostID, hostJoined.ID)
 	}
@@ -344,6 +345,7 @@ func TestHumanCarrierDropsCrystalOnDeath(t *testing.T) {
 	hub.startRoom(hostJoined.RoomID)
 	hostStart := readUntilType(t, host, "match_start")
 	_ = readUntilType(t, guest, "match_start")
+	readySockets(t, host, guest)
 	if hostStart.HostID != hostJoined.ID {
 		t.Fatalf("server host %d is not the client that joined first (%d)", hostStart.HostID, hostJoined.ID)
 	}

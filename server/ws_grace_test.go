@@ -323,6 +323,7 @@ func TestWebSocketGraceResumeAndExpiry(t *testing.T) {
 	hub.startRoom(hostJoined.RoomID)
 	_ = readUntilType(t, host, "match_start")
 	_ = readUntilType(t, guest, "match_start")
+	readySockets(t, host, guest)
 
 	// The server owns HP and position; pin both so the resume can be checked.
 	hub.mu.Lock()

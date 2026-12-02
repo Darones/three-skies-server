@@ -89,6 +89,15 @@ const (
 	deliveryLockout  = 5 * time.Second
 	botStateBotLimit = roomSlots
 
+	// loadingReadyTimeout is the longest a room waits in the loading phase for
+	// client_ready from every human. After it the match begins anyway and each
+	// silent slot is taken by a bot, which the late client can take back.
+	loadingReadyTimeout = 10 * time.Second
+	// matchBeginDelay is the shared countdown between match_begin and the first
+	// live frame. The client waits it out, so every player starts together
+	// instead of at the moment his own scene finished loading.
+	matchBeginDelay = 500 * time.Millisecond
+
 	// crystalCarrierSilence is how long a carried shard may go without any
 	// application packet from its carrier before the anti-stall watchdog drops
 	// it. A live client sends state at 12 Hz; a hidden or frozen tab sends
@@ -224,6 +233,10 @@ type wsHub struct {
 	// application level before the role moves to an active player.
 	// THREE_SKIES_WS_HOST_SILENCE_SECONDS overrides it (0 disables).
 	hostSilence time.Duration
+	// loadingTimeout is how long a loading room waits for client_ready from
+	// every human before it starts with bots in the silent slots. Tests shorten
+	// it the same way they shorten grace.
+	loadingTimeout time.Duration
 }
 
 type wsRoom struct {
@@ -271,6 +284,15 @@ type wsRoom struct {
 	shellSpawnID int64
 	lastShellHit map[int64]time.Time
 	crystal      *wsCrystalState
+	// ready is the client_ready set of the loading phase, keyed by the socket
+	// id. A room starts when every connected human is in it (or loadingTimeout
+	// fires). loadingTimer is that timeout.
+	ready        map[int64]bool
+	loadingTimer *time.Timer
+	// late holds connected humans whose slot was given to a bot at match_begin
+	// because their client was still loading. They stay in the room: a late
+	// client_ready replaces the bot in the same slot instead of reconnecting.
+	late map[int64]*wsClient
 }
 
 type wsBot struct {
@@ -386,6 +408,12 @@ type wsClient struct {
 	shopItems         int
 	durationSec       int
 	classKey          string
+	// latePending marks a human whose loading did not finish before
+	// match_begin: a bot owns his slot until client_ready takes it back. The
+	// client stays connected and keeps humanCount, so the room never closes
+	// under him.
+	latePending bool
+	lateSlot    int
 }
 
 type wsIncoming struct {
@@ -560,22 +588,35 @@ type wsOutgoing struct {
 	BotDifficulty   string          `json:"bot_difficulty,omitempty"`
 	StartsInMS      int64           `json:"starts_in_ms,omitempty"`
 	MatchTimeLeftMS int64           `json:"match_time_left_ms,omitempty"`
-	Bots            []wsBotSnapshot `json:"bots,omitempty"`
-	Shell           *wsShellState   `json:"shell,omitempty"`
-	Crystal         *wsCrystalState `json:"crystal,omitempty"`
-	ShellSpawnID    int64           `json:"shell_spawn_id,omitempty"`
-	Protocol        int             `json:"protocol,omitempty"`
-	Score0          int             `json:"score_0,omitempty"`
-	Score1          int             `json:"score_1,omitempty"`
-	SuddenDeath     bool            `json:"sudden_death,omitempty"`
-	Event           string          `json:"event,omitempty"`
-	Reason          string          `json:"reason,omitempty"`
-	Error           string          `json:"error,omitempty"`
-	Gold            int             `json:"gold,omitempty"`
-	ItemID          string          `json:"item_id,omitempty"`
-	OK              bool            `json:"ok,omitempty"`
-	Stun            float64         `json:"stun,omitempty"`
-	Duration        float64         `json:"duration,omitempty"`
+	// Loading phase: match_loading carries ready/ready_total, match_begin
+	// carries the shared start instant. start_at_ms and server_now_ms are the
+	// server's own clock; the client waits (start_at_ms - server_now_ms) local
+	// milliseconds, so every client starts at the same wall-clock moment
+	// instead of at the moment its scene happened to load.
+	Ready       int   `json:"ready,omitempty"`
+	ReadyTotal  int   `json:"ready_total,omitempty"`
+	StartAtMS   int64 `json:"start_at_ms,omitempty"`
+	ServerNowMS int64 `json:"server_now_ms,omitempty"`
+	// BotID names the bot a late client takes over (negative server id). The
+	// slot itself is in MatchPlayers; BotID is always non-zero for a takeover,
+	// so it survives JSON omitempty even in slot 0.
+	BotID        int64           `json:"bot_id,omitempty"`
+	Bots         []wsBotSnapshot `json:"bots,omitempty"`
+	Shell        *wsShellState   `json:"shell,omitempty"`
+	Crystal      *wsCrystalState `json:"crystal,omitempty"`
+	ShellSpawnID int64           `json:"shell_spawn_id,omitempty"`
+	Protocol     int             `json:"protocol,omitempty"`
+	Score0       int             `json:"score_0,omitempty"`
+	Score1       int             `json:"score_1,omitempty"`
+	SuddenDeath  bool            `json:"sudden_death,omitempty"`
+	Event        string          `json:"event,omitempty"`
+	Reason       string          `json:"reason,omitempty"`
+	Error        string          `json:"error,omitempty"`
+	Gold         int             `json:"gold,omitempty"`
+	ItemID       string          `json:"item_id,omitempty"`
+	OK           bool            `json:"ok,omitempty"`
+	Stun         float64         `json:"stun,omitempty"`
+	Duration     float64         `json:"duration,omitempty"`
 	// Tick is the per-entity HP revision this message was generated from.
 	// State packets and damage/heal/death/respawn packets are produced by
 	// different goroutines, so they can arrive swapped on the same socket.
@@ -595,13 +636,14 @@ type wsOutgoing struct {
 
 func newWebSocketHub(db *sql.DB) *wsHub {
 	return &wsHub{
-		clients:       make(map[int64]*wsClient),
-		rooms:         make(map[int64]*wsRoom),
-		nextRoomID:    roomIDSeed(time.Now()),
-		db:            db,
-		grace:         configuredGrace(),
-		hostSilence:   configuredHostSilence(),
-		testRoomCodes: configuredTestRoomCodes(),
+		clients:        make(map[int64]*wsClient),
+		rooms:          make(map[int64]*wsRoom),
+		nextRoomID:     roomIDSeed(time.Now()),
+		db:             db,
+		grace:          configuredGrace(),
+		hostSilence:    configuredHostSilence(),
+		loadingTimeout: loadingReadyTimeout,
+		testRoomCodes:  configuredTestRoomCodes(),
 	}
 }
 
@@ -806,7 +848,7 @@ func (h *wsHub) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 	h.clients[client.id] = client
 	h.mu.Unlock()
 
-	client.sendJSON(wsOutgoing{Type: "welcome", ID: client.id, Protocol: 4})
+	client.sendJSON(wsOutgoing{Type: "welcome", ID: client.id, Protocol: 5})
 	log.Printf("ws client %d connected", client.id)
 
 	go client.writePump()
@@ -846,10 +888,20 @@ func (h *wsHub) detachClient(client *wsClient) {
 	var lobbyState *wsOutgoing
 	var crystalState *wsOutgoing
 	var shellReset *wsOutgoing
+	var beginMessage wsOutgoing
+	var beginClients []*wsClient
+	begun := false
 	h.mu.Lock()
 	delete(h.clients, client.id)
 	room := h.rooms[client.roomID]
 	if room != nil {
+		// A late human owns no slot: the bot keeps playing his place. Only the
+		// human count drops, so the room still knows it lost a connected player.
+		if client.latePending {
+			delete(room.late, client.id)
+			client.latePending = false
+			room.humanCount--
+		}
 		slot := roomSlotOf(room, client)
 		// A window that ran out leaves the frozen entry behind for this call
 		// only: roomSlotOf needs it, the room does not.
@@ -857,12 +909,20 @@ func (h *wsHub) detachClient(client *wsClient) {
 			delete(room.ghosts, client.playerID)
 		}
 		if slot >= 0 {
-			if room.state == "live" {
+			if room.bots[slot] == nil && (room.state == "live" || room.state == "loading") {
+				// A live match gets the usual replacement; a loading room has
+				// already committed to six combatants, so a departure there
+				// must leave a bot too instead of an empty roster row.
 				room.bots[slot] = botFromClient(room.id, client, slot)
-				botRoster = &wsOutgoing{Type: "bot_roster", RoomID: room.id, Bots: botSnapshotsLocked(room)}
+				if room.state == "live" {
+					botRoster = &wsOutgoing{Type: "bot_roster", RoomID: room.id, Bots: botSnapshotsLocked(room)}
+				}
 			}
 			room.players[slot] = nil
 			room.humanCount--
+		}
+		if room.state == "loading" && room.ready != nil {
+			delete(room.ready, client.id)
 		}
 		if room.state == "live" {
 			if crystal := h.dropCrystalForLocked(room, client.id, client.x, client.z, "disconnect"); crystal != nil {
@@ -883,6 +943,9 @@ func (h *wsHub) detachClient(client *wsClient) {
 			if room.finishTimer != nil {
 				room.finishTimer.Stop()
 			}
+			if room.loadingTimer != nil {
+				room.loadingTimer.Stop()
+			}
 			// An empty room is gone, so an open flag on it must not linger
 			// and send the next code-less joins nowhere.
 			h.closeOpenRoomLocked(room, "empty")
@@ -901,6 +964,16 @@ func (h *wsHub) detachClient(client *wsClient) {
 					TestRoom:     room.code != "",
 					OpenRoom:     room.open,
 					RoomCode:     room.code,
+				}
+			}
+			if room.state == "loading" && room.humanCount > 0 && len(room.ready) >= room.humanCount {
+				// The departure removed the last missing ready: do not keep
+				// the remaining players waiting for the 10 s timeout.
+				var beginHost *wsOutgoing
+				beginMessage, beginClients, beginHost = h.beginRoomLocked(room)
+				begun = true
+				if beginHost != nil {
+					hostChanged = beginHost
 				}
 			}
 		}
@@ -923,6 +996,9 @@ func (h *wsHub) detachClient(client *wsClient) {
 		}
 		if lobbyState != nil {
 			h.broadcastRoom(roomID, 0, *lobbyState)
+		}
+		if begun {
+			h.sendToClients(beginClients, beginMessage)
 		}
 	}
 }
@@ -1451,9 +1527,10 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	}
 
 	var startMessage wsOutgoing
+	var loadingMessage wsOutgoing
 	var startClients []*wsClient
 	if room.humanCount >= roomSlots && !room.hostStart {
-		startMessage, startClients = h.startRoomLocked(room)
+		startMessage, loadingMessage, startClients = h.startRoomLoadingLocked(room)
 	}
 	roomID := room.id
 	hostID := room.hostID
@@ -1475,6 +1552,7 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 
 	if len(startClients) > 0 {
 		h.sendToClients(startClients, startMessage)
+		h.sendToClients(startClients, loadingMessage)
 		return
 	}
 	client.sendJSON(wsOutgoing{
@@ -1933,10 +2011,11 @@ func (h *wsHub) startTestRoom(client *wsClient) {
 	roomID := room.id
 	humans := room.humanCount
 	bots := roomSlots - humans
-	message, clients := h.startRoomLocked(room)
+	matchStart, loading, clients := h.startRoomLoadingLocked(room)
 	h.mu.Unlock()
 	log.Printf("[WS] test room start players=%d bots=%d code=%s room=%d", humans, bots, code, roomID)
-	h.sendToClients(clients, message)
+	h.sendToClients(clients, matchStart)
+	h.sendToClients(clients, loading)
 }
 
 // expireOpenRoom is the 20-minute lifetime handler. A room that emptied
@@ -2070,17 +2149,23 @@ func (h *wsHub) startRoom(roomID int64) {
 		h.mu.Unlock()
 		return
 	}
-	message, clients := h.startRoomLocked(room)
+	matchStart, loading, clients := h.startRoomLoadingLocked(room)
 	h.mu.Unlock()
-	h.sendToClients(clients, message)
+	h.sendToClients(clients, matchStart)
+	h.sendToClients(clients, loading)
 }
 
-func (h *wsHub) startRoomLocked(room *wsRoom) (wsOutgoing, []*wsClient) {
+// startRoomLoadingLocked freezes the room roster and opens the loading phase
+// instead of starting the fight. Every human client gets match_start and must
+// answer client_ready; the fight starts on the last ready or on the timeout.
+func (h *wsHub) startRoomLoadingLocked(room *wsRoom) (wsOutgoing, wsOutgoing, []*wsClient) {
 	if room.fillTimer != nil {
 		room.fillTimer.Stop()
 		room.fillTimer = nil
 	}
-	room.state = "live"
+	room.state = "loading"
+	room.ready = make(map[int64]bool)
+	room.late = make(map[int64]*wsClient)
 	room.score = [2]int{}
 	room.suddenDeath = false
 	room.resultSaved = false
@@ -2200,19 +2285,321 @@ func (h *wsHub) startRoomLocked(room *wsRoom) (wsOutgoing, []*wsClient) {
 	}
 	if room.finishTimer != nil {
 		room.finishTimer.Stop()
+		room.finishTimer = nil
+	}
+	if room.loadingTimer != nil {
+		room.loadingTimer.Stop()
 	}
 	roomID := room.id
-	room.finishTimer = time.AfterFunc(matchLength, func() { h.finishMatchByTimeout(roomID) })
-	room.startedAt = time.Now()
-	room.matchEndsAt = room.startedAt.Add(matchLength)
+	room.loadingTimer = time.AfterFunc(h.loadingTimeout, func() { h.beginRoom(roomID) })
+	log.Printf("[WS] loading room=%d ready=0/%d", room.id, room.humanCount)
 	return wsOutgoing{
-		Type:            "match_start",
+		Type:          "match_start",
+		RoomID:        room.id,
+		HostID:        room.hostID,
+		MatchPlayers:  players,
+		BotDifficulty: room.botDifficulty,
+	}, wsOutgoing{
+		Type:       "match_loading",
+		RoomID:     room.id,
+		Ready:      0,
+		ReadyTotal: room.humanCount,
+	}, clients
+}
+
+// beginRoom ends the loading phase after every human is ready or after
+// loadingTimeout. Silent human slots get a bot; a client that finishes later
+// takes that bot over instead of reconnecting.
+func (h *wsHub) beginRoom(roomID int64) {
+	h.mu.Lock()
+	room := h.rooms[roomID]
+	if room == nil || room.state != "loading" {
+		h.mu.Unlock()
+		return
+	}
+	message, clients, hostChanged := h.beginRoomLocked(room)
+	h.mu.Unlock()
+	if hostChanged != nil {
+		h.broadcastRoom(roomID, 0, *hostChanged)
+	}
+	h.sendToClients(clients, message)
+}
+
+// beginRoomLocked builds the final roster and starts the shared countdown.
+// Every human who has not sent client_ready yet loses his slot to a bot and
+// moves into room.late with the slot remembered; his later client_ready takes
+// the bot back. A host who failed to load must hand the role to a ready human,
+// otherwise nobody would simulate the bots.
+func (h *wsHub) beginRoomLocked(room *wsRoom) (wsOutgoing, []*wsClient, *wsOutgoing) {
+	if room.loadingTimer != nil {
+		room.loadingTimer.Stop()
+		room.loadingTimer = nil
+	}
+	hostLost := false
+	for slot := 0; slot < roomSlots; slot++ {
+		player := room.players[slot]
+		if player == nil || room.ready[player.id] {
+			continue
+		}
+		if room.bots[slot] == nil {
+			room.bots[slot] = botFromClient(room.id, player, slot)
+		}
+		room.players[slot] = nil
+		if room.late == nil {
+			room.late = make(map[int64]*wsClient)
+		}
+		room.late[player.id] = player
+		player.latePending = true
+		player.lateSlot = slot
+		if room.hostID == player.id {
+			hostLost = true
+		}
+		delete(room.ready, player.id)
+	}
+	room.ready = make(map[int64]bool)
+	var hostChanged *wsOutgoing
+	if hostLost || findRoomPlayerLocked(room, room.hostID) == nil {
+		room.hostID = 0
+		for slot := 0; slot < roomSlots; slot++ {
+			if player := room.players[slot]; player != nil {
+				room.hostID = player.id
+				break
+			}
+		}
+		if room.hostID != 0 {
+			hostChanged = &wsOutgoing{Type: "host_changed", RoomID: room.id, ID: room.hostID, HostID: room.hostID}
+		}
+	}
+	bots := 0
+	for slot := 0; slot < roomSlots; slot++ {
+		if room.bots[slot] != nil {
+			bots++
+		}
+	}
+	room.state = "live"
+	now := time.Now()
+	startAt := now.Add(matchBeginDelay)
+	if room.finishTimer != nil {
+		room.finishTimer.Stop()
+	}
+	roomID := room.id
+	room.finishTimer = time.AfterFunc(matchBeginDelay+matchLength, func() { h.finishMatchByTimeout(roomID) })
+	room.startedAt = startAt
+	room.matchEndsAt = startAt.Add(matchLength)
+	log.Printf("[WS] begin room=%d start_at=%d bots=%d", room.id, startAt.UnixMilli(), bots)
+	return wsOutgoing{
+		Type:            "match_begin",
 		RoomID:          room.id,
 		HostID:          room.hostID,
-		MatchPlayers:    players,
+		MatchPlayers:    liveRosterLocked(room),
 		BotDifficulty:   room.botDifficulty,
+		MatchTimeLeftMS: maxInt64(0, room.matchEndsAt.Sub(now).Milliseconds()),
+		StartAtMS:       startAt.UnixMilli(),
+		ServerNowMS:     now.UnixMilli(),
+	}, roomClientsLocked(room, 0), hostChanged
+}
+
+// liveRosterLocked is the roster as clients must build it: a ready human owns
+// his slot, everyone else shows the bot that took it over. Unlike
+// matchPlayersLocked it never falls back to a late human sitting in room.late.
+func liveRosterLocked(room *wsRoom) []wsMatchPlayer {
+	players := make([]wsMatchPlayer, 0, roomSlots)
+	for slot := 0; slot < roomSlots; slot++ {
+		if player := room.players[slot]; player != nil {
+			players = append(players, wsMatchPlayer{
+				ID:           player.id,
+				Bot:          false,
+				Name:         player.name,
+				Class:        clampClass(player.class),
+				Team:         slot / 3,
+				Slot:         slot,
+				MaxHP:        player.maxHP,
+				HP:           player.hp,
+				AttackDamage: player.attackDamage,
+			})
+			continue
+		}
+		if bot := room.bots[slot]; bot != nil {
+			players = append(players, wsMatchPlayer{
+				ID:           bot.id,
+				Bot:          true,
+				Name:         bot.name,
+				Class:        clampClass(bot.class),
+				Team:         slot / 3,
+				Slot:         slot,
+				MaxHP:        bot.maxHP,
+				HP:           bot.hp,
+				AttackDamage: bot.attackDamage,
+			})
+		}
+	}
+	return players
+}
+
+// clientReady handles {"type":"client_ready"}. In the loading phase it counts
+// the ready humans and starts the room on the last one; after the match began
+// it lets a late client take back the bot that owns his slot.
+func (h *wsHub) clientReady(client *wsClient) {
+	var begun bool
+	var begin wsOutgoing
+	var beginClients []*wsClient
+	var hostChanged *wsOutgoing
+	var loading wsOutgoing
+	var takeoverOwn, takeoverOthers, takeoverBots *wsOutgoing
+
+	h.mu.Lock()
+	room := h.rooms[client.roomID]
+	if room == nil || client.roomID == 0 || !client.joined {
+		h.mu.Unlock()
+		return
+	}
+	switch room.state {
+	case "loading":
+		if roomSlotOf(room, client) < 0 {
+			h.mu.Unlock()
+			return
+		}
+		if room.ready == nil {
+			room.ready = make(map[int64]bool)
+		}
+		if room.ready[client.id] {
+			h.mu.Unlock()
+			return
+		}
+		room.ready[client.id] = true
+		ready := len(room.ready)
+		total := room.humanCount
+		log.Printf("[WS] loading room=%d ready=%d/%d", room.id, ready, total)
+		if total > 0 && ready >= total {
+			begin, beginClients, hostChanged = h.beginRoomLocked(room)
+			begun = true
+		} else {
+			loading = wsOutgoing{Type: "match_loading", RoomID: room.id, Ready: ready, ReadyTotal: total}
+		}
+	case "live":
+		if !client.latePending {
+			h.mu.Unlock()
+			return
+		}
+		takeoverOwn, takeoverOthers, takeoverBots, hostChanged = h.takeoverBotLocked(room, client)
+	}
+	h.mu.Unlock()
+
+	if hostChanged != nil {
+		h.broadcastRoom(client.roomID, 0, *hostChanged)
+	}
+	if begun {
+		h.sendToClients(beginClients, begin)
+		return
+	}
+	if takeoverBots != nil {
+		h.broadcastRoom(client.roomID, client.id, *takeoverBots)
+	}
+	if takeoverOthers != nil {
+		h.broadcastRoom(client.roomID, client.id, *takeoverOthers)
+	}
+	if takeoverOwn != nil {
+		client.sendJSON(*takeoverOwn)
+		return
+	}
+	if loading.Type != "" {
+		h.broadcastRoom(client.roomID, 0, loading)
+	}
+}
+
+// takeoverBotLocked gives a late human back the slot a bot has been playing.
+// The bot's live HP, position and cooldowns are copied into the client, so the
+// fight continues exactly where the bot was, with the human's own nickname and
+// class. Returns the packet for the late client, the one for everybody else and
+// the refreshed bot roster.
+func (h *wsHub) takeoverBotLocked(room *wsRoom, client *wsClient) (*wsOutgoing, *wsOutgoing, *wsOutgoing, *wsOutgoing) {
+	slot := client.lateSlot
+	if slot < 0 || slot >= roomSlots || room.players[slot] != nil {
+		return nil, nil, nil, nil
+	}
+	bot := room.bots[slot]
+	if bot == nil {
+		return nil, nil, nil, nil
+	}
+	now := time.Now()
+	client.team = slot / 3
+	client.class = clampClass(client.class)
+	client.alive = bot.alive
+	client.maxHP = bot.maxHP
+	client.hp = bot.hp
+	client.hpTick = maxInt64(bumpHPTick(&bot.hpTick), client.hpTick)
+	client.attackDamage = bot.attackDamage
+	client.x, client.y, client.z, client.rotation = bot.x, bot.y, bot.z, bot.rotation
+	client.hasState = true
+	client.lastSeen = now
+	client.lastMoved = now
+	if bot.lastAttacks != nil {
+		client.lastAttacks = bot.lastAttacks
+	}
+	if bot.castHits != nil {
+		client.castHits = bot.castHits
+	}
+	if !bot.alive {
+		client.diedAt = bot.deadSince
+		if client.diedAt.IsZero() {
+			client.diedAt = now
+		}
+	}
+	room.players[slot] = client
+	room.bots[slot] = nil
+	delete(room.late, client.id)
+	client.latePending = false
+	client.lateSlot = 0
+	var hostChanged *wsOutgoing
+	if room.hostID == 0 {
+		room.hostID = client.id
+		hostChanged = &wsOutgoing{Type: "host_changed", RoomID: room.id, ID: room.hostID, HostID: room.hostID}
+	}
+	log.Printf("[WS] takeover room=%d player=%d slot=%d bot=%d hp=%.0f", room.id, client.id, slot, bot.id, client.hp)
+	class := clampClass(client.class)
+	team := slot / 3
+	botRoster := wsOutgoing{Type: "bot_roster", RoomID: room.id, Bots: botSnapshotsLocked(room)}
+	others := wsOutgoing{
+		Type:         "player_takeover",
+		ID:           client.id,
+		RoomID:       room.id,
+		Name:         client.name,
+		Class:        class,
+		Team:         team,
+		Slot:         slot,
+		X:            client.x,
+		Y:            client.y,
+		Z:            client.z,
+		Rotation:     client.rotation,
+		HP:           client.hp,
+		MaxHP:        client.maxHP,
+		AttackDamage: client.attackDamage,
+		Alive:        client.alive,
+		BotID:        bot.id,
+	}
+	own := wsOutgoing{
+		Type:            "match_takeover",
+		ID:              client.id,
+		RoomID:          room.id,
+		HostID:          room.hostID,
+		Name:            client.name,
+		Class:           class,
+		Team:            team,
+		Slot:            slot,
+		X:               client.x,
+		Y:               client.y,
+		Z:               client.z,
+		Rotation:        client.rotation,
+		HP:              client.hp,
+		MaxHP:           client.maxHP,
+		AttackDamage:    client.attackDamage,
+		Alive:           client.alive,
+		BotID:           bot.id,
+		BotDifficulty:   room.botDifficulty,
+		MatchPlayers:    liveRosterLocked(room),
 		MatchTimeLeftMS: maxInt64(0, time.Until(room.matchEndsAt).Milliseconds()),
-	}, clients
+	}
+	return &own, &others, &botRoster, hostChanged
 }
 
 func (h *wsHub) updateState(client *wsClient, message wsIncoming) {
@@ -2221,7 +2608,7 @@ func (h *wsHub) updateState(client *wsClient, message wsIncoming) {
 	}
 	h.mu.Lock()
 	room := h.rooms[client.roomID]
-	if room == nil || room.state != "live" || client.roomID == 0 {
+	if room == nil || room.state != "live" || client.roomID == 0 || client.latePending {
 		h.mu.Unlock()
 		return
 	}
@@ -3899,6 +4286,12 @@ func (h *wsHub) finishMatchLocked(room *wsRoom) []matchResultPlayer {
 	durationSec := 0
 	if !room.startedAt.IsZero() {
 		durationSec = int(time.Since(room.startedAt).Seconds())
+		if durationSec < 0 {
+			// startedAt is the shared future start instant (match_begin adds
+			// 500 ms); a result that lands in that gap is zero-length, not
+			// negative.
+			durationSec = 0
+		}
 	}
 	for index := 0; index < roomSlots; index++ {
 		player := room.players[index]
@@ -4568,6 +4961,8 @@ func (c *wsClient) readPump() {
 			c.hub.joinMatchmaking(c, message)
 		case "start_room":
 			c.hub.startTestRoom(c)
+		case "client_ready":
+			c.hub.clientReady(c)
 		case "state":
 			c.hub.updateState(c, message)
 		case "attack":

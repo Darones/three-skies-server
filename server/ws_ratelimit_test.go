@@ -60,6 +60,7 @@ func TestHotPacketBudgetOverSocket(t *testing.T) {
 	hub.startRoom(hostJoined.RoomID)
 	_ = readUntilType(t, host, "match_start")
 	_ = readUntilType(t, guest, "match_start")
+	readySockets(t, host, guest)
 
 	// Keep one reader on the guest for the whole test: a read deadline would
 	// leave the gorilla connection in a permanently failed state.

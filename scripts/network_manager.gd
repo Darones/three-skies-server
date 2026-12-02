@@ -24,6 +24,13 @@ signal attack_denied(target_id: int, skill: String, reason: String)
 signal sync_received(hp: float, max_hp: float, alive: bool)
 signal match_time_sync(seconds: float)
 signal match_started(room_id: int, host_id: int, players: Array)
+# Loading phase: match_start opens the battle loading screen, client_ready is
+# the ack, match_loading counts it, match_begin carries the shared start instant.
+# A client that finished after the start gets match_takeover and takes its bot.
+signal match_loading_progress(ready: int, total: int)
+signal match_began(start_at_ms: int, server_now_ms: int, players: Array)
+signal match_takeover_received(payload: Dictionary)
+signal player_takeover_received(player_id: int, bot_id: int, info: Dictionary)
 signal lobby_state_received(players: Array, starts_in_ms: int)
 signal match_finished(winning_team: int)
 # Свернутая вкладка / уснувший телефон рвут WebSocket. Пока сервер держит слот
@@ -395,6 +402,15 @@ func request_test_room_start() -> void:
 	print("[NET] test room start requested room=", room_id)
 
 
+## The battle scene is loaded and warmed: tell the server this client is ready
+## for the shared match_begin. Safe to call once per match; the screen owns the
+## bookkeeping and this is the only sender.
+func send_client_ready() -> void:
+	if state != State.CONNECTED:
+		return
+	_send_json({"type": "client_ready"})
+
+
 ## The server is the only authority on whether a test room exists: room_joined
 ## and lobby_state carry its confirmation. Without it the label and the start
 ## button stay hidden, even when the launch URL asked for a room.
@@ -426,6 +442,11 @@ func register_bot(bot: Node3D) -> void:
 
 func clear_bots() -> void:
 	local_bots.clear()
+
+
+## Drop one bot from the host simulation list (a late human took it over).
+func unregister_bot(bot: Node3D) -> void:
+	local_bots.erase(bot)
 
 
 func get_remote_snapshot() -> Dictionary:
@@ -1265,6 +1286,17 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 			_handle_room_joined(message)
 		"match_start":
 			_handle_match_start(message)
+		"match_loading":
+			match_loading_progress.emit(
+				int(message.get("ready", 0)),
+				int(message.get("ready_total", 0))
+			)
+		"match_begin":
+			_handle_match_begin(message)
+		"match_takeover":
+			_handle_match_takeover(message)
+		"player_takeover":
+			_handle_player_takeover(message)
 		"resume_ok", "resumed", "match_resume":
 			_handle_resume_ok(message)
 		"resume_failed", "resume_denied":
@@ -1680,40 +1712,13 @@ func _handle_match_start(message: Dictionary) -> void:
 	bot_difficulty = String(message.get("bot_difficulty", "normal")).to_lower()
 	if bot_difficulty not in ["easy", "normal", "hard"]:
 		bot_difficulty = "normal"
-	remote_players.clear()
 	assigned_team = 0
 	is_host = host_id == local_peer_id and local_peer_id > 0
 	_bot_hp_ticks.clear()
 	_last_score = Vector2i(-1, -1)
 	_last_sudden_death = false
 	clear_attack_deny_state()
-	for entry in match_players:
-		if not entry is Dictionary:
-			continue
-		var player_id := int(entry.get("id", 0))
-		if player_id == 0:
-			# A zero id is a broken/old roster row. Creating a body for it is
-			# exactly how a real player used to appear as "Игрок 0" (warrior).
-			print("[NET] match_start roster entry without id skipped name='%s' class=%s" % [
-				String(entry.get("name", "")), str(entry.get("class", "?")),
-			])
-			continue
-		if local_peer_id > 0 and player_id == local_peer_id:
-			assigned_team = int(entry.get("team", 0))
-			var own_class := clampi(int(entry.get("class", -1)), -1, 2)
-			if own_class >= 0:
-				local_class = own_class
-			else:
-				print("[NET] remote class missing peer=%d (own match_start entry)" % player_id)
-			continue
-		if bool(entry.get("bot", false)) and is_host:
-			continue
-		var info := _make_remote_info(entry)
-		info["class_source"] = "roster" if bool(info.get("class_known", false)) else ""
-		if not bool(info.get("class_known", false)):
-			print("[NET] remote class missing peer=%d (match_start)" % player_id)
-		remote_players[player_id] = info
-		remote_player_joined.emit(player_id, info)
+	_apply_match_roster(match_players)
 	if local_peer_id <= 0:
 		print("[NET] match_start before welcome: local peer id unknown")
 	print("[NET] match_start room=", room_id, " host=", is_host, " team=", assigned_team, " players=", match_players.size(), " bots=", bot_difficulty)
@@ -1730,6 +1735,152 @@ func _handle_match_start(message: Dictionary) -> void:
 		_finish_resume(resumed_payload, "match_start")
 	else:
 		_remember_resume_context()
+
+
+## Rebuilds the remote roster from a match_start / match_begin / match_takeover
+## roster. The local entry only updates team and class; every other entry is a
+## body the match scene spawns from the snapshot.
+func _apply_match_roster(players: Array) -> void:
+	remote_players.clear()
+	for entry in players:
+		if not entry is Dictionary:
+			continue
+		var player_id := int(entry.get("id", 0))
+		if player_id == 0:
+			# A zero id is a broken/old roster row. Creating a body for it is
+			# exactly how a real player used to appear as "Игрок 0" (warrior).
+			print("[NET] match_start roster entry without id skipped name='%s' class=%s" % [
+				String(entry.get("name", "")), str(entry.get("class", "?")),
+			])
+			continue
+		if local_peer_id > 0 and player_id == local_peer_id:
+			assigned_team = int(entry.get("team", assigned_team))
+			var own_class := clampi(int(entry.get("class", -1)), -1, 2)
+			if own_class >= 0:
+				local_class = own_class
+			else:
+				print("[NET] remote class missing peer=%d (own match_start entry)" % player_id)
+			continue
+		if bool(entry.get("bot", false)) and is_host:
+			continue
+		var info := _make_remote_info(entry)
+		info["class_source"] = "roster" if bool(info.get("class_known", false)) else ""
+		if not bool(info.get("class_known", false)):
+			print("[NET] remote class missing peer=%d (match_start)" % player_id)
+		remote_players[player_id] = info
+		remote_player_joined.emit(player_id, info)
+
+
+## The loading phase is over and the server named one shared start instant.
+## Every ready client starts the battle scene now; the scene itself waits for
+## start_at (see loading_screen.gd / game.gd).
+func _handle_match_begin(message: Dictionary) -> void:
+	room_id = int(message.get("room_id", room_id))
+	host_id = int(message.get("host_id", host_id))
+	var begin_difficulty := String(message.get("bot_difficulty", bot_difficulty)).to_lower()
+	if begin_difficulty in ["easy", "normal", "hard"]:
+		bot_difficulty = begin_difficulty
+	var players: Variant = message.get("match_players", [])
+	if players is Array:
+		match_players = players
+		_apply_match_roster(match_players)
+	is_host = host_id == local_peer_id and local_peer_id > 0
+	_match_live = true
+	_remember_resume_context()
+	print("[NET] match_begin room=%d start_at=%d now=%d" % [
+		room_id, int(message.get("start_at_ms", 0)), int(message.get("server_now_ms", 0)),
+	])
+	match_began.emit(
+		int(message.get("start_at_ms", 0)),
+		int(message.get("server_now_ms", 0)),
+		match_players
+	)
+
+
+## The loading finished after match_begin: the server hands back the slot its
+## bot was playing. The payload carries the live HP/position and the full
+## roster; the match scene applies it as the local player's starting state.
+func _handle_match_takeover(message: Dictionary) -> void:
+	room_id = int(message.get("room_id", room_id))
+	host_id = int(message.get("host_id", host_id))
+	if message.has("team"):
+		assigned_team = clampi(int(message.get("team", assigned_team)), 0, 1)
+	if message.has("class"):
+		local_class = clampi(int(message.get("class", local_class)), 0, 2)
+	var takeover_difficulty := String(message.get("bot_difficulty", bot_difficulty)).to_lower()
+	if takeover_difficulty in ["easy", "normal", "hard"]:
+		bot_difficulty = takeover_difficulty
+	var players: Variant = message.get("match_players", [])
+	if players is Array:
+		match_players = players
+		_apply_match_roster(match_players)
+	is_host = host_id == local_peer_id and local_peer_id > 0
+	_match_live = true
+	_remember_resume_context()
+	print("[NET] match_takeover room=%d slot=%d" % [
+		room_id, _slot_for_player(local_peer_id),
+	])
+	match_takeover_received.emit(message.duplicate(true))
+
+
+## A bot was replaced by its human on another client. The match scene removes
+## the bot body and spawns the human at the bot's live HP and position.
+func _handle_player_takeover(message: Dictionary) -> void:
+	var player_id := int(message.get("id", 0))
+	var slot := int(message.get("slot", -1))
+	var bot_id := int(message.get("bot_id", 0))
+	if bot_id == 0 and slot >= 0:
+		bot_id = -slot - 1
+	if slot < 0 and bot_id < 0:
+		# slot 0 is omitted by JSON omitempty; the negative bot id still
+		# names the slot unambiguously.
+		slot = -bot_id - 1
+	if player_id <= 0 or player_id == local_peer_id:
+		return
+	var info := _make_remote_info(message)
+	info["class_source"] = "roster" if bool(info.get("class_known", false)) else ""
+	info["has_state"] = true
+	info["position"] = Vector3(
+		float(message.get("x", 0.0)),
+		float(message.get("y", 0.76)),
+		float(message.get("z", 0.0))
+	)
+	info["rotation"] = float(message.get("rotation", 0.0))
+	remote_players[player_id] = info
+	# The bot is gone from the server's roster: drop its synced identity too,
+	# so a scene that is still opening never spawns both the puppet and the
+	# human in one slot.
+	if bot_id != 0:
+		remote_players.erase(bot_id)
+	# Swap the bot row in the frozen roster for the human row, so scoring,
+	# adoption and the bot heartbeat never see the taken-over bot again.
+	for index in range(match_players.size()):
+		var entry: Variant = match_players[index]
+		if not entry is Dictionary:
+			continue
+		if int(entry.get("slot", -1)) != slot and int(entry.get("id", 0)) != bot_id:
+			continue
+		match_players[index] = {
+			"id": player_id,
+			"bot": false,
+			"name": String(message.get("name", "")),
+			"class": int(message.get("class", 0)),
+			"team": int(message.get("team", 0)),
+			"slot": slot,
+			"max_hp": float(message.get("max_hp", 0.0)),
+			"hp": float(message.get("hp", 0.0)),
+			"attack_damage": float(message.get("attack_damage", 0.0)),
+		}
+		break
+	print("[NET] player_takeover id=%d slot=%d bot=%d" % [player_id, slot, bot_id])
+	player_takeover_received.emit(player_id, bot_id, info)
+
+
+func _slot_for_player(player_id: int) -> int:
+	for entry in match_players:
+		if entry is Dictionary and int(entry.get("id", 0)) == player_id:
+			return int(entry.get("slot", -1))
+	return -1
 
 
 ## Снимок текущего матча — то, что нужно серверу, чтобы узнать свой слот после

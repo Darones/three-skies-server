@@ -112,6 +112,13 @@ func _run() -> void:
 		if not is_inside_tree():
 			_finish()
 			return
+		var group_id := "vfx:" + String(path)
+		var scheduler := get_node_or_null("/root/WarmScheduler")
+		if scheduler != null and bool(scheduler.call("is_group_done", group_id)):
+			# Already linked by the progressive lobby/tutorial warm.
+			scenes_warmed += 1
+			_report_step()
+			continue
 		var packed := load(path) as PackedScene
 		if packed == null:
 			continue
@@ -138,6 +145,8 @@ func _run() -> void:
 		await get_tree().process_frame
 		scenes_warmed += 1
 		_report_step()
+		if scheduler != null:
+			scheduler.call("mark_group_done", group_id)
 
 	# Generic ability visuals: projectile spheres/bolts, telegraph rings and
 	# ground glows use materials that are created at runtime, not in a scene.

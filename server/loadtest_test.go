@@ -173,6 +173,19 @@ func loadJoin(serverURL string, room *loadRoom, index int, playerID int64) error
 		client.room.hostID = message.HostID
 		break
 	}
+	// The match starts only after every human acknowledges its loading screen.
+	if err := conn.WriteJSON(map[string]any{"type": "client_ready"}); err != nil {
+		return fmt.Errorf("client_ready: %w", err)
+	}
+	for {
+		var message loadIncoming
+		if err := conn.ReadJSON(&message); err != nil {
+			return fmt.Errorf("begin read: %w", err)
+		}
+		if message.Type == "match_begin" {
+			break
+		}
+	}
 	_ = conn.SetReadDeadline(time.Time{})
 	return nil
 }
