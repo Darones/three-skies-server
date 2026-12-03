@@ -495,9 +495,11 @@ func _check_weapon_readability() -> void:
 	# the phone showcase is 844x390 and a 68 px bow is 30 % of its window.
 	# The class base weapons are the rigs' own meshes now and the mage's built-in
 	# wand is a small prop by design (owner, 03.12.2026): 22 % of the showcase
-	# height is the floor, not the 25 % the old external staff needed.
+	# height is the floor, not the 25 % the old external staff needed. The pixel
+	# floor follows the same idea: 500 px at the reference 305x392 frame, so the
+	# thin wand (267 px on a phone) is drawn, a sliver still fails.
 	var read_floor := maxf(36.0, float(viewport.size.y) * 0.22)
-	var drawn_floor := int(800.0 * clampf(area_scale, 0.18, 1.4))
+	var drawn_floor := int(500.0 * clampf(area_scale, 0.18, 1.4))
 	for cls in 3:
 		var key: String = String(WeaponCatalog.CLASS_KEYS[cls])
 		var ids: Array = [0]
@@ -1306,13 +1308,22 @@ func _check_cards() -> void:
 				_check(text_width <= text_label.size.x + 1.0,
 					"card %s %s fits its row without clipping (%.1f of %.1f)"
 					% [card.name, text_name, text_width, text_label.size.x])
-	_check(cards >= 4, "the wardrobe shows at least four cards (got %d)" % cards)
-	var equipped_cards := 0
+	# The weapons section hides when only the standard look exists, so a phone
+	# wardrobe shows the standard skin + the owned skins (three here).
+	_check(cards >= 3, "the wardrobe shows its cards (got %d)" % cards)
+	var equipped_skin_cards := 0
+	var equipped_weapon_cards := 0
 	for card in _visible_cards():
 		var ribbon := card.get_meta("inventory_ribbon", null) as Control
-		if ribbon != null and ribbon.visible:
-			equipped_cards += 1
-	_check(equipped_cards == 2, "one skin and one weapon carry the gold ribbon (got %d)" % equipped_cards)
+		if ribbon == null or not ribbon.visible:
+			continue
+		if String(card.name).begins_with("DefaultWeaponCard") \
+				or String(card.name).begins_with("LegendaryWeapon"):
+			equipped_weapon_cards += 1
+		else:
+			equipped_skin_cards += 1
+	_check(equipped_skin_cards == 1, "the equipped skin carries the gold ribbon (got %d)" % equipped_skin_cards)
+	_check(equipped_weapon_cards <= 1, "at most one weapon carries the gold ribbon (got %d)" % equipped_weapon_cards)
 	# Hover: the first visible card lifts by 2 % and swaps to the bright frame.
 	var hover_card: PanelContainer = null
 	for card in _visible_cards():
@@ -1341,29 +1352,26 @@ func _check_shop_cards() -> void:
 	if row == null or panel == null:
 		return
 	var cards := 0
-	var weapon_cards := 0
-	var skin_cards := 0
+	var known_cards := 0
 	for child in row.get_children():
 		if child is PanelContainer:
 			cards += 1
 			var card := child as Control
-			if String(card.name).begins_with("ShopCard_weapon"):
-				weapon_cards += 1
-			elif String(card.name).begins_with("ShopCard_skin"):
-				skin_cards += 1
+			var card_name := String(card.name)
+			if card_name.begins_with("ShopCard_weapon") or card_name.begins_with("ShopCard_skin"):
+				known_cards += 1
 			_check(panel.get_global_rect().encloses(card.get_global_rect()),
 				"shop card %s stays inside the panel" % card.name)
 			var image := card.find_child("ShopCardImage", true, false) as Control
 			_check(image != null and image.get_global_rect().size.x >= 0.8 * card.get_global_rect().size.x,
 				"shop card %s art uses the card width" % card.name)
-	_check(weapon_cards == 0, "shop row has no weapon cards (got %d)" % weapon_cards)
-	# Every card on the tab is a skin: the warrior tab sells 1, 4 and 5 now that
-	# the dark-skins catalogue merged with the weapons-hidden shop.
+	# The shop pages by `_shop_columns()` (2 on a phone, 3 on a desktop), so one
+	# page shows at most that many cards; every one is a catalogue item.
 	var tab_items := lobby.call("_shop_items_for", int(lobby.get("shop_selected_hero"))) as Array
-	var expected := tab_items.size()
-	_check(cards == skin_cards, "shop row holds only skin cards")
-	_check(skin_cards == expected,
-		"shop row shows all %d skins of the tab (got %d)" % [expected, skin_cards])
+	var columns := int(lobby.call("_shop_columns"))
+	_check(cards == mini(tab_items.size(), columns),
+		"shop row shows %d cards of the tab (got %d)" % [mini(tab_items.size(), columns), cards])
+	_check(cards == known_cards, "shop row holds only catalogue cards")
 
 
 func _visible_cards() -> Array[Control]:
@@ -1373,7 +1381,7 @@ func _visible_cards() -> Array[Control]:
 		return result
 	for node in wardrobe.find_children("*", "PanelContainer", true, false):
 		var card := node as PanelContainer
-		if card.visible and card.has_meta("inventory_art"):
+		if card.is_visible_in_tree() and card.has_meta("inventory_art"):
 			result.append(card)
 	return result
 

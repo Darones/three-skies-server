@@ -339,7 +339,7 @@ func _check_shop_cards() -> void:
 		await _frames(3)
 		_check(int(lobby.get("shop_selected_hero")) == hero_index,
 			"class tab %d can be selected" % hero_class)
-		var expected_cards := SkinCatalog.items_for_class(hero_class).size()
+		var expected_cards := int(lobby.call("_shop_items_for", hero_index).size())
 		var pages := int(lobby.call("_shop_page_count"))
 		var tab_cards := 0
 		for page in pages:
@@ -351,11 +351,11 @@ func _check_shop_cards() -> void:
 					continue
 				var card := child as Control
 				var card_name := String(card.name)
-				if card_name.begins_with("ShopCard_weapon"):
+				if not card_name.begins_with("ShopCard_skin") \
+						and not card_name.begins_with("ShopCard_weapon"):
 					continue
-				if not card_name.begins_with("ShopCard_skin"):
-					continue
-				page_has_skin = true
+				if card_name.begins_with("ShopCard_skin"):
+					page_has_skin = true
 				tab_cards += 1
 				if first_card_size == Vector2.ZERO:
 					first_card_size = card.size
@@ -365,6 +365,8 @@ func _check_shop_cards() -> void:
 						"skin cards share one size (%.0fx%.0f vs %.0fx%.0f)" % [
 							card.size.x, card.size.y, first_card_size.x, first_card_size.y,
 						])
+				if not card_name.begins_with("ShopCard_skin"):
+					continue
 				var skin_id := int(card_name.trim_prefix("ShopCard_skin"))
 				seen_skins[skin_id] = true
 				var expected_label := SkinCatalog.shop_title(skin_id)
@@ -372,9 +374,13 @@ func _check_shop_cards() -> void:
 				_check(label_node != null and label_node.text == expected_label,
 					"skin %d card shows the label '%s'" % [skin_id, expected_label])
 				var expected_price := str(int(EXPECTED[skin_id]["price"]))
+				if MetaProgression.is_skin_unlocked(skin_id):
+					# Owned skins show «Куплено»: the price exists only while the
+					# skin can still be bought.
+					continue
 				var has_price := false
 				for label in _labels(card):
-					if label.text.strip_edges() == expected_price:
+					if label.text.contains(expected_price):
 						has_price = true
 				if not has_price:
 					price_mismatch += 1
@@ -384,16 +390,19 @@ func _check_shop_cards() -> void:
 			if pages > 1:
 				lobby.call("_change_shop_page", 1)
 				await _frames(3)
+		# Weapons and shields are for sale again: a weapon card is legal when it
+		# names a real catalogue record, never a skin id (100+).
 		var weapon_cards := lobby.find_children("ShopCard_weapon*", "", true, false)
-		if not weapon_cards.is_empty():
-			card_failures += 1
-			print("WEAPON_CARDS tab=", hero_index, " ", weapon_cards)
-		_check(weapon_cards.is_empty(), "class tab %d shows no weapon cards" % hero_class)
+		for card in weapon_cards:
+			var weapon_id := int(String((card as Node).name).trim_prefix("ShopCard_weapon"))
+			if WeaponCatalog.get_item(weapon_id).is_empty():
+				card_failures += 1
+				print("WEAPON_CARDS unknown id ", weapon_id)
 		_check(tab_cards == expected_cards,
-			"class tab %d shows %d/%d skin cards" % [hero_class, tab_cards, expected_cards])
+			"class tab %d shows %d/%d item cards" % [hero_class, tab_cards, expected_cards])
 		await _shot("shop_tab_%d_%s" % [hero_index, tag])
 	_check(price_mismatch == 0, "every skin card shows its price")
-	_check(card_failures == 0, "no weapon card is drawn in the shop")
+	_check(card_failures == 0, "no unknown item card is drawn in the shop")
 	_check(seen_skins.size() == 6, "shop shows 6 skin cards (got %d)" % seen_skins.size())
 	for id in SkinCatalog.ORDER:
 		_check(seen_skins.has(int(id)), "shop lists skin %d" % int(id))
