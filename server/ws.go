@@ -1289,6 +1289,43 @@ func (h *wsHub) expireGrace(roomID int64, playerID int64) {
 	ghost.close()
 }
 
+// releaseGhostForPlayer ends a kept slot early when the same account asks for a
+// new match without resuming. Leaving the battle (results screen, back to the
+// lobby) closes the socket exactly like an abrupt drop, so the account stayed
+// attached to its old live room for the whole grace window: the next join was
+// either pulled back into that finished fight or rejected with already_in_match
+// and the client hung on "Подключаемся к серверу…". The slot is released the
+// same way the grace timer would: a bot replaces the player, the match goes on.
+func (h *wsHub) releaseGhostForPlayer(playerID int64) {
+	if playerID <= 0 {
+		return
+	}
+	h.mu.Lock()
+	var ghost *wsClient
+	for _, room := range h.rooms {
+		if room == nil || room.state != "live" {
+			continue
+		}
+		found := room.ghosts[playerID]
+		if found == nil || found.graceExpired {
+			continue
+		}
+		found.graceExpired = true
+		if found.graceTimer != nil {
+			found.graceTimer.Stop()
+		}
+		ghost = found
+		break
+	}
+	h.mu.Unlock()
+	if ghost == nil {
+		return
+	}
+	log.Printf("[WS] kept slot released for a new join player=%d", playerID)
+	h.detachClient(ghost)
+	ghost.close()
+}
+
 // botNickname is the single server-side name for every bot. The suffix depends
 // only on the room and the slot, so one bot keeps exactly one name for the whole
 // match: match_start, bot_roster, the kill feed and the results all read it from
@@ -1540,7 +1577,7 @@ func (h *wsHub) playerSlotLocked(playerID int64) (*wsRoom, *wsClient, int) {
 				return room, late, late.lateSlot
 			}
 		}
-		if ghost := room.ghosts[playerID]; ghost != nil {
+		if ghost := room.ghosts[playerID]; ghost != nil && !ghost.graceExpired {
 			return room, ghost, ghost.graceSlot
 		}
 	}
@@ -1664,6 +1701,13 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 		// so fail closed instead of seating an unverified account.
 		client.sendJSON(wsOutgoing{Type: "error", Error: "invalid_session"})
 		return
+	}
+	if !message.Resume {
+		// A normal join means this account is looking for a new match. A slot
+		// kept from the previous battle must not hold it for the whole grace
+		// window (and must not receive the player back): release it now, exactly
+		// like a voluntary leave, and let the join below take the ordinary path.
+		h.releaseGhostForPlayer(message.PlayerID)
 	}
 
 	h.mu.Lock()
@@ -1846,8 +1890,13 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 // client struct, so the player does not come back as a fresh spawn and the
 // other clients keep the same fight. Returns true when the client is back in a
 // room: the caller must then stop and not queue it.
+//
+// Only an explicit resume request may take a kept slot. An ordinary join is
+// what a player sends after leaving the battle and pressing Play again; the
+// closed socket looks exactly like a drop, so without this guard the 60 s
+// window pulled the whole new search back into the old live match.
 func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) bool {
-	if message.PlayerID <= 0 {
+	if message.PlayerID <= 0 || !message.Resume {
 		return false
 	}
 	h.mu.Lock()
