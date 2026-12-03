@@ -168,6 +168,7 @@ var card_images: Array[TextureRect] = []
 var card_names: Array[Label] = []
 var card_class_labels: Array[Label] = []
 var card_footers: Array[Panel] = []
+var card_footer_heights: Array[float] = []
 var card_portrait_materials: Array[ShaderMaterial] = []
 var cards: Array[Control] = []
 var avatar: TextureRect
@@ -216,6 +217,8 @@ var shop_tabs: HBoxContainer
 var shop_cards_area: HBoxContainer
 var shop_balance_row: HBoxContainer
 var shop_hint_label: Label
+var shop_last_card_size := Vector2.ZERO
+var _shop_refresh_queued := false
 var nickname_line_edit: LineEdit
 var menu_shard_label: Label
 var menu_balance_gutter: Control
@@ -269,6 +272,8 @@ var default_weapon_icon: TextureRect
 var default_weapon_name_label: Label
 var default_weapon_status: Label
 var default_weapon_button: Button
+var skins_inventory_grid: GridContainer
+var weapons_inventory_grid: GridContainer
 # Weapon card art resolved at runtime (see `_weapon_card_icon`). Keyed by
 # "<item id>:<class>" so the class-specific "Стандарт" thumb cannot collide with
 # a catalogue id; the pending set keeps one render per key alive.
@@ -1465,6 +1470,8 @@ func _layout_hero_cards() -> void:
 			var material := card_portrait_materials[index]
 			if material != null:
 				var footer_h := 46.0 if index == 1 else 38.0
+				if index < card_footer_heights.size():
+					footer_h = card_footer_heights[index]
 				material.set_shader_parameter(
 					"rect_size",
 					Vector2(card_rect.size.x - 6.0, card_rect.size.y - footer_h - 8.0 - 3.0)
@@ -1538,10 +1545,12 @@ func _build_shard_shop() -> void:
 		shop_panel.anchor_right = 0.98
 		shop_panel.anchor_bottom = 0.99
 	else:
-		shop_panel.anchor_left = 0.11
-		shop_panel.anchor_top = 0.09
-		shop_panel.anchor_right = 0.89
-		shop_panel.anchor_bottom = 0.91
+		# A 1440x734 desktop has the height for 3:4 art at ~310 px wide; give
+		# the shop the vertical room instead of a small plate in the middle.
+		shop_panel.anchor_left = 0.06
+		shop_panel.anchor_top = 0.03
+		shop_panel.anchor_right = 0.94
+		shop_panel.anchor_bottom = 0.97
 	shop_panel.add_theme_stylebox_override("panel", _panel_style_borderless(Color(0.035, 0.045, 0.07, 0.98)))
 	shard_shop_overlay.add_child(shop_panel)
 
@@ -1648,10 +1657,12 @@ func _build_shard_shop() -> void:
 	cards_area.add_child(left_button)
 	shop_cards_row = HBoxContainer.new()
 	shop_cards_row.name = "ShopCards"
+	shop_cards_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	shop_cards_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	shop_cards_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shop_cards_row.add_theme_constant_override("separation", 6 if mobile else 10)
 	cards_area.add_child(shop_cards_row)
+	shop_cards_row.resized.connect(_on_shop_cards_resized)
 	var right_button := _make_action_button("›", false)
 	right_button.custom_minimum_size = Vector2(28, 28) if mobile else Vector2(34, 34)
 	right_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1662,6 +1673,8 @@ func _build_shard_shop() -> void:
 	shop_page_label = _make_label("1 / 1", 12 if mobile else 14, Color(0.62, 0.68, 0.78))
 	layout.add_child(shop_page_label)
 	shop_hint_label = _make_label("Скины надеваются в инвентаре", 11 if mobile else 15, Color(0.6, 0.66, 0.76))
+	# The big cards need the row: the hint repeated what the inventory shows.
+	shop_hint_label.visible = false
 	layout.add_child(shop_hint_label)
 
 	_build_topup_panel()
@@ -1673,20 +1686,37 @@ func _build_shard_shop() -> void:
 func _shop_items_for(hero_index: int) -> Array:
 	var hero_class := int(SHOP_HERO_TABS[hero_index]["class"])
 	var items: Array = []
-	# Крылья временно убраны из игры — в магазине только оружие.
+	# Weapons and shields come back to the shop, so the lobby reads the
+	# catalogue records as-is (name / price / icon / side / kind). A record
+	# without a kind is a plain weapon; a shield carries "shield" in its kind.
 	for item in WeaponCatalog.items_for_class(hero_class):
+		var weapon_id := int(item["id"])
+		var card_art := String(item.get("card", ""))
+		var icon: Texture2D = _weapon_card_icon(weapon_id)
+		if icon == null and not card_art.is_empty():
+			icon = load(card_art) as Texture2D
+		if icon == null and item.has("icon") and not String(item["icon"]).is_empty():
+			icon = load(String(item["icon"])) as Texture2D
 		items.append({
 			"type": "weapon",
-			"id": int(item["id"]),
-			"name": String(item["name"]),
-			"price": int(item["price"]),
-			"icon": _weapon_card_icon(int(item["id"])),
+			"kind": String(item.get("kind", item.get("category", "weapon"))),
+			"id": weapon_id,
+			"name": String(item.get("name", "")),
+			"price": int(item.get("price", 0)),
+			"icon": icon,
+			"card": card_art,
+			"label": String(item.get("label", "")),
+			"title": String(item.get("shop_title", item.get("title", ""))),
+			"side": String(item.get("side", "")),
+			"class": hero_class,
 			"rarity": String(item.get("rarity", "Оружие")),
 			"description": String(item.get("description", "")),
+			"weapon_slot": String(item.get("weapon_slot", "")),
 		})
 	for skin in SkinCatalog.items_for_class(hero_class):
 		items.append({
 			"type": "skin",
+			"kind": "skin",
 			"id": int(skin["id"]),
 			"unlock_id": SkinCatalog.unlock_id(int(skin["id"])),
 			"name": String(skin["name"]),
@@ -1696,6 +1726,8 @@ func _shop_items_for(hero_index: int) -> Array:
 			"tier": String(skin.get("tier", "")),
 			"label": String(skin.get("label", "")),
 			"title": SkinCatalog.shop_title(int(skin["id"])),
+			"side": String(skin.get("side", "")),
+			"class": hero_class,
 			"side_note": SkinCatalog.side_note(int(skin["id"])),
 			"rarity": String(skin.get("rarity", "Скин")),
 			"description": String(skin.get("description", "")),
@@ -1703,8 +1735,49 @@ func _shop_items_for(hero_index: int) -> Array:
 	return items
 
 
+## One line under the art, exactly as the owner reads it: «Скин воина тьмы»,
+## «Оружие · Воин Света», «Щит · Воин Тьмы». Catalogue text wins when the
+## other agent supplies it; otherwise the label is derived from class + side.
+func _shop_item_label(item: Dictionary) -> String:
+	var title := String(item.get("title", "")).strip_edges()
+	if not title.is_empty():
+		return title
+	var label := String(item.get("label", "")).strip_edges()
+	if not label.is_empty():
+		return label
+	if String(item.get("type", "")) == "skin":
+		var skin := SkinCatalog.get_item(int(item.get("id", 0)))
+		if not skin.is_empty():
+			return SkinCatalog.shop_title(int(skin["id"]))
+		return String(item.get("name", "Скин"))
+	var kind := String(item.get("kind", "")).to_lower()
+	var noun := "Щит" if kind.contains("shield") or kind.contains("щит") else "Оружие"
+	var class_word := ""
+	var hero_class := int(item.get("class", -1))
+	if hero_class >= 0 and hero_class < 3:
+		class_word = String(["Воин", "Маг", "Лучник"][hero_class])
+	var side := String(item.get("side", "")).to_lower()
+	var side_word := ""
+	if side in ["light", "свет", "света", "0"]:
+		side_word = "Света"
+	elif side in ["dark", "тьма", "тьмы", "1"]:
+		side_word = "Тьмы"
+	if side_word.is_empty():
+		return noun if class_word.is_empty() else "%s · %s" % [noun, class_word]
+	if class_word.is_empty():
+		return "%s · %s" % [noun, side_word]
+	return "%s · %s %s" % [noun, class_word, side_word]
+
+
+## Skins are tall cards, weapons are icons on the same plate: 3 in a row on a
+## desktop, 2 on a phone. Phone columns keep the art big enough to read.
+func _shop_columns() -> int:
+	return 2 if DeviceProfile.mobile_ui else 3
+
+
 func _shop_page_count() -> int:
-	return maxi(1, ceili(float(_shop_items_for(shop_selected_hero).size()) / 3.0))
+	return maxi(1, ceili(float(_shop_items_for(shop_selected_hero).size())
+		/ float(_shop_columns())))
 
 
 func _shop_tab_has_items(index: int) -> bool:
@@ -1745,7 +1818,10 @@ func _shop_item_owned(item: Dictionary) -> bool:
 		return int(item["id"]) in MetaProgression.unlocked_wings
 	if String(item["type"]) == "skin":
 		return MetaProgression.is_skin_unlocked(int(item["id"]))
-	return int(item["id"]) in MetaProgression.unlocked_weapons
+	# A catalogue record may carry its own unlock id (skins reuse the weapons
+	# array as 100 + id); fall back to the item id when it does not.
+	var unlock_id := int(item.get("unlock_id", item["id"]))
+	return unlock_id in MetaProgression.unlocked_weapons
 
 
 func _refresh_shop() -> void:
@@ -1753,8 +1829,8 @@ func _refresh_shop() -> void:
 		shop_balance_label.text = str(MetaProgression.sky_shards)
 	if shop_cards_row == null or shop_hero_buttons.is_empty():
 		return
-	# If the selected hero has nothing for sale (weapons are hidden now), land
-	# on the first tab that does, so the shop never opens on an empty page.
+	# If the selected hero has nothing for sale, land on the first tab that
+	# does, so the shop never opens on an empty page.
 	if not _shop_tab_has_items(shop_selected_hero):
 		for i in range(SHOP_HERO_TABS.size()):
 			if _shop_tab_has_items(i):
@@ -1767,10 +1843,12 @@ func _refresh_shop() -> void:
 		shop_cards_row.remove_child(child)
 		child.queue_free()
 	var items := _shop_items_for(shop_selected_hero)
+	var columns := _shop_columns()
 	var page_count := _shop_page_count()
 	shop_page = clampi(shop_page, 0, page_count - 1)
-	var start := shop_page * 3
+	var start := shop_page * columns
 	var shown := 0
+	shop_last_card_size = _shop_card_metrics()
 	if items.is_empty():
 		var empty_card := PanelContainer.new()
 		empty_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1779,12 +1857,12 @@ func _refresh_shop() -> void:
 		empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		empty_card.add_child(empty_label)
 		shop_cards_row.add_child(empty_card)
-		for i in range(2):
+		for i in range(columns - 1):
 			var spacer := Control.new()
 			spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			shop_cards_row.add_child(spacer)
 	else:
-		for i in range(start, mini(items.size(), start + 3)):
+		for i in range(start, mini(items.size(), start + columns)):
 			var shop_card := _make_shop_card(items[i])
 			if String(items[i]["type"]) == "weapon":
 				var shop_class := int(SHOP_HERO_TABS[shop_selected_hero]["class"])
@@ -1792,7 +1870,7 @@ func _refresh_shop() -> void:
 					_weapon_icon_key(int(items[i]["id"]), shop_class))
 			shop_cards_row.add_child(shop_card)
 			shown += 1
-		for i in range(3 - shown):
+		for i in range(columns - shown):
 			var spacer := Control.new()
 			spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			shop_cards_row.add_child(spacer)
@@ -1800,160 +1878,207 @@ func _refresh_shop() -> void:
 		shop_page_label.text = "%d / %d" % [shop_page + 1, page_count]
 
 
+## Card size for the current shop row: one size for every item type. The art
+## is a 3:4 plate on the full card width, so the width is limited by the row
+## height as well as by the column share.
+func _shop_card_metrics() -> Vector2:
+	var mobile := DeviceProfile.mobile_ui
+	var columns := _shop_columns()
+	var gap := 6.0 if mobile else 10.0
+	var sep := 4.0 if mobile else 6.0
+	var label_h := 20.0 if mobile else 22.0
+	var button_h := 34.0 if mobile else 40.0
+	var fixed := 12.0 + sep * 2.0 + label_h + button_h
+	var view := get_viewport_rect().size
+	var outer_h := view.y * (0.98 if mobile else 0.82)
+	if shop_panel != null and is_instance_valid(shop_panel) and shop_panel.size.y > 40.0:
+		# The anchors of the panel are the truth (the desktop shop uses more of
+		# the window than the old 0.82 estimate).
+		outer_h = shop_panel.size.y
+	var area_w := 0.0
+	var area_h := 0.0
+	if shop_cards_area != null and is_instance_valid(shop_cards_area) \
+			and shop_panel != null and is_instance_valid(shop_panel) \
+			and shop_cards_row != null and is_instance_valid(shop_cards_row):
+		var area_rect := shop_cards_area.get_global_rect()
+		var panel_top := shop_panel.get_global_rect().position.y
+		var page_h := 0.0
+		if shop_page_label != null:
+			page_h = shop_page_label.size.y
+		var margin_bottom := 6.0 if mobile else 12.0
+		var layout_gap := 6.0 if mobile else 10.0
+		area_w = shop_cards_row.size.x
+		# Measure the chrome from the nodes (the fallback font line boxes are
+		# taller than their font size), then keep the page row inside the panel.
+		area_h = outer_h - (area_rect.position.y - panel_top) - page_h \
+			- layout_gap - margin_bottom
+	if area_w < 80.0 or area_h < 80.0:
+		var panel_w := view.x * (0.96 if mobile else 0.78)
+		area_w = panel_w - (2.0 * 28.0 + 40.0)
+		area_h = outer_h - (12.0 if mobile else 24.0) - 3.0 * (6.0 if mobile else 10.0) \
+			- (38.0 if mobile else 46.0) - (46.0 if mobile else 58.0) - 32.0
+	var by_width := (area_w - gap * float(columns - 1)) / float(columns)
+	var by_height := maxf(70.0, area_h - fixed) * 0.75
+	var width := minf(by_width, by_height) * 0.97
+	width = clampf(width, 110.0, 460.0)
+	return Vector2(width, width / 0.75 + fixed)
+
+
+## Re-fit the cards when the window changes size: a phone rotation or a resized
+## desktop must not leave the row with the previous card size.
+func _on_shop_cards_resized() -> void:
+	if _shop_refresh_queued:
+		return
+	_shop_refresh_queued = true
+	await get_tree().process_frame
+	_shop_refresh_queued = false
+	var metrics := _shop_card_metrics()
+	if absf(metrics.x - shop_last_card_size.x) > 1.0 \
+			or absf(metrics.y - shop_last_card_size.y) > 1.0:
+		_refresh_shop()
+
+
 func _make_shop_card(item: Dictionary) -> Control:
 	var mobile := DeviceProfile.mobile_ui
-	# 1440x734 (logical 1412x720 with the project's canvas_items stretch) leaves
-	# the three-card row only ~367 px: keep a compact image floor and tighter
-	# vertical rhythm so the buy button always sits inside the card. Mobile and
-	# tall desktops keep the original spacing.
-	var compact_desktop := not mobile and get_viewport_rect().size.y < 820.0
-	var is_legend_skin := String(item["type"]) == "skin" and not String(item.get("tier", "")).is_empty()
+	var is_skin := String(item["type"]) == "skin"
+	var metrics := _shop_card_metrics()
 	var card := PanelContainer.new()
 	card.name = "ShopCard_%s%d" % [String(item["type"]), int(item["id"])]
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	# A 1 px frame in the item's rarity colour plus a rarity gem keeps the plate
-	# from reading as a plain dark rectangle. The art still owns the card.
-	var card_fill := Color(0.075, 0.055, 0.12, 0.98) if is_legend_skin else Color(0.055, 0.07, 0.105, 0.98)
+	card.custom_minimum_size = metrics
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# A 1 px frame in the item's rarity colour keeps the plate from reading as
+	# a plain dark rectangle. The art still owns the card.
+	var card_fill := Color(0.075, 0.055, 0.12, 0.98) if is_skin else Color(0.055, 0.07, 0.105, 0.98)
 	var rarity_name := String(item.get("rarity", "Оружие"))
-	var rarity_color: Color = RARITY_COLORS.get("Скин" if String(item["type"]) == "skin" else rarity_name, Color(0.62, 0.68, 0.78))
+	var rarity_color: Color = RARITY_COLORS.get("Скин" if is_skin else rarity_name, Color(0.62, 0.68, 0.78))
 	var card_style := _panel_style(Color(rarity_color.r, rarity_color.g, rarity_color.b, 0.55), card_fill)
-	card_style.set_corner_radius_all(10)
+	card_style.set_corner_radius_all(12)
+	card_style.set_content_margin_all(0)
 	var card_hover_style := _panel_style(Color(1.0, 0.88, 0.56, 0.92), Color(0.09, 0.115, 0.17, 0.99))
-	card_hover_style.set_corner_radius_all(10)
+	card_hover_style.set_corner_radius_all(12)
+	card_hover_style.set_content_margin_all(0)
 	card.add_theme_stylebox_override("panel", card_style)
 	card.set_meta("style_normal", card_style)
 	card.set_meta("style_hover", card_hover_style)
 	_wire_card_hover(card)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 6)
+	margin.add_theme_constant_override("margin_right", 6)
+	margin.add_theme_constant_override("margin_top", 6)
+	margin.add_theme_constant_override("margin_bottom", 6)
+	card.add_child(margin)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 4 if mobile else (4 if compact_desktop else 6))
-	card.add_child(content)
+	content.add_theme_constant_override("separation", 4 if mobile else 6)
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.add_child(content)
 
-	# The image area takes every pixel the card has left after the caption and
-	# the button. Skin art is always KEEP_ASPECT_CENTERED on a dark backing: the
-	# whole character (head to feet) stays visible, side bands are part of the
-	# plate, never a crop. Weapon icons were already CENTERED and keep their
-	# outline, so nothing changes for them.
-	var card_image := String(item.get("card", ""))
-	var is_skin := String(item["type"]) == "skin"
-	var art_min_y := 132.0 if mobile else (118.0 if compact_desktop else 150.0)
-	if is_skin and not String(item.get("side_note", "")).is_empty():
-		# The side note is one extra line under the tier tag. Give it back to
-		# the art so the card keeps the same height and the buy button its place.
-		art_min_y = maxf(96.0, art_min_y - 14.0)
-	if not is_skin:
-		art_min_y = 96.0 if mobile else art_min_y
-	var art_min_x := 120.0 if mobile else 190.0
-	var preview_stack := Control.new()
+	# One 3:4 art plate on the full card width for every item type: skins use
+	# their ui/skins card, weapons and shields their catalogue icon centred on
+	# the same plate. Nothing letterboxes into a thin strip any more.
+	var art_w := maxf(60.0, metrics.x - 12.0)
+	var art_h := art_w / 0.75
+	var preview_stack := Panel.new()
 	preview_stack.name = "ShopCardImage"
+	preview_stack.custom_minimum_size = Vector2(0, art_h)
 	preview_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preview_stack.custom_minimum_size = Vector2(art_min_x, art_min_y)
+	preview_stack.clip_contents = true
+	preview_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var art_style := _panel_style(Color(0.02, 0.026, 0.045, 1.0), Color(0.02, 0.026, 0.045, 1.0))
+	art_style.set_corner_radius_all(9)
+	art_style.set_content_margin_all(3)
+	preview_stack.add_theme_stylebox_override("panel", art_style)
 	content.add_child(preview_stack)
-	if is_skin:
-		var art_backing := ColorRect.new()
-		art_backing.name = "ShopCardArtBacking"
-		art_backing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		art_backing.color = Color(0.028, 0.032, 0.052, 1.0)
-		art_backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		preview_stack.add_child(art_backing)
 	var preview := TextureRect.new()
 	preview.name = "ShopCardImageTexture"
+	preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	preview.offset_left = 3.0
+	preview.offset_top = 3.0
+	preview.offset_right = -3.0
+	preview.offset_bottom = -3.0
+	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if is_skin \
+		else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var card_image := String(item.get("card", ""))
 	if not card_image.is_empty():
 		preview.texture = load(card_image) as Texture2D
-	elif item.has("icon"):
+	if preview.texture == null and item.get("icon") != null:
 		preview.texture = item["icon"] as Texture2D
-	else:
-		preview.texture = load(String(item["preview"])) as Texture2D
-	preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview_stack.add_child(preview)
 
-	if is_skin:
-		# One short heading, one side line, one price. The old double caption
-		# («Скин Тьмы · Воин» over «Скелет-воин · Скин · 5000») repeated the
-		# skin and made the cards different heights. The title is side+class
-		# only, the price has its own row, and every row has a fixed height.
-		var skin_tier := String(item.get("tier", ""))
-		var title_color := Color(1.0, 0.82, 0.44) if skin_tier == "Свет" else Color(0.78, 0.55, 1.0)
-		var title_text := String(item.get("title", item.get("label", "")))
-		var title := _make_label(title_text, 12 if mobile else 14, title_color)
-		title.name = "ShopSkinLabel"
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		title.clip_text = true
-		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		title.custom_minimum_size.y = 18.0 if mobile else 20.0
-		content.add_child(title)
-		# Where the skin is actually worn. The shop never hides a bought skin,
-		# so this note is the honest half of the side rule: the item is always
-		# previewable, but in battle it shows only on its own side.
-		var side_note := String(item.get("side_note", ""))
-		var side_label := _make_label(side_note, 10 if mobile else 11, Color(0.66, 0.72, 0.84))
-		side_label.name = "ShopSkinSideNote"
-		side_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		side_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		side_label.clip_text = true
-		side_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		side_label.custom_minimum_size.y = 14.0
-		content.add_child(side_label)
-		var price_row := HBoxContainer.new()
-		price_row.name = "ShopSkinPrice"
-		price_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		price_row.add_theme_constant_override("separation", 4)
-		var price_label := _make_label(str(int(item["price"])), 15 if mobile else 17, Color(0.78, 0.84, 0.94))
-		price_label.custom_minimum_size.y = 20.0
-		price_row.add_child(price_label)
-		var price_shard := _shard_icon(14 if mobile else 16)
-		price_shard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		price_row.add_child(price_shard)
-		content.add_child(price_row)
-	else:
-		var name_label := _make_label(String(item["name"]), 15 if mobile else 19, PALE)
-		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		name_label.clip_text = true
-		content.add_child(name_label)
-		var rarity := String(item.get("rarity", "Оружие"))
-		var type_name := "Крылья" if String(item["type"]) == "wing" else ("Скин" if String(item["type"]) == "skin" else "Оружие · %s" % rarity)
-		var type_color := GOLD if rarity == "Легендарное" else (Color(0.8, 0.55, 1.0) if String(item["type"]) == "skin" else (Color(1.0, 0.55, 0.4) if rarity == "Редкое" else Color(0.62, 0.68, 0.78)))
-		var type_row := HBoxContainer.new()
-		type_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		type_row.add_theme_constant_override("separation", 4)
-		type_row.add_child(_make_rarity_gem(rarity_color, 10.0 if mobile else 11.0))
-		type_row.add_child(_make_label(type_name, 10 if mobile else 12, type_color))
-		content.add_child(type_row)
-
-		var price_row := HBoxContainer.new()
-		price_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		price_row.add_theme_constant_override("separation", 6)
-		price_row.add_child(_make_label(str(int(item["price"])), 13 if mobile else 16, Color(0.78, 0.84, 0.94)))
-		price_row.add_child(_shard_icon(14 if mobile else 18))
-		content.add_child(price_row)
+	# ONE line under the art: «Скин воина тьмы», «Оружие · Воин Света»,
+	# «Щит · Воин Тьмы». No side notes, no rarity rows, no second caption.
+	var skin_tier := String(item.get("tier", ""))
+	var title_color := Color(1.0, 0.82, 0.44) if (is_skin and skin_tier == "Свет") \
+		else (Color(0.78, 0.55, 1.0) if is_skin else Color(0.92, 0.85, 0.68))
+	var title_size := 12 if mobile else 15
+	var title := _make_label(_shop_item_label(item), title_size, title_color)
+	title.name = "ShopSkinLabel"
+	# Same pinned line box as the buy button: the symbol fallback chain would
+	# otherwise add ~12 px and two cards on one page would end up different
+	# heights.
+	title.add_theme_font_override("font", _profile_font(title_size))
+	title.add_theme_font_size_override("font_size", title_size)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.clip_text = true
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.custom_minimum_size.y = 20.0 if mobile else 22.0
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(title)
 
 	var owned := _shop_item_owned(item)
 	var purchase_id := int(item.get("unlock_id", item["id"]))
 	var pending := MetaProgression.is_purchase_pending("weapon", purchase_id)
 	var affordable := MetaProgression.sky_shards >= int(item["price"])
 	var profile_ready := MetaProgression.profile_loaded
-	var button_text := "Куплено" if owned else ("Покупка..." if pending else ("Загрузка..." if not profile_ready else "Купить"))
-	var buy_button := _make_action_button(button_text, not owned and affordable and profile_ready)
+	var price := int(item["price"])
+	var button_text := "Куплено" if owned else ("Покупка..." if pending
+		else ("Загрузка..." if not profile_ready else "Купить"))
+	if not owned and not pending and profile_ready and price > 0:
+		# The price lives in the button: «Купить · 5000 ⬥», one shard glyph,
+		# never the word «осколков».
+		button_text = "Купить · %d" % price
+	var buy_button := _make_action_button("", not owned and affordable and profile_ready)
 	buy_button.name = "ShopBuy_%s%d" % [String(item["type"]), int(item["id"])]
-	buy_button.custom_minimum_size = Vector2(0, 32) if mobile else Vector2(0, 38 if compact_desktop else 40)
-	buy_button.add_theme_font_size_override("font_size", _fs(13) if mobile else _fs(16))
+	buy_button.custom_minimum_size = Vector2(0, 34 if mobile else 40)
 	buy_button.disabled = owned or pending or not profile_ready
+	_set_shop_button_content(buy_button, button_text,
+		price if not owned and not pending else 0,
+		Color(0.55, 0.6, 0.7) if owned else Color(0.99, 0.91, 0.74))
 	buy_button.pressed.connect(_on_shop_item_pressed.bind(item))
 	content.add_child(buy_button)
-	if compact_desktop:
-		# A few pixels of air below the button so the rounded card edge never
-		# reads as a cropped button on short desktop windows.
-		var bottom_pad := Control.new()
-		bottom_pad.name = "ShopCardBottomPad"
-		bottom_pad.custom_minimum_size = Vector2(0, 4)
-		bottom_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(bottom_pad)
 	return card
+
+
+## Button caption with the real shard icon after the price. A plain Button text
+## cannot do that: the ⬥ glyph comes from the symbol fallback font whose line box
+## is 1.5x taller, which made two cards on one page different heights.
+func _set_shop_button_content(button: Button, text: String, price: int, color: Color) -> void:
+	for child in button.get_children():
+		button.remove_child(child)
+		child.queue_free()
+	var font_size := 13 if DeviceProfile.mobile_ui else 17
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 4)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(row)
+	var label := _make_label(text, font_size, color)
+	label.add_theme_font_override("font", _profile_font(font_size))
+	label.add_theme_font_size_override("font_size", font_size)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(label)
+	if price > 0:
+		var shard := _shard_icon(14 if DeviceProfile.mobile_ui else 16)
+		shard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		shard.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(shard)
 
 
 func _on_shop_item_pressed(item: Dictionary) -> void:
@@ -2703,6 +2828,7 @@ func _refresh_weapon_shop() -> void:
 		default_skin_button.visible = not default_skin_active
 		default_skin_button.disabled = false
 	_apply_inventory_card_state(default_skin_card, default_skin_active, true)
+	_update_inventory_sections()
 
 
 func _on_purchase_updated(success: bool, purchase_type: String, item_id: int, _new_shards: int) -> void:
@@ -2911,8 +3037,37 @@ func _make_inventory_section(parent: VBoxContainer, title: String) -> GridContai
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
+	# The header travels with its grid so an empty section (e.g. «ОРУЖИЕ» with
+	# nothing owned) can hide completely instead of leaving a dead title.
+	grid.set_meta("section_header", header)
 	parent.add_child(grid)
 	return grid
+
+
+## Hide a whole inventory section when it has no visible card, so the wardrobe
+## never shows a heading over empty space.
+func _update_inventory_sections() -> void:
+	for grid in [skins_inventory_grid, weapons_inventory_grid]:
+		if grid == null or not is_instance_valid(grid):
+			continue
+		var visible_cards := 0
+		var only_default_weapon := true
+		for child in grid.get_children():
+			if child is Control and (child as Control).visible:
+				visible_cards += 1
+				if child != default_weapon_card:
+					only_default_weapon = false
+		var header := grid.get_meta("section_header", null) as Control
+		var show_section := visible_cards > 0
+		# «ОРУЖИЕ» with nothing but the standard look takes space and reads as an
+		# empty section on a phone: hide it until a real item is owned or worn.
+		if grid == weapons_inventory_grid and only_default_weapon:
+			var hero_key: String = ["warrior", "mage", "fairy"][selected_class]
+			if MetaProgression.get_equipped_weapon(hero_key) == 0:
+				show_section = false
+		grid.visible = show_section
+		if header != null:
+			header.visible = show_section
 
 
 func _make_inventory_card(
@@ -2920,12 +3075,14 @@ func _make_inventory_card(
 ) -> Dictionary:
 	var mobile := DeviceProfile.mobile_ui
 	var art_size := Vector2(48, 64) if mobile else Vector2(72, 86)
-	var action_size := Vector2(80, 30) if mobile else Vector2(96, 32)
+	var action_size := Vector2(72, 30) if mobile else Vector2(96, 32)
 	var card := PanelContainer.new()
 	card.name = node_name
 	# Fixed row height: the thumb plus the 6+6 px card margins. Every card in the
 	# wardrobe is the same height, so the column reads as a list, not a mosaic.
-	card.custom_minimum_size = Vector2(200 if mobile else 240, int(art_size.y) + 12)
+	# The width has no floor of its own: the column decides it, otherwise a
+	# narrow wardrobe (1168x540 phone) is pushed out of its panel.
+	card.custom_minimum_size = Vector2(0, int(art_size.y) + 12)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.clip_contents = false
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -3576,17 +3733,20 @@ func _build_player_menu() -> void:
 	header.add_child(close_button)
 	player_menu_close_button = close_button
 
-	var columns := Control.new()
+	# A real box container, not hand-placed anchors: the three columns can no
+	# longer grow into each other when a minimum width is bigger than its share
+	# (that is what pushed «СКИНЫ» over the showcase on a 1168x540 phone).
+	var columns := HBoxContainer.new()
 	columns.name = "PlayerMenuColumns"
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	columns.custom_minimum_size = Vector2(0, 300)
+	columns.add_theme_constant_override("separation", 8 if DeviceProfile.mobile_ui else 12)
 	columns.mouse_filter = Control.MOUSE_FILTER_PASS
 	layout.add_child(columns)
 
 	var profile_panel := PanelContainer.new()
 	profile_panel.name = "PlayerMenuProfile"
-	_place_inventory_column(profile_panel, 0.0, 0.40 if DeviceProfile.mobile_ui else 0.375)
-	profile_panel.custom_minimum_size = Vector2(300 if DeviceProfile.mobile_ui else 320, 0)
+	_place_inventory_column(profile_panel, 1.45, 300 if DeviceProfile.mobile_ui else 320)
+	profile_panel.clip_contents = true
 	profile_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.4, 0.48, 0.63, 0.8), Color(0.045, 0.055, 0.085, 0.97)))
 	columns.add_child(profile_panel)
 	player_menu_profile = profile_panel
@@ -3696,8 +3856,8 @@ func _build_player_menu() -> void:
 
 	var hero_panel := PanelContainer.new()
 	hero_panel.name = "PlayerMenuHero"
-	_place_inventory_column(hero_panel, 0.415 if DeviceProfile.mobile_ui else 0.39, 0.66 if DeviceProfile.mobile_ui else 0.655)
-	hero_panel.custom_minimum_size = Vector2(260 if DeviceProfile.mobile_ui else 280, 0)
+	_place_inventory_column(hero_panel, 1.0, 230 if DeviceProfile.mobile_ui else 280)
+	hero_panel.clip_contents = true
 	hero_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.57, 0.48, 0.31, 0.8), Color(0.025, 0.032, 0.05, 0.98)))
 	columns.add_child(hero_panel)
 	player_menu_hero = hero_panel
@@ -3806,9 +3966,19 @@ func _build_player_menu() -> void:
 	portrait_content.add_child(caption_margin)
 	preview_name_label = _make_label("Воин", 15, PALE)
 	preview_name_label.name = "PreviewSkinName"
+	preview_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_name_label.clip_text = true
+	preview_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	preview_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	preview_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.add_child(preview_name_label)
 	preview_rarity_label = _make_label("Воин · Базовый образ", 11, GOLD)
 	preview_rarity_label.name = "PreviewSkinRarity"
+	preview_rarity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_rarity_label.clip_text = true
+	preview_rarity_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	preview_rarity_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	preview_rarity_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.add_child(preview_rarity_label)
 
 	preview_viewport = SubViewport.new()
@@ -3827,8 +3997,8 @@ func _build_player_menu() -> void:
 
 	var wardrobe_panel := PanelContainer.new()
 	wardrobe_panel.name = "PlayerMenuWardrobe"
-	_place_inventory_column(wardrobe_panel, 0.675 if DeviceProfile.mobile_ui else 0.67, 1.0)
-	wardrobe_panel.custom_minimum_size = Vector2(270 if DeviceProfile.mobile_ui else 280, 0)
+	_place_inventory_column(wardrobe_panel, 1.15, 240 if DeviceProfile.mobile_ui else 280)
+	wardrobe_panel.clip_contents = true
 	wardrobe_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.4, 0.48, 0.63, 0.8), Color(0.045, 0.055, 0.085, 0.97)))
 	columns.add_child(wardrobe_panel)
 	player_menu_wardrobe = wardrobe_panel
@@ -3866,11 +4036,13 @@ func _build_player_menu() -> void:
 		wardrobe_panel.add_child(bottom_fade)
 	# Two separate sections: skins first (the preview above shows them), then
 	# weapons. Two columns on every layout keep each card readable and whole.
-	var skins_grid := _make_inventory_section(inventory_sections, "СКИНЫ")
-	var weapons_grid := _make_inventory_section(inventory_sections, "ОРУЖИЕ")
+	skins_inventory_grid = _make_inventory_section(inventory_sections, "СКИНЫ")
+	weapons_inventory_grid = _make_inventory_section(inventory_sections, "ОРУЖИЕ")
+	var skins_grid := skins_inventory_grid
+	var weapons_grid := weapons_inventory_grid
 	# Скины: стандартный вид + классовые скины.
 	var default_skin_entry := _make_inventory_card(
-		"DefaultSkinCard", null, "Стандарт", "Базовый · Тьма: миньон", Color(0.62, 0.68, 0.78)
+		"DefaultSkinCard", null, "Стандарт", "Базовый вид", Color(0.62, 0.68, 0.78)
 	)
 	skins_grid.add_child(default_skin_entry["card"])
 	default_skin_card = default_skin_entry["card"]
@@ -3885,9 +4057,10 @@ func _build_player_menu() -> void:
 		var skin_id_int := int(skin_id)
 		var skin_art_path := String(skin_item.get("card", skin_item.get("icon", "")))
 		var skin_tier := String(skin_item.get("tier", ""))
-		var skin_meta := String(skin_item.get("label", ""))
-		if skin_meta.is_empty():
-			skin_meta = skin_tier if not skin_tier.is_empty() else "Скин"
+		# The wardrobe groups skins by the selected hero, so the class in
+		# «Скин Тьмы · Воин» was repeating itself; the tier alone fits the row
+		# without an ellipsis.
+		var skin_meta := skin_tier if not skin_tier.is_empty() else "Скин"
 		var skin_entry := _make_inventory_card(
 			"SkinCard%d" % skin_id_int,
 			load(skin_art_path) as Texture2D,
@@ -3943,15 +4116,13 @@ func _build_player_menu() -> void:
 	_refresh_player_menu()
 
 
-func _place_inventory_column(panel: PanelContainer, left: float, right: float) -> void:
-	panel.anchor_left = left
-	panel.anchor_right = right
-	panel.anchor_top = 0.0
-	panel.anchor_bottom = 1.0
-	panel.offset_left = 0.0
-	panel.offset_top = 0.0
-	panel.offset_right = 0.0
-	panel.offset_bottom = 0.0
+func _place_inventory_column(panel: PanelContainer, ratio: float, min_width: float) -> void:
+	# Column width is a share of the free row plus a floor, so a narrow phone
+	# shortens the columns instead of stacking one on top of the next.
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.size_flags_stretch_ratio = ratio
+	panel.custom_minimum_size = Vector2(min_width, 0)
 
 
 func _finish_player_menu_layout() -> void:
@@ -4770,7 +4941,7 @@ func _refresh_preview_caption(skin_id: int) -> void:
 		preview_name_label.text = "Стандартный вид"
 		# The lobby has no battle side yet, so the showcase keeps the Light
 		# human default and names the Dark default for the same hero.
-		preview_rarity_label.text = "%s · Базовый · За Тьму: Скелет-Миньон" % _hero_display_name()
+		preview_rarity_label.text = "%s · Базовый образ" % _hero_display_name()
 		preview_rarity_label.add_theme_color_override("font_color", Color(0.62, 0.68, 0.78))
 		return
 	var tier := String(skin.get("tier", ""))
@@ -6081,6 +6252,10 @@ func _build_hero_card(slot: int, is_center: bool) -> void:
 
 	var name_label := _make_label("", name_size, PALE)
 	name_label.name = "HeroName%d" % slot
+	# Pin the line box to Philosopher's own metrics: the symbol fallback chain
+	# reports ~2.6x, which is what pushed the class line under the footer edge.
+	name_label.add_theme_font_override("font", _profile_font(name_size))
+	name_label.add_theme_font_size_override("font_size", name_size)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -6092,12 +6267,26 @@ func _build_hero_card(slot: int, is_center: bool) -> void:
 	# "Лучник"); hidden on the base look, where the title is the character name.
 	var class_label := _make_label("", class_size, Color(0.62, 0.68, 0.78))
 	class_label.name = "HeroClass%d" % slot
+	class_label.add_theme_font_override("font", _profile_font(class_size))
+	class_label.add_theme_font_size_override("font_size", class_size)
 	class_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	class_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	class_label.clip_text = true
 	class_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	class_label.visible = false
 	footer_box.add_child(class_label)
+
+	# The footer must hold BOTH lines: the class line used to sit half under the
+	# card's bottom frame on the phone («Варвар / Воин»). Measure the two labels
+	# instead of guessing a fixed plate height.
+	var needed_footer := name_label.get_combined_minimum_size().y \
+		+ class_label.get_combined_minimum_size().y + 8.0
+	if needed_footer > footer_height:
+		footer_height = needed_footer
+		footer.offset_top = -(inset + footer_height)
+		portrait_frame.offset_bottom = -(footer_height + inset)
+		portrait_material.set_shader_parameter(
+			"rect_size", Vector2(card_width - 6.0, card_height - footer_height - inset - 3.0))
 
 	var frame := Panel.new()
 	frame.name = "CardFrame"
@@ -6112,6 +6301,7 @@ func _build_hero_card(slot: int, is_center: bool) -> void:
 	card_names.append(name_label)
 	card_class_labels.append(class_label)
 	card_footers.append(footer)
+	card_footer_heights.append(footer_height)
 	card_portrait_materials.append(portrait_material)
 
 

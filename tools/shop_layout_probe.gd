@@ -115,6 +115,10 @@ func _dump(page_index: int) -> float:
 			continue
 		cards += 1
 		var content := card.get_child(0) as Control
+		# The card frame is a MarginContainer around a VBox now (padding for the
+		# 3:4 art), so unwrap it before reading the content rows.
+		if content is MarginContainer and content.get_child_count() > 0:
+			content = content.get_child(0) as Control
 		print("CARD ", card.name, " rect=", card.get_global_rect(), " min=", card.get_combined_minimum_size(),
 			" minY=", card.get_global_rect().position.y)
 		print("  CONTENT rect=", content.get_global_rect(), " align=", content.alignment,

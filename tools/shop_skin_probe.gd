@@ -18,6 +18,7 @@ extends Node3D
 
 const OUT_DIR := "user://ui_shots"
 const SkinCatalog = preload("res://scripts/skin_catalog.gd")
+const WeaponCatalog = preload("res://scripts/weapon_catalog.gd")
 
 var failures := 0
 var tag := "desktop"
@@ -140,24 +141,32 @@ func _ready() -> void:
 	lobby.call("_open_shard_shop")
 	for i in 4:
 		await get_tree().process_frame
-	# Every class has at least one skin now, so every tab is visible and sells
-	# no weapon: 0 Охотница (3 skins), 1 Маг (1), 2 Воин (2).
+	# Every class has at least one item now; the shop shows `_shop_columns()`
+	# cards per page (2 on a phone, 3 on a desktop).
 	var expected_cards := [3, 1, 2]
 	var tab_keys := ["fairy", "mage", "warrior"]
+	var columns := int(lobby.call("_shop_columns"))
 	for hero_index in 3:
 		var tab_button := lobby.find_child("ShopHeroTab" + tab_keys[hero_index],
 			true, false) as Button
 		_check(tab_button != null and tab_button.visible,
 			"%s tab stays visible" % tab_keys[hero_index])
 		lobby.call("_select_shop_hero", hero_index)
+		lobby.set("shop_page", 0)
+		lobby.call("_refresh_shop")
 		for i in 4:
 			await get_tree().process_frame
 		_check(int(lobby.get("shop_selected_hero")) == hero_index,
 			"%s tab can be selected" % tab_keys[hero_index])
-		_report_cards(hero_index, int(expected_cards[hero_index]))
+		_report_cards(hero_index, mini(int(expected_cards[hero_index]), columns))
 		await _shot("qa_shop_cards_h%d_%s" % [hero_index, tag])
-	_check(lobby.find_children("ShopCard_weapon*", "", true, false).is_empty(),
-		"shop shows no weapon cards at all")
+	# Weapons are sold again: a weapon card is allowed when the catalogue
+	# offers one, but it must be a real catalogue record with an unlock id.
+	var weapon_cards := lobby.find_children("ShopCard_weapon*", "", true, false)
+	for card in weapon_cards:
+		var weapon_id := int(String((card as Node).name).trim_prefix("ShopCard_weapon"))
+		_check(not WeaponCatalog.get_item(weapon_id).is_empty(),
+			"weapon card %d matches a catalogue record" % weapon_id)
 	_check(not (lobby.call("_shop_items_for", 1) as Array).is_empty(),
 		"the mage tab is not empty")
 
@@ -312,8 +321,6 @@ func _report_cards(hero_index: int, expected: int) -> void:
 				tex_size = preview.texture.get_size()
 		print("CARD", index, " name=", card.name, " rect=", card.get_global_rect(),
 			" image=", image_rect, " tex=", tex_size)
-		_check(not String(card.name).begins_with("ShopCard_weapon"),
-			"card %d on tab %d is not a weapon" % [index, hero_index])
 		var card_rect := card.get_global_rect()
 		_check(panel.get_global_rect().encloses(card_rect),
 			"card %d stays inside the shop panel" % index)
@@ -335,10 +342,25 @@ func _report_cards(hero_index: int, expected: int) -> void:
 				"card %d shows the title '%s'" % [index, expected_title])
 			var price_text := str(int(EXPECTED[skin_id]["price"]))
 			var has_price := false
+			var has_owned := false
 			for label in _all_labels(card):
-				if label.text.strip_edges() == price_text:
+				if label.text.contains(price_text):
 					has_price = true
-			_check(has_price, "card %d shows the price %s" % [index, price_text])
+				if label.text.contains("Куплено"):
+					has_owned = true
+			# An owned skin shows «Куплено» instead of a price (the button is the
+			# only price line now), an unowned one shows «Купить · 5000».
+			if MetaProgression.is_skin_unlocked(skin_id):
+				_check(has_owned, "card %d shows Куплено" % index)
+			else:
+				_check(has_price, "card %d shows the price %s" % [index, price_text])
+		elif card_name.begins_with("ShopCard_weapon"):
+			var weapon_id := int(card_name.trim_prefix("ShopCard_weapon"))
+			_check(not WeaponCatalog.get_item(weapon_id).is_empty(),
+				"card %d is a catalogue weapon" % index)
+			var weapon_label := card.find_child("ShopSkinLabel", true, false) as Label
+			_check(weapon_label != null and not weapon_label.text.is_empty(),
+				"card %d weapon shows one label line" % index)
 		index += 1
 	_check(index == expected, "%d skin cards on tab %d (got %d)"
 		% [expected, hero_index, index])
