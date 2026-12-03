@@ -15,7 +15,7 @@ extends Node3D
 ## Screenshots land in user://ui_shots/glyph_<screen>_<tag>.png.
 
 const SHOT_DIR := "user://ui_shots"
-const WeaponCatalog := preload("res://scripts/weapon_catalog.gd")
+const SkinCatalog := preload("res://scripts/skin_catalog.gd")
 
 var checks := 0
 var failures := 0
@@ -78,11 +78,13 @@ func _seed_player() -> void:
 	MetaProgression.matches_played = 128
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
 	MetaProgression.char_xps = {"warrior": 650, "mage": 210, "fairy": 0}
+	# Every skin is owned (unlock ids 101..107), so the wardrobe cards render
+	# their unlocked state; no weapon is sold or owned any more.
 	var owned: Array = []
-	for weapon_id in WeaponCatalog.ORDER:
-		owned.append(int(weapon_id))
+	for skin_id in SkinCatalog.ORDER:
+		owned.append(SkinCatalog.unlock_id(int(skin_id)))
 	MetaProgression.unlocked_weapons.assign(owned)
-	MetaProgression.equipped_weapons = {"warrior": 4, "mage": 3, "fairy": 2}
+	MetaProgression.equipped_weapons = {"warrior": 0, "mage": 0, "fairy": 0}
 	MetaProgression.equipped_skins = {"warrior": 1, "mage": 0, "fairy": 0}
 	MetaProgression.stats_all = {
 		"matches": 128, "wins": 77, "kills": 12345, "deaths": 3210,
@@ -263,9 +265,19 @@ func _check_shop_card_gems(root: Node, screen: String) -> void:
 	for card in cards:
 		checks += 1
 		var gem := card.find_child("RarityGem", true, false)
-		if gem == null or not (gem is Control):
+		if gem != null and gem is Control:
+			continue
+		# Weapon cards are gone, so no shop card draws a rarity gem any more:
+		# a skin card carries the compact caption (label + price) instead.
+		if String(card.name).begins_with("ShopCard_skin"):
+			var caption := card.find_child("ShopSkinLabel", true, false) as Label
+			if caption != null and not caption.text.strip_edges().is_empty():
+				continue
 			failures += 1
-			print("UI_GLYPH_FAIL %s %s has no RarityGem" % [screen, card.name])
+			print("UI_GLYPH_FAIL %s %s skin card without a caption" % [screen, card.name])
+			continue
+		failures += 1
+		print("UI_GLYPH_FAIL %s %s has no RarityGem" % [screen, card.name])
 
 
 func _check_inventory_card_gems(root: Node) -> void:

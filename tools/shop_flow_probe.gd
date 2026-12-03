@@ -12,7 +12,6 @@ extends Node
 const OUT_DIR := "res://docs/diag-cycle"
 const SKIN_ID := 1
 const SkinCatalog = preload("res://scripts/skin_catalog.gd")
-const WeaponCatalog = preload("res://scripts/weapon_catalog.gd")
 
 var player_id := 0
 var token := ""
@@ -195,8 +194,8 @@ class Watcher extends Node:
 		}
 		var skin_model := String(SkinCatalog.get_item(SKIN_ID).get("model", ""))
 		_check(model_paths.has(skin_model), "battle hero uses the purchased skin model (%s)" % skin_model)
-		# No weapon was bought, so the hero must not carry a shop weapon model.
-		steps["battle"]["weapon_model"] = WeaponCatalog.get_item(0).get("model", "")
+		# No weapon is sold any more, so the hero must not carry an external
+		# shop weapon model on top of the skin.
 		_check(MetaProgression.get_equipped_weapon("warrior") == 0,
 			"battle hero still wears the standard weapon")
 		await _save_shot("battle")
