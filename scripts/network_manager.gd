@@ -1,5 +1,8 @@
 extends Node
 
+const SkinCatalog = preload("res://scripts/skin_catalog.gd")
+const WeaponCatalog = preload("res://scripts/weapon_catalog.gd")
+
 signal connection_state_changed(state: int)
 signal connection_succeeded
 signal connection_failed(reason: String)
@@ -1084,6 +1087,15 @@ func _build_join_payload() -> Dictionary:
 		"team": _pending_team,
 		"player_id": _pending_player_id,
 	}
+	# The cosmetic skin travels with the join so every client's search/results
+	# card can show it. A fresh join has no assigned side yet (the server
+	# balances teams), so send the bought id; the card renderer applies the side
+	# rule to the team the server actually assigned.
+	var join_skin := 0
+	var join_key := WeaponCatalog.class_key(_pending_class)
+	if not join_key.is_empty():
+		join_skin = MetaProgression.get_equipped_skin(join_key)
+	payload["skin_id"] = join_skin
 	if not NetworkClient.session_token.is_empty():
 		payload["token"] = NetworkClient.session_token
 	# Extra keys are ignored by an older server, so a private room never
@@ -1102,6 +1114,9 @@ func _build_join_payload() -> Dictionary:
 		payload["team"] = int(_resume_info.get("team", _pending_team))
 		payload["class"] = int(_resume_info.get("class", _pending_class))
 		payload["class_name"] = ["warrior", "mage", "fairy"][clampi(int(payload["class"]), 0, 2)]
+		var resume_key := WeaponCatalog.class_key(clampi(int(payload["class"]), 0, 2))
+		var resume_skin := MetaProgression.get_equipped_skin(resume_key) if not resume_key.is_empty() else 0
+		payload["skin_id"] = SkinCatalog.effective_skin_id(resume_skin, clampi(int(payload["team"]), 0, 1))
 		print("[NET] resume request room=%d peer=%d" % [resume_room, int(payload["peer_id"])])
 	return payload
 
