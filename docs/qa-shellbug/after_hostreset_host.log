@@ -1,0 +1,377 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6570
+[MCPRegistry] runtime port 6570 registered for c:/mygames3d/three-skies-wt-shellbug
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8102/ws
+[NET] Подключено
+[NET] room=7185227164294385 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185227164294385 host=true team=0 players=6 bots=normal
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_begin room=7185227164294385 start_at=1796306828236 now=1796306827736
+[NET] peer=3 class=2 name=ShellGuest2 model=res://art/generated/fairy/character.tscn
+[NET] peer=2 class=1 name=ShellGuest1 model=res://art/generated/mage/character.tscn
+[BOT] skin plan n=1 bots=3 plan={ -3: 7 }
+[BOT] skin id=-3 class=1 skin=7
+[NET] tx rate=1/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=out_of_range x1
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+SHELL_RESET live role=host peer=1 host=true players=6
+SHELL_RESET warp match_time=480 (elapsed 120 s)
+SHELL_RESET state t=1ms role=host host=true spawn=0 alive=false hp=0/0 phase=idle visible=false node=none
+[SCORE] server=0:0 local=0:0
+SHELL_RESET echo t=66ms role=host host=true spawn=1 alive=true hp=1000/1000 phase=active
+SHELL_RESET state t=100ms role=host host=true spawn=1 alive=true hp=1000/1000 phase=active visible=true node=Shell
+SHELL_RESET echo t=201ms role=host host=true spawn=1 alive=true hp=1000/1000 phase=active
+SHELL_RESET echo t=300ms role=host host=true spawn=1 alive=true hp=1000/1000 phase=active
+SHELL_RESET echo t=366ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET damage t=367ms role=host source=-6 amount=81
+SHELL_RESET echo t=433ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET state t=466ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active visible=true node=Shell
+SHELL_RESET echo t=566ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET echo t=700ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET echo t=799ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+[NET] tx rate=15/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+SHELL_RESET echo t=934ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET echo t=1066ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET echo t=1166ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET echo t=1300ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET echo t=1433ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET echo t=1533ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET echo t=1634ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET echo t=1766ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET echo t=1866ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+SHELL_RESET echo t=2000ms role=host host=true spawn=1 alive=true hp=919/1000 phase=active
+[BOT] id=-3 ai=on host=1 moved=0.12m
+[BOT] id=-5 ai=on host=1 moved=0.76m
+[BOT] id=-6 ai=on host=1 moved=5.29m
+SHELL_RESET attack n=1 amount=800 spawn=1
+SHELL_RESET echo t=2066ms role=host host=true spawn=1 alive=true hp=119/1000 phase=active
+SHELL_RESET damage t=2067ms role=host source=1 amount=800
+SHELL_RESET echo t=2099ms role=host host=true spawn=1 alive=true hp=119/1000 phase=active
+SHELL_RESET state t=2166ms role=host host=true spawn=1 alive=true hp=119/1000 phase=active visible=true node=Shell
+SHELL_RESET echo t=2200ms role=host host=true spawn=1 alive=true hp=119/1000 phase=active
+SHELL_RESET echo t=2335ms role=host host=true spawn=1 alive=true hp=119/1000 phase=active
+SHELL_RESET echo t=2433ms role=host host=true spawn=1 alive=true hp=119/1000 phase=active
+SHELL_RESET echo t=2469ms role=host host=true spawn=1 alive=true hp=16/1000 phase=active
+SHELL_RESET damage t=2470ms role=host source=-5 amount=104
+[NET] denied reason=cooldown x2
+SHELL_RESET state t=2533ms role=host host=true spawn=1 alive=true hp=16/1000 phase=active visible=true node=Shell
+SHELL_RESET host leaves 0.5s after its first shell hit
+SHELL_RESET echo t=2567ms role=host host=true spawn=1 alive=true hp=16/1000 phase=active
+SHELL_RESET_JSON_BEGIN
+{
+  "attacks_sent": 1,
+  "death_seen": 0,
+  "destroyed_events": 0,
+  "echoes": [
+    [
+      66,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      201,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      300,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      366,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      433,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      566,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      700,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      799,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      934,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1066,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1166,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1300,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1433,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1533,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1634,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1766,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1866,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2000,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2066,
+      true,
+      119.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2099,
+      true,
+      119.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2200,
+      true,
+      119.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2335,
+      true,
+      119.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2433,
+      true,
+      119.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2469,
+      true,
+      16.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2567,
+      true,
+      16.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ]
+  ],
+  "fail_reasons": [],
+  "full_after_death": 0,
+  "is_host": true,
+  "live_msec": 2600,
+  "local_peer_id": 1,
+  "max_echo_hp": 1000.0,
+  "refill_after_damage": 0,
+  "respawn_after_death": 0,
+  "role": "host",
+  "tag": "after_hostreset-host",
+  "transitions": [
+    {
+      "alive": false,
+      "at_msec": 1,
+      "hp": 0.0,
+      "max_hp": 0.0,
+      "node": "none",
+      "phase": "idle",
+      "spawn_id": 0,
+      "visible": false
+    },
+    {
+      "alive": true,
+      "at_msec": 100,
+      "hp": 1000.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    },
+    {
+      "alive": true,
+      "at_msec": 466,
+      "hp": 919.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    },
+    {
+      "alive": true,
+      "at_msec": 2166,
+      "hp": 119.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    },
+    {
+      "alive": true,
+      "at_msec": 2533,
+      "hp": 16.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    }
+  ],
+  "warp": true
+}
+SHELL_RESET_JSON_END
+SHELL_RESET_RESULT=PASS role=host deaths=0 events=0 resurrect_full=0 respawn=0 refills=0 attack_n=1
+SHELL_RESET_SAVED C:\myGames3D\three-skies-wt-shellbug\docs\qa-shellbug\after_hostreset_host.json
