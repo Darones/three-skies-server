@@ -125,10 +125,13 @@ guest:  NET_LEFT_STALL ... migration_stand=10134ms
 09:03:36 [WS] bots tick room=... bots=3 moved=3
 ```
 
-Ложная пауза 3.5 с (`stutter2`): сервер **0** строк `host ... silent`,
-`host_changed=-1` у обоих, простой 3.20 с (сама пауза), `NET_LEFT_RESULT=PASS`,
-`duplicates=[]`. То есть 4-секундное окно не считает 3.5-секундный hitch
-молчанием.
+Ложная пауза 3.5 с — два независимых прогона (`stutter2`, `stutter3`):
+сервер **0** строк `host ... silent`, `host_changed=-1` у обоих выживших,
+`dups=0`, `NET_LEFT_RESULT=PASS`. То есть 4-секундное окно не считает
+3.5-секундный hitch молчанием. Визуальный простой на выжившем клиенте в этих
+прогонах составил 3.2 с и 7.7–8.0 с; это не миграция (сервер в это время
+писал `bots tick ... moved>0`), а боевая пауза/клиентская просадка, и для
+этого теста приёмка — именно отсутствие `host_changed`.
 
 ## 5. Возврат старого хоста и дубли
 
@@ -194,8 +197,9 @@ HOST_FREEZE_SUMMARY ... failures=0 old_host_duplicates=0
   старый probe попадал в loading и мерил не то).
 - `tools/run_host_freeze.ps1` — режимы `hidden`/`stutter`, возврат хоста,
   проверка дублей.
-- `docs/qa-watchdog/` — `before-final` (10 с), `stutter2` (ложная пауза),
-  `return2` (дубли до очистки), `return3` (после).
+- `docs/qa-watchdog/` — `before-final` (10 с), `stutter2`/`stutter3`
+  (ложная пауза, два прогона), `return2` (дубли до очистки), `return3`
+  (после).
 
 ## 10. Ограничения
 

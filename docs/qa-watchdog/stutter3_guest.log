@@ -1,0 +1,171 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6572
+[MCPRegistry] runtime port 6572 registered for c:/mygames3d/three-skies-wt-watchdog
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8097/ws
+[NET] Подключено
+[NET] room=7185112895959537 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185112895959537 host=false team=0 players=6 bots=normal
+[NET] match_begin room=7185112895959537 start_at=1796278261340 now=1796278260840
+[NET] peer=1 class=0 name=Frozen model=res://art/generated/warrior/character.tscn
+[NET] peer=-3 class=1 name=БОТ 1291 model=res://art/generated/mage/character.tscn
+[NET] peer=2 class=1 name=Keeper model=res://art/generated/mage/character.tscn
+[NET] peer=-5 class=0 name=БОТ 1713 model=res://art/generated/warrior/character.tscn
+[NET] peer=-6 class=2 name=БОТ 1924 model=res://art/generated/fairy/character.tscn
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.00m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=0.00m
+NET_LEFT live role=guest peer=3 host=false players=6
+[SCORE] server=0:0 local=0:0
+[NET] tx rate=2/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.31m
+[BOT] id=-5 ai=on host=0 moved=6.08m
+[BOT] id=-6 ai=on host=0 moved=3.99m
+[BOT] id=-3 ai=on host=0 moved=3.33m
+[BOT] id=-5 ai=on host=0 moved=1.93m
+[BOT] id=-6 ai=on host=0 moved=3.98m
+[DEATH] player=-3 anim=Death_A t=41.478
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=3.57m dead=1
+[BOT] id=-5 ai=on host=0 moved=1.80m
+[BOT] id=-6 ai=on host=0 moved=4.59m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=8.70m
+[BOT] id=-6 ai=on host=0 moved=7.89m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=13.95m
+[BOT] id=-6 ai=on host=0 moved=9.22m
+[NET] denied reason=cooldown x1
+[NET] tx rate=11/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.15m
+[BOT] id=-6 ai=on host=0 moved=7.55m
+[NET] denied reason=cooldown x1
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=0.00m
+[NET] denied reason=cooldown x1
+[NET] tx rate=13/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.06m
+[BOT] id=-6 ai=on host=0 moved=0.13m
+[NET] denied reason=cooldown x1
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.22m
+[BOT] id=-6 ai=on host=0 moved=0.48m
+[NET] denied reason=cooldown x1
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.22m
+[BOT] id=-6 ai=on host=0 moved=0.66m
+[NET] denied reason=cooldown x1
+[NET] tx rate=13/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] denied reason=cooldown x1
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.07m
+[BOT] id=-6 ai=on host=0 moved=8.99m
+[NET] denied reason=cooldown x1
+[BOT] id=-3 ai=on host=0 moved=25.65m
+[BOT] id=-5 ai=on host=0 moved=1.45m
+[BOT] id=-6 ai=on host=0 moved=9.22m
+[NET] denied reason=cooldown x1
+[NET] tx rate=13/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=4.40m
+[BOT] id=-5 ai=on host=0 moved=2.53m
+[BOT] id=-6 ai=on host=0 moved=8.99m
+[DEATH] player=-5 anim=Death_A t=63.478
+[BOT] id=-3 ai=on host=0 moved=4.78m
+[BOT] id=-5 ai=on host=0 moved=1.33m dead=1
+[BOT] id=-6 ai=on host=0 moved=9.09m
+NET_LEFT_JSON_BEGIN
+{
+  "bot_ids": {
+    "duplicates": [],
+    "local": [],
+    "remote": [
+      -6,
+      -5,
+      -3
+    ]
+  },
+  "bots_local_end": 0,
+  "expect_no_migration": true,
+  "fail_reasons": [],
+  "host_changed_at_msec": -1,
+  "is_host": false,
+  "live_msec": 30032,
+  "local_peer_id": 3,
+  "migration_stand_msec": 0,
+  "role": "guest",
+  "roster_at_msec": -1,
+  "stall": {
+    "end_msec": 20000,
+    "msec": 8001,
+    "resume_msec": 20266,
+    "start_msec": 11999
+  },
+  "tag": "stutter3-guest",
+  "tx": {
+    "by_type": {
+      "attack": 23,
+      "attack_intent": 24,
+      "client_ready": 1,
+      "join": 1,
+      "state": 301,
+      "stats": 1
+    },
+    "messages": 351,
+    "per_second": 11.7
+  },
+  "windows": {
+    "after_host_change_moved": {
+      "count": 0,
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "per_bot": {}
+    },
+    "after_roster_moved": {
+      "count": 0,
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "per_bot": {}
+    },
+    "pre_drop_moved": {
+      "count": 3,
+      "max": 5.97,
+      "median": 1.63,
+      "min": 1.03,
+      "per_bot": {
+        "-6": 1.03,
+        "-5": 1.63,
+        "-3": 5.97
+      }
+    }
+  },
+  "ws_url": "ws://127.0.0.1:8097/ws"
+}
+NET_LEFT_JSON_END
+NET_LEFT_STALL start=11999ms end=20000ms dur=8001ms resume=20266ms migration_stand=0ms host_changed=-1ms
+NET_LEFT_BOTS local=[] remote=[-6, -5, -3] duplicates=[]
+NET_LEFT_RESULT=PASS role=guest moved_migration=0.00m moved_roster=0.00m tx_per_s=11.7 stall_ms=8001 stand_ms=0 dups=0
+NET_LEFT_SAVED C:\myGames3D\three-skies-wt-watchdog\docs\qa-watchdog\stutter3_guest.json

@@ -1,0 +1,36 @@
+2026/12/03 09:10:23 database pool: max_open=25 max_idle=25 lifetime=30m0s idle_time=5m0s
+2026/12/03 09:10:24 WARNING: DATABASE_URL is not set; serving /health only
+2026/12/03 09:10:24 server listening on :8097 (health: /health)
+2026/12/03 09:10:27 ws client 1 connected
+2026/12/03 09:10:30 ws client 2 connected
+2026/12/03 09:10:32 ws client 3 connected
+2026/12/03 09:10:57 [WS] loading room=7185112895959537 ready=0/3
+2026/12/03 09:11:00 [WS] loading room=7185112895959537 ready=1/3
+2026/12/03 09:11:00 [WS] loading room=7185112895959537 ready=2/3
+2026/12/03 09:11:00 [WS] loading room=7185112895959537 ready=3/3
+2026/12/03 09:11:00 [WS] begin room=7185112895959537 start_at=1796278261340 bots=3
+2026/12/03 09:11:02 [WS] bots tick room=7185112895959537 bots=3 moved=0
+2026/12/03 09:11:07 [WS] bots tick room=7185112895959537 bots=3 moved=3
+2026/12/03 09:11:09 attack denied client=1 target=-3 skill=auto reason=cooldown hp=1050 alive=true
+2026/12/03 09:11:11 attack denied client=1 target=-5 skill=auto reason=cooldown hp=1050 alive=true
+2026/12/03 09:11:12 [WS] bots tick room=7185112895959537 bots=3 moved=3
+2026/12/03 09:11:16 attack denied client=3 target=-5 skill=auto reason=cooldown hp=950 alive=true
+2026/12/03 09:11:17 [WS] bots tick room=7185112895959537 bots=3 moved=2
+2026/12/03 09:11:18 attack denied client=3 target=-5 skill=auto reason=cooldown hp=950 alive=true
+2026/12/03 09:11:19 attack denied client=3 target=-6 skill=auto reason=cooldown hp=950 alive=true
+2026/12/03 09:11:21 attack denied client=3 target=-6 skill=auto reason=cooldown hp=950 alive=true
+2026/12/03 09:11:22 [WS] bots tick room=7185112895959537 bots=3 moved=2
+2026/12/03 09:11:22 attack denied client=3 target=-6 skill=auto reason=cooldown hp=950 alive=true
+2026/12/03 09:11:24 attack denied client=3 target=-6 skill=auto reason=cooldown hp=950 alive=true
+2026/12/03 09:11:25 attack denied client=3 target=-6 skill=auto reason=cooldown hp=950 alive=true
+2026/12/03 09:11:27 attack denied client=3 target=-5 skill=auto reason=cooldown hp=950 alive=true
+2026/12/03 09:11:27 [WS] bots tick room=7185112895959537 bots=3 moved=2
+2026/12/03 09:11:28 attack denied client=3 target=-5 skill=auto reason=cooldown hp=950 alive=true
+2026/12/03 09:11:30 attack denied client=3 target=-5 skill=auto reason=cooldown hp=950 alive=true
+2026/12/03 09:11:31 attack denied client=3 target=-5 skill=auto reason=cooldown hp=950 alive=true
+2026/12/03 09:11:32 attack denied client=1 target=-5 skill=auto reason=cooldown hp=1050 alive=true
+2026/12/03 09:11:32 [WS] bots tick room=7185112895959537 bots=3 moved=3
+2026/12/03 09:11:36 [WS] disconnected player=203 grace=60s
+2026/12/03 09:11:36 [WS] disconnected player=201 grace=60s
+2026/12/03 09:11:36 [WS] disconnected player=202 grace=60s
+exit status 0xffffffff
