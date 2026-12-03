@@ -3,6 +3,12 @@ extends RefCounted
 ## Weapon shop catalogue shared by the lobby and HeroUnit.
 ## IDs 1-3 are the old built-in legendary gear (kept, now with a glow).
 ## IDs 4-9 are external low-poly models attached to the hand bone.
+## No weapon is sold any more (owner's request, 03.12.2026): every record keeps
+## "shop_enabled": false and the server sells skins only, but ITEMS/ORDER stay
+## intact so owned items still equip and show in the inventory.
+## ID 5 (short bow, 100) was retired completely: it is gone from ITEMS, ORDER
+## and the server price table. ID 13 still uses the same short_bow model.
+## ID 6 is the mage's starter staff and must never be removed.
 
 const ITEMS := {
 	1: {
@@ -10,6 +16,7 @@ const ITEMS := {
 		"rarity": "Легендарное", "price": 1500,
 		"icon": "res://ui/shop/weapons/greatsword.png",
 		"builtin": true, "glow": Color(0.68, 0.32, 1.0), "glow_energy": 1.6,
+		"shop_enabled": false,
 		"description": "Клинок, светящийся фиолетовым.",
 	},
 	2: {
@@ -17,6 +24,7 @@ const ITEMS := {
 		"rarity": "Легендарное", "price": 1500,
 		"icon": "res://ui/shop/weapons/crossbow.png",
 		"builtin": true, "glow": Color(0.62, 0.38, 1.0), "glow_energy": 1.5,
+		"shop_enabled": false,
 		"description": "Арбалет с фиолетовым сиянием.",
 	},
 	3: {
@@ -26,7 +34,7 @@ const ITEMS := {
 		# staff.png is this exact model (twisted wood, gold bands, blue orb at the
 		# top), so the legendary staff no longer borrows the rig's glowing blob.
 		"builtin": false,
-		"shop_enabled": true,
+		"shop_enabled": false,
 		"model": "res://assets/weapons/wizards_staff_low.glb",
 		"hand": "handslot.r", "scale": 0.95,
 		"rotation": Vector3(6.3, 78.3, -27.0), "offset": Vector3(0.0, 0.10, 0.0),
@@ -39,7 +47,8 @@ const ITEMS := {
 		"rarity": "Редкое", "price": 100,
 		"icon": "res://ui/shop/weapons/battle_axe.png",
 		"builtin": false,
-		"shop_enabled": true,
+		# Hidden from the shop on the owner's request; owned copies stay usable.
+		"shop_enabled": false,
 		"model": "res://addons/low_poly_rpg_items/models/battle_axe_model.glb",
 		"hand": "handslot.r", "scale": 1.0,
 		"rotation": Vector3(45.6, 27.7, 60.8), "offset": Vector3(0.0, 0.0, 0.05),
@@ -47,25 +56,14 @@ const ITEMS := {
 		"glow": Color(0.0, 0.0, 0.0), "glow_energy": 0.0,
 		"description": "Обычный боевой топор без свечения.",
 	},
-	5: {
-		"id": 5, "class": 2, "name": "Короткий лук",
-		"rarity": "Обычное", "price": 100,
-		"icon": "res://ui/shop/weapons/short_bow.png",
-		"builtin": false,
-		"shop_enabled": true,
-		"model": "res://addons/low_poly_rpg_items/models/short_bow_model.glb",
-		"hand": "handslot.l", "scale": 1.0,
-		"rotation": Vector3(-52.83, 9.05, -15.1), "offset": Vector3(-0.6, -0.05, -0.09),
-		"tip": Vector3(0.0, 0.0, 0.5), "roll": -80.0,
-		"glow": Color(1.0, 0.35, 0.3), "glow_energy": 1.4,
-		"description": "Алый свет и белая тетива.",
-	},
 	6: {
 		"id": 6, "class": 1, "name": "Посох ученика",
 		"rarity": "Обычное", "price": 100,
 		"icon": "res://ui/shop/weapons/staff_wizard.png",
 		"builtin": false,
-		"shop_enabled": true,
+		# Hidden from the shop, but never removed: it is the mage's starter staff
+		# look and owned copies must keep working.
+		"shop_enabled": false,
 		"model": "res://addons/low_poly_rpg_items/models/staff_wizard_model.glb",
 		"hand": "handslot.r", "scale": 0.62,
 		"rotation": Vector3(-35.6, 89.9, -3.8), "offset": Vector3(0.0, 0.0, 0.0),
@@ -78,7 +76,8 @@ const ITEMS := {
 		"rarity": "Редкое", "price": 400,
 		"icon": "res://ui/shop/weapons/longsword.png",
 		"builtin": false,
-		"shop_enabled": true,
+		# Hidden from the shop on the owner's request; owned copies stay usable.
+		"shop_enabled": false,
 		"model": "res://addons/low_poly_rpg_items/models/longsword_model.glb",
 		"hand": "handslot.r", "scale": 1.0,
 		"rotation": Vector3(45.6, 27.7, 60.8), "offset": Vector3(0.0, 0.0, 0.05),
@@ -91,7 +90,7 @@ const ITEMS := {
 		"rarity": "Легендарное", "price": 800,
 		"icon": "res://ui/shop/weapons/legendary_bow.png",
 		"builtin": false,
-		"shop_enabled": true,
+		"shop_enabled": false,
 		"model": "res://scenes/LegendaryBow.tscn",
 		"hand": "handslot.l", "scale": 1.43,
 		"rotation": Vector3(-47.4, 6.4, -3.39), "offset": Vector3(0.06, -0.02, -0.04),
@@ -104,7 +103,7 @@ const ITEMS := {
 		"rarity": "Редкое", "price": 400,
 		"icon": "res://ui/shop/weapons/crystal_staff.png",
 		"builtin": false,
-		"shop_enabled": true,
+		"shop_enabled": false,
 		# crystal_staff.png is the frozen finish of the same sculpture as id 3, so
 		# both share the mesh and differ only by the golden head glow of id 3.
 		# This one stays unlit, as its description promises.
@@ -179,7 +178,7 @@ const ITEMS := {
 		"rarity": "Легендарное", "price": 800,
 		"icon": "res://ui/shop/weapons/legendary_sword.png",
 		"builtin": false,
-		"shop_enabled": true,
+		"shop_enabled": false,
 		"model": "res://assets/weapons/generated/legendary_sword.glb",
 		"hand": "handslot.r", "scale": 1.0,
 		"rotation": Vector3(75.10, -37.40, 38.52), "offset": Vector3(0.0, 0.0, 0.0),
@@ -192,7 +191,7 @@ const ITEMS := {
 		"rarity": "Легендарное", "price": 800,
 		"icon": "res://ui/shop/weapons/legendary_staff.png",
 		"builtin": false,
-		"shop_enabled": true,
+		"shop_enabled": false,
 		"model": "res://assets/weapons/generated/legendary_staff.glb",
 		"hand": "handslot.r", "scale": 1.0,
 		"rotation": Vector3(76.61, -32.02, 43.74), "offset": Vector3(0.0, 0.0, 0.0),
@@ -207,7 +206,7 @@ const ITEMS := {
 		"rarity": "Редкое", "price": 500,
 		"icon": "res://ui/shop/weapons/barbarian_axe.png",
 		"builtin": false,
-		"shop_enabled": true,
+		"shop_enabled": false,
 		"model": "res://assets/weapons/generated/barbarian_axe.glb",
 		"hand": "handslot.r", "scale": 1.0,
 		"rotation": Vector3(75.10, -37.40, 38.52), "offset": Vector3(0.0, 0.0, 0.0),
@@ -222,7 +221,7 @@ const ITEMS := {
 		"rarity": "Легендарное", "price": 1500,
 		"icon": "res://ui/shop/weapons/legendary_axe.png",
 		"builtin": false,
-		"shop_enabled": true,
+		"shop_enabled": false,
 		"model": "res://assets/weapons/generated/legendary_axe.glb",
 		"hand": "handslot.r", "scale": 1.0,
 		"rotation": Vector3(75.10, -37.40, 50.0), "offset": Vector3(0.0, 0.0, 0.0),
@@ -232,7 +231,7 @@ const ITEMS := {
 	},
 }
 
-const ORDER := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+const ORDER := [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 const CLASS_KEYS := ["warrior", "mage", "fairy"]
 
 # Local transform of the built-in fairy crossbows under handslot_l. Tuned in

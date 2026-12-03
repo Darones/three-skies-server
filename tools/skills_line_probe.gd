@@ -80,7 +80,7 @@ func _seed_returning_player() -> void:
 	MetaProgression.matches_played = 128
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
 	MetaProgression.char_xps = {"warrior": 650, "mage": 210, "fairy": 0}
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102])
+	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 6, 7, 8, 9, 101, 102])
 	MetaProgression.equipped_weapons = {"warrior": 4, "mage": 3, "fairy": 2}
 	MetaProgression.equipped_skins = {"warrior": 1, "mage": 0, "fairy": 0}
 	MetaProgression.stats_all = {

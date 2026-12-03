@@ -1623,6 +1623,9 @@ func _build_shard_shop() -> void:
 		tab_button.add_theme_font_size_override("font_size", _fs(15) if mobile else _fs(18))
 		tab_button.add_theme_constant_override("icon_max_width", 32 if mobile else 44)
 		tab_button.pressed.connect(_select_shop_hero.bind(i))
+		# A hero tab with nothing to sell (the mage has no skins and weapons are
+		# no longer sold) is hidden instead of opening an empty shop.
+		tab_button.visible = _shop_tab_has_items(i)
 		tabs.add_child(tab_button)
 		shop_hero_buttons.append(tab_button)
 
@@ -1653,7 +1656,7 @@ func _build_shard_shop() -> void:
 
 	shop_page_label = _make_label("1 / 1", 12 if mobile else 14, Color(0.62, 0.68, 0.78))
 	layout.add_child(shop_page_label)
-	shop_hint_label = _make_label("Оружие и скины надеваются в инвентаре", 11 if mobile else 15, Color(0.6, 0.66, 0.76))
+	shop_hint_label = _make_label("Скины надеваются в инвентаре", 11 if mobile else 15, Color(0.6, 0.66, 0.76))
 	layout.add_child(shop_hint_label)
 
 	_build_topup_panel()
@@ -1696,10 +1699,18 @@ func _shop_page_count() -> int:
 	return maxi(1, ceili(float(_shop_items_for(shop_selected_hero).size()) / 3.0))
 
 
+func _shop_tab_has_items(index: int) -> bool:
+	return not _shop_items_for(index).is_empty()
+
+
 func _select_shop_hero(index: int) -> void:
 	if index == shop_selected_hero:
 		return
-	shop_selected_hero = clampi(index, 0, SHOP_HERO_TABS.size() - 1)
+	var clamped := clampi(index, 0, SHOP_HERO_TABS.size() - 1)
+	# Hidden empty tabs stay unreachable from code as well as from the UI.
+	if not _shop_tab_has_items(clamped):
+		return
+	shop_selected_hero = clamped
 	shop_page = 0
 	_refresh_shop()
 
@@ -1734,6 +1745,14 @@ func _refresh_shop() -> void:
 		shop_balance_label.text = str(MetaProgression.sky_shards)
 	if shop_cards_row == null or shop_hero_buttons.is_empty():
 		return
+	# If the selected hero has nothing for sale (weapons are hidden now), land
+	# on the first tab that does, so the shop never opens on an empty page.
+	if not _shop_tab_has_items(shop_selected_hero):
+		for i in range(SHOP_HERO_TABS.size()):
+			if _shop_tab_has_items(i):
+				shop_selected_hero = i
+				shop_page = 0
+				break
 	for i in range(shop_hero_buttons.size()):
 		_style_shop_tab(shop_hero_buttons[i], i == shop_selected_hero)
 	for child in shop_cards_row.get_children():

@@ -37,7 +37,7 @@ var _frame_ms: Array[float] = []
 func _ready() -> void:
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	MetaProgression.unlocked_weapons = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+	MetaProgression.unlocked_weapons = [1, 2, 3, 4, 6, 7, 8, 9]
 	MetaProgression.weapons_enabled = {"warrior": true, "mage": true, "fairy": true}
 	if OS.get_cmdline_user_args().has("--legendary"):
 		print("[HSP] equip legendary bow: %s" % str(MetaProgression.set_equipped_weapon("fairy", 8)))

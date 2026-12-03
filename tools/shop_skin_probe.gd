@@ -47,7 +47,7 @@ func _ready() -> void:
 	MetaProgression.matches_played = 128
 	MetaProgression.novice = false
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102, 103, 104])
+	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 6, 7, 8, 9, 101, 102, 103, 104])
 	MetaProgression.equipped_weapons = {"warrior": 4, "mage": 3, "fairy": 2}
 	# Fairy wears the hunter skin so the lobby avatar must show its card; the
 	# gold ЛЕГЕНДА caption was removed and must not come back.
@@ -93,18 +93,26 @@ func _ready() -> void:
 	lobby.call("_open_shard_shop")
 	for i in 4:
 		await get_tree().process_frame
-	for hero_index in [0, 1, 2]:
+	# Weapons are no longer sold: fairy and warrior each sell one skin, the mage
+	# tab has nothing and is hidden. Only the visible tabs are reported.
+	for hero_index in [0, 2]:
 		lobby.call("_select_shop_hero", hero_index)
 		for i in 4:
 			await get_tree().process_frame
 		_report_cards(hero_index)
 		await _shot("qa_shop_cards_h%d_%s" % [hero_index, tag])
 
-	# Dedicated mage frame: weapons only, no Хранитель/Архимаг skins.
+	var mage_tab := lobby.find_child("ShopHeroTabmage", true, false) as Button
+	_check(mage_tab != null and not mage_tab.visible,
+		"empty mage tab is hidden from the shop")
+	var selected_before := int(lobby.get("shop_selected_hero"))
 	lobby.call("_select_shop_hero", 1)
-	for i in 5:
+	for i in 4:
 		await get_tree().process_frame
-	await _shot("qa_shop_mage_standard_only_%s" % tag)
+	_check(int(lobby.get("shop_selected_hero")) == selected_before,
+		"empty mage tab cannot be selected")
+	_check(lobby.find_children("ShopCard_weapon*", "", true, false).is_empty(),
+		"shop shows no weapon cards at all")
 
 	lobby.call("_close_shard_shop")
 	for i in 4:
@@ -208,13 +216,9 @@ func _report_cards(hero_index: int) -> void:
 				_check(not text.to_lower().contains("легенд"),
 					"card %d skin line names no tier" % index)
 		index += 1
-	_check(index == 3, "three cards per row on tab %d" % hero_index)
-	if hero_index == 1:
-		_check(lobby.find_child("ShopCard_skin3", true, false) == null
-			and lobby.find_child("ShopCard_skin4", true, false) == null,
-			"mage tab has no skin cards 3/4")
-		_check(not _has_forbidden_skin_text(row),
-			"mage tab names no removed skins")
+	_check(index == 1, "one skin card on tab %d (got %d)" % [hero_index, index])
+	_check(not _has_forbidden_skin_text(row),
+		"tab %d names no removed skins" % hero_index)
 
 
 func _all_labels(node: Node) -> Array[Label]:
@@ -249,6 +253,9 @@ func _has_forbidden_skin_text(node: Node) -> bool:
 
 
 func _shot(screen_name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		print("SHOT skipped (headless): ", screen_name)
+		return
 	for i in 2:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw

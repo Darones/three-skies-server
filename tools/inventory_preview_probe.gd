@@ -92,7 +92,7 @@ func _ready() -> void:
 	MetaProgression.sky_shards = 5000
 	MetaProgression.matches_played = 128
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102])
+	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 6, 7, 8, 9, 101, 102])
 	MetaProgression.equipped_weapons = {"warrior": 4, "mage": 3, "fairy": 2}
 	MetaProgression.equipped_skins = {"warrior": 1, "mage": 0, "fairy": 0}
 
@@ -173,23 +173,18 @@ func _ready() -> void:
 	await _frames(6)
 	lobby.call("_open_shard_shop")
 	lobby.call("_select_shop_hero", 2)
-	lobby.call("_change_shop_page", 1)
 	await _frames(10)
 	_check_shop_cards()
 	await _shot("qa_shop_preview_%s" % tag)
-	# The mage tab carries the standard wooden staff (item 6), the card whose
-	# icon was a black square: keep a frame of it for the report.
-	lobby.call("_select_shop_hero", 1)
+	# Only skins are sold now: the fairy tab carries skin 2.
+	lobby.call("_select_shop_hero", 0)
 	await _frames(8)
-	await _shot("qa_shop_mage_%s" % tag)
+	await _shot("qa_shop_fairy_%s" % tag)
 	await _save_crop(lobby.get("shop_cards_row") as Control,
-		ProjectSettings.globalize_path("res://ui_shots/weapon_audit/shop_mage.png"))
+		ProjectSettings.globalize_path("res://ui_shots/weapon_audit/shop_fairy.png"))
 	lobby.call("_select_shop_hero", 2)
-	lobby.call("_change_shop_page", 1)
 	await _frames(8)
-	# Warrior page 3 carries the legendary skin card: 3:4 art, no crop.
-	lobby.call("_change_shop_page", 1)
-	await _frames(8)
+	# The warrior skin card: 3:4 art, no crop.
 	await _shot("qa_shop_skin_card_%s" % tag)
 
 	print("INVENTORY_PREVIEW_FAILURES=%d" % failures)
@@ -1361,16 +1356,20 @@ func _check_shop_cards() -> void:
 	if row == null or panel == null:
 		return
 	var cards := 0
+	var weapon_cards := 0
 	for child in row.get_children():
 		if child is PanelContainer:
 			cards += 1
 			var card := child as Control
+			if String(card.name).begins_with("ShopCard_weapon"):
+				weapon_cards += 1
 			_check(panel.get_global_rect().encloses(card.get_global_rect()),
 				"shop card %s stays inside the panel" % card.name)
 			var image := card.find_child("ShopCardImage", true, false) as Control
 			_check(image != null and image.get_global_rect().size.x >= 0.8 * card.get_global_rect().size.x,
 				"shop card %s art uses the card width" % card.name)
-	_check(cards == 3, "shop row has three cards (got %d)" % cards)
+	_check(weapon_cards == 0, "shop row has no weapon cards (got %d)" % weapon_cards)
+	_check(cards == 1, "shop row has one skin card (got %d)" % cards)
 
 
 func _visible_cards() -> Array[Control]:
