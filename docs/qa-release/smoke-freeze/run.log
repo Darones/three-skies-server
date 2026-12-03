@@ -1,0 +1,13 @@
+﻿Starting local server on :8100 (DATABASE_URL='', grace/silence = code defaults)
+Server ready on :8100 pid=26304
+Launching Gate1: class=0 team=0 --freeze-at=20
+Launching Gate2: class=1 team=1 
+Launching Gate3: class=2 team=0 
+... 3/3 client(s) still running
+... 3/3 client(s) still running
+... 3/3 client(s) still running
+Gate1 exited with code 
+Gate2 exited with code 
+Gate3 exited with code 
+Local server stopped
+Run wall time: 103 s
