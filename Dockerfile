@@ -29,6 +29,7 @@ ENV WEB_DIR=/app/web
 ENV WEB_VK_DIR=/app/web-vk
 ENV WEB_OK_DIR=/app/web-ok
 ENV WEB_DEV_DIR=/app/web-dev
+ENV TEST_ROOM_CODES=owner
 RUN chown -R app:app /app/web /app/web-vk /app/web-ok /app/web-dev
 USER app
 EXPOSE 8080
