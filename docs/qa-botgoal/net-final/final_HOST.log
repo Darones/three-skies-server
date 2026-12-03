@@ -1,0 +1,673 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6573
+[MCPRegistry] runtime port 6573 registered for c:/mygames3d/three-skies-wt-botgoal
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8101/ws
+[NET] Подключено
+[NET] room=7185220835748645 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185220835748645 host=true team=0 players=6 bots=normal
+[ROSTER] probe role=HOST count=6
+[ROSTER] probe role=HOST id=1 bot=false name=GoalHost class=0 team=0 slot=0
+[ROSTER] probe role=HOST id=3 bot=false name=GoalGuest2 class=2 team=0 slot=1
+[ROSTER] probe role=HOST id=-3 bot=true name=БОТ 4287 class=1 team=0 slot=2
+[ROSTER] probe role=HOST id=2 bot=false name=GoalGuest1 class=1 team=1 slot=3
+[ROSTER] probe role=HOST id=-5 bot=true name=БОТ 4709 class=0 team=1 slot=4
+[ROSTER] probe role=HOST id=-6 bot=true name=БОТ 4920 class=2 team=1 slot=5
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=3 class=2 name=GoalGuest2 model=res://art/generated/fairy/character.tscn
+[NET] peer=2 class=1 name=GoalGuest1 model=res://art/generated/mage/character.tscn
+[BOT] skin plan n=2 bots=3 plan={ -3: 7, -5: 4 }
+[BOT] skin id=-3 class=1 skin=7
+[BOT] skin id=-5 class=0 skin=4
+[HB] frame=25 ms=33.3 avg=40.5 max=126.0 slow=0 state=starting phase=remote_join:2 bots=3 remotes=2 nodes=165
+[NET] tx rate=2/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=starting phase=remote_join:2 bots=3 remotes=2 nodes=166
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=starting phase=remote_join:2 bots=3 remotes=2 nodes=166
+[HB] frame=30 ms=33.3 avg=34.1 max=126.0 slow=0 state=starting phase=remote_join:2 bots=3 remotes=2 nodes=166
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+AFK6 live role=HOST name=GoalHost class=0 pid=201 peer=1 host=true players=6 room=7185220835748645
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=0ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=0ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=0ms
+[AFK] moved id=-3 name=БОТ 4287 moved=0.00m team=0 bot=1 at=0ms
+[AFK] moved id=-5 name=БОТ 4709 moved=0.00m team=1 bot=1 at=0ms
+[AFK] moved id=-6 name=БОТ 4920 moved=0.00m team=1 bot=1 at=0ms
+[IDENT] probe role=HOST id=3 roster_name=GoalGuest2 roster_class=2 body_name=GoalGuest2 body_class=2 model=res://art/generated/fairy/character.tscn at=0ms
+[IDENT] probe role=HOST id=2 roster_name=GoalGuest1 roster_class=1 body_name=GoalGuest1 body_class=1 model=res://art/generated/mage/character.tscn at=0ms
+[CRYSTAL] probe role=HOST state=none carrier_id=0 carrier_name= at=0ms
+[HB] probe role=HOST frame=1 max_ms=33 slow=0 state=live phase=match host=true afk=false coins=0
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=170
+[HB] probe role=HOST frame=17 max_ms=33 slow=0 state=live phase=match host=true afk=false coins=0
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=175
+[NET] tx rate=20/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=0.81m
+[BOT] id=-5 ai=on host=1 moved=3.57m
+[BOT] id=-6 ai=on host=1 moved=3.66m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=2134ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=2134ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=2134ms
+[AFK] moved id=-3 name=БОТ 4287 moved=0.74m team=0 bot=1 at=2134ms
+[AFK] moved id=-5 name=БОТ 4709 moved=3.54m team=1 bot=1 at=2134ms
+[AFK] moved id=-6 name=БОТ 4920 moved=3.71m team=1 bot=1 at=2134ms
+[NET] attack_denied role=HOST target=-5 skill=root reason=invalid_source at=2266ms
+[NET] denied reason=invalid_source x1
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=2300ms
+[HB] frame=31 ms=33.4 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=176
+[NET] attack_denied role=HOST target=-6 skill=auto reason=invalid_source at=2467ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=3066ms
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-6 skill=auto reason=invalid_source at=3466ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=178
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=3833ms
+[BOT] id=-3 ai=on host=1 moved=5.58m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=3.36m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=4267ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=4267ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=4267ms
+[AFK] moved id=-3 name=БОТ 4287 moved=6.00m team=0 bot=1 at=4267ms
+[AFK] moved id=-5 name=БОТ 4709 moved=0.00m team=1 bot=1 at=4267ms
+[AFK] moved id=-6 name=БОТ 4920 moved=3.60m team=1 bot=1 at=4267ms
+[NET] denied reason=invalid_source x2
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=179
+[NET] attack_denied role=HOST target=-6 skill=auto reason=invalid_source at=4600ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=4734ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=4766ms
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=5434ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=5600ms
+[NET] attack_denied role=HOST target=-6 skill=auto reason=invalid_source at=5733ms
+[BOT] id=-3 ai=on host=1 moved=2.44m
+[BOT] id=-5 ai=on host=1 moved=4.56m
+[BOT] id=-6 ai=on host=1 moved=1.24m
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=6134ms
+[NET] denied reason=invalid_source x4
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=6400ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=6400ms team=0 bot=0 at=6400ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=6400ms
+[AFK] moved=0 id=3 name=GoalGuest2 for=6400ms team=0 bot=0 at=6400ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=6400ms
+[AFK] moved=0 id=2 name=GoalGuest1 for=6400ms team=1 bot=0 at=6400ms
+[AFK] moved id=-3 name=БОТ 4287 moved=4.20m team=0 bot=1 at=6400ms
+[AFK] moved id=-5 name=БОТ 4709 moved=4.56m team=1 bot=1 at=6400ms
+[AFK] moved id=-6 name=БОТ 4920 moved=1.35m team=1 bot=1 at=6400ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=6433ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] tx rate=35/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] attack_denied role=HOST target=-6 skill=auto reason=invalid_source at=6867ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=7034ms
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=7333ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=7734ms
+[NET] attack_denied role=HOST target=-6 skill=auto reason=invalid_source at=8000ms
+[BOT] id=-3 ai=on host=1 moved=4.30m
+[BOT] id=-5 ai=on host=1 moved=5.19m
+[BOT] id=-6 ai=on host=1 moved=2.55m
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=8233ms
+[NET] denied reason=invalid_source x4
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=8434ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=8499ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=8499ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=8499ms
+[AFK] moved id=-3 name=БОТ 4287 moved=6.39m team=0 bot=1 at=8499ms
+[AFK] moved id=-5 name=БОТ 4709 moved=5.32m team=1 bot=1 at=8499ms
+[AFK] moved id=-6 name=БОТ 4920 moved=3.95m team=1 bot=1 at=8499ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=9134ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=9166ms
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-6 skill=auto reason=invalid_source at=9333ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=shadow_assassin reason=invalid_source at=9868ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=9869ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=10100ms
+[HB] probe role=HOST frame=304 max_ms=33 slow=0 state=live phase=match host=true afk=false coins=0
+[BOT] id=-3 ai=on host=1 moved=1.06m
+[BOT] id=-5 ai=on host=1 moved=1.74m
+[BOT] id=-6 ai=on host=1 moved=5.61m
+[NET] denied reason=invalid_source x4
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=10567ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=10633ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=10633ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=10633ms
+[AFK] moved id=-3 name=БОТ 4287 moved=1.95m team=0 bot=1 at=10633ms
+[AFK] moved id=-5 name=БОТ 4709 moved=1.53m team=1 bot=1 at=10633ms
+[AFK] moved id=-6 name=БОТ 4920 moved=5.07m team=1 bot=1 at=10633ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=11000ms
+[NET] attack_denied role=HOST target=-6 skill=auto reason=invalid_source at=11200ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=11267ms
+[NET] denied reason=invalid_source x4
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] tx rate=36/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=11833ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=11967ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=12066ms
+[BOT] id=-3 ai=on host=1 moved=3.95m
+[BOT] id=-5 ai=on host=1 moved=1.46m
+[BOT] id=-6 ai=on host=1 moved=6.55m
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=12667ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=12766ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=12767ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=12767ms team=0 bot=0 at=12767ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=12767ms
+[AFK] moved=0 id=3 name=GoalGuest2 for=12767ms team=0 bot=0 at=12767ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=12767ms
+[AFK] moved=0 id=2 name=GoalGuest1 for=12767ms team=1 bot=0 at=12767ms
+[AFK] moved id=-3 name=БОТ 4287 moved=2.19m team=0 bot=1 at=12767ms
+[AFK] moved id=-5 name=БОТ 4709 moved=3.52m team=1 bot=1 at=12767ms
+[AFK] moved id=-6 name=БОТ 4920 moved=9.18m team=1 bot=1 at=12767ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=13366ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=13600ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=13666ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[BOT] id=-3 ai=on host=1 moved=3.08m
+[BOT] id=-5 ai=on host=1 moved=1.28m
+[BOT] id=-6 ai=on host=1 moved=9.09m
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=14301ms
+[NET] denied reason=invalid_source x4
+[NET] attack_denied role=HOST target=-5 skill=root reason=invalid_source at=14400ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=14401ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=14899ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=14899ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=14899ms
+[AFK] moved id=-3 name=БОТ 4287 moved=1.93m team=0 bot=1 at=14899ms
+[AFK] moved id=-5 name=БОТ 4709 moved=1.75m team=1 bot=1 at=14899ms
+[AFK] moved id=-6 name=БОТ 4920 moved=9.60m team=1 bot=1 at=14899ms
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=15566ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[BOT] id=-3 ai=on host=1 moved=3.26m
+[BOT] id=-5 ai=on host=1 moved=0.81m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[NET] denied reason=invalid_source x1
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=16400ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=16767ms
+[NET] tx rate=35/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=17033ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=17033ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=17033ms
+[AFK] moved id=-3 name=БОТ 4287 moved=4.64m team=0 bot=1 at=17033ms
+[AFK] moved id=-5 name=БОТ 4709 moved=2.01m team=1 bot=1 at=17033ms
+[AFK] moved id=-6 name=БОТ 4920 moved=9.60m team=1 bot=1 at=17033ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=17267ms
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=17833ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=17967ms
+[BOT] id=-3 ai=on host=1 moved=3.73m
+[BOT] id=-5 ai=on host=1 moved=1.83m
+[BOT] id=-6 ai=on host=1 moved=9.15m
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=18667ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=19066ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=19167ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=19167ms team=0 bot=0 at=19167ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=19167ms
+[AFK] moved=0 id=3 name=GoalGuest2 for=19167ms team=0 bot=0 at=19167ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=19167ms
+[AFK] moved=0 id=2 name=GoalGuest1 for=19167ms team=1 bot=0 at=19167ms
+[AFK] moved id=-3 name=БОТ 4287 moved=3.29m team=0 bot=1 at=19167ms
+[AFK] moved id=-5 name=БОТ 4709 moved=6.59m team=1 bot=1 at=19167ms
+[AFK] moved id=-6 name=БОТ 4920 moved=8.98m team=1 bot=1 at=19167ms
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=19534ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=20166ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=20234ms
+[HB] probe role=HOST frame=608 max_ms=33 slow=0 state=live phase=match host=true afk=false coins=0
+[BOT] id=-3 ai=on host=1 moved=3.65m
+[BOT] id=-5 ai=on host=1 moved=2.36m
+[BOT] id=-6 ai=on host=1 moved=6.52m
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=20934ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=21267ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=21299ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=21299ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=21299ms
+[AFK] moved id=-3 name=БОТ 4287 moved=3.79m team=0 bot=1 at=21299ms
+[AFK] moved id=-5 name=БОТ 4709 moved=4.04m team=1 bot=1 at=21299ms
+[AFK] moved id=-6 name=БОТ 4920 moved=7.13m team=1 bot=1 at=21299ms
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=21634ms
+[NET] tx rate=34/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] attack_denied role=HOST target=-3 skill=shadow_assassin reason=invalid_source at=22067ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=22334ms
+[NET] denied reason=invalid_source x3
+[BOT] id=-3 ai=on host=1 moved=0.98m
+[BOT] id=-5 ai=on host=1 moved=3.89m
+[BOT] id=-6 ai=on host=1 moved=5.73m
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=23034ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=23133ms
+[NET] denied reason=invalid_source x2
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=23433ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=23433ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=23433ms
+[AFK] moved id=-3 name=БОТ 4287 moved=2.18m team=0 bot=1 at=23433ms
+[AFK] moved id=-5 name=БОТ 4709 moved=2.36m team=1 bot=1 at=23433ms
+[AFK] moved id=-6 name=БОТ 4920 moved=5.38m team=1 bot=1 at=23433ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=23734ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x1
+[BOT] id=-3 ai=on host=1 moved=3.07m
+[BOT] id=-5 ai=on host=1 moved=1.27m
+[BOT] id=-6 ai=on host=1 moved=5.28m
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=24433ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=24667ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=25367ms
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=25499ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=25566ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=25566ms team=0 bot=0 at=25566ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=25566ms
+[AFK] moved=0 id=3 name=GoalGuest2 for=25566ms team=0 bot=0 at=25566ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=25566ms
+[AFK] moved=0 id=2 name=GoalGuest1 for=25566ms team=1 bot=0 at=25566ms
+[AFK] moved id=-3 name=БОТ 4287 moved=2.81m team=0 bot=1 at=25566ms
+[AFK] moved id=-5 name=БОТ 4709 moved=3.72m team=1 bot=1 at=25566ms
+[AFK] moved id=-6 name=БОТ 4920 moved=7.68m team=1 bot=1 at=25566ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=26067ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x2
+[BOT] id=-3 ai=on host=1 moved=3.43m
+[BOT] id=-5 ai=on host=1 moved=2.90m
+[BOT] id=-6 ai=on host=1 moved=7.65m
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=26599ms
+[NET] attack_denied role=HOST target=-5 skill=root reason=invalid_source at=26700ms
+[NET] tx rate=35/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x2
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=27699ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=27699ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=27699ms
+[AFK] moved id=-3 name=БОТ 4287 moved=1.60m team=0 bot=1 at=27699ms
+[AFK] moved id=-5 name=БОТ 4709 moved=1.84m team=1 bot=1 at=27699ms
+[AFK] moved id=-6 name=БОТ 4920 moved=5.60m team=1 bot=1 at=27699ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=27733ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x1
+[BOT] id=-3 ai=on host=1 moved=1.65m
+[BOT] id=-5 ai=on host=1 moved=0.90m
+[BOT] id=-6 ai=on host=1 moved=7.22m
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=28700ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=28966ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=29400ms
+[NET] denied reason=invalid_source x3
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=29832ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=29832ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=29832ms
+[AFK] moved id=-3 name=БОТ 4287 moved=2.11m team=0 bot=1 at=29832ms
+[AFK] moved id=-5 name=БОТ 4709 moved=4.28m team=1 bot=1 at=29832ms
+[AFK] moved id=-6 name=БОТ 4920 moved=5.30m team=1 bot=1 at=29832ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=30133ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=30267ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[HB] probe role=HOST frame=912 max_ms=33 slow=0 state=live phase=match host=true afk=false coins=0
+[NET] denied reason=invalid_source x2
+[BOT] id=-3 ai=on host=1 moved=6.12m
+[BOT] id=-5 ai=on host=1 moved=3.11m
+[BOT] id=-6 ai=on host=1 moved=0.39m
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=30967ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=31266ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=31667ms
+[NET] tx rate=34/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=31966ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=31966ms team=0 bot=0 at=31966ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=31966ms
+[AFK] moved=0 id=3 name=GoalGuest2 for=31966ms team=0 bot=0 at=31966ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=31966ms
+[AFK] moved=0 id=2 name=GoalGuest1 for=31966ms team=1 bot=0 at=31966ms
+[AFK] moved id=-3 name=БОТ 4287 moved=0.95m team=0 bot=1 at=31966ms
+[AFK] moved id=-5 name=БОТ 4709 moved=3.92m team=1 bot=1 at=31966ms
+[AFK] moved id=-6 name=БОТ 4920 moved=3.74m team=1 bot=1 at=31966ms
+[NET] attack_denied role=HOST target=-3 skill=shadow_assassin reason=invalid_source at=32234ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=32368ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x3
+[BOT] id=-3 ai=on host=1 moved=4.75m
+[BOT] id=-5 ai=on host=1 moved=2.09m
+[BOT] id=-6 ai=on host=1 moved=2.73m
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=33067ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=33366ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=33767ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=34099ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=34099ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=34099ms
+[AFK] moved id=-3 name=БОТ 4287 moved=3.63m team=0 bot=1 at=34099ms
+[AFK] moved id=-5 name=БОТ 4709 moved=5.40m team=1 bot=1 at=34099ms
+[AFK] moved id=-6 name=БОТ 4920 moved=5.44m team=1 bot=1 at=34099ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=34467ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=34468ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x3
+[BOT] id=-3 ai=on host=1 moved=4.17m
+[BOT] id=-5 ai=on host=1 moved=1.19m
+[BOT] id=-6 ai=on host=1 moved=3.73m
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=35168ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x1
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=35700ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=36233ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=36233ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=36233ms
+[AFK] moved id=-3 name=БОТ 4287 moved=3.76m team=0 bot=1 at=36233ms
+[AFK] moved id=-5 name=БОТ 4709 moved=3.35m team=1 bot=1 at=36233ms
+[AFK] moved id=-6 name=БОТ 4920 moved=4.57m team=1 bot=1 at=36233ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=36367ms
+[HB] frame=30 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x2
+[BOT] id=-3 ai=on host=1 moved=4.28m
+[BOT] id=-5 ai=on host=1 moved=2.85m
+[BOT] id=-6 ai=on host=1 moved=2.27m
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=36766ms
+[NET] tx rate=35/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=37067ms
+[NET] denied reason=invalid_source x2
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=37767ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=37999ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=38366ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=38366ms team=0 bot=0 at=38366ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=38366ms
+[AFK] moved=0 id=3 name=GoalGuest2 for=38366ms team=0 bot=0 at=38366ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=38366ms
+[AFK] moved=0 id=2 name=GoalGuest1 for=38366ms team=1 bot=0 at=38366ms
+[AFK] moved id=-3 name=БОТ 4287 moved=3.54m team=0 bot=1 at=38366ms
+[AFK] moved id=-5 name=БОТ 4709 moved=5.27m team=1 bot=1 at=38366ms
+[AFK] moved id=-6 name=БОТ 4920 moved=5.35m team=1 bot=1 at=38366ms
+[NET] denied reason=invalid_source x2
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[BOT] id=-3 ai=on host=1 moved=5.02m
+[BOT] id=-5 ai=on host=1 moved=3.52m
+[BOT] id=-6 ai=on host=1 moved=6.21m
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=38801ms
+[NET] attack_denied role=HOST target=-5 skill=root reason=invalid_source at=38899ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=39100ms
+[NET] denied reason=invalid_source x3
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=40266ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=40466ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=40466ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=40466ms
+[AFK] moved id=-3 name=БОТ 4287 moved=3.02m team=0 bot=1 at=40466ms
+[AFK] moved id=-5 name=БОТ 4709 moved=2.68m team=1 bot=1 at=40466ms
+[AFK] moved id=-6 name=БОТ 4920 moved=5.04m team=1 bot=1 at=40466ms
+[HB] probe role=HOST frame=1215 max_ms=33 slow=0 state=live phase=match host=true afk=false coins=0
+[NET] denied reason=invalid_source x1
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[BOT] id=-3 ai=on host=1 moved=4.09m
+[BOT] id=-5 ai=on host=1 moved=1.96m
+[BOT] id=-6 ai=on host=1 moved=5.32m
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=40900ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=41433ms
+[NET] denied reason=invalid_source x2
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=41734ms
+[NET] tx rate=34/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=42434ms
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=42567ms
+[NET] attack_denied role=HOST target=-3 skill=shadow_assassin reason=invalid_source at=42567ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=42599ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=42599ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=42599ms
+[AFK] moved id=-3 name=БОТ 4287 moved=5.15m team=0 bot=1 at=42599ms
+[AFK] moved id=-5 name=БОТ 4709 moved=2.78m team=1 bot=1 at=42599ms
+[AFK] moved id=-6 name=БОТ 4920 moved=1.47m team=1 bot=1 at=42599ms
+[BOT] id=-3 ai=on host=1 moved=5.20m
+[BOT] id=-5 ai=on host=1 moved=2.87m
+[BOT] id=-6 ai=on host=1 moved=2.17m
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=43133ms
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=43633ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=43833ms
+[NET] denied reason=invalid_source x2
+[BOT] id=-3 ai=on host=1 moved=4.62m
+[BOT] id=-5 ai=on host=1 moved=2.56m
+[BOT] id=-6 ai=on host=1 moved=4.95m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=44733ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=44733ms team=0 bot=0 at=44733ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=44733ms
+[AFK] moved=0 id=3 name=GoalGuest2 for=44733ms team=0 bot=0 at=44733ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=44733ms
+[AFK] moved=0 id=2 name=GoalGuest1 for=44733ms team=1 bot=0 at=44733ms
+[AFK] moved id=-3 name=БОТ 4287 moved=4.45m team=0 bot=1 at=44733ms
+[AFK] moved id=-5 name=БОТ 4709 moved=2.63m team=1 bot=1 at=44733ms
+[AFK] moved id=-6 name=БОТ 4920 moved=5.28m team=1 bot=1 at=44733ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=44966ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=45334ms
+[NET] denied reason=invalid_source x2
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=45966ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=46034ms
+[NET] denied reason=invalid_source x2
+[BOT] id=-3 ai=on host=1 moved=1.84m
+[BOT] id=-5 ai=on host=1 moved=4.77m
+[BOT] id=-6 ai=on host=1 moved=5.45m
+[NET] tx rate=34/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=46866ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=46866ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=46866ms
+[AFK] moved id=-3 name=БОТ 4287 moved=2.49m team=0 bot=1 at=46866ms
+[AFK] moved id=-5 name=БОТ 4709 moved=4.72m team=1 bot=1 at=46866ms
+[AFK] moved id=-6 name=БОТ 4920 moved=5.76m team=1 bot=1 at=46866ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=47233ms
+[NET] denied reason=invalid_source x1
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=47667ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=48266ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=48367ms
+[NET] denied reason=invalid_source x3
+[BOT] id=-3 ai=on host=1 moved=1.26m
+[BOT] id=-5 ai=on host=1 moved=8.91m
+[BOT] id=-6 ai=on host=1 moved=1.73m
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=48999ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=48999ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=48999ms
+[AFK] moved id=-3 name=БОТ 4287 moved=1.40m team=0 bot=1 at=48999ms
+[AFK] moved id=-5 name=БОТ 4709 moved=7.55m team=1 bot=1 at=48999ms
+[AFK] moved id=-6 name=БОТ 4920 moved=1.54m team=1 bot=1 at=48999ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=49067ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=49466ms
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=49767ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[HB] probe role=HOST frame=1503 max_ms=33 slow=0 state=live phase=match host=true afk=false coins=0
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=50467ms
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=50566ms
+[HB] probe role=HOST frame=1519 max_ms=33 slow=0 state=live phase=match host=true afk=false coins=0
+[BOT] id=-3 ai=on host=1 moved=3.00m
+[BOT] id=-5 ai=on host=1 moved=0.42m
+[BOT] id=-6 ai=on host=1 moved=5.56m
+[NET] attack_denied role=HOST target=-5 skill=root reason=invalid_source at=50966ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=51132ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=51132ms team=0 bot=0 at=51132ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=51132ms
+[AFK] moved=0 id=3 name=GoalGuest2 for=51132ms team=0 bot=0 at=51132ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=51132ms
+[AFK] moved=0 id=2 name=GoalGuest1 for=51132ms team=1 bot=0 at=51132ms
+[AFK] moved id=-3 name=БОТ 4287 moved=1.78m team=0 bot=1 at=51132ms
+[AFK] moved id=-5 name=БОТ 4709 moved=1.26m team=1 bot=1 at=51132ms
+[AFK] moved id=-6 name=БОТ 4920 moved=6.32m team=1 bot=1 at=51132ms
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=51832ms
+[NET] tx rate=35/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x1
+[BOT] id=-3 ai=on host=1 moved=3.22m
+[BOT] id=-5 ai=on host=1 moved=1.72m
+[BOT] id=-6 ai=on host=1 moved=6.39m
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=52966ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=53266ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=53266ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=53266ms
+[AFK] moved id=-3 name=БОТ 4287 moved=4.86m team=0 bot=1 at=53266ms
+[AFK] moved id=-5 name=БОТ 4709 moved=1.13m team=1 bot=1 at=53266ms
+[AFK] moved id=-6 name=БОТ 4920 moved=8.14m team=1 bot=1 at=53266ms
+[NET] attack_denied role=HOST target=-3 skill=shadow_assassin reason=invalid_source at=53301ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=53302ms
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=54000ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=54366ms
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=54700ms
+[BOT] id=-3 ai=on host=1 moved=4.11m
+[BOT] id=-5 ai=on host=1 moved=4.58m
+[BOT] id=-6 ai=on host=1 moved=7.20m
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=55400ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=55401ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=55401ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=55401ms
+[AFK] moved id=-3 name=БОТ 4287 moved=3.33m team=0 bot=1 at=55401ms
+[AFK] moved id=-5 name=БОТ 4709 moved=4.84m team=1 bot=1 at=55401ms
+[AFK] moved id=-6 name=БОТ 4920 moved=7.10m team=1 bot=1 at=55401ms
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=55499ms
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=56100ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x1
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=56699ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=56800ms
+[NET] tx rate=35/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=6.72m
+[BOT] id=-5 ai=on host=1 moved=5.50m
+[BOT] id=-6 ai=on host=1 moved=3.89m
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=57500ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=57501ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=57501ms team=0 bot=0 at=57501ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=57501ms
+[AFK] moved=0 id=3 name=GoalGuest2 for=57501ms team=0 bot=0 at=57501ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=57501ms
+[AFK] moved=0 id=2 name=GoalGuest1 for=57501ms team=1 bot=0 at=57501ms
+[AFK] moved id=-3 name=БОТ 4287 moved=4.67m team=0 bot=1 at=57501ms
+[AFK] moved id=-5 name=БОТ 4709 moved=5.94m team=1 bot=1 at=57501ms
+[AFK] moved id=-6 name=БОТ 4920 moved=3.09m team=1 bot=1 at=57501ms
+[NET] denied reason=invalid_source x3
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=57832ms
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=58200ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=58901ms
+[BOT] id=-3 ai=on host=1 moved=2.59m
+[BOT] id=-5 ai=on host=1 moved=4.93m
+[BOT] id=-6 ai=on host=1 moved=3.04m
+[NET] attack_denied role=HOST target=-5 skill=auto reason=invalid_source at=58999ms
+[HB] frame=31 ms=33.3 avg=33.3 max=126.0 slow=0 state=live phase=match bots=3 remotes=2 nodes=180
+[NET] denied reason=invalid_source x2
+[NET] attack_denied role=HOST target=-3 skill=auto reason=invalid_source at=59600ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=59632ms
+[AFK] moved id=3 name=GoalGuest2 moved=0.00m team=0 bot=0 at=59632ms
+[AFK] moved id=2 name=GoalGuest1 moved=0.00m team=1 bot=0 at=59632ms
+[AFK] moved id=-3 name=БОТ 4287 moved=4.89m team=0 bot=1 at=59632ms
+[AFK] moved id=-5 name=БОТ 4709 moved=3.73m team=1 bot=1 at=59632ms
+[AFK] moved id=-6 name=БОТ 4920 moved=2.09m team=1 bot=1 at=59632ms
+[AFK] Игрок неактивен 60 секунд — управление передано ИИ.
+AFK6_JSON_BEGIN
+{
+  "afk_at_msec": -1,
+  "class": 0,
+  "coins_local": 0,
+  "crystal_owner_changes_without_death": 0,
+  "crystal_timeline": [
+    {
+      "at_msec": 0,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    }
+  ],
+  "deaths": [],
+  "dmg": {
+    "bot_to_human": 0,
+    "by_me": 0,
+    "events": 0,
+    "from_sources": {},
+    "human_to_human": 0,
+    "on_me": 0,
+    "to_targets": {}
+  },
+  "dropped": false,
+  "frames": 1800,
+  "frozen": false,
+  "gold_local": 0,
+  "hang_events": 0,
+  "hang_max_ms": 0,
+  "identity": {
+    "2": true,
+    "3": true
+  },
+  "is_host_end": true,
+  "live_msec": 60081,
+  "match_finished_at_msec": -1,
+  "max_frame_at_msec": 2433,
+  "max_frame_ms": 33.4,
+  "name": "GoalHost",
+  "net": {
+    "denied": {
+      "invalid_source": 136
+    },
+    "disconnect_count": 0,
+    "host_changes": [],
+    "resume_failed": "",
+    "rx": 145,
+    "tx": 2125
+  },
+  "p95_frame_ms": 33.3,
+  "peer_id": 1,
+  "player_id": 201,
+  "reason": "elapsed",
+  "role": "HOST",
+  "room_id": 7185220835748645,
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "final-HOST",
+  "ws_url": "ws://127.0.0.1:8101/ws"
+}
+AFK6_JSON_END
+AFK6_RESULT role=HOST reason=elapsed frames=1800 max_ms=33.4 p95_ms=33.3 slow500=0 stall2000=0 hang_ms=0 afk_ms=-1 coins=0 deaths=0 crystal_changes=1
+AFK6_SAVED C:\myGames3D\three-skies-wt-botgoal\docs\qa-botgoal\net-final\final_HOST.json

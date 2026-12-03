@@ -1,0 +1,158 @@
+2026/12/03 16:40:08 database pool: max_open=25 max_idle=25 lifetime=30m0s idle_time=5m0s
+2026/12/03 16:40:08 WARNING: no database configured; websocket sessions run in server-only mode
+2026/12/03 16:40:09 WARNING: DATABASE_URL is not set; serving /health only
+2026/12/03 16:40:09 server listening on :8101 (health: /health)
+2026/12/03 16:40:11 ws client 1 connected
+2026/12/03 16:40:12 ws client 2 connected
+2026/12/03 16:40:13 ws client 3 connected
+2026/12/03 16:40:41 [WS] loading room=7185220835748645 ready=0/3
+2026/12/03 16:40:51 [WS] begin room=7185220835748645 start_at=1796305251968 bots=6
+2026/12/03 16:40:51 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:40:52 attack denied client=1 target=-5 skill=root reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:52 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:52 attack denied client=1 target=-6 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:52 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:53 attack denied client=1 target=-6 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:53 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:54 attack denied client=1 target=-6 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:54 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:54 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:55 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:55 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:55 attack denied client=1 target=-6 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:55 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:56 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:56 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:40:56 attack denied client=1 target=-6 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:56 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:57 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:57 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:57 attack denied client=1 target=-6 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:57 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:58 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:58 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:58 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:59 attack denied client=1 target=-6 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:59 attack denied client=1 target=-3 skill=shadow_assassin reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:59 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:40:59 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:00 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:00 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:00 attack denied client=1 target=-6 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:01 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:01 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:41:01 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:01 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:01 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:02 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:02 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:03 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:03 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:03 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:04 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:04 attack denied client=1 target=-5 skill=root reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:04 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:05 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:06 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:06 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:06 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:41:07 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:07 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:07 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:08 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:08 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:09 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:09 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:10 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:10 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:11 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:11 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:11 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:41:11 attack denied client=1 target=-3 skill=shadow_assassin reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:12 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:12 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:12 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:13 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:14 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:14 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:15 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:15 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:15 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:16 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:16 attack denied client=1 target=-5 skill=root reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:16 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:41:17 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:18 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:18 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:19 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:19 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:20 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:20 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:21 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:21 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:21 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:41:22 attack denied client=1 target=-3 skill=shadow_assassin reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:22 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:22 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:23 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:23 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:24 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:24 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:24 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:25 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:26 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:26 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:26 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:41:26 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:27 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:27 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:28 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:28 attack denied client=1 target=-5 skill=root reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:28 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:30 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:30 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:31 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:31 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:31 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:41:32 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:32 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:32 attack denied client=1 target=-3 skill=shadow_assassin reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:32 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:33 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:33 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:34 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:35 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:35 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:35 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:36 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:41:36 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:37 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:38 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:38 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:38 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:39 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:39 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:40 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:40 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:40 attack denied client=1 target=-5 skill=root reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:41 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:41 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:41:42 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:43 attack denied client=1 target=-3 skill=shadow_assassin reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:43 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:43 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:44 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:44 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:45 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:45 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:45 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:46 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:46 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:46 [WS] bots tick room=7185220835748645 bots=6 moved=0
+2026/12/03 16:41:47 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:47 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:47 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:48 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:48 attack denied client=1 target=-5 skill=auto reason=invalid_source hp=1050 alive=true
+2026/12/03 16:41:49 attack denied client=1 target=-3 skill=auto reason=invalid_source hp=1050 alive=true
+exit status 0xffffffff
