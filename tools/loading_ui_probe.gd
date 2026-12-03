@@ -194,6 +194,7 @@ func _check_match_search(tag: String) -> void:
 	_check_roster_cards(screen, scene)
 	_check_team_headings(scene)
 	_check_versus_centered(screen, scene)
+	await _check_skin_cards(scene)
 
 	if caption != null:
 		_print_rect("search_tip_caption", caption.get_global_rect())
@@ -262,6 +263,48 @@ func _check_match_search(tag: String) -> void:
 	await _save_shot("loading45_failed_%s.png" % tag)
 	scene.queue_free()
 	await get_tree().process_frame
+
+
+## A skin card replaces the class face and the class line says the skin's name.
+## The roster below is the real lobby_state shape, with skin_id per player.
+func _check_skin_cards(scene: Node) -> void:
+	scene.call("_fill_lobby_slots", [
+		{"id": 1, "name": "Рейнджер", "class": 2, "team": 0, "skin_id": 3, "bot": false},
+		{"id": 2, "name": "Варвар", "class": 0, "team": 0, "skin_id": 1, "bot": false},
+		{"id": 3, "name": "Светлый", "class": 1, "team": 0, "skin_id": 0, "bot": false},
+		{"id": -4, "name": "Скелет-воин", "class": 0, "team": 1, "skin_id": 4, "bot": true},
+		{"id": -5, "name": "Миньон", "class": 1, "team": 1, "skin_id": 5, "bot": true},
+		{"id": -6, "name": "Скелет-разбойник", "class": 2, "team": 1, "skin_id": 6, "bot": true},
+	])
+	for _i in 5:
+		await get_tree().process_frame
+	var checks := [
+		[0, 0, "skin_3.webp", "Рейнджер"],
+		[1, 0, "skin_4.webp", "Скелет-воин"],
+		[1, 1, "skin_5.webp", "Миньон"],
+		[1, 2, "skin_6.webp", "Скелет-разбойник"],
+	]
+	for check in checks:
+		var team_index := int(check[0])
+		var slot_index := int(check[1])
+		var panel_name := "LightTeamPanel" if team_index == 0 else "DarkTeamPanel"
+		var panel := scene.find_child(panel_name, true, false) as Control
+		var card: Control = null
+		if panel != null:
+			card = panel.find_child("PlayerSlot_%d" % (slot_index + 1), true, false) as Control
+		if card == null:
+			_check(false, "%s: слот %d для карточки скина" % [panel_name, slot_index + 1])
+			continue
+		var portrait := card.find_child("ClassIcon", true, false) as TextureRect
+		var class_label := card.find_child("SlotClass", true, false) as Label
+		var path := portrait.texture.resource_path if portrait != null and portrait.texture != null else ""
+		_check(path.ends_with(String(check[2])), "%s слот %d: арт скина (%s)" % [panel_name, slot_index + 1, path])
+		_check(class_label != null and class_label.text.contains(String(check[3])),
+			"%s слот %d: имя скина «%s» (текст %s)" % [
+				panel_name, slot_index + 1, String(check[3]),
+				class_label.text if class_label != null else "<none>",
+			])
+	await _save_shot("loading45_search_skins.png", "docs/qa-sideskins/search_skins.png")
 
 
 ## No two visible labels on the screen carry the same text (the ghost cards and

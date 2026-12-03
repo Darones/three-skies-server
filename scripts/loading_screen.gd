@@ -38,6 +38,7 @@ const BATTLE_AUDIO := preload('res://scripts/audio_preloader.gd')
 ## that the match scene holds its own references and the extra ones only cost
 ## RAM. The keeper drops them on its own, so a cancelled match cannot leak.
 const BATTLE_ASSET_KEEP_SECONDS := 8.0
+const SkinCatalog = preload('res://scripts/skin_catalog.gd')
 ## The tutorial loading card draws the Welcome key art: the three heroes on the
 ## podium start at ~42% of that 1376x768 image. With KEEP_ASPECT_COVERED on both
 ## supported canvases the band lands at ~0.41 of the screen, so the logo has to
@@ -559,7 +560,9 @@ func _on_network_connected() -> void:
 				var local_name := MetaProgression.player_nickname
 				if local_name.is_empty():
 					local_name = 'Игрок'
-				_set_slot_entry(0, slot_index, local_name, local_class, false)
+				var local_key: String = ['warrior', 'mage', 'fairy'][local_class]
+				var local_skin := MetaProgression.get_equipped_skin(local_key)
+				_set_slot_entry(0, slot_index, local_name, local_class, false, local_skin)
 				network_player_slots[-1] = true
 				break
 
@@ -586,7 +589,7 @@ func _on_network_player_joined(player_id: int, info: Dictionary) -> void:
 		return
 	var class_index := clampi(int(info.get('class', 0)), 0, 2)
 	var player_name := String(info.get('name', 'Игрок'))
-	_set_slot_entry(team, slot_index, player_name, class_index, false)
+	_set_slot_entry(team, slot_index, player_name, class_index, false, int(info.get('skin_id', 0)))
 	network_player_slots[player_id] = true
 	# Сервер перезапускает таймер ботов на каждом входе — держим
 	# обратный отсчёт синхронным, иначе он врёт игроку.
@@ -717,7 +720,7 @@ func _fill_lobby_slots(players: Array) -> void:
 		team_counts[team] += 1
 		var class_index := clampi(int(entry.get('class', 0)), 0, 2)
 		var entry_name := String(entry.get('name', 'Игрок'))
-		_set_slot_entry(team, slot_index, entry_name, class_index, bool(entry.get('bot', false)))
+		_set_slot_entry(team, slot_index, entry_name, class_index, bool(entry.get('bot', false)), int(entry.get('skin_id', 0)))
 
 
 func _on_network_match_started(room_id: int, _host_id: int, players: Array) -> void:
@@ -1108,7 +1111,7 @@ func _set_slot_player(team_index: int, slot_index: int, player_number: int, clas
 	slot['class'].text = _slot_subtitle(class_index, false, 0)
 	_apply_slot_visual(team_index, slot_index)
 
-func _set_slot_entry(team_index: int, slot_index: int, player_name: String, class_index: int, is_bot: bool) -> void:
+func _set_slot_entry(team_index: int, slot_index: int, player_name: String, class_index: int, is_bot: bool, skin_id := 0) -> void:
 	var slot: Dictionary = team_slots[team_index][slot_index]
 	slot['state'] = 'bot' if is_bot else 'player'
 	# Bot names already arrive as "БОТ 1234" from game/server: never stack a
@@ -1117,10 +1120,15 @@ func _set_slot_entry(team_index: int, slot_index: int, player_name: String, clas
 	if is_bot and not _has_bot_prefix(slot_name):
 		slot_name = 'БОТ · ' + player_name
 	slot['name'].text = slot_name
-	slot['portrait'].texture = _class_portrait(class_index)
+	# A skin card replaces the class face only when the skin is legal for the
+	# slot's side. The server relays the equipped id; the side rule is applied
+	# here so a Light card never shows a Dark skin.
+	var side_skin := SkinCatalog.effective_skin_id(int(skin_id), team_index)
+	slot['skin_id'] = side_skin
+	slot['portrait'].texture = _skin_portrait(side_skin, class_index)
 	var is_local := not is_bot and player_name == MetaProgression.player_nickname
 	var level := _local_class_level(class_index) if is_local else 0
-	slot['class'].text = _slot_subtitle(class_index, is_bot, level)
+	slot['class'].text = _skin_subtitle(side_skin, class_index, is_bot, level)
 	_apply_slot_visual(team_index, slot_index)
 
 
@@ -1134,6 +1142,26 @@ func _class_portrait(index: int) -> Texture2D:
 		0: return WARRIOR
 		1: return MAGE
 		_: return FAIRY
+
+
+## The skin's 2D card (portrait, same art as the shop/lobby) when the slot
+## wears a legal skin; the class face otherwise.
+func _skin_portrait(skin_id: int, class_index: int) -> Texture2D:
+	var skin := SkinCatalog.get_item(skin_id)
+	if skin.is_empty():
+		return _class_portrait(class_index)
+	var path := String(skin.get('card', skin.get('icon', '')))
+	if path.is_empty():
+		return _class_portrait(class_index)
+	var texture := load(path) as Texture2D
+	return texture if texture != null else _class_portrait(class_index)
+
+
+func _skin_subtitle(skin_id: int, class_index: int, is_bot: bool, level: int) -> String:
+	var skin := SkinCatalog.get_item(skin_id)
+	if not skin.is_empty():
+		return String(skin.get('short_name', skin.get('name', _class_name(class_index))))
+	return _slot_subtitle(class_index, is_bot, level)
 
 func _class_name(index: int) -> String:
 	match index:

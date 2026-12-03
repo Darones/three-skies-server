@@ -132,7 +132,7 @@ if ($docs.ContainsKey("host") -and $docs.ContainsKey("guestA") -and $docs.Contai
     }
     if ($hostPairs.Count -eq 0) { Add-Failure "host has no bot skins" }
     $premium = 0
-    foreach ($value in $hostPairs.Values) { if ($value -gt 0) { $premium++ } }
+    foreach ($value in $hostPairs.Values) { if ($value -gt 0 -and $value -ne 5) { $premium++ } }
     if ($premium -lt 1 -or $premium -gt 2) { Add-Failure "host premium count $premium, want 1..2" }
     Write-Host ("host skins: {0} (premium={1})" -f ($hostSkins | ConvertTo-Json -Compress), $premium)
 

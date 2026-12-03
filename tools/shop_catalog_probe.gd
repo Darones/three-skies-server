@@ -6,11 +6,12 @@ extends Node3D
 ##  * weapons are gone: the catalogue is empty, no weapon card exists, every
 ##    saved equipped weapon (1-17, id 6 included) resets to 0, and no weapon
 ##    purchase can be started or accepted;
-##  * feat/dark-skins — seven skins (ids 1..7), the KayKit Ranger and skeletons
-##    3..7 with their «Скин Света/Тьмы · …» labels, prices 5000 (minion 1500),
-##    unlock ids 103..107, purchases queued once, and the shop/inventory tabs.
+##  * feat/dark-skins — six sellable skins (1..4, 6, 7), the KayKit Ranger and
+##    skeletons with their «Скин Света/Тьмы · …» labels, prices 5000, unlock
+##    ids 101..104/106..107; skin 5 (Skeleton-Minion) is the free Dark default
+##    and is not sold.
 ##
-## The shop must therefore show seven skin cards, zero weapon cards, all three
+## The shop must therefore show six skin cards, zero weapon cards, all three
 ## class tabs non-empty.
 ##
 ##   godot_console --path . tools/ShopCatalogProbe.tscn -- --layout=1440x734
@@ -28,13 +29,12 @@ const EXPECTED := {
 	2: {"class": 2, "price": 5000, "label": "Скин Легенды · Лучник"},
 	3: {"class": 2, "price": 5000, "label": "Скин Света · Лучник"},
 	4: {"class": 0, "price": 5000, "label": "Скин Тьмы · Воин"},
-	5: {"class": 0, "price": 1500, "label": "Скин Тьмы · Воин"},
 	6: {"class": 2, "price": 5000, "label": "Скин Тьмы · Лучник"},
 	7: {"class": 1, "price": 5000, "label": "Скин Тьмы · Маг"},
 }
 const SLOT_BY_ID := {
 	1: "1H_Axe", 2: "1H_Crossbow", 3: "Bow", 4: "1H_Sword",
-	5: "1H_Sword", 6: "1H_Crossbow", 7: "1H_Wand",
+	6: "1H_Crossbow", 7: "1H_Wand",
 }
 # SHOP_HERO_TABS order: 0 Охотница (class 2), 1 Маг (1), 2 Воин (0).
 const TABS_BY_CLASS := {0: 2, 1: 1, 2: 0}
@@ -42,13 +42,21 @@ const TABS_BY_CLASS := {0: 2, 1: 1, 2: 0}
 
 func _ready() -> void:
 	var target := Vector2i(1440, 734)
+	var force_mobile := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--layout="):
 			var parts := arg.trim_prefix("--layout=").split("x")
 			if parts.size() == 2:
 				target = Vector2i(int(parts[0]), int(parts[1]))
-	tag = "desktop" if target.x >= 500 else "mobile"
-	get_tree().root.content_scale_size = target
+		elif arg == "--mobile":
+			force_mobile = true
+	if force_mobile or target.x < 500:
+		DeviceProfile.mobile_ui = true
+		DeviceProfile.touch_controls = true
+		get_tree().root.content_scale_size = Vector2i(960, 540)
+	else:
+		get_tree().root.content_scale_size = target
+	tag = "mobile" if force_mobile or target.x < 500 else "desktop"
 	DisplayServer.window_set_size(target)
 	for i in 3:
 		await get_tree().process_frame
@@ -141,10 +149,10 @@ func _check_weapon_reset() -> void:
 	MetaProgression.equipped_skins = {"warrior": 4, "mage": 7, "fairy": 3}
 
 
-## feat/dark-skins: seven skins, class split, price, label, model, weapon slot.
+## feat/dark-skins: six sellable skins, class split, price, label, model, slot.
 func _check_catalogue() -> void:
 	print("=== skin catalogue ===")
-	_check(SkinCatalog.ORDER == [1, 2, 3, 4, 5, 6, 7], "catalogue order is 1..7")
+	_check(SkinCatalog.ORDER == [1, 2, 3, 4, 6, 7], "catalogue order is 1,2,3,4,6,7")
 	var by_class := {0: [], 1: [], 2: []}
 	for id in SkinCatalog.ORDER:
 		var item := SkinCatalog.get_item(int(id))
@@ -160,12 +168,14 @@ func _check_catalogue() -> void:
 		var gear: Array = item.get("default_gear", [])
 		_check(gear.has(slot), "skin %d default gear contains its slot" % int(id))
 		by_class[int(want["class"])].append(int(id))
-	_check(by_class[0] == [1, 4, 5], "warrior tab has skins 1, 4, 5")
+	_check(by_class[0] == [1, 4], "warrior tab has skins 1, 4")
 	_check(by_class[1] == [7], "mage tab has skin 7")
 	_check(by_class[2] == [2, 3, 6], "fairy tab has skins 2, 3, 6")
-	_check(SkinCatalog.items_for_class(0).size() == 3, "items_for_class(warrior) = 3")
+	_check(SkinCatalog.items_for_class(0).size() == 2, "items_for_class(warrior) = 2")
 	_check(SkinCatalog.items_for_class(1).size() == 1, "items_for_class(mage) = 1")
 	_check(SkinCatalog.items_for_class(2).size() == 3, "items_for_class(fairy) = 3")
+	_check(not SkinCatalog.ORDER.has(5), "free Dark minion 5 is not sold")
+	_check(int(SkinCatalog.get_item(5).get("price", -1)) == 0, "minion 5 price is 0")
 
 
 ## Skins use the same /buy_weapon endpoint as 100 + skin id. The purchase is
@@ -175,7 +185,7 @@ func _check_purchase_gate() -> void:
 	for id in range(103, 108):
 		_check(SkinCatalog.is_unlock_id(id), "unlock id %d is a skin" % id)
 	_check(not SkinCatalog.is_unlock_id(108), "unlock id 108 is unknown")
-	for skin_id in [3, 4, 5, 6, 7]:
+	for skin_id in [3, 4, 6, 7]:
 		var item := SkinCatalog.get_item(skin_id)
 		var cost := int(item["price"])
 		var unlock := SkinCatalog.unlock_id(skin_id)
@@ -254,7 +264,7 @@ func _check_scenes() -> void:
 func _check_scale() -> void:
 	print("=== skin scale ===")
 	var keys := ["warrior", "mage", "fairy"]
-	for skin_id in [3, 4, 5, 6, 7]:
+	for skin_id in [3, 4, 6, 7]:
 		var item := SkinCatalog.get_item(skin_id)
 		var hero_class := int(item["class"])
 		MetaProgression.equipped_skins[keys[hero_class]] = skin_id
@@ -305,7 +315,7 @@ func _under_bone_attachment(node: Node) -> bool:
 	return false
 
 
-## Seven skin cards, zero weapon cards, every class tab non-empty and visible.
+## Six sellable skin cards, zero weapon cards, every class tab non-empty and visible.
 func _check_shop_cards() -> void:
 	print("=== shop cards ===")
 	var seen_skins := {}
@@ -330,6 +340,7 @@ func _check_shop_cards() -> void:
 		for page in pages:
 			var row := lobby.get("shop_cards_row") as Control
 			var page_has_skin := false
+			var first_card_size := Vector2.ZERO
 			for child in row.get_children():
 				if not (child is PanelContainer):
 					continue
@@ -341,9 +352,17 @@ func _check_shop_cards() -> void:
 					continue
 				page_has_skin = true
 				tab_cards += 1
+				if first_card_size == Vector2.ZERO:
+					first_card_size = card.size
+				else:
+					_check(absf(card.size.x - first_card_size.x) <= 1.0
+						and absf(card.size.y - first_card_size.y) <= 1.0,
+						"skin cards share one size (%.0fx%.0f vs %.0fx%.0f)" % [
+							card.size.x, card.size.y, first_card_size.x, first_card_size.y,
+						])
 				var skin_id := int(card_name.trim_prefix("ShopCard_skin"))
 				seen_skins[skin_id] = true
-				var expected_label := String(EXPECTED[skin_id]["label"])
+				var expected_label := SkinCatalog.shop_title(skin_id)
 				var label_node := card.find_child("ShopSkinLabel", true, false) as Label
 				_check(label_node != null and label_node.text == expected_label,
 					"skin %d card shows the label '%s'" % [skin_id, expected_label])
@@ -370,7 +389,7 @@ func _check_shop_cards() -> void:
 		await _shot("shop_tab_%d_%s" % [hero_index, tag])
 	_check(price_mismatch == 0, "every skin card shows its price")
 	_check(card_failures == 0, "no weapon card is drawn in the shop")
-	_check(seen_skins.size() == 7, "shop shows 7 skin cards (got %d)" % seen_skins.size())
+	_check(seen_skins.size() == 6, "shop shows 6 skin cards (got %d)" % seen_skins.size())
 	for id in SkinCatalog.ORDER:
 		_check(seen_skins.has(int(id)), "shop lists skin %d" % int(id))
 	# "0 weapon cards among skins": a skin entry always carries its 100+id

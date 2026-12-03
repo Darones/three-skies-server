@@ -1491,3 +1491,31 @@ func TestRelayBlessingBlessesAlliesOnly(t *testing.T) {
 		t.Fatalf("non-fairy host bot broadcast a blessing: %+v", messages)
 	}
 }
+
+// TestRosterRelaysPlayerSkin keeps the search/results card contract: the skin
+// a player joined with must survive into lobby_state and match_start, and a bot
+// carries the host's showcase skin the same way.
+func TestRosterRelaysPlayerSkin(t *testing.T) {
+	room := &wsRoom{}
+	human := &wsClient{id: 11, name: "Light", class: 0, skinID: 1}
+	bot := &wsBot{id: -2, name: "Bot", class: 1, skinID: 7}
+	room.players[0] = human
+	room.bots[4] = bot
+
+	lobby := lobbyPlayersLocked(room)
+	if len(lobby) != 1 || lobby[0].SkinID != 1 {
+		t.Fatalf("lobby skin = %+v, want player skin 1", lobby)
+	}
+	live := matchPlayersLocked(room)
+	if len(live) != 2 {
+		t.Fatalf("live roster size = %d, want 2", len(live))
+	}
+	for _, player := range live {
+		if player.ID == human.id && player.SkinID != 1 {
+			t.Fatalf("human skin = %d, want 1", player.SkinID)
+		}
+		if player.ID == bot.id && player.SkinID != 7 {
+			t.Fatalf("bot skin = %d, want 7", player.SkinID)
+		}
+	}
+}

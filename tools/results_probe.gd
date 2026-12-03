@@ -75,12 +75,12 @@ func _ready() -> void:
 		"p_coins_collected": 42, "p_gold_earned": 1850, "p_gold_spent": 900,
 	})
 	get_tree().set_meta("last_match_players", [
-		{"name": "Даронес", "team": 0, "kills": 4, "deaths": 2, "damage": 3200, "crystals": 3, "is_player": true},
-		{"name": "Тёмный Лис", "team": 0, "kills": 2, "deaths": 3, "damage": 1800, "crystals": 1, "is_player": false},
-		{"name": "Искра", "team": 0, "kills": 1, "deaths": 4, "damage": 900, "crystals": 0, "is_player": false},
-		{"name": "Северный Ветер", "team": 1, "kills": 3, "deaths": 2, "damage": 2400, "crystals": 1, "is_player": false},
-		{"name": "Белый Ворон", "team": 1, "kills": 2, "deaths": 3, "damage": 1500, "crystals": 0, "is_player": false},
-		{"name": "Пепел", "team": 1, "kills": 0, "deaths": 5, "damage": 600, "crystals": 0, "is_player": false},
+		{"name": "Даронес", "team": 0, "class": class_index, "skin_id": skin_id, "kills": 4, "deaths": 2, "damage": 3200, "crystals": 3, "is_player": true},
+		{"name": "Тёмный Лис", "team": 0, "class": 0, "skin_id": 1, "kills": 2, "deaths": 3, "damage": 1800, "crystals": 1, "is_player": false},
+		{"name": "Искра", "team": 0, "class": 1, "skin_id": 0, "kills": 1, "deaths": 4, "damage": 900, "crystals": 0, "is_player": false},
+		{"name": "Северный Ветер", "team": 1, "class": 0, "skin_id": 4, "kills": 3, "deaths": 2, "damage": 2400, "crystals": 1, "is_player": false},
+		{"name": "Белый Ворон", "team": 1, "class": 2, "skin_id": 6, "kills": 2, "deaths": 3, "damage": 1500, "crystals": 0, "is_player": false},
+		{"name": "Пепел", "team": 1, "class": 1, "skin_id": 5, "kills": 0, "deaths": 5, "damage": 600, "crystals": 0, "is_player": false},
 	])
 
 	var packed := load("res://scenes/ResultsScreen.tscn") as PackedScene
@@ -123,6 +123,14 @@ func _ready() -> void:
 	var bare_name := bare_labels[0].text if not bare_labels.is_empty() else ""
 	_check(bare_name == "БОТ · Тест",
 		"unprefixed bot still gets the results prefix (%s)" % bare_name)
+	var skin_row := scene.call("_make_player_row",
+		{"name": "Скелет", "team": 1, "class": 0, "skin_id": 4, "damage": 10}, 0) as Control
+	var skin_portrait := skin_row.find_child("PlayerSkinPortrait", true, false) as TextureRect
+	var skin_path := skin_portrait.texture.resource_path if skin_portrait != null and skin_portrait.texture != null else ""
+	_check(skin_path.ends_with("skin_4.webp"), "results row shows the skin card (%s)" % skin_path)
+	var skin_labels := _all_labels(skin_row)
+	var skin_name := skin_labels[0].text if not skin_labels.is_empty() else ""
+	_check(skin_name.contains("Скелет-воин"), "results row names the skin (%s)" % skin_name)
 
 	var lobby_button := scene.find_child("MenuButton", true, false) as Button
 	_check(lobby_button != null and lobby_button.visible, "lobby button exists")
@@ -162,6 +170,10 @@ func _ready() -> void:
 	var image := get_viewport().get_texture().get_image()
 	DirAccess.make_dir_recursive_absolute("user://ui_shots")
 	image.save_png("user://ui_shots/results_players_%dx%d.png" % [target.x, target.y])
+	var sideskin_dir := ProjectSettings.globalize_path("res://docs/qa-sideskins")
+	DirAccess.make_dir_recursive_absolute(sideskin_dir)
+	image.save_png(sideskin_dir + "/results_skins_%dx%d.png" % [target.x, target.y])
+	print("SAVED ", sideskin_dir + "/results_skins_%dx%d.png" % [target.x, target.y])
 	scene.call("_switch_result_tab", false)
 	for i in 4:
 		await get_tree().process_frame

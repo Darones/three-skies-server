@@ -1,0 +1,147 @@
+{
+  "bot_plan": {
+    "-201": 4,
+    "-101": 1
+  },
+  "dark_default_bot": {
+    "anim": "idle",
+    "bot_skin_id": 5,
+    "built_skin": 5,
+    "equipped_skin": 5,
+    "model_holders": 1,
+    "model_path": "res://art/generated/skeleton_minion/character.tscn",
+    "team": 1
+  },
+  "failures": [],
+  "light_default_bot": {
+    "anim": "idle",
+    "bot_skin_id": 0,
+    "built_skin": 0,
+    "equipped_skin": 0,
+    "model_holders": 1,
+    "model_path": "res://art/generated/warrior/character.tscn",
+    "team": 0
+  },
+  "minion_classes": {
+    "class_0": {
+      "attack_clip": "1H_Melee_Attack_Chop",
+      "current_anim": "idle",
+      "head_clearance": {
+        "head": [
+          -3.0,
+          0.78,
+          0.0
+        ],
+        "intersects": false,
+        "min_distance": 0.406
+      },
+      "model": "res://art/generated/skeleton_minion/character.tscn",
+      "skin": 5,
+      "visible_gear": [
+        "1H_Sword",
+        "Spike_Shield"
+      ],
+      "weapon_hand": "handslot_r"
+    },
+    "class_1": {
+      "attack_clip": "1H_Melee_Attack_Chop",
+      "current_anim": "idle",
+      "head_clearance": {
+        "head": [
+          0.0,
+          0.78,
+          0.0
+        ],
+        "intersects": false,
+        "min_distance": 0.137
+      },
+      "model": "res://art/generated/skeleton_minion/character.tscn",
+      "skin": 5,
+      "visible_gear": [
+        "1H_Wand"
+      ],
+      "weapon_hand": "handslot_r"
+    },
+    "class_2": {
+      "attack_clip": "1H_Melee_Attack_Chop",
+      "current_anim": "idle",
+      "head_clearance": {
+        "head": [
+          3.0,
+          0.78,
+          0.0
+        ],
+        "intersects": false,
+        "min_distance": 0.422
+      },
+      "model": "res://art/generated/skeleton_minion/character.tscn",
+      "skin": 5,
+      "visible_gear": [
+        "1H_Crossbow"
+      ],
+      "weapon_hand": "handslot_r"
+    }
+  },
+  "ok": true,
+  "player_cases": {
+    "dark_skin_4_team_0": {
+      "anim": "idle",
+      "bot_skin_id": 0,
+      "built_skin": 0,
+      "equipped_skin": 0,
+      "model_holders": 1,
+      "model_path": "res://art/generated/warrior/character.tscn",
+      "team": 0
+    },
+    "dark_skin_4_team_1": {
+      "anim": "idle",
+      "bot_skin_id": 0,
+      "built_skin": 4,
+      "equipped_skin": 4,
+      "model_holders": 1,
+      "model_path": "res://art/generated/skeleton_warrior/character.tscn",
+      "team": 1
+    },
+    "light_skin_1_team_0": {
+      "anim": "idle",
+      "bot_skin_id": 0,
+      "built_skin": 1,
+      "equipped_skin": 1,
+      "model_holders": 1,
+      "model_path": "res://art/generated/warrior_barbarian/character.tscn",
+      "team": 0
+    },
+    "light_skin_1_team_1": {
+      "anim": "idle",
+      "bot_skin_id": 0,
+      "built_skin": 5,
+      "equipped_skin": 5,
+      "model_holders": 1,
+      "model_path": "res://art/generated/skeleton_minion/character.tscn",
+      "team": 1
+    },
+    "resume_rebuild_holders": 1
+  },
+  "right_side_bot": {
+    "anim": "idle",
+    "bot_skin_id": 4,
+    "built_skin": 4,
+    "equipped_skin": 4,
+    "model_holders": 1,
+    "model_path": "res://art/generated/skeleton_warrior/character.tscn",
+    "team": 1
+  },
+  "screenshots": [
+    "local_sides.png",
+    "minion_classes.png"
+  ],
+  "wrong_side_bot": {
+    "anim": "idle",
+    "bot_skin_id": 0,
+    "built_skin": 0,
+    "equipped_skin": 0,
+    "model_holders": 1,
+    "model_path": "res://art/generated/warrior/character.tscn",
+    "team": 0
+  }
+}

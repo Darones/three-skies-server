@@ -329,12 +329,12 @@ type wsBot struct {
 	rotation float64
 	maxHP    float64
 	// baseMaxHP is the spawn max HP, before any host-side purchase.
-	baseMaxHP      float64
-	hp             float64
-	hpTick         int64
-	attackDamage   float64
-	alive          bool
-	animation      string
+	baseMaxHP    float64
+	hp           float64
+	hpTick       int64
+	attackDamage float64
+	alive        bool
+	animation    string
 	// skinID is the host's cosmetic choice for this bot, mirrored only so the
 	// server can put it in its own bot_states/bot_roster snapshots (a guest and
 	// a new host after migration read it from here). It is never persisted and
@@ -403,11 +403,14 @@ type wsClient struct {
 	// the kept grace slot proves the account was verified when it joined, and
 	// the hash proves the reconnecting client presents the same token. The
 	// token itself is never stored or logged.
-	tokenHash      [sha256.Size]byte
-	tokenSet       bool
-	name           string
-	class          int
-	team           int
+	tokenHash [sha256.Size]byte
+	tokenSet  bool
+	name      string
+	class     int
+	team      int
+	// skinID is the cosmetic skin the player joined with. It is relayed to the
+	// lobby/search/results cards and is never used by gameplay or rewards.
+	skinID         int
 	x              float64
 	y              float64
 	z              float64
@@ -462,6 +465,9 @@ type wsIncoming struct {
 	Class     int    `json:"class"`
 	ClassName string `json:"class_name"`
 	Team      int    `json:"team"`
+	// SkinID is the cosmetic catalogue id the client wears (0..7). The server
+	// only relays it: the client applies the side rule when it draws the card.
+	SkinID int `json:"skin_id"`
 	// Resume, RoomID and PeerID are sent by a reconnecting client that still
 	// has a live match: they ask for the slot they kept instead of the queue.
 	Resume bool  `json:"resume"`
@@ -622,6 +628,8 @@ type wsMatchPlayer struct {
 	MaxHP        float64 `json:"max_hp"`
 	HP           float64 `json:"hp"`
 	AttackDamage float64 `json:"attack_damage"`
+	// SkinID is the cosmetic id for this player's card (0 = class/default).
+	SkinID int `json:"skin_id,omitempty"`
 }
 
 type wsOutgoing struct {
@@ -1735,6 +1743,7 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	client.name = name
 	client.class = class
 	client.team = slot / 3
+	client.skinID = sanitizeBotSkinID(message.SkinID)
 	client.joined = true
 	// A joiner is alive by definition; the silence watchdog measures from
 	// here until his first packet.
@@ -1882,6 +1891,7 @@ func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) b
 	client.name = ghost.name
 	client.class = ghost.class
 	client.team = slot / 3
+	client.skinID = ghost.skinID
 	client.x, client.y, client.z, client.rotation = ghost.x, ghost.y, ghost.z, ghost.rotation
 	client.hasState = ghost.hasState
 	client.joined = true
@@ -2028,6 +2038,7 @@ func matchPlayersLocked(room *wsRoom) []wsMatchPlayer {
 				MaxHP:        player.maxHP,
 				HP:           player.hp,
 				AttackDamage: player.attackDamage,
+				SkinID:       player.skinID,
 			})
 			continue
 		}
@@ -2042,6 +2053,7 @@ func matchPlayersLocked(room *wsRoom) []wsMatchPlayer {
 				MaxHP:        bot.maxHP,
 				HP:           bot.hp,
 				AttackDamage: bot.attackDamage,
+				SkinID:       bot.skinID,
 			})
 			continue
 		}
@@ -2056,6 +2068,7 @@ func matchPlayersLocked(room *wsRoom) []wsMatchPlayer {
 				MaxHP:        ghost.maxHP,
 				HP:           ghost.hp,
 				AttackDamage: ghost.attackDamage,
+				SkinID:       ghost.skinID,
 			})
 		}
 	}
@@ -2499,6 +2512,7 @@ func (h *wsHub) startRoomLoadingLocked(room *wsRoom) (wsOutgoing, wsOutgoing, []
 				MaxHP:        player.maxHP,
 				HP:           player.hp,
 				AttackDamage: player.attackDamage,
+				SkinID:       player.skinID,
 			})
 			clients = append(clients, player)
 			continue
@@ -2677,6 +2691,7 @@ func liveRosterLocked(room *wsRoom) []wsMatchPlayer {
 				MaxHP:        player.maxHP,
 				HP:           player.hp,
 				AttackDamage: player.attackDamage,
+				SkinID:       player.skinID,
 			})
 			continue
 		}
@@ -2691,6 +2706,7 @@ func liveRosterLocked(room *wsRoom) []wsMatchPlayer {
 				MaxHP:        bot.maxHP,
 				HP:           bot.hp,
 				AttackDamage: bot.attackDamage,
+				SkinID:       bot.skinID,
 			})
 		}
 	}
@@ -5173,6 +5189,7 @@ func lobbyPlayersLocked(room *wsRoom) []wsMatchPlayer {
 			MaxHP:        player.maxHP,
 			HP:           player.hp,
 			AttackDamage: player.attackDamage,
+			SkinID:       player.skinID,
 		})
 	}
 	return players

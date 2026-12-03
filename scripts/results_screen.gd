@@ -132,8 +132,24 @@ func _make_player_row(entry: Dictionary, best_damage: int) -> Control:
 
 	var damage := int(entry.get("damage", 0))
 	var name_text := String(entry.get("name", ">"))
+	var skin_id := int(entry.get("skin_id", 0))
+	var skin := SkinCatalog.get_item(skin_id)
+	var row_portrait := _row_portrait(entry, skin)
+	if row_portrait != null:
+		var portrait := TextureRect.new()
+		portrait.name = "PlayerSkinPortrait"
+		portrait.texture = row_portrait
+		portrait.custom_minimum_size = Vector2(18.0, 24.0)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(portrait)
 	if bool(entry.get("is_bot", false)) and not _has_bot_prefix(name_text):
 		name_text = "БОТ · " + name_text
+	if not skin.is_empty():
+		# The row names the skin, not the base class: the same body the player
+		# wore in battle and on the loading card.
+		name_text = "%s · %s" % [String(skin.get("short_name", skin.get("name", ""))), name_text]
 	if damage > 0 and damage == best_damage:
 		name_text = "* " + name_text
 	var name_cell := _table_cell(name_text, 14, GOLD if is_self else PALE, 0.0, HORIZONTAL_ALIGNMENT_LEFT)
@@ -145,6 +161,20 @@ func _make_player_row(entry: Dictionary, best_damage: int) -> Control:
 	row.add_child(_table_cell(str(damage), 14, Color(1.0, 0.8, 0.5), columns[1], HORIZONTAL_ALIGNMENT_RIGHT))
 	row.add_child(_table_cell(str(int(entry.get("crystals", 0))), 14, Color(0.43, 0.84, 1.0), columns[2], HORIZONTAL_ALIGNMENT_RIGHT))
 	return row_panel
+
+
+## Skin card when the row wears a skin, class portrait otherwise. Uses the same
+## art as the shop/lobby so the result row reads as the same hero.
+func _row_portrait(entry: Dictionary, skin: Dictionary) -> Texture2D:
+	var path := ""
+	if not skin.is_empty():
+		path = String(skin.get("card", skin.get("icon", "")))
+	if path.is_empty():
+		var hero_class := clampi(int(entry.get("class", 0)), 0, 2)
+		path = String(CHARACTER_ART[hero_class])
+	if path.is_empty():
+		return null
+	return load(path) as Texture2D
 
 
 ## Fixed column widths of the players table. Mobile trades a few pixels of

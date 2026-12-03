@@ -70,11 +70,17 @@ const CRYSTAL_MODEL_SCALE := 1.0
 const CRYSTAL_MODEL_Y := -0.5
 const CRYSTAL_EMISSION_COLOR := Color(0.16, 0.68, 1.0)
 const BOT_NAME_PREFIX := "БОТ"
-# Showcase bot skins: one premium rig per bot class (SkinCatalog ids). The host
-# gives 1-2 bots per match one of these so a bot-filled lobby is not six copies
-# of the same three base rigs. Class -> skin keeps the rig's own weapons and the
-# class animation set valid; a skin is never applied to a mismatched class.
-const BOT_PREMIUM_SKINS := {0: 4, 1: 7, 2: 6}
+const SkinCatalog = preload("res://scripts/skin_catalog.gd")
+# Showcase bot skins: premium rigs per battle side and class (SkinCatalog ids).
+# The host gives 1-2 bots per match one of these so a bot-filled lobby is not six
+# copies of the same three base rigs. A skin is only assigned when its side
+# matches the bot's team and its class matches the rig (the skin's own weapons
+# and animation set stay valid). Light has no premium mage, so a Light mage bot
+# keeps the plain body; Dark covers all three classes.
+const BOT_PREMIUM_SKINS := {
+	0: {0: 1, 2: 2},  # Light: Barbarian (warrior), Huntress (archer)
+	1: {0: 4, 1: 7, 2: 6},  # Dark: Skeleton warrior / mage / rogue
+}
 const UI_FONT := preload("res://assets/fonts/Philosopher-Regular.ttf")
 # First-clash assets. WarmupFlow draws them in its own World3D (separate
 # environment/fog/shadow state), which was not enough on Compatibility: the
@@ -3197,7 +3203,13 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 	if network_play:
 		NetworkManager.clear_bots()
 	var player_team := requested_team
-	if player_team < 0:
+	if network_play:
+		# The server balances teams and puts the real team in match_start. The
+		# requested team is only a preference; using it here put the local hero
+		# on a different side than every guest saw, and the side skin (and the
+		# search card) disagreed with the battle body.
+		player_team = clampi(int(NetworkManager.assigned_team), 0, 1)
+	elif player_team < 0:
 		player_team = int(get_tree().get_meta("selected_team", get_meta("selected_team", 0)))
 	player_team = clampi(player_team, 0, 1)
 	var classes: Array[int] = [HeroUnit.Cls.WARRIOR, HeroUnit.Cls.MAGE, HeroUnit.Cls.FAIRY]
@@ -3329,10 +3341,12 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 
 
 ## Deterministic showcase-skin plan for the match. Computed once from the frozen
-## match roster (bot ids, classes) and the room id; both are identical on every
-## client, so the host, all guests and a promoted host after migration agree on
-## which bots wear skins. 1 or 2 bots receive a premium skin of their own class;
-## the rest stay 0. Never called per frame and never re-rolled mid-match.
+## match roster (bot ids, classes, teams) and the room id; all are identical on
+## every client, so the host, all guests and a promoted host after migration
+## agree on which bots wear skins. 1 or 2 bots receive a premium skin of their
+## own class AND their own side, preferably one per side; the rest get the side
+## default (0 on Light, the free minion on Dark). Never called per frame and
+## never re-rolled mid-match.
 func _ensure_bot_skin_plan() -> void:
 	if _bot_skin_plan_ready:
 		return
@@ -3364,28 +3378,70 @@ func _ensure_bot_skin_plan() -> void:
 	for entry in entries:
 		var bot_id := int(entry.get("id", 0))
 		var bot_class := clampi(int(entry.get("class", 0)), 0, 2)
+		var bot_team := clampi(int(entry.get("team", 0)), 0, 1)
 		order.append({
 			"id": bot_id,
 			"class": bot_class,
+			"team": bot_team,
 			"key": (seed + absi(bot_id) * 7919) % 1000003,
 		})
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["key"]) < int(b["key"]))
 	var used_skins: Array[int] = []
-	var assigned := 0
-	for item in order:
-		if assigned >= premium_count:
+	# Pass 1: one premium bot per side (order of the sides is seed-stable).
+	# A side with no class that has a premium skin is skipped; pass 2 then
+	# fills the remaining slot from either side, still never cross-side.
+	var side_order: Array[int] = []
+	if seed % 2 == 0:
+		side_order.append(0)
+		side_order.append(1)
+	else:
+		side_order.append(1)
+		side_order.append(0)
+	for bot_team in side_order:
+		if _bot_skin_plan.size() >= premium_count:
 			break
-		var skin_id := int(BOT_PREMIUM_SKINS.get(int(item["class"]), 0))
-		if skin_id <= 0 or used_skins.has(skin_id):
-			continue
-		_bot_skin_plan[int(item["id"])] = skin_id
-		used_skins.append(skin_id)
-		assigned += 1
+		_assign_side_premium(bot_team, order, used_skins)
+	if _bot_skin_plan.size() < premium_count:
+		for item in order:
+			if _bot_skin_plan.size() >= premium_count:
+				break
+			_try_assign_premium(item, used_skins)
 	if not _bot_skin_plan.is_empty():
-		print("[BOT] skin plan n=%d bots=%d plan=%s" % [
-			_bot_skin_plan.size(), entries.size(), str(_bot_skin_plan),
+		print("[BOT] skin plan n=%d bots=%d premium=%d plan=%s" % [
+			_bot_skin_plan.size(), entries.size(), premium_count,
+			str(_bot_skin_plan),
 		])
+
+
+## First bot of `bot_team` (in the stable hash order) whose class has a premium
+## skin for that side. Another bot of the same side is the fallback when the
+## first candidate's class has none.
+func _assign_side_premium(bot_team: int, order: Array, used_skins: Array[int]) -> bool:
+	for item in order:
+		if int(item["team"]) != bot_team:
+			continue
+		if _try_assign_premium(item, used_skins):
+			return true
+	return false
+
+
+func _try_assign_premium(item: Dictionary, used_skins: Array[int]) -> bool:
+	var bot_id := int(item["id"])
+	if _bot_skin_plan.has(bot_id):
+		return false
+	var bot_team := int(item["team"])
+	var bot_class := int(item["class"])
+	var side_skins: Dictionary = BOT_PREMIUM_SKINS.get(bot_team, {})
+	var skin_id := int(side_skins.get(bot_class, 0))
+	if skin_id <= 0 or used_skins.has(skin_id):
+		return false
+	# Belt and braces: the catalogue's side is the only source of truth.
+	if SkinCatalog.effective_skin_id(skin_id, bot_team) != skin_id:
+		return false
+	_bot_skin_plan[bot_id] = skin_id
+	used_skins.append(skin_id)
+	return true
 
 
 func _reset_bot_skin_plan() -> void:
@@ -3395,13 +3451,15 @@ func _reset_bot_skin_plan() -> void:
 
 ## Skin for one bot. A snapshot that already carries an id (a host-migration
 ## adoption or a replacement bot) wins; otherwise the deterministic match plan
-## is used. 0 means the plain class body.
+## is used. The side rule is applied last: a skin from the other side becomes
+## the side default (0 on Light, the free minion on Dark), never a cross-side body.
 func _bot_skin_for(bot_id: int, info: Dictionary) -> int:
+	var bot_team := clampi(int(info.get("team", 0)), 0, 1)
 	var carried := int(info.get("skin_id", 0))
 	if carried > 0:
-		return carried
+		return SkinCatalog.effective_skin_id(carried, bot_team)
 	_ensure_bot_skin_plan()
-	return int(_bot_skin_plan.get(bot_id, 0))
+	return SkinCatalog.effective_skin_id(int(_bot_skin_plan.get(bot_id, 0)), bot_team)
 
 
 func _spawn_network_bots() -> void:
@@ -3444,6 +3502,8 @@ func _apply_network_takeover_state(hero: HeroUnit) -> void:
 		slot = _network_local_slot()
 	if slot >= 0:
 		hero.team = clampi(slot / 3, 0, 1)
+	# The body was built with the spawn team; a takeover slot can differ.
+	hero.refresh_side_skin()
 	if network_takeover.has('x') or network_takeover.has('z'):
 		hero.global_position = Vector3(
 			float(network_takeover.get('x', hero.global_position.x)),
@@ -3471,8 +3531,10 @@ func _spawn_hero(cls: int, team: int, is_player: bool, pos: Vector3, difficulty 
 	add_child(h)
 	h.bot_difficulty = difficulty
 	# Before setup(): it builds the visual, so the skin has to be known first.
-	# Players ignore this (their skin comes from MetaProgression).
-	h.bot_skin_id = skin_id if not is_player else 0
+	# Players ignore this (their skin comes from MetaProgression). A bot only
+	# wears a skin of its own side; the host plan already obeys that, this is
+	# the last gate for a snapshot or a hand-made call.
+	h.bot_skin_id = SkinCatalog.effective_skin_id(skin_id, team) if not is_player else 0
 	h.setup(self, cls, team, is_player)
 	if is_player:
 		var nickname := MetaProgression.player_nickname.strip_edges()
@@ -4976,6 +5038,8 @@ func end_match(team_zero_won: bool) -> void:
 		players_table.append({
 			"name": h.display_name,
 			"team": h.team,
+			"class": h.hero_class,
+			"skin_id": int(h._equipped_skin_id()),
 			"kills": h.match_kills,
 			"deaths": h.match_deaths,
 			"damage": int(h.match_damage_dealt),
@@ -4989,6 +5053,8 @@ func end_match(team_zero_won: bool) -> void:
 		players_table.append({
 			"name": remote.display_name,
 			"team": remote.team,
+			"class": remote.hero_class,
+			"skin_id": int(remote.skin_id),
 			"kills": remote.match_kills,
 			"deaths": remote.match_deaths,
 			"damage": int(remote.match_damage_dealt),
@@ -6760,6 +6826,10 @@ func _run_host_migration() -> void:
 	_migration_active = false
 	if serial != _migrate_serial:
 		return
+	# A promoted host keeps its own hero: re-apply the side rule in case the
+	# resume/team assignment landed while the bots were being adopted.
+	if player != null and is_instance_valid(player):
+		player.refresh_side_skin()
 	_migrate_log("total.migration bots=%d" % network_bots.size(), migration_started)
 
 
@@ -7359,6 +7429,9 @@ func _on_network_match_resumed(payload: Dictionary) -> void:
 		network_room_id = int(data.get("room_id", network_room_id))
 	if data.has("team"):
 		player.team = clampi(int(data.get("team", player.team)), 0, 1)
+		# A resumed player can come back on the other side; the bought skin is
+		# only legal on its own side, so rebuild the body if the answer changed.
+		player.refresh_side_skin()
 	if data.has("x") or data.has("position"):
 		var server_position := Vector3(
 			float(data.get("x", player.global_position.x)),
