@@ -8,8 +8,10 @@
 - Проект: `C:\myGames3D\three-skies` (Godot 4.5 web), деплой-репа `C:\myGames3D\three-skies-ads-deploy` (`HEAD:main`).
 - Прод: `https://three-skies-server.relaxdev.ru/game/`. Память проекта — `AGENTS.md`, скиллы `three-skies`, `go-server`.
 - Текущий прод: PCK **29 431 148**, деплой `7536cac`, протокол **5**, health ok, `live_matches=0`.
-- Тест-комната включена и проверена на проде (`room_joined` → `test_room=true, open_room=true, room_code=owner`).
-  `PrivateRoomProbe --live` на прод не гонять: прод требует сессию, проба даёт `invalid_session`.
+- Тест-комната: env `TEST_ROOM_CODES=owner` есть в обоих Dockerfile (`server/Dockerfile` с `def641f`,
+  корневой с `7536cac`), прод перезапущен после этого. End-to-end на проде **не подтверждён**:
+  `PrivateRoomProbe --live` даёт `invalid_session` (профиля 9001 на проде нет) — это проверка сессии,
+  а не env. Подтверждать только живым входом владельца; пробу на прод не гонять.
 
 ## Жёсткие запреты на ночь
 
@@ -71,3 +73,13 @@
 `go build/vet/test` → 0, 2 клиента, `Battle3v3Probe` (0 fail), `/health` ok, PCK = `fileSizes.index.pck`.
 Сервер и PCK выкатывать вместе (протокол 5). После деплоя — строка «что проверить» и коммит для откката.
 Не деплоить, пока владелец играет.
+
+## Состояние на момент передачи (03.12, 08:30)
+
+- Аудит сервера уже идёт: три read-only субагента, отчёты пишутся в
+  `docs/server-audit/01-static-ws.md`, `02-http-db-load.md`, `03-auth-anticheat.md`
+  (логи — `docs/server-audit/logs/`). Не дублировать их работу — читать отчёты.
+- После рестарта `7536cac` прод не трогали: `/health` ok, `live_matches=0`,
+  PCK 29 431 148. Деплоев не было.
+- Рабочее дерево источников: изменён только `Dockerfile` (env `TEST_ROOM_CODES=` пустой),
+  плюс untracked `docs/server-audit/` и старые логи проб; не откатывать.
