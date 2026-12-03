@@ -4,6 +4,7 @@
 Ветка: `fix/http-deadlines`, worktree `C:\myGames3D\three-skies-wt-httpfix`.
 База: `e7b4402` (`docs: night brief — test-room status is unconfirmed, add handoff state`).
 Коммит с правкой: **`dd43d95`** (`fix(server): bound HTTP DB requests and rate-limit /stats/event`).
+Коммит с тестом production-лимита и обновлённым evidence: **`f2a969d`**.
 
 Закрыты два P1 из `docs/server-audit/02-http-db-load.md`:
 
@@ -97,7 +98,10 @@ cors -> legalRoutes -> databaseGate -> rateLimitStats -> rateLimitPOST -> withRe
 --- PASS: TestAdminPagesUseLongerDeadline (0.00s)
 === RUN   TestStatsEventRateLimitStopsDatabaseWrites
     stats_ratelimit_test.go:117: 100 requests: accepted=10 limited=90 database inserts=10
---- PASS: TestStatsEventRateLimitStopsDatabaseWrites (0.07s)
+--- PASS: TestStatsEventRateLimitStopsDatabaseWrites (0.06s)
+=== RUN   TestStatsEventProductionLimitIsEnforced
+    stats_ratelimit_test.go:159: 125 requests with the production limiter: accepted=120 limited=5 database inserts=120
+--- PASS: TestStatsEventProductionLimitIsEnforced (0.01s)
 === RUN   TestStatsEventBatchSizeIsCapped
     stats_ratelimit_test.go:149: oversized batch: 400, 0 inserts; batch at cap: 200, 50 inserts
 --- PASS: TestStatsEventBatchSizeIsCapped (0.00s)
@@ -116,7 +120,9 @@ ok  	three-skies-server	0.350s
 - **Тест (б)**: 100 POST `/stats/event` подряд с одного IP. При тестовом лимите
   10: 10 × 200, 90 × 429, ровно **10** вызовов `ExecContext` (фейковый
   `database/sql` драйвер считает вызовы). После бурста `/health` — 200.
-  БД-вызовы не растут линейно.
+  БД-вызовы не растут линейно. Отдельный тест с production-лимитом 120/мин:
+  125 запросов → 120 × 200, 5 × 429, 120 INSERT. На старом коде тест упал бы:
+  все 125 дошли бы до `recordStats` (125 INSERT).
 - **Батч**: 51 событие → 400 и 0 INSERT; 50 событий → 200 и 50 INSERT.
 - **Дедлайн INSERT**: фейковый драйвер блокируется до `ctx.Done()`; `recordStats`
   с контекстом 50 мс делает 1 `ExecContext` и возвращается, а не висит.
@@ -127,7 +133,7 @@ ok  	three-skies-server	0.350s
 
 ```
 $ go test -count=1 ./...
-ok  	three-skies-server	34.944s
+ok  	three-skies-server	34.951s
 ?   	three-skies-server/cmd/netguest	[no test files]
 test_exit=0
 
@@ -199,7 +205,8 @@ health-after=200 {"database":"down",...}
 ## 6. Откат
 
 - База до правки: **`e7b4402`**. Полный откат:
-  `git reset --hard e7b4402` (в своей ветке) или `git revert dd43d95`.
+  `git reset --hard e7b4402` (в своей ветке) или
+  `git revert f2a969d dd43d95`.
 - Правка не меняет схему БД, конфиги и переменные окружения, поэтому откат
   кода не требует миграций.
 - Изменённые файлы: `server/main.go`, `server/stats.go`, `server/ads.go`,

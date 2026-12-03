@@ -124,6 +124,42 @@ func TestStatsEventRateLimitStopsDatabaseWrites(t *testing.T) {
 	}
 }
 
+// TestStatsEventProductionLimitIsEnforced exercises the limiter exactly as
+// newRouter wires it (120 requests/min per IP), without injecting a test
+// limiter. On the pre-fix code all 125 requests reach recordStats.
+func TestStatsEventProductionLimitIsEnforced(t *testing.T) {
+	db, fake := openCountingStatsDB(t, false)
+	service := &api{db: db}
+	service.setDatabaseReady()
+	router := newRouter(service, newWebSocketHub(nil))
+
+	const productionLimit = 120 // must match statsEventRateLimit
+	before := fake.calls.Load()
+	accepted, limited := 0, 0
+	for index := 0; index < productionLimit+5; index++ {
+		recorder := statsBatchRequest(t, router, 1, "198.51.100.20:4567")
+		switch recorder.Code {
+		case http.StatusOK:
+			accepted++
+		case http.StatusTooManyRequests:
+			limited++
+		default:
+			t.Fatalf("request %d: status %d body %s", index, recorder.Code, recorder.Body.String())
+		}
+	}
+	if accepted != productionLimit {
+		t.Fatalf("accepted %d batches, want %d", accepted, productionLimit)
+	}
+	if limited != 5 {
+		t.Fatalf("limited %d batches, want 5", limited)
+	}
+	if got := fake.calls.Load() - before; got != int64(productionLimit) {
+		t.Fatalf("database inserts = %d, want %d", got, productionLimit)
+	}
+	t.Logf("%d requests with the production limiter: accepted=%d limited=%d database inserts=%d",
+		productionLimit+5, accepted, limited, fake.calls.Load()-before)
+}
+
 func TestStatsEventBatchSizeIsCapped(t *testing.T) {
 	db, fake := openCountingStatsDB(t, false)
 	service := &api{db: db, statsLimiter: newVKRateLimiter(statsEventRateLimit, time.Minute)}
