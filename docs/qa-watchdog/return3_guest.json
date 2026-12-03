@@ -1,44 +1,53 @@
 {
+  "bot_ids": {
+    "duplicates": [],
+    "local": [
+      -6,
+      -5,
+      -3
+    ],
+    "remote": []
+  },
   "bots_local_end": 3,
+  "expect_no_migration": false,
   "fail_reasons": [],
-  "host_changed_at_msec": 15033,
+  "host_changed_at_msec": 16133,
   "is_host": true,
   "live_msec": 38000,
   "local_peer_id": 3,
-  "migration_stand_msec": 3201,
+  "migration_stand_msec": 4003,
   "role": "guest",
   "roster_at_msec": -1,
   "stall": {
-    "end_msec": 24000,
-    "msec": 5066,
-    "resume_msec": 24267,
-    "start_msec": 18934
+    "end_msec": 31468,
+    "msec": 6135,
+    "resume_msec": 31733,
+    "start_msec": 25333
   },
-  "tag": "after-final-guest",
+  "tag": "return3-guest",
   "tx": {
     "by_type": {
-      "attack": 23,
-      "attack_intent": 23,
-      "bot_states": 229,
+      "attack": 27,
+      "attack_intent": 28,
+      "bot_states": 218,
       "client_ready": 1,
-      "heal": 1,
       "join": 1,
-      "shell_state": 189,
+      "shell_state": 178,
       "state": 380,
       "stats": 1
     },
-    "messages": 848,
-    "per_second": 22.3
+    "messages": 834,
+    "per_second": 21.9
   },
   "windows": {
     "after_host_change_moved": {
       "count": 3,
-      "max": 4.42,
-      "median": 0.96,
+      "max": 2.97,
+      "median": 0.33,
       "min": 0.0,
       "per_bot": {
-        "-6": 0.96,
-        "-5": 4.42,
+        "-6": 2.97,
+        "-5": 0.33,
         "-3": 0.0
       }
     },
@@ -51,13 +60,13 @@
     },
     "pre_drop_moved": {
       "count": 3,
-      "max": 3.27,
-      "median": 1.39,
-      "min": 0.0,
+      "max": 5.77,
+      "median": 3.49,
+      "min": 2.95,
       "per_bot": {
-        "-6": 3.27,
-        "-5": 1.39,
-        "-3": 0.0
+        "-6": 5.77,
+        "-5": 2.95,
+        "-3": 3.49
       }
     }
   },

@@ -10,120 +10,127 @@ Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
 [REWARD] restored pending rewards: 1
 [PlatformBridge] platform=none provider=bridge_none ready=true player=173
 [MCPRuntimeServer] port: scanning 6570-6585 (default)
-[MCPRuntimeServer] listening on 127.0.0.1:6577
-[MCPRegistry] runtime port 6577 registered for c:/mygames3d/three-skies-wt-watchdog
+[MCPRuntimeServer] listening on 127.0.0.1:6571
+[MCPRegistry] runtime port 6571 registered for c:/mygames3d/three-skies-wt-watchdog
 [Ads] game started reported (platform=none)
 [NET] Подключение к ws://127.0.0.1:8090/ws
 [NET] Подключено
-[NET] room=7185107622147309 team=1 host=1
+[NET] room=7185111983977309 team=1 host=1
 [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
 [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
 [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
 [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
 [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
-[NET] match_start room=7185107622147309 host=false team=1 players=6 bots=normal
-[NET] match_begin room=7185107622147309 start_at=1796276943588 now=1796276943088
+[NET] match_start room=7185111983977309 host=false team=1 players=6 bots=normal
+[NET] match_begin room=7185111983977309 start_at=1796278033309 now=1796278032809
 [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
 [NET] peer=1 class=0 name=Leaver model=res://art/generated/warrior/character.tscn
 [NET] peer=3 class=2 name=Guest model=res://art/generated/fairy/character.tscn
-[NET] peer=-3 class=1 name=БОТ 9855 model=res://art/generated/mage/character.tscn
-[NET] peer=-5 class=0 name=БОТ 1277 model=res://art/generated/warrior/character.tscn
-[NET] peer=-6 class=2 name=БОТ 1488 model=res://art/generated/fairy/character.tscn
+[NET] peer=-3 class=1 name=БОТ 7855 model=res://art/generated/mage/character.tscn
+[NET] peer=-5 class=0 name=БОТ 8277 model=res://art/generated/warrior/character.tscn
+[NET] peer=-6 class=2 name=БОТ 8488 model=res://art/generated/fairy/character.tscn
 [NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
 [BOT] id=-3 ai=on host=0 moved=0.00m
 [BOT] id=-5 ai=on host=0 moved=0.00m
 [BOT] id=-6 ai=on host=0 moved=0.00m
 NET_LEFT live role=keeper peer=2 host=false players=6
 [SCORE] server=0:0 local=0:0
-[BOT] id=-3 ai=on host=0 moved=1.73m
-[BOT] id=-5 ai=on host=0 moved=5.11m
-[BOT] id=-6 ai=on host=0 moved=2.51m
-[BOT] id=-3 ai=on host=0 moved=3.97m
-[BOT] id=-5 ai=on host=0 moved=4.29m
-[BOT] id=-6 ai=on host=0 moved=6.88m
+[BOT] id=-3 ai=on host=0 moved=5.79m
+[BOT] id=-5 ai=on host=0 moved=4.50m
+[BOT] id=-6 ai=on host=0 moved=2.73m
+[BOT] id=-3 ai=on host=0 moved=2.19m
+[BOT] id=-5 ai=on host=0 moved=1.81m
+[BOT] id=-6 ai=on host=0 moved=5.38m
 [NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
-[DEATH] player=-3 anim=Death_A t=44.857
-[BOT] id=-3 ai=on host=0 moved=3.01m dead=1
-[BOT] id=-5 ai=on host=0 moved=2.21m
-[BOT] id=-6 ai=on host=0 moved=1.42m
-NET_LEFT host_changed at live+8000ms new_host=3 local=false
+[DEATH] player=-3 anim=Death_A t=44.151
+[BOT] id=-3 ai=on host=0 moved=1.23m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.99m
+[BOT] id=-6 ai=on host=0 moved=1.54m
+NET_LEFT host_changed at live+8066ms new_host=3 local=false
 [NET] host changed -> 3 local_host=false
 [MIGRATE] step=signal.received host=3 local=false ms=0.5
-[MIGRATE] step=handler.total ms=1.0
+[MIGRATE] step=handler.total ms=1.1
 [MIGRATE] step=net.host_changed local=false host=3 ms=2.4
 [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
-[BOT] id=-5 ai=on host=0 moved=1.08m
-[BOT] id=-6 ai=on host=0 moved=8.50m
+[BOT] id=-5 ai=on host=0 moved=9.44m
+[BOT] id=-6 ai=on host=0 moved=5.94m
 [NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
 [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
-[BOT] id=-5 ai=on host=0 moved=5.27m
-[BOT] id=-6 ai=on host=0 moved=4.28m
+[BOT] id=-5 ai=on host=0 moved=5.89m
+[BOT] id=-6 ai=on host=0 moved=3.98m
 [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
-[BOT] id=-5 ai=on host=0 moved=12.88m
-[BOT] id=-6 ai=on host=0 moved=7.82m
+[BOT] id=-5 ai=on host=0 moved=0.05m
+[BOT] id=-6 ai=on host=0 moved=0.00m
 [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
-[BOT] id=-5 ai=on host=0 moved=10.22m
-[BOT] id=-6 ai=on host=0 moved=9.08m
+[BOT] id=-5 ai=on host=0 moved=3.03m
+[BOT] id=-6 ai=on host=0 moved=2.31m
 [NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
 [NET] peer=-1 class=0 name=БОТ 2237 model=res://art/generated/warrior/character.tscn
-NET_LEFT bot_roster at live+16009ms (grace expired, replacement bot)
+NET_LEFT bot_roster at live+16076ms (grace expired, replacement bot)
 [MIGRATE] step=roster.remote n=4 ms=0.0
-[MIGRATE] step=net.bot_roster n=4 host=false ms=10.2
+[MIGRATE] step=net.bot_roster n=4 host=false ms=11.3
 [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
-[BOT] id=-5 ai=on host=0 moved=0.39m
-[BOT] id=-6 ai=on host=0 moved=7.62m
+[BOT] id=-5 ai=on host=0 moved=9.71m
+[BOT] id=-6 ai=on host=0 moved=9.07m
 [BOT] id=-1 ai=on host=0 moved=0.00m
-[DEATH] player=-6 anim=Death_A t=58.190
 [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
-[BOT] id=-5 ai=on host=0 moved=0.38m
-[BOT] id=-6 ai=on host=0 moved=0.07m dead=1
-[BOT] id=-1 ai=on host=0 moved=2.73m
+[BOT] id=-5 ai=on host=0 moved=10.00m
+[BOT] id=-6 ai=on host=0 moved=9.04m
+[BOT] id=-1 ai=on host=0 moved=3.33m
 [NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
 [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
-[BOT] id=-5 ai=on host=0 moved=0.46m
-[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
-[BOT] id=-1 ai=on host=0 moved=0.00m
-[DEATH] player=-5 anim=Death_A t=62.057
+[BOT] id=-5 ai=on host=0 moved=0.01m
+[BOT] id=-6 ai=on host=0 moved=2.04m
+[BOT] id=-1 ai=on host=0 moved=0.54m
+[DEATH] player=-5 anim=Death_A t=60.351
 [BOT] id=-3 ai=on host=0 moved=0.00m dead=1
-[BOT] id=-5 ai=on host=0 moved=2.63m dead=1
-[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
-[BOT] id=-1 ai=on host=0 moved=0.41m
+[BOT] id=-5 ai=on host=0 moved=2.52m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.06m
+[BOT] id=-1 ai=on host=0 moved=0.00m
 [NET] host changed -> 2 local_host=true
-[MIGRATE] step=signal.received host=2 local=true ms=0.6
+[MIGRATE] step=signal.received host=2 local=true ms=0.7
 [MIGRATE] step=shell.reset ms=0.0
 [MIGRATE] step=handler.total ms=1.8
-[MIGRATE] step=net.host_changed local=true host=2 ms=2.4
-[MIGRATE] step=frame.yield ms=31.6
+[MIGRATE] step=net.host_changed local=true host=2 ms=2.3
+[MIGRATE] step=frame.yield ms=31.5
 [MIGRATE] adoption from known state queued=4 bots=0
-[MIGRATE] step=bot.spawn id=-3 ms=9.5 OVER_BUDGET
-[MIGRATE] step=bot.spawn id=-5 ms=8.6 OVER_BUDGET
-[DEATH] player=-5 anim=Death_A t=63.899
-[MIGRATE] step=bot.spawn id=-6 ms=7.3
+[MIGRATE] step=bot.spawn id=-3 ms=9.7 OVER_BUDGET
 NET_LEFT_JSON_BEGIN
 {
-  "bots_local_end": 3,
-  "fail_reasons": [],
-  "host_changed_at_msec": 8000,
-  "is_host": true,
-  "live_msec": 24001,
-  "local_peer_id": 2,
-  "migration_stand_msec": 270,
-  "role": "keeper",
-  "roster_at_msec": 16009,
-  "stall": {
-    "end_msec": 21333,
-    "msec": 3733,
-    "resume_msec": 21600,
-    "start_msec": 17600
+  "bot_ids": {
+    "duplicates": [],
+    "local": [
+      -3
+    ],
+    "remote": [
+      -6,
+      -5,
+      -1
+    ]
   },
-  "tag": "watchdog-check-keeper",
+  "bots_local_end": 1,
+  "expect_no_migration": false,
+  "fail_reasons": [],
+  "host_changed_at_msec": 8066,
+  "is_host": true,
+  "live_msec": 24034,
+  "local_peer_id": 2,
+  "migration_stand_msec": 267,
+  "role": "keeper",
+  "roster_at_msec": 16076,
+  "stall": {
+    "end_msec": 13333,
+    "msec": 3200,
+    "resume_msec": 13599,
+    "start_msec": 10133
+  },
+  "tag": "watchdog-4s-keeper",
   "tx": {
     "by_type": {
       "bot_states": 1,
       "client_ready": 1,
       "join": 1,
-      "shell_state": 1,
-      "state": 240,
+      "state": 241,
       "stats": 1
     },
     "messages": 245,
@@ -132,48 +139,46 @@ NET_LEFT_JSON_BEGIN
   "windows": {
     "after_host_change_moved": {
       "count": 3,
-      "max": 23.19,
-      "median": 9.53,
+      "max": 3.95,
+      "median": 2.58,
       "min": 0.0,
       "per_bot": {
-        "-6": 9.53,
-        "-5": 23.19,
+        "-6": 2.58,
+        "-5": 3.95,
         "-3": 0.0
       }
     },
     "after_roster_moved": {
       "count": 4,
-      "max": 1.04,
-      "median": 0.08,
+      "max": 8.5,
+      "median": 0.86,
       "min": 0.0,
       "per_bot": {
-        "-6": 0.08,
-        "-5": 1.04,
+        "-6": 8.5,
+        "-5": 2.79,
         "-3": 0.0,
-        "-1": 0.57
+        "-1": 0.86
       }
     },
     "pre_drop_moved": {
       "count": 3,
-      "max": 7.21,
-      "median": 2.07,
-      "min": 0.98,
+      "max": 5.14,
+      "median": 2.85,
+      "min": 1.75,
       "per_bot": {
-        "-6": 7.21,
-        "-5": 2.07,
-        "-3": 0.98
+        "-6": 5.14,
+        "-5": 2.85,
+        "-3": 1.75
       }
     }
   },
   "ws_url": "ws://127.0.0.1:8090/ws"
 }
 NET_LEFT_JSON_END
-NET_LEFT_STALL start=17600ms end=21333ms dur=3733ms resume=21600ms migration_stand=270ms host_changed=8000ms
-NET_LEFT_RESULT=PASS role=keeper moved_migration=23.19m moved_roster=1.04m tx_per_s=10.2 stall_ms=3733 stand_ms=270
-NET_LEFT_SAVED C:\myGames3D\three-skies-wt-watchdog\docs\qa-net-left\watchdog-check_keeper.json
-[MIGRATE] step=bot.spawn id=-1 ms=9.4 OVER_BUDGET
-[MIGRATE] step=total.bot_drain n=4 ms=143.8
-[MIGRATE] step=total.bots.adopt ms=145.0
-[MIGRATE] step=total.migration bots=4 ms=177.9
-[DEATH] player=-6 anim=Death_A t=64.003
-[NET] denied reason=invalid_target x1
+NET_LEFT_STALL start=10133ms end=13333ms dur=3200ms resume=13599ms migration_stand=267ms host_changed=8066ms
+NET_LEFT_BOTS local=[-3] remote=[-6, -5, -1] duplicates=[]
+NET_LEFT_RESULT=PASS role=keeper moved_migration=3.95m moved_roster=8.50m tx_per_s=10.2 stall_ms=3200 stand_ms=267 dups=0
+NET_LEFT_SAVED C:\myGames3D\three-skies-wt-watchdog\docs\qa-net-left\watchdog-4s_keeper.json
+[MIGRATE] step=bot.spawn id=-5 ms=8.6 OVER_BUDGET
+[DEATH] player=-5 anim=Death_A t=62.935
+[MIGRATE] step=bot.spawn id=-6 ms=6.9

@@ -1,41 +1,47 @@
 {
+  "bot_ids": {
+    "duplicates": [],
+    "local": [],
+    "remote": [
+      -6,
+      -5,
+      -3
+    ]
+  },
   "bots_local_end": 0,
+  "expect_no_migration": true,
   "fail_reasons": [],
-  "host_changed_at_msec": 14899,
+  "host_changed_at_msec": -1,
   "is_host": false,
-  "live_msec": 38032,
+  "live_msec": 30033,
   "local_peer_id": 2,
-  "migration_stand_msec": 3467,
+  "migration_stand_msec": 0,
   "role": "keeper",
   "roster_at_msec": -1,
   "stall": {
-    "end_msec": 24000,
-    "msec": 5334,
-    "resume_msec": 24266,
-    "start_msec": 18666
+    "end_msec": 15466,
+    "msec": 3200,
+    "resume_msec": 15733,
+    "start_msec": 12266
   },
-  "tag": "after-final-keeper",
+  "tag": "stutter2-keeper",
   "tx": {
     "by_type": {
       "client_ready": 1,
       "join": 1,
-      "state": 381,
+      "state": 301,
       "stats": 1
     },
-    "messages": 384,
+    "messages": 304,
     "per_second": 10.1
   },
   "windows": {
     "after_host_change_moved": {
-      "count": 3,
-      "max": 3.44,
-      "median": 0.68,
+      "count": 0,
+      "max": 0.0,
+      "median": 0.0,
       "min": 0.0,
-      "per_bot": {
-        "-6": 0.68,
-        "-5": 3.44,
-        "-3": 0.0
-      }
+      "per_bot": {}
     },
     "after_roster_moved": {
       "count": 0,
@@ -46,13 +52,13 @@
     },
     "pre_drop_moved": {
       "count": 3,
-      "max": 3.33,
-      "median": 1.83,
-      "min": 0.0,
+      "max": 4.58,
+      "median": 3.0,
+      "min": 1.25,
       "per_bot": {
-        "-6": 3.33,
-        "-5": 1.83,
-        "-3": 0.0
+        "-6": 1.25,
+        "-5": 3.0,
+        "-3": 4.58
       }
     }
   },

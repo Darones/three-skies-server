@@ -2,23 +2,30 @@ param(
     [int]$Port = 8097,
     [int]$FreezeAtSeconds = 5,
     [int]$LiveSeconds = 35,
-    [int]$FreezeForSeconds = 0,
+    [double]$FreezeForSeconds = 0,
+    [ValidateSet("hidden", "stutter")] [string]$FreezeMode = "hidden",
     [int]$MaxStallMsec = 5000,
     [int]$HostSilenceSeconds = 0,
     [string]$Tag = ""
 )
 
 # Silent-host reproduction runner for tools/net_left_probe.gd --role=freezer.
-#   freezer - first join = room host. At $FreezeAtSeconds after live its tree
-#             and NetworkManager stop (a backgrounded tab: no frames, no
-#             application packets) while the socket stays open.
-#   keeper  - second join; must become host and resume the bots.
-#   guest   - third join; its puppets must move again via the keeper.
+#   hidden  - first join = room host; at $FreezeAtSeconds after live its tree
+#             stops and optional traffic stops (a backgrounded tab) while the
+#             socket stays open. After $FreezeForSeconds > 0 it returns, and
+#             the old host reports whether it kept duplicate bot bodies.
+#   stutter - visible host with a synchronous main-thread hitch of
+#             $FreezeForSeconds (3.5 s): frames and packets stop, socket stays
+#             open. The role must NOT move (false-migration test).
+#   keeper  - second join; must become host and resume the bots (hidden mode).
+#   guest   - third join; its puppets must move again via the new host.
 #
-# Measures the longest "all bots still" gap on both survivors (server silence
-# window + client adoption together) and prints it against $MaxStallMsec.
+# In hidden mode it measures the host-migration stand on both survivors
+# (server silence window + client adoption) and checks it against
+# $MaxStallMsec; in stutter mode it requires host_changed to never arrive.
 #
-#   powershell -File tools/run_host_freeze.ps1 -Tag before
+#   powershell -File tools/run_host_freeze.ps1 -Tag before -HostSilenceSeconds 10
+#   powershell -File tools/run_host_freeze.ps1 -Tag stutter -FreezeMode stutter -FreezeForSeconds 3.5 -LiveSeconds 30
 #
 # Local only: server on 127.0.0.1:$Port, DATABASE_URL empty. No deploy.
 
@@ -78,9 +85,11 @@ function Start-Probe([string]$Role, [int]$PlayerId, [string]$Name, [int]$Class, 
         "--class=$Class", "--team=$Team",
         "--ws=ws://127.0.0.1:$Port/ws",
         "--leave-at=$FreezeAtSeconds", "--freeze-at=$FreezeAtSeconds",
-        "--freeze-for=$FreezeForSeconds", "--max-stall=$MaxStallMsec",
+        "--freeze-for=$FreezeForSeconds", "--freeze-mode=$FreezeMode",
+        "--max-stall=$MaxStallMsec",
         "--seconds=$LiveSeconds", "--out=$json", "--tag=$Tag-$Role"
     )
+    if ($FreezeMode -eq "stutter") { $args += "--expect-no-migration" }
     Write-Host ("Launching {0}: {1}" -f $Role, ($args -join " "))
     $process = Start-Process -FilePath "godot_console" -ArgumentList $args `
         -WorkingDirectory $root -PassThru -WindowStyle Minimized `
@@ -94,14 +103,18 @@ $keeper = Start-Probe "keeper" 202 "Keeper" 1 1
 Start-Sleep -Seconds 2
 $guest = Start-Probe "guest" 203 "Guest" 2 0
 
-# ~30 s matchmaking countdown + live span + startup slack. The freezer stays
-# frozen by design, so only the two survivors decide when the run is over.
-$timeoutSeconds = 30 + $LiveSeconds + 60
+# ~30 s matchmaking countdown + live span + startup slack. In hidden mode with
+# a permanent freeze only the survivors decide when the run is over; with a
+# returning host or a visible stutter the freezer exits by itself, so wait for
+# it too and read its OLD_HOST report.
+$waitFreezer = ($FreezeMode -eq "stutter") -or ($FreezeForSeconds -gt 0)
+$timeoutSeconds = 30 + $LiveSeconds + 60 + $(if ($waitFreezer) { 15 } else { 0 })
 $deadline = (Get-Date).AddSeconds($timeoutSeconds)
 while ((Get-Date) -lt $deadline) {
     $alive = 0
     if ($keeper -and -not $keeper.HasExited) { $alive++ }
     if ($guest -and -not $guest.HasExited) { $alive++ }
+    if ($waitFreezer -and $freezer -and -not $freezer.HasExited) { $alive++ }
     if ($alive -eq 0) { break }
     Start-Sleep -Seconds 2
 }
@@ -120,8 +133,10 @@ foreach ($role in @("keeper", "guest")) {
     if (-not (Test-Path $log)) { Write-Host ("{0}: NO LOG" -f $role); $failures++; continue }
     $content = Get-Content $log -Raw
     $stallLine = ($content -split "`n" | Where-Object { $_ -match "NET_LEFT_STALL" } | Select-Object -Last 1)
+    $botsLine = ($content -split "`n" | Where-Object { $_ -match "NET_LEFT_BOTS" } | Select-Object -Last 1)
     $resultLine = ($content -split "`n" | Where-Object { $_ -match "NET_LEFT_RESULT" } | Select-Object -Last 1)
     if ($stallLine) { Write-Host ("{0}: {1}" -f $role, $stallLine.Trim()) }
+    if ($botsLine) { Write-Host ("{0}: {1}" -f $role, $botsLine.Trim()) }
     if ($resultLine) {
         Write-Host ("{0}: {1}" -f $role, $resultLine.Trim())
         if ($resultLine -notmatch "NET_LEFT_RESULT=PASS") { $failures++ }
@@ -129,6 +144,29 @@ foreach ($role in @("keeper", "guest")) {
         $recent = ($content -split "`n" | Where-Object { $_ -match "SCRIPT ERROR|NET_LEFT .*fail|never reached" } | Select-Object -Last 3)
         Write-Host ("{0}: NO RESULT. {1}" -f $role, ($recent -join " | "))
         $failures++
+    }
+}
+
+# The old host came back (hidden + --freeze-for) or stayed visible (stutter):
+# it must be a guest and must not keep a second body for every bot.
+$oldHostDuplicates = 0
+if ($waitFreezer) {
+    $freezerLog = Join-Path $outDir ("{0}_freezer.log" -f $Tag)
+    if (-not (Test-Path $freezerLog)) {
+        Write-Host "freezer: NO LOG"; $failures++
+    } else {
+        $freezerContent = Get-Content $freezerLog -Raw
+        $oldLine = ($freezerContent -split "`n" | Where-Object { $_ -match "OLD_HOST " } | Select-Object -Last 1)
+        $oldResult = ($freezerContent -split "`n" | Where-Object { $_ -match "OLD_HOST_RESULT" } | Select-Object -Last 1)
+        if ($oldLine) { Write-Host ("freezer: {0}" -f $oldLine.Trim()) }
+        if ($oldResult) {
+            Write-Host ("freezer: {0}" -f $oldResult.Trim())
+            if ($oldResult -match "duplicates=(\d+)") { $oldHostDuplicates = [int]$Matches[1] }
+            if ($oldHostDuplicates -gt 0) { $failures++ }
+        } else {
+            Write-Host "freezer: NO OLD_HOST_RESULT"
+            $failures++
+        }
     }
 }
 
@@ -141,6 +179,7 @@ $silentLines = ($serverLog -split "`n" | Where-Object { $_ -match "host \d+ sile
 foreach ($line in $silentLines) { Write-Host ("   " + $line.Trim()) }
 
 Write-Host ""
-Write-Host ("HOST_FREEZE_SUMMARY tag={0} failures={1} max_stall_ms={2}" -f $Tag, $failures, $MaxStallMsec)
+Write-Host ("HOST_FREEZE_SUMMARY tag={0} mode={1} failures={2} max_stall_ms={3} old_host_duplicates={4}" -f `
+    $Tag, $FreezeMode, $failures, $MaxStallMsec, $oldHostDuplicates)
 if ($failures -gt 0) { exit 1 }
 exit 0

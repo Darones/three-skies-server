@@ -1,0 +1,80 @@
+{
+  "bot_ids": {
+    "duplicates": [],
+    "local": [
+      -6,
+      -5,
+      -3,
+      -1
+    ],
+    "remote": []
+  },
+  "bots_local_end": 4,
+  "expect_no_migration": false,
+  "fail_reasons": [],
+  "host_changed_at_msec": 8199,
+  "is_host": true,
+  "live_msec": 24000,
+  "local_peer_id": 3,
+  "migration_stand_msec": 278,
+  "role": "guest",
+  "roster_at_msec": 16200,
+  "stall": {
+    "end_msec": 13600,
+    "msec": 3466,
+    "resume_msec": 13867,
+    "start_msec": 10134
+  },
+  "tag": "watchdog-4s-guest",
+  "tx": {
+    "by_type": {
+      "attack": 10,
+      "attack_intent": 18,
+      "bot_states": 157,
+      "client_ready": 1,
+      "join": 1,
+      "shell_state": 129,
+      "state": 240,
+      "stats": 1
+    },
+    "messages": 557,
+    "per_second": 23.2
+  },
+  "windows": {
+    "after_host_change_moved": {
+      "count": 3,
+      "max": 4.01,
+      "median": 2.67,
+      "min": 0.0,
+      "per_bot": {
+        "-6": 2.67,
+        "-5": 4.01,
+        "-3": 0.0
+      }
+    },
+    "after_roster_moved": {
+      "count": 4,
+      "max": 8.57,
+      "median": 0.88,
+      "min": 0.0,
+      "per_bot": {
+        "-6": 8.57,
+        "-5": 3.94,
+        "-3": 0.0,
+        "-1": 0.88
+      }
+    },
+    "pre_drop_moved": {
+      "count": 3,
+      "max": 5.51,
+      "median": 2.37,
+      "min": 1.54,
+      "per_bot": {
+        "-6": 5.51,
+        "-5": 2.37,
+        "-3": 1.54
+      }
+    }
+  },
+  "ws_url": "ws://127.0.0.1:8090/ws"
+}

@@ -11,7 +11,10 @@ extends Node3D
 ##             frames and application packets (tree paused + focus-hidden
 ##             traffic gate) while the socket keeps answering pings. That is
 ##             the production report "host tab backgrounded, bots stood still
-##             for everyone".
+##             for everyone". With --freeze-mode=stutter the page is visible:
+##             frames stop for --freeze-for seconds (a shader link hitch) and
+##             traffic resumes after it; --expect-no-migration asserts that
+##             this shorter pause does NOT move the host role.
 ##   keeper  - joins second. The leaver's drop moves the host role here, so it
 ##             must adopt the bots and keep them walking.
 ##   guest   - joins third, stays a guest; its bot puppets must keep moving
@@ -46,6 +49,8 @@ var team := 0
 var leave_at_seconds := 6.0
 var freeze_at_seconds := -1.0
 var freeze_for_seconds := 0.0
+var freeze_mode := "hidden"
+var expect_no_migration := false
 var max_stall_msec := 0
 var run_seconds := 22.0
 var out_path := ""
@@ -88,6 +93,10 @@ func _ready() -> void:
 			freeze_at_seconds = maxf(1.0, float(arg.trim_prefix("--freeze-at=")))
 		elif arg.begins_with("--freeze-for="):
 			freeze_for_seconds = maxf(0.0, float(arg.trim_prefix("--freeze-for=")))
+		elif arg.begins_with("--freeze-mode="):
+			freeze_mode = arg.trim_prefix("--freeze-mode=").strip_edges()
+		elif arg == "--expect-no-migration":
+			expect_no_migration = true
 		elif arg.begins_with("--max-stall="):
 			max_stall_msec = maxi(0, int(arg.trim_prefix("--max-stall=")))
 		elif arg.begins_with("--seconds="):
@@ -189,11 +198,63 @@ func _leaver_loop() -> void:
 	])
 	if role == "freezer":
 		await _freeze_page()
+		if freeze_mode == "stutter":
+			# Visible host that only hitched: stay in the match to the end and
+			# report the body sets (there must be no migration and no duplicate).
+			await _survivor_loop()
+			_old_host_report()
+			NetworkManager.net_profile = false
+			await RenderingServer.frame_post_draw
+			get_tree().quit(0)
+			return
+		if freeze_for_seconds > 0.0:
+			# The backgrounded host came back. Report while the new host is
+			# still in the match (the survivors outlive this by a few seconds),
+			# otherwise the role can move back here when they exit and the
+			# guest-state check becomes meaningless.
+			var report_at := freeze_at_seconds + freeze_for_seconds + 8.0
+			report_at = minf(report_at, run_seconds - 1.0)
+			var end_usec := live_usec + int(report_at * 1_000_000.0)
+			while Time.get_ticks_usec() < end_usec:
+				await get_tree().process_frame
+			_old_host_report()
+			NetworkManager.net_profile = false
+			await RenderingServer.frame_post_draw
+			get_tree().quit(0)
+			return
 		return
 	print("NET_LEFT leaver quitting (socket dies now)")
 	NetworkManager.net_profile = false
 	await RenderingServer.frame_post_draw
 	get_tree().quit(0)
+
+
+## A visible host with a synchronous main-thread hitch (shader link): frames
+## and all packets stop for a few seconds, the socket itself stays open. No
+## focus-hidden gate here — the page is visible and resumes sending at once.
+## --freeze-mode=stutter is used for the false-migration test: a 3.5 s hitch
+## must NOT move the host role when the server window is 4 s.
+func _pause_page() -> void:
+	var hold := freeze_for_seconds
+	if hold <= 0.0:
+		hold = 3.5
+	var at_msec := int(float(Time.get_ticks_usec() - live_usec) / 1000.0)
+	print("HOST_PAUSE begin live+%dms wall=%.3f for=%.2fs" % [
+		at_msec, Time.get_unix_time_from_system(), hold,
+	])
+	print("HOST_PAUSE tx=%s local_bots=%d network_bots=%d" % [
+		str(NetworkManager.net_tx_count), NetworkManager.local_bots.size(), _bot_count(),
+	])
+	NetworkManager.net_profile = false
+	# A blocked main thread does not poll the socket or send anything. The
+	# pause is short (well under the 60 s pong deadline), so the socket stays
+	# open at the server like a browser network process answering pings.
+	NetworkManager.set_process(false)
+	get_tree().paused = true
+	await get_tree().create_timer(hold, true, false, true).timeout
+	get_tree().paused = false
+	NetworkManager.set_process(true)
+	print("HOST_PAUSE end live+%dms" % int(float(Time.get_ticks_usec() - live_usec) / 1000.0))
 
 
 ## Backgrounded host tab: the browser stops calling the page, so no frame is
@@ -205,6 +266,9 @@ func _leaver_loop() -> void:
 ## --freeze-for=0 (default) keeps the page frozen to the end of the run; the
 ## runner stops the process after the survivors finish.
 func _freeze_page() -> void:
+	if freeze_mode == "stutter":
+		await _pause_page()
+		return
 	var at_msec := int(float(Time.get_ticks_usec() - live_usec) / 1000.0)
 	print("HOST_FREEZE begin live+%dms wall=%.3f for=%.1fs" % [
 		at_msec, Time.get_unix_time_from_system(), freeze_for_seconds,
@@ -331,6 +395,50 @@ func _migration_stand_msec() -> int:
 func _bot_count() -> int:
 	var bots: Variant = game.get("network_bots")
 	return (bots as Dictionary).size() if bots is Dictionary else 0
+
+
+## Local AI bodies (network_bots) and bot puppets (remote_players) this client
+## owns right now. After a host migration the two sets must not overlap: a bot
+## id in both means the old host kept its local body next to the new host's
+## replicated one (the duplicate tail).
+func _bot_id_sets() -> Dictionary:
+	var local_ids: Array[int] = []
+	var bots: Variant = game.get("network_bots") if game != null else {}
+	if bots is Dictionary:
+		for bot_id in (bots as Dictionary).keys():
+			var bot = (bots as Dictionary).get(bot_id)
+			if bot != null and is_instance_valid(bot):
+				local_ids.append(int(bot_id))
+	var remote_ids: Array[int] = []
+	var remotes: Variant = game.get("remote_players") if game != null else {}
+	if remotes is Dictionary:
+		for bot_id in (remotes as Dictionary).keys():
+			var remote = (remotes as Dictionary).get(bot_id)
+			if remote == null or not is_instance_valid(remote):
+				continue
+			if int(bot_id) < 0 or bool(remote.get("is_bot")):
+				remote_ids.append(int(bot_id))
+	local_ids.sort()
+	remote_ids.sort()
+	var duplicates: Array[int] = []
+	for bot_id in local_ids:
+		if remote_ids.has(bot_id):
+			duplicates.append(bot_id)
+	return {"local": local_ids, "remote": remote_ids, "duplicates": duplicates}
+
+
+## Final state of the returned old host: is it a guest now, and did it keep a
+## second copy of every bot next to the new host's puppets?
+func _old_host_report() -> void:
+	var sets := _bot_id_sets()
+	var duplicates: Array = sets["duplicates"]
+	print("OLD_HOST is_host=%s state=%s local_bots=%s remote_bots=%s duplicates=%s" % [
+		str(NetworkManager.is_host), String(game.get("state")) if game != null else "?",
+		str(sets["local"]), str(sets["remote"]), str(duplicates),
+	])
+	print("OLD_HOST_RESULT local_bots=%d remote_bots=%d duplicates=%d" % [
+		(sets["local"] as Array).size(), (sets["remote"] as Array).size(), duplicates.size(),
+	])
 
 
 ## Secondary diagnostic: the longest span in which no *alive* bot on this
@@ -460,6 +568,7 @@ func _report() -> void:
 	var live_msec := int(float(Time.get_ticks_usec() - live_usec) / 1000.0)
 	var stall := _global_stall()
 	var migration_stand := _migration_stand_msec()
+	var sets := _bot_id_sets()
 	var pre_window := _window_moved(1000, int(stopped_at_seconds * 1000.0) - 500)
 	var migration := {"count": 0, "max": 0.0, "min": 0.0, "median": 0.0, "per_bot": {}}
 	var roster := {"count": 0, "max": 0.0, "min": 0.0, "median": 0.0, "per_bot": {}}
@@ -481,18 +590,24 @@ func _report() -> void:
 
 	if pre_window["max"] < MIN_MOVED_METERS:
 		fail_reasons.append("pre-drop bots did not move (%.2fm) - harness sanity failed" % float(pre_window["max"]))
-	if host_changed_at_msec < 0:
-		fail_reasons.append("host_changed never arrived after the leaver quit")
+	if (sets["duplicates"] as Array).size() > 0:
+		fail_reasons.append("duplicate bot bodies: local and remote share ids %s" % str(sets["duplicates"]))
+	if expect_no_migration:
+		if host_changed_at_msec >= 0:
+			fail_reasons.append("host_changed at live+%dms after a short hitch (false migration)" % host_changed_at_msec)
 	else:
-		if migration["count"] == 0:
-			fail_reasons.append("no bot bodies existed in the 5 s after host_changed")
-		elif float(migration["max"]) < MIN_MOVED_METERS:
-			fail_reasons.append("bots moved %.2fm in the 5 s after host_changed (need > 1 m)" % float(migration["max"]))
-		if roster_at_msec >= 0 and float(roster["max"]) < MIN_MOVED_METERS:
-			fail_reasons.append("bots moved %.2fm in the 5 s after the replacement roster (need > 1 m)" % float(roster["max"]))
+		if host_changed_at_msec < 0:
+			fail_reasons.append("host_changed never arrived after the leaver quit")
+		else:
+			if migration["count"] == 0:
+				fail_reasons.append("no bot bodies existed in the 5 s after host_changed")
+			elif float(migration["max"]) < MIN_MOVED_METERS:
+				fail_reasons.append("bots moved %.2fm in the 5 s after host_changed (need > 1 m)" % float(migration["max"]))
+			if roster_at_msec >= 0 and float(roster["max"]) < MIN_MOVED_METERS:
+				fail_reasons.append("bots moved %.2fm in the 5 s after the replacement roster (need > 1 m)" % float(roster["max"]))
 	if tx_per_second > MAX_TX_PER_SECOND:
 		fail_reasons.append("tx rate %.0f/s above the %d/s budget" % [tx_per_second, int(MAX_TX_PER_SECOND)])
-	if max_stall_msec > 0:
+	if max_stall_msec > 0 and not expect_no_migration:
 		var measured := migration_stand if migration_stand > 0 else int(stall["msec"])
 		if measured > max_stall_msec:
 			fail_reasons.append("bots stood still for %d ms (limit %d ms)" % [
@@ -506,10 +621,12 @@ func _report() -> void:
 		"is_host": NetworkManager.is_host,
 		"local_peer_id": NetworkManager.local_peer_id,
 		"live_msec": live_msec,
+		"expect_no_migration": expect_no_migration,
 		"host_changed_at_msec": host_changed_at_msec,
 		"roster_at_msec": roster_at_msec,
 		"migration_stand_msec": migration_stand,
 		"stall": stall,
+		"bot_ids": sets,
 		"bots_local_end": _bot_count(),
 		"windows": {
 			"pre_drop_moved": pre_window,
@@ -530,10 +647,14 @@ func _report() -> void:
 		int(stall["start_msec"]), int(stall["end_msec"]), int(stall["msec"]),
 		int(stall["resume_msec"]), migration_stand, host_changed_at_msec,
 	])
+	print("NET_LEFT_BOTS local=%s remote=%s duplicates=%s" % [
+		str(sets["local"]), str(sets["remote"]), str(sets["duplicates"]),
+	])
 	var passed := fail_reasons.is_empty()
-	print("NET_LEFT_RESULT=%s role=%s moved_migration=%.2fm moved_roster=%.2fm tx_per_s=%.1f stall_ms=%d stand_ms=%d" % [
+	print("NET_LEFT_RESULT=%s role=%s moved_migration=%.2fm moved_roster=%.2fm tx_per_s=%.1f stall_ms=%d stand_ms=%d dups=%d" % [
 		"PASS" if passed else "FAIL", role,
-		float(migration["max"]), float(roster["max"]), tx_per_second, int(stall["msec"]), migration_stand,
+		float(migration["max"]), float(roster["max"]), tx_per_second, int(stall["msec"]),
+		migration_stand, (sets["duplicates"] as Array).size(),
 	])
 	if not out_path.is_empty():
 		DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())

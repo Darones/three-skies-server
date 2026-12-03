@@ -1,0 +1,68 @@
+{
+  "bot_ids": {
+    "duplicates": [],
+    "local": [],
+    "remote": [
+      -6,
+      -5,
+      -3
+    ]
+  },
+  "bots_local_end": 0,
+  "expect_no_migration": true,
+  "fail_reasons": [],
+  "host_changed_at_msec": -1,
+  "is_host": false,
+  "live_msec": 30033,
+  "local_peer_id": 3,
+  "migration_stand_msec": 0,
+  "role": "guest",
+  "roster_at_msec": -1,
+  "stall": {
+    "end_msec": 15733,
+    "msec": 3200,
+    "resume_msec": 15999,
+    "start_msec": 12533
+  },
+  "tag": "stutter2-guest",
+  "tx": {
+    "by_type": {
+      "attack": 18,
+      "attack_intent": 19,
+      "client_ready": 1,
+      "join": 1,
+      "state": 301,
+      "stats": 1
+    },
+    "messages": 341,
+    "per_second": 11.4
+  },
+  "windows": {
+    "after_host_change_moved": {
+      "count": 0,
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "per_bot": {}
+    },
+    "after_roster_moved": {
+      "count": 0,
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "per_bot": {}
+    },
+    "pre_drop_moved": {
+      "count": 3,
+      "max": 4.67,
+      "median": 3.53,
+      "min": 1.98,
+      "per_bot": {
+        "-6": 1.98,
+        "-5": 3.53,
+        "-3": 4.67
+      }
+    }
+  },
+  "ws_url": "ws://127.0.0.1:8097/ws"
+}
