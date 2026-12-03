@@ -1,0 +1,61 @@
+{
+  "afk_at_msec": 6372,
+  "class": 2,
+  "coins_local": 0,
+  "crystal_owner_changes_without_death": 0,
+  "crystal_timeline": [
+    {
+      "at_msec": 0,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    }
+  ],
+  "deaths": [],
+  "dmg": {
+    "bot_to_human": 0,
+    "by_me": 0,
+    "events": 0,
+    "from_sources": {},
+    "human_to_human": 0,
+    "on_me": 0,
+    "to_targets": {}
+  },
+  "dropped": false,
+  "frames": 29939,
+  "frozen": false,
+  "gold_local": 0,
+  "hang_events": 0,
+  "hang_max_ms": 0,
+  "identity": {
+    "-3": true,
+    "-5": true,
+    "-6": true,
+    "1": true,
+    "2": true
+  },
+  "is_host_end": false,
+  "live_msec": 60191,
+  "match_finished_at_msec": -1,
+  "max_frame_at_msec": 0,
+  "max_frame_ms": 16.7,
+  "name": "AFK3",
+  "net": {
+    "denied": {},
+    "disconnect_count": 0,
+    "host_changes": [],
+    "resume_failed": "",
+    "rx": 7,
+    "tx": 5990
+  },
+  "p95_frame_ms": 16.7,
+  "peer_id": 3,
+  "player_id": 103,
+  "reason": "elapsed",
+  "role": "AFK3",
+  "room_id": 7185165820896369,
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "sessionfix-final-AFK3",
+  "ws_url": "ws://127.0.0.1:8099/ws"
+}

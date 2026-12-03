@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"crypto/subtle"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -42,6 +44,18 @@ const (
 	// 12 Hz from the host); anything above 60/s is a broken or hostile loop
 	// that would multiply every room's broadcast by its own rate.
 	wsHotPacketsPerSecond = 60
+	// wsCombatPacketsPerSecond is the same per-connection budget for the second
+	// fan-out group: the host's shell_state (10 Hz) and every attack event.
+	// It is a separate bucket on purpose: a flood of one group must not starve
+	// the other, and a legitimate host (12+12+10 Hz plus swings) stays far
+	// below both caps.
+	wsCombatPacketsPerSecond = 60
+	// wsCombatDropLogPeriod throttles the "combat flood" log: one line per
+	// connection per period with the number of packets dropped in between.
+	wsCombatDropLogPeriod = 5 * time.Second
+	// alreadyInMatchError tells a second socket of an account that its slot is
+	// already seated. The client shows it instead of waiting for a match.
+	alreadyInMatchError = "already_in_match"
 	// wsCriticalSendWait bounds how long a critical message (match_finished)
 	// waits for room in a congested send buffer before the socket is closed.
 	wsCriticalSendWait = 1 * time.Second
@@ -367,8 +381,19 @@ type wsClient struct {
 	// hotWindow/hotCount are the per-second budget for the two fan-out
 	// packets (state, bot_states). They are touched by readPump only, so they
 	// need no lock.
-	hotWindow      time.Time
-	hotCount       int
+	hotWindow       time.Time
+	hotCount        int
+	combatWindow    time.Time
+	combatCount     int
+	combatDropped   int
+	combatDropLogAt time.Time
+	// tokenHash is the SHA-256 of the session token this socket joined with.
+	// It is read only when a resume arrives while the database is unreachable:
+	// the kept grace slot proves the account was verified when it joined, and
+	// the hash proves the reconnecting client presents the same token. The
+	// token itself is never stored or logged.
+	tokenHash      [sha256.Size]byte
+	tokenSet       bool
 	name           string
 	class          int
 	team           int
@@ -1396,35 +1421,147 @@ func visibleJoinName(requested string, access playerMatchAccess, clientID int64)
 	return name
 }
 
-func (h *wsHub) sessionAllowed(playerID int64, token string) bool {
+// sessionAllowed verifies the account token before a join. The second return
+// value is the database error, not a credentials error: the caller may only
+// use it for the narrow resume exception of a slot the account already owns.
+// A database failure is fail-closed: an unverifiable truthy player_id is not a
+// session, so a hijacked or forged id cannot enter a match while the database
+// is down.
+func (h *wsHub) sessionAllowed(playerID int64, token string) (bool, error) {
 	if playerID <= 0 {
 		// A guest (player_id 0) never joins an online match: guests may only
 		// play the offline tutorial. Without a profile there is nothing to
 		// authenticate, so this is a hard rejection rather than a token check.
-		return false
+		return false, nil
 	}
 	if h.db == nil {
 		// Server-only/test mode: there is no database to verify tokens against,
 		// so a positive profile id is the strongest check available.
-		return true
+		return true, nil
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	var stored string
 	err := h.db.QueryRowContext(ctx, `SELECT COALESCE(session_token, '') FROM players WHERE id = $1`, playerID).Scan(&stored)
 	if errors.Is(err, sql.ErrNoRows) {
-		return false
+		return false, nil
 	}
 	if err != nil {
-		// A database hiccup must not lock players out of a match.
-		return true
+		// Fail-closed. The old fail-open branch let any player_id in with any
+		// token during a database hiccup, which is exactly the window an
+		// attacker waits for. The only exception is a resume into a slot this
+		// account already owned while the database was healthy; it is decided
+		// by the caller with resumeSlotMatchesToken.
+		return false, err
 	}
 	if stored == "" {
 		// No legacy bypass: an account without a token cannot join a match.
 		// Such profiles are restored manually, after which they have a token.
+		return false, nil
+	}
+	return strings.TrimSpace(token) == stored, nil
+}
+
+// resumeSlotMatchesToken is the narrow door through a failed session check: it
+// reports whether this player still owns a grace slot in a live match and the
+// presented token is the one that slot joined with. The slot was verified
+// against the database when it was created, so a matching token hash proves the
+// reconnecting client is the same account. No slot means no entry.
+func (h *wsHub) resumeSlotMatchesToken(playerID int64, roomID int64, token string) bool {
+	if playerID <= 0 {
 		return false
 	}
-	return strings.TrimSpace(token) == stored
+	hash := sha256.Sum256([]byte(strings.TrimSpace(token)))
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, room := range h.rooms {
+		if room == nil || room.state != "live" {
+			continue
+		}
+		if roomID != 0 && roomID != room.id {
+			continue
+		}
+		ghost := room.ghosts[playerID]
+		if ghost == nil || ghost.graceExpired || !ghost.tokenSet {
+			continue
+		}
+		if subtle.ConstantTimeCompare(hash[:], ghost.tokenHash[:]) == 1 {
+			return true
+		}
+	}
+	return false
+}
+
+// playerSlotLocked finds the slot an account already occupies, either as a
+// connected player or as a grace ghost. The hub keeps one account per slot
+// everywhere, so a second socket can never seat the same person twice (which
+// used to put one account on both teams in the same room).
+func (h *wsHub) playerSlotLocked(playerID int64) (*wsRoom, *wsClient, int) {
+	if playerID <= 0 {
+		return nil, nil, -1
+	}
+	for _, room := range h.rooms {
+		if room == nil {
+			continue
+		}
+		for slot := 0; slot < roomSlots; slot++ {
+			if player := room.players[slot]; player != nil && player.playerID == playerID {
+				return room, player, slot
+			}
+		}
+		// A late human owns no player slot (a bot plays it), but he is still
+		// connected in this room: a second socket must not seat the account
+		// again while the loading takeover is pending.
+		for _, late := range room.late {
+			if late != nil && late.playerID == playerID {
+				return room, late, late.lateSlot
+			}
+		}
+		if ghost := room.ghosts[playerID]; ghost != nil {
+			return room, ghost, ghost.graceSlot
+		}
+	}
+	return nil, nil, -1
+}
+
+// takeoverPlayerSlotLocked parks a still-connected player in the ghost table
+// so the caller can resume the same account from a new socket immediately. A
+// phone that wakes from sleep reconnects before the server notices the old
+// socket is dead (the read deadline is 60 s while the client gives up after 8 s
+// of silence); without the takeover the resume finds no ghost and the
+// one-account-one-slot rule would reject the legitimate return.
+//
+// The old socket is cut out of the room under the same lock: its id stops
+// being a slot owner and its later readPump exit cannot touch the match the
+// new socket now owns. Returns the host/shell broadcasts the caller must send.
+func (h *wsHub) takeoverPlayerSlotLocked(client *wsClient) (hostChanged, shellReset *wsOutgoing, roomID int64, ok bool) {
+	if client == nil || client.playerID <= 0 {
+		return nil, nil, 0, false
+	}
+	room := h.rooms[client.roomID]
+	if room == nil || room.state != "live" {
+		return nil, nil, 0, false
+	}
+	slot := roomSlotOf(room, client)
+	if slot < 0 {
+		return nil, nil, 0, false
+	}
+	if room.ghosts == nil {
+		room.ghosts = make(map[int64]*wsClient)
+	}
+	if previous := room.ghosts[client.playerID]; previous != nil && previous.graceTimer != nil {
+		previous.graceTimer.Stop()
+	}
+	client.disconnectedAt = time.Now()
+	client.graceSlot = slot
+	client.graceExpired = false
+	room.ghosts[client.playerID] = client
+	room.players[slot] = nil
+	hostChanged, shellReset = hostMigrationLocked(room, client)
+	client.roomID = 0
+	client.joined = false
+	delete(h.clients, client.id)
+	return hostChanged, shellReset, room.id, true
 }
 
 func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
@@ -1432,23 +1569,50 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	if class < 0 {
 		return
 	}
-	if !h.sessionAllowed(message.PlayerID, message.Token) {
-		client.sendJSON(wsOutgoing{Type: "error", Error: "invalid_session"})
-		return
+	allowed, sessionErr := h.sessionAllowed(message.PlayerID, message.Token)
+	resumeOnly := false
+	if !allowed {
+		if sessionErr != nil && message.Resume && h.resumeSlotMatchesToken(message.PlayerID, message.RoomID, message.Token) {
+			// The account already owns a verified slot in this match and
+			// presents the token it joined with; a resume is the only thing it
+			// may do while the database is unreachable. It gets no new slot.
+			log.Printf("[WS] session db error player=%d room=%d: resume into the account's kept slot", message.PlayerID, message.RoomID)
+			resumeOnly = true
+		} else {
+			if sessionErr != nil {
+				log.Printf("[WS] join rejected player=%d: session check failed: %v", message.PlayerID, sessionErr)
+			}
+			client.sendJSON(wsOutgoing{Type: "error", Error: "invalid_session"})
+			return
+		}
 	}
-	access := h.playerMatchAccess(message.PlayerID)
-	if access.Banned {
-		// A banned account never enters a room. The distinct code and reason
-		// let the client show the ban screen instead of retrying.
-		client.sendJSON(wsOutgoing{
-			Type:   "error",
-			Error:  accountBannedError,
-			Reason: access.BanReason,
-		})
-		return
+	// The token was verified (or the process has no database); remember its
+	// hash so a resume during a later database outage can still prove it is
+	// this account.
+	client.tokenHash = sha256.Sum256([]byte(strings.TrimSpace(message.Token)))
+	client.tokenSet = true
+	var access playerMatchAccess
+	var novice bool
+	var matchesPlayed int
+	if !resumeOnly {
+		access = h.playerMatchAccess(message.PlayerID)
+		if access.Banned {
+			// A banned account never enters a room. The distinct code and reason
+			// let the client show the ban screen instead of retrying.
+			client.sendJSON(wsOutgoing{
+				Type:   "error",
+				Error:  accountBannedError,
+				Reason: access.BanReason,
+			})
+			return
+		}
+		novice, matchesPlayed = h.playerNovice(message.PlayerID)
 	}
+	// On the resume-only path the two queries above would only add their 2-3 s
+	// timeouts to a client whose resume deadline is 8 s. The ghost already
+	// carries the name, class, novice flag and match counters the resume needs,
+	// and resumeDisconnectedPlayer copies them over.
 	name := visibleJoinName(message.Name, access, client.id)
-	novice, matchesPlayed := h.playerNovice(message.PlayerID)
 	// The launch URL's ?room= key pins the player to a test room. The key is
 	// only real when TEST_ROOM_CODES lists it: without that env the whole
 	// feature is off and the launch URL changes nothing.
@@ -1471,10 +1635,12 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	if h.resumeDisconnectedPlayer(client, message) {
 		return
 	}
-	if message.Resume && client.roomID == 0 {
-		// The window is over (or the match ended). Say so instead of leaving
-		// the client on its resume deadline, then queue it normally.
-		client.sendJSON(wsOutgoing{Type: "resume_failed", Reason: "slot_expired"})
+	if resumeOnly {
+		// The slot vanished between the token check and the resume (the grace
+		// timer won). Without a database there is no way to verify a new join,
+		// so fail closed instead of seating an unverified account.
+		client.sendJSON(wsOutgoing{Type: "error", Error: "invalid_session"})
+		return
 	}
 
 	h.mu.Lock()
@@ -1482,6 +1648,50 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 		h.mu.Unlock()
 		return
 	}
+	// One account owns one slot in the whole hub. A second socket for a player
+	// who is already seated is never given another slot: that is how one
+	// account used to play both teams in the same room. A resume into the
+	// player's own live room is the only way back in; a socket that is still
+	// connected server-side but already abandoned by the browser (mobile link
+	// wake-up) is taken over instead of rejected.
+	if room, occupant, slot := h.playerSlotLocked(message.PlayerID); occupant != nil && occupant != client {
+		if !message.Resume || room.state != "live" || (message.RoomID != 0 && message.RoomID != room.id) {
+			roomID := room.id
+			h.mu.Unlock()
+			log.Printf("[WS] join rejected player=%d already in room=%d slot=%d", message.PlayerID, roomID, slot)
+			client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError, RoomID: roomID})
+			return
+		}
+		hostChanged, shellReset, takeoverRoomID, ok := h.takeoverPlayerSlotLocked(occupant)
+		if !ok {
+			h.mu.Unlock()
+			client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError})
+			return
+		}
+		h.mu.Unlock()
+		if hostChanged != nil {
+			h.broadcastRoom(takeoverRoomID, 0, *hostChanged)
+		}
+		if shellReset != nil {
+			h.broadcastRoom(takeoverRoomID, 0, *shellReset)
+		}
+		// The browser already gave up on the old socket; closing it stops its
+		// packets and makes its readPump exit a no-op (roomID is cleared).
+		occupant.close()
+		if h.resumeDisconnectedPlayer(client, message) {
+			log.Printf("[WS] takeover player=%d room=%d old_socket=%d new_socket=%d",
+				message.PlayerID, takeoverRoomID, occupant.id, client.id)
+			return
+		}
+		// Another socket claimed the slot between the takeover and the resume.
+		// Never fall back to a second slot.
+		client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError})
+		return
+	}
+	// A resume whose window is over is told so instead of being left on its
+	// deadline. The packet is sent after the lock, before the room messages.
+	resumeExpired := message.Resume
+
 	var room *wsRoom
 	slot := -1
 	if roomCode != "" {
@@ -1580,6 +1790,12 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	lobbyClients := roomClientsLocked(room, 0)
 	h.mu.Unlock()
 
+	if resumeExpired {
+		// The window is over (or the match ended): say so instead of leaving
+		// the client on its resume deadline, then let the ordinary queue
+		// messages below run exactly as before.
+		client.sendJSON(wsOutgoing{Type: "resume_failed", Reason: "slot_expired"})
+	}
 	if len(startClients) > 0 {
 		h.sendToClients(startClients, startMessage)
 		h.sendToClients(startClients, loadingMessage)
@@ -5048,9 +5264,19 @@ func (c *wsClient) readPump() {
 		// A state packet is fanned out to five peers and bot_states to the
 		// whole room, so the two hot types carry a per-connection budget. The
 		// legit client peaks at 24/s; a broken loop at 100 Hz used to multiply
-		// every room's broadcast by four.
-		if (message.Type == "state" || message.Type == "bot_states") && !c.allowHotPacket(time.Now()) {
-			continue
+		// every room's broadcast by four. shell_state (10 Hz from the host) and
+		// attack are the second fan-out group and carry their own budget: a
+		// flood of 1000 packets used to reach 945/1000 relayed.
+		now := time.Now()
+		switch message.Type {
+		case "state", "bot_states":
+			if !c.allowHotPacket(now) {
+				continue
+			}
+		case "shell_state", "attack":
+			if !c.allowCombatPacket(now) {
+				continue
+			}
 		}
 		// Every packet proves this socket's page is still running; the
 		// heartbeat and the silent-host watchdog hang off that proof.
@@ -5116,6 +5342,29 @@ func (c *wsClient) allowHotPacket(now time.Time) bool {
 		return false
 	}
 	c.hotCount++
+	return true
+}
+
+// allowCombatPacket applies the once-per-second budget to shell_state and
+// attack, the second fan-out group. It runs on the read goroutine only.
+// Packets over budget are dropped, never closed: a client that bursts after a
+// lag spike must keep its match. The drop count is logged at most once per
+// wsCombatDropLogPeriod, when the next window rolls over.
+func (c *wsClient) allowCombatPacket(now time.Time) bool {
+	if now.Sub(c.combatWindow) >= time.Second {
+		if c.combatDropped > 0 && (c.combatDropLogAt.IsZero() || now.Sub(c.combatDropLogAt) >= wsCombatDropLogPeriod) {
+			log.Printf("[WS] combat flood id=%d dropped=%d cap=%d/s", c.id, c.combatDropped, wsCombatPacketsPerSecond)
+			c.combatDropped = 0
+			c.combatDropLogAt = now
+		}
+		c.combatWindow = now
+		c.combatCount = 0
+	}
+	if c.combatCount >= wsCombatPacketsPerSecond {
+		c.combatDropped++
+		return false
+	}
+	c.combatCount++
 	return true
 }
 
