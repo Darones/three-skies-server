@@ -3,6 +3,7 @@ extends Node3D
 const FONT: FontFile = preload("res://assets/fonts/Philosopher-Regular.ttf")
 const WorldNameLayer := preload("res://scripts/world_name_layer.gd")
 const SkinCatalog := preload("res://scripts/skin_catalog.gd")
+const WeaponCatalog := preload("res://scripts/weapon_catalog.gd")
 const BLESSING_RUNE_TEXTURE: Texture2D = preload("res://ui/fx/blessing_rune.png")
 const MODEL_DIRS := [
 	"res://art/generated/warrior",
@@ -57,7 +58,20 @@ var is_bot := false
 ## Cosmetic skin the host assigned to this puppet (0 = plain class rig). The
 ## body is rebuilt in place when the value changes, so a host migration that
 ## carries a different id never leaves two Model holders or two weapons.
+## For a human this is the Light slot; Dark wear `dark_skin_id`. Bot snapshots
+## still carry one already-resolved id, so `apply_skin` keeps writing here.
 var skin_id := 0
+var dark_skin_id := 0
+## Purchased gear ids copied from the owner's MetaProgression. 0 = the skin's
+## own default. They are only honoured when the item fits the worn skin, so a
+## forged packet cannot put a bone blade on a light hero.
+var weapon_id := 0
+var shield_id := 0
+## Per-frame hand-bone entries (HeroUnit.attach_catalogue_gear shape).
+var _gear_entries: Array = []
+# Skin id the current body was built with, so a team change that swaps the
+# slot (Light -> Dark) rebuilds exactly once.
+var _built_skin_id := -1
 var match_kills := 0
 var match_deaths := 0
 var match_damage_dealt := 0.0
@@ -128,7 +142,10 @@ func setup(player_id: int, info: Dictionary) -> void:
 		print("[NET] remote class missing peer=%d (spawn: placeholder body)" % player_id)
 	team = clampi(int(info.get("team", 0)), 0, 1)
 	is_bot = bool(info.get("bot", false))
-	skin_id = _sanitize_skin_id(int(info.get("skin_id", 0)))
+	skin_id = _catalogue_skin(int(info.get("skin_id", 0)))
+	dark_skin_id = _catalogue_skin(int(info.get("dark_skin_id", 0)))
+	weapon_id = _catalogue_gear(int(info.get("weapon_id", 0)))
+	shield_id = _catalogue_gear(int(info.get("shield_id", 0)))
 	# The spawn snapshot must NOT seed the bot animation: it is almost always
 	# "run" (bots are already moving), and `apply_bot_state` plays a clip only
 	# when the string changes. Seeded with "run", the body built as Idle by
@@ -213,17 +230,32 @@ func apply_identity(info: Dictionary) -> void:
 			_refresh_visibility()
 	var skin_changed := false
 	if team_changed:
-		var reskinned := _sanitize_skin_id(skin_id)
-		if reskinned != skin_id:
-			skin_id = reskinned
+		# The ids stay, but the slot the team wears can change (Light -> Dark).
+		if _worn_skin_id() != _built_skin_id:
 			skin_changed = true
 	if info.has("skin_id"):
-		var updated_skin := _sanitize_skin_id(int(info.get("skin_id", 0)))
+		var updated_skin := _catalogue_skin(int(info.get("skin_id", 0)))
 		if updated_skin != skin_id:
 			skin_id = updated_skin
 			skin_changed = true
+	if info.has("dark_skin_id"):
+		var updated_dark := _catalogue_skin(int(info.get("dark_skin_id", 0)))
+		if updated_dark != dark_skin_id:
+			dark_skin_id = updated_dark
+			skin_changed = true
+	var gear_changed := false
+	if info.has("weapon_id"):
+		var updated_weapon := _catalogue_gear(int(info.get("weapon_id", 0)))
+		if updated_weapon != weapon_id:
+			weapon_id = updated_weapon
+			gear_changed = true
+	if info.has("shield_id"):
+		var updated_shield := _catalogue_gear(int(info.get("shield_id", 0)))
+		if updated_shield != shield_id:
+			shield_id = updated_shield
+			gear_changed = true
 	if not info.has("class"):
-		if skin_changed:
+		if skin_changed or gear_changed:
 			_rebuild_visual()
 		return
 	var updated_class := clampi(int(info.get("class", -1)), -1, 2)
@@ -231,9 +263,10 @@ func apply_identity(info: Dictionary) -> void:
 		updated_class = -1
 	if updated_class == hero_class:
 		class_known = hero_class >= 0
-		# Same class, new skin: one rebuild is enough and it removes the old
-		# Model holder before adding the new one, so the mesh count never grows.
-		if skin_changed:
+		# Same class, new skin/gear: one rebuild is enough and it removes the
+		# old Model holder before adding the new one, so the mesh count never
+		# grows.
+		if skin_changed or gear_changed:
 			_rebuild_visual()
 		return
 	var previous_class := hero_class
@@ -250,15 +283,20 @@ func apply_identity(info: Dictionary) -> void:
 	_update_health_bar()
 
 
-## Skin from a bot_states / bot_roster snapshot. Only a real catalogue id is
-## applied; an unknown one falls back to the plain class body. A change rebuilds
-## the body exactly once (the old Model holder and its weapons are removed from
-## the tree before the new one is built).
+## Skin from a bot_states / bot_roster snapshot. The host already resolved the
+## side, so the value is the worn skin; a human takeover packet replaces this
+## body (and its two slots) wholesale. An unknown id falls back to the default
+## body. A change rebuilds the body exactly once (the old Model holder and its
+## weapons are removed from the tree before the new one is built).
 func apply_skin(value: int) -> void:
-	var updated := _sanitize_skin_id(value)
-	if updated == skin_id:
+	# Bot snapshots carry one already-resolved side id; store the effective id
+	# exactly like the old single-slot contract (0 on Dark becomes the free
+	# minion) so host migration and the bot probes keep reading a real id.
+	var effective := SkinCatalog.effective_skin_id(_catalogue_skin(value), team, hero_class)
+	if effective == skin_id and dark_skin_id == 0:
 		return
-	skin_id = updated
+	skin_id = effective
+	dark_skin_id = 0
 	if _model_root == null and _placeholder_body == null:
 		# setup() has not built the body yet: it will read skin_id itself.
 		return
@@ -269,17 +307,35 @@ func apply_skin(value: int) -> void:
 		])
 
 
-## A guest only renders skins the shipped catalogue knows; anything else is the
-## neutral class body. The server already bounds the value, this is the second
-## half of the same contract (and covers a stale host on an older build).
-func _sanitize_skin_id(value: int) -> int:
-	# Only catalogue ids are renderable; then the side rule decides the body.
-	# On Dark a missing/foreign skin becomes the free minion (5), on Light it
-	# becomes the plain human body (0), so a guest can never show a cross-side
-	# skin even if an old host sends one.
+## Only catalogue ids are renderable. The side rule stays out of this helper:
+## both slots are stored raw, and `_worn_skin_id()` picks one for the current
+## team (a Light body on Light, the Dark slot on Dark, the class default when
+## the slot is empty).
+func _catalogue_skin(value: int) -> int:
 	if value > 0 and SkinCatalog.get_item(value).is_empty():
-		value = 0
-	return SkinCatalog.effective_skin_id(value, team, hero_class)
+		return 0
+	return value
+
+
+func _catalogue_gear(value: int) -> int:
+	if value <= 0:
+		return 0
+	return value if not WeaponCatalog.get_item(value).is_empty() else 0
+
+
+## The skin actually drawn: the slot for this team, passed through the same
+## side rule the local HeroUnit uses. A legacy single id (old client/old server)
+## still lands on the right body on both sides.
+func _worn_skin_id() -> int:
+	var chosen := skin_id
+	if team == 1 and dark_skin_id > 0:
+		chosen = dark_skin_id
+	return SkinCatalog.effective_skin_id(chosen, team, hero_class)
+
+
+## Public read for the results table and probes: the id this puppet renders.
+func worn_skin_id() -> int:
+	return _worn_skin_id()
 
 
 func _class_max_hp() -> float:
@@ -296,6 +352,7 @@ func _rebuild_visual() -> void:
 	# during host migration must never leave a second "Model" (and its weapons)
 	# next to the new body. remove_child is immediate; queue_free alone would
 	# keep the old meshes in the tree for the rest of the frame.
+	_clear_gear()
 	for child in get_children():
 		if String(child.name) == "Model" or String(child.name) == "PlaceholderBody":
 			remove_child(child)
@@ -307,6 +364,21 @@ func _rebuild_visual() -> void:
 	_build_visual()
 	_bush_meshes = _collect_bush_meshes(self)
 	_refresh_visibility()
+
+
+## Purchased gear lives outside the fitted model holder (it follows the hand
+## bone in world space, exactly like HeroUnit), so it must be freed explicitly
+## on every rebuild instead of riding the Model holder.
+func _clear_gear() -> void:
+	for entry in _gear_entries:
+		var instance := entry.get("instance") as Node3D
+		if instance != null and is_instance_valid(instance):
+			# Remove now, not only queue_free: a fired node stays in the tree
+			# until the frame ends and would show the old weapon for one frame.
+			if instance.get_parent() != null:
+				instance.get_parent().remove_child(instance)
+			instance.queue_free()
+	_gear_entries.clear()
 
 
 ## Display name for a remote entity. A human keeps his nickname; a bot is always
@@ -501,6 +573,7 @@ func _play_bot_animation(anim_name: String) -> void:
 
 
 func _process(delta: float) -> void:
+	_update_gear_transforms()
 	_update_blessing(delta)
 	if bush_reveal_timer > 0.0:
 		bush_reveal_timer = maxf(0.0, bush_reveal_timer - delta)
@@ -586,6 +659,7 @@ func _collect_bush_meshes(root: Node) -> Array[MeshInstance3D]:
 
 
 func _build_visual() -> void:
+	_built_skin_id = _worn_skin_id()
 	var model := _load_model()
 	if model == null:
 		_build_placeholder()
@@ -594,9 +668,11 @@ func _build_visual() -> void:
 	holder.name = "Model"
 	add_child(holder)
 	holder.add_child(model)
-	_configure_gear(model)
 	_model_root = holder
 	_fit_model(holder)
+	# After the fit: the hand-bone transform includes the body scale, exactly
+	# like the local HeroUnit, so the purchased prop matches on every rig.
+	_configure_gear(model)
 	_play_idle(holder)
 
 
@@ -605,15 +681,58 @@ func _configure_gear(model: Node) -> void:
 	# the class default, otherwise the archer runs with daggers + crossbow.
 	# A bot in a skin shows the skin's own gear instead (the skeleton warrior
 	# keeps its blade + shield, the rogue its crossbow).
+	var worn_skin := _worn_skin_id()
 	var selected: Array = HeroUnit.GEAR_DEFAULT.get(hero_class, [])
-	var skin := SkinCatalog.get_item(skin_id) if skin_id > 0 else {}
+	var skin := SkinCatalog.get_item(worn_skin) if worn_skin > 0 else {}
 	if not skin.is_empty():
-		selected = SkinCatalog.gear_for(skin_id, hero_class)
+		selected = SkinCatalog.gear_for(worn_skin, hero_class)
+	# Purchased gear follows the local hero's contract: only an item authored
+	# for the worn skin is drawn, and a two-handed weapon leaves no shield arm.
+	var weapon_item := WeaponCatalog.get_item(weapon_id)
+	var weapon_fits := (
+		not weapon_item.is_empty()
+		and String(weapon_item.get("kind", "weapon")) == "weapon"
+		and WeaponCatalog.fits_skin(weapon_id, worn_skin)
+	)
+	var shield_item := WeaponCatalog.get_item(shield_id)
+	var shield_fits := (
+		not shield_item.is_empty()
+		and String(shield_item.get("kind", "")) == "shield"
+		and WeaponCatalog.fits_skin(shield_id, worn_skin)
+	)
+	var two_handed := weapon_fits and bool(weapon_item.get("two_handed", false))
+	if two_handed:
+		shield_fits = false
 	for child in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh := child as MeshInstance3D
 		var mesh_name := String(mesh.name)
-		if mesh_name in HeroUnit.GEAR_NAMES:
-			mesh.visible = mesh_name in selected
+		if not mesh_name in HeroUnit.GEAR_NAMES:
+			continue
+		var shown := mesh_name in selected
+		if weapon_fits and HeroUnit.is_held_weapon_slot(mesh_name):
+			shown = false
+		if (shield_fits or two_handed) and mesh_name.ends_with("_Shield"):
+			shown = false
+		mesh.visible = shown
+	if not weapon_fits and not shield_fits:
+		return
+	var skeleton := HeroUnit.find_skeleton(model)
+	if skeleton == null:
+		return
+	if weapon_fits:
+		var weapon_entry := HeroUnit.attach_catalogue_gear(self, skeleton, weapon_id, true)
+		if not weapon_entry.is_empty():
+			_gear_entries.append(weapon_entry)
+	if shield_fits:
+		var shield_entry := HeroUnit.attach_catalogue_gear(self, skeleton, shield_id, false)
+		if not shield_entry.is_empty():
+			_gear_entries.append(shield_entry)
+
+
+## Per-frame hand-bone follow for the purchased props (same math as HeroUnit).
+func _update_gear_transforms() -> void:
+	for entry in _gear_entries:
+		HeroUnit.apply_gear_transform(entry)
 
 
 func _load_model() -> Node3D:
@@ -623,7 +742,8 @@ func _load_model() -> Node3D:
 		model_path = ""
 		return null
 	var scene_path := ""
-	var skin := SkinCatalog.get_item(skin_id) if skin_id > 0 else {}
+	var worn_skin := _worn_skin_id()
+	var skin := SkinCatalog.get_item(worn_skin) if worn_skin > 0 else {}
 	if not skin.is_empty():
 		scene_path = String(skin.get("model", ""))
 	if scene_path.is_empty():
@@ -815,6 +935,13 @@ func _set_body_visible(shown: bool) -> void:
 		_model_root.visible = shown
 	elif _placeholder_body != null and is_instance_valid(_placeholder_body):
 		_placeholder_body.visible = shown
+	# Purchased gear is a sibling of the model (it follows the hand bone in
+	# world space), so fog/bush/occlusion has to hide it explicitly or a
+	# concealed enemy would keep a floating sword.
+	for entry in _gear_entries:
+		var instance := entry.get("instance") as Node3D
+		if instance != null and is_instance_valid(instance):
+			instance.visible = shown
 	# The blob is a sibling of the model (unscaled by _fit_model), so fog/bush
 	# occlusion has to hide it exactly like the body, or a concealed enemy
 	# would keep a floating dark spot on the floor.

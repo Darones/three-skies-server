@@ -410,7 +410,12 @@ type wsClient struct {
 	team      int
 	// skinID is the cosmetic skin the player joined with. It is relayed to the
 	// lobby/search/results cards and is never used by gameplay or rewards.
+	// skinID = Light slot, darkSkinID = Dark slot; weaponID/shieldID are the
+	// bought gear drawn on the puppet. All four are pure cosmetics.
 	skinID         int
+	darkSkinID     int
+	weaponID       int
+	shieldID       int
 	x              float64
 	y              float64
 	z              float64
@@ -465,9 +470,14 @@ type wsIncoming struct {
 	Class     int    `json:"class"`
 	ClassName string `json:"class_name"`
 	Team      int    `json:"team"`
-	// SkinID is the cosmetic catalogue id the client wears (0..7). The server
-	// only relays it: the client applies the side rule when it draws the card.
-	SkinID int `json:"skin_id"`
+	// SkinID is the Light-slot cosmetic catalogue id the client wears (0..7).
+	// DarkSkinID is the same class's Dark slot, WeaponID/ShieldID are the bought
+	// gear. The server only relays all four: the client applies the side rule
+	// and fits the gear to the skin when it draws the card/puppet.
+	SkinID     int `json:"skin_id"`
+	DarkSkinID int `json:"dark_skin_id"`
+	WeaponID   int `json:"weapon_id"`
+	ShieldID   int `json:"shield_id"`
 	// Resume, RoomID and PeerID are sent by a reconnecting client that still
 	// has a live match: they ask for the slot they kept instead of the queue.
 	Resume bool  `json:"resume"`
@@ -628,8 +638,13 @@ type wsMatchPlayer struct {
 	MaxHP        float64 `json:"max_hp"`
 	HP           float64 `json:"hp"`
 	AttackDamage float64 `json:"attack_damage"`
-	// SkinID is the cosmetic id for this player's card (0 = class/default).
-	SkinID int `json:"skin_id,omitempty"`
+	// SkinID is the Light-slot cosmetic id for this player's card (0 =
+	// class/default); DarkSkinID is the Dark slot, WeaponID/ShieldID the bought
+	// gear. Bots only carry SkinID (their showcase skin), the rest stay zero.
+	SkinID     int `json:"skin_id,omitempty"`
+	DarkSkinID int `json:"dark_skin_id,omitempty"`
+	WeaponID   int `json:"weapon_id,omitempty"`
+	ShieldID   int `json:"shield_id,omitempty"`
 }
 
 type wsOutgoing struct {
@@ -695,6 +710,13 @@ type wsOutgoing struct {
 	// The client applies HP/alive only when the revision is newer, which stops
 	// a stale snapshot from undoing a confirmed hit or resurrecting a corpse.
 	Tick int64 `json:"tick,omitempty"`
+	// Cosmetics relayed with state/player_takeover so a client that missed the
+	// roster still draws the right body and bought gear. Same meaning as on
+	// wsMatchPlayer; omitempty keeps every legacy packet byte-identical.
+	SkinID     int `json:"skin_id,omitempty"`
+	DarkSkinID int `json:"dark_skin_id,omitempty"`
+	WeaponID   int `json:"weapon_id,omitempty"`
+	ShieldID   int `json:"shield_id,omitempty"`
 	// Resumed marks a match_start that re-enters a match the player already
 	// played (grace window) instead of starting a new one.
 	Resumed bool `json:"resumed,omitempty"`
@@ -1788,6 +1810,9 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	client.class = class
 	client.team = slot / 3
 	client.skinID = sanitizeBotSkinID(message.SkinID)
+	client.darkSkinID = sanitizeBotSkinID(message.DarkSkinID)
+	client.weaponID = sanitizeCosmeticGearID(message.WeaponID)
+	client.shieldID = sanitizeCosmeticGearID(message.ShieldID)
 	client.joined = true
 	// A joiner is alive by definition; the silence watchdog measures from
 	// here until his first packet.
@@ -1941,6 +1966,9 @@ func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) b
 	client.class = ghost.class
 	client.team = slot / 3
 	client.skinID = ghost.skinID
+	client.darkSkinID = ghost.darkSkinID
+	client.weaponID = ghost.weaponID
+	client.shieldID = ghost.shieldID
 	client.x, client.y, client.z, client.rotation = ghost.x, ghost.y, ghost.z, ghost.rotation
 	client.hasState = ghost.hasState
 	client.joined = true
@@ -2088,6 +2116,9 @@ func matchPlayersLocked(room *wsRoom) []wsMatchPlayer {
 				HP:           player.hp,
 				AttackDamage: player.attackDamage,
 				SkinID:       player.skinID,
+				DarkSkinID:   player.darkSkinID,
+				WeaponID:     player.weaponID,
+				ShieldID:     player.shieldID,
 			})
 			continue
 		}
@@ -2118,6 +2149,9 @@ func matchPlayersLocked(room *wsRoom) []wsMatchPlayer {
 				HP:           ghost.hp,
 				AttackDamage: ghost.attackDamage,
 				SkinID:       ghost.skinID,
+				DarkSkinID:   ghost.darkSkinID,
+				WeaponID:     ghost.weaponID,
+				ShieldID:     ghost.shieldID,
 			})
 		}
 	}
@@ -2562,6 +2596,9 @@ func (h *wsHub) startRoomLoadingLocked(room *wsRoom) (wsOutgoing, wsOutgoing, []
 				HP:           player.hp,
 				AttackDamage: player.attackDamage,
 				SkinID:       player.skinID,
+				DarkSkinID:   player.darkSkinID,
+				WeaponID:     player.weaponID,
+				ShieldID:     player.shieldID,
 			})
 			clients = append(clients, player)
 			continue
@@ -2741,6 +2778,9 @@ func liveRosterLocked(room *wsRoom) []wsMatchPlayer {
 				HP:           player.hp,
 				AttackDamage: player.attackDamage,
 				SkinID:       player.skinID,
+				DarkSkinID:   player.darkSkinID,
+				WeaponID:     player.weaponID,
+				ShieldID:     player.shieldID,
 			})
 			continue
 		}
@@ -2902,6 +2942,10 @@ func (h *wsHub) takeoverBotLocked(room *wsRoom, client *wsClient) (*wsOutgoing, 
 		AttackDamage: client.attackDamage,
 		Alive:        client.alive,
 		BotID:        bot.id,
+		SkinID:       client.skinID,
+		DarkSkinID:   client.darkSkinID,
+		WeaponID:     client.weaponID,
+		ShieldID:     client.shieldID,
 	}
 	own := wsOutgoing{
 		Type:            "match_takeover",
@@ -2924,6 +2968,10 @@ func (h *wsHub) takeoverBotLocked(room *wsRoom, client *wsClient) (*wsOutgoing, 
 		BotDifficulty:   room.botDifficulty,
 		MatchPlayers:    liveRosterLocked(room),
 		MatchTimeLeftMS: maxInt64(0, time.Until(room.matchEndsAt).Milliseconds()),
+		SkinID:          client.skinID,
+		DarkSkinID:      client.darkSkinID,
+		WeaponID:        client.weaponID,
+		ShieldID:        client.shieldID,
 	}
 	return &own, &others, &botRoster, hostChanged
 }
@@ -3044,19 +3092,23 @@ func (h *wsHub) updateState(client *wsClient, message wsIncoming) {
 	}
 	h.mu.Unlock()
 	h.sendToClients(targets, wsOutgoing{
-		Type:     "state",
-		ID:       client.id,
-		RoomID:   roomID,
-		Class:    client.class,
-		Team:     client.team,
-		X:        stateX,
-		Y:        stateY,
-		Z:        stateZ,
-		Rotation: stateRot,
-		HP:       stateHP,
-		MaxHP:    stateMaxHP,
-		Alive:    stateAlive,
-		Tick:     stateTick,
+		Type:       "state",
+		ID:         client.id,
+		RoomID:     roomID,
+		Class:      client.class,
+		Team:       client.team,
+		X:          stateX,
+		Y:          stateY,
+		Z:          stateZ,
+		Rotation:   stateRot,
+		HP:         stateHP,
+		MaxHP:      stateMaxHP,
+		Alive:      stateAlive,
+		Tick:       stateTick,
+		SkinID:     client.skinID,
+		DarkSkinID: client.darkSkinID,
+		WeaponID:   client.weaponID,
+		ShieldID:   client.shieldID,
 	})
 	if syncDue {
 		client.sendJSON(syncMessage)
@@ -3212,6 +3264,10 @@ func (h *wsHub) relayStats(client *wsClient, message wsIncoming) {
 		HP:           hp,
 		AttackDamage: attackDamage,
 		Tick:         tick,
+		SkinID:       client.skinID,
+		DarkSkinID:   client.darkSkinID,
+		WeaponID:     client.weaponID,
+		ShieldID:     client.shieldID,
 	})
 }
 
@@ -3447,6 +3503,17 @@ type wsCombatant struct {
 // every unknown/manipulated value becomes; the server never invents a skin.
 func sanitizeBotSkinID(id int) int {
 	if id < 1 || id > botSkinMax {
+		return 0
+	}
+	return id
+}
+
+// sanitizeCosmeticGearID bounds a relayed weapon/shield id. The server does not
+// own the item catalogue; it only refuses negative or absurd values so a
+// hostile packet cannot smuggle arbitrary numbers to every client. 0 stays
+// "no bought item" and the client still validates the id against its catalogue.
+func sanitizeCosmeticGearID(id int) int {
+	if id < 1 || id > 9999 {
 		return 0
 	}
 	return id
@@ -4214,6 +4281,10 @@ func (h *wsHub) handleBuyItem(client *wsClient, message wsIncoming) {
 		HP:           hp,
 		AttackDamage: attackDamage,
 		Tick:         tick,
+		SkinID:       client.skinID,
+		DarkSkinID:   client.darkSkinID,
+		WeaponID:     client.weaponID,
+		ShieldID:     client.shieldID,
 	})
 }
 
@@ -5239,6 +5310,9 @@ func lobbyPlayersLocked(room *wsRoom) []wsMatchPlayer {
 			HP:           player.hp,
 			AttackDamage: player.attackDamage,
 			SkinID:       player.skinID,
+			DarkSkinID:   player.darkSkinID,
+			WeaponID:     player.weaponID,
+			ShieldID:     player.shieldID,
 		})
 	}
 	return players

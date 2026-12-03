@@ -2735,13 +2735,20 @@ func _update_player_panel() -> void:
 	if player_team_label != null:
 		player_team_label.visible = true
 		player_team_label.text = team_short
-	# Reload the avatar only when the hero or the equipped skin changes.
-	var skin_id := MetaProgression.get_equipped_skin(["warrior", "mage", "fairy"][player.hero_class])
+	# Reload the avatar only when the hero or the equipped skin changes. The
+	# portrait follows the side slot the match put the hero on (Light/Dark),
+	# including that side's free default body.
+	var side := SkinCatalog.team_side(player.team)
+	var skin_id := SkinCatalog.effective_skin_id(
+		MetaProgression.get_equipped_skin(["warrior", "mage", "fairy"][player.hero_class], side),
+		player.team,
+		player.hero_class
+	)
 	if player_panel_class != player.hero_class or player_panel_skin != skin_id:
 		player_panel_class = player.hero_class
 		player_panel_skin = skin_id
 		if player_avatar != null:
-			var portrait_source := _player_portrait_texture(player.hero_class)
+			var portrait_source := _player_portrait_texture(player.hero_class, player.team)
 			if portrait_source != null:
 				player_avatar.texture = portrait_source
 	if player_panel_team != player.team:
@@ -2760,8 +2767,13 @@ func _update_player_panel() -> void:
 			kill_feed_box.offset_bottom = feed_top + feed_height
 
 
-func _player_portrait_texture(hero_class: int) -> Texture2D:
-	var skin_id := MetaProgression.get_equipped_skin(["warrior", "mage", "fairy"][hero_class])
+func _player_portrait_texture(hero_class: int, team := -1) -> Texture2D:
+	var character_key: String = ["warrior", "mage", "fairy"][hero_class]
+	var skin_id := MetaProgression.get_equipped_skin(
+		character_key, SkinCatalog.team_side(team) if team >= 0 else ""
+	)
+	if team >= 0:
+		skin_id = SkinCatalog.effective_skin_id(skin_id, team, hero_class)
 	var skin := SkinCatalog.get_item(skin_id)
 	if not skin.is_empty():
 		# Legendary skins have full key art on `card`; the plain skins only

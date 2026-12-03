@@ -56,7 +56,17 @@ var equipped_wings: Dictionary = {"warrior": 0, "mage": 0, "fairy": 0}
 var weapons_enabled: Dictionary = {"warrior": true, "mage": true, "fairy": true}
 var equipped_weapons: Dictionary = {"warrior": 0, "mage": 0, "fairy": 0}
 var equipped_shields: Dictionary = {"warrior": 0, "mage": 0, "fairy": 0}
+# Two cosmetic slots per class: `equipped_skins` is the Light slot (the old
+# single-slot value, so every existing tool/save keeps its meaning) and
+# `equipped_dark_skins` is the Dark one, worn when the match puts the hero on
+# team 1. 0 means "this side's default body" on both slots.
 var equipped_skins: Dictionary = {"warrior": 0, "mage": 0, "fairy": 0}
+var equipped_dark_skins: Dictionary = {"warrior": 0, "mage": 0, "fairy": 0}
+# Last skin the player equipped per class. -1 = never chosen (a fresh/old
+# profile): the no-side getter then falls back to the side slots. 0 is a real
+# choice (the base Light body), so the sentinel must not be 0. The lobby
+# showcase, avatar and result portrait follow this "last equipped" look.
+var last_equipped_skins: Dictionary = {"warrior": -1, "mage": -1, "fairy": -1}
 var unlocked_wings: Array[int] = []
 var unlocked_weapons: Array[int] = []
 var pending_purchase_type := ""
@@ -620,6 +630,8 @@ func reset_all() -> void:
 	equipped_weapons = {"warrior": 0, "mage": 0, "fairy": 0}
 	equipped_shields = {"warrior": 0, "mage": 0, "fairy": 0}
 	equipped_skins = {"warrior": 0, "mage": 0, "fairy": 0}
+	equipped_dark_skins = {"warrior": 0, "mage": 0, "fairy": 0}
+	last_equipped_skins = {"warrior": -1, "mage": -1, "fairy": -1}
 	unlocked_wings.clear()
 	unlocked_weapons.clear()
 	pending_purchase_type = ""
@@ -672,7 +684,34 @@ func _load_loadout() -> void:
 	for key in equipped_shields.keys():
 		equipped_shields[key] = _valid_shield_id(int(config.get_value("shield", String(key), 0)))
 	for key in equipped_skins.keys():
-		equipped_skins[key] = _valid_skin_id(int(config.get_value("skin", String(key), 0)))
+		# Backwards compatibility: older loadouts store one skin per class in
+		# `[skin]`. Read it first, route it into the slot its catalogue side
+		# belongs to, and let the new `[skin_light]`/`[skin_dark]` keys override.
+		var class_key := String(key)
+		var legacy := _valid_skin_id(int(config.get_value("skin", class_key, 0)))
+		var legacy_light := legacy if SkinCatalog.side_of(legacy) == SkinCatalog.SIDE_LIGHT else 0
+		var legacy_dark := legacy if SkinCatalog.side_of(legacy) == SkinCatalog.SIDE_DARK else 0
+		var light_skin := _valid_skin_id(int(config.get_value("skin_light", class_key, legacy_light)))
+		var dark_skin := _valid_skin_id(int(config.get_value("skin_dark", class_key, legacy_dark)))
+		# A side slot only owns skins of its own side. Older tools wrote a Dark
+		# skin into the single Light slot; keep the choice by moving it to the
+		# Dark slot instead of dropping it (and never show a skeleton on Light).
+		if light_skin > 0 and SkinCatalog.side_of(light_skin) == SkinCatalog.SIDE_DARK:
+			if dark_skin == 0:
+				dark_skin = light_skin
+			light_skin = 0
+		if dark_skin > 0 and SkinCatalog.side_of(dark_skin) == SkinCatalog.SIDE_LIGHT:
+			if light_skin == 0:
+				light_skin = dark_skin
+			dark_skin = 0
+		equipped_skins[key] = light_skin
+		equipped_dark_skins[key] = dark_skin
+		# The last equipped look is the old `[skin]` value. A file without that
+		# key predates skins, so the getter falls back to the side slots.
+		last_equipped_skins[key] = (
+			_valid_skin_id(int(config.get_value("skin", class_key, 0)))
+			if config.has_section_key("skin", class_key) else -1
+		)
 
 
 func _save_loadout() -> void:
@@ -686,7 +725,16 @@ func _save_loadout() -> void:
 	for key in equipped_shields.keys():
 		config.set_value("shield", String(key), int(equipped_shields[key]))
 	for key in equipped_skins.keys():
-		config.set_value("skin", String(key), int(equipped_skins[key]))
+		config.set_value("skin_light", String(key), int(equipped_skins[key]))
+		config.set_value("skin_dark", String(key), int(equipped_dark_skins[key]))
+		# The single-slot key mirrors the last equipped look, so an older build
+		# or a tool that still reads `[skin]` sees the same body the lobby shows.
+		var primary := int(last_equipped_skins.get(String(key), -1))
+		if primary < 0:
+			var light := int(equipped_skins[key])
+			var dark := int(equipped_dark_skins[key])
+			primary = light if light > 0 else dark
+		config.set_value("skin", String(key), primary)
 	config.save(LOADOUT_PATH)
 
 
@@ -778,20 +826,63 @@ func buy_skin(skin_id: int, cost: int) -> bool:
 	return buy_weapon(SkinCatalog.unlock_id(skin_id), cost)
 
 
-func get_equipped_skin(character_key: String) -> int:
-	return _valid_skin_id(int(equipped_skins.get(character_key, 0)))
+## `side` is `light`, `dark` or "" (unspecified). With no side the call keeps
+## the old single-slot meaning: the look the player equipped last. That is what
+## the lobby showcase, avatar and result portrait draw. The battle never uses
+## this form: HeroUnit asks for the slot its team wears.
+func get_equipped_skin(character_key: String, side := "") -> int:
+	if not equipped_skins.has(character_key):
+		return 0
+	if side == SkinCatalog.SIDE_DARK:
+		var dark := _valid_skin_id(int(equipped_dark_skins.get(character_key, 0)))
+		if dark > 0:
+			return dark
+		# A legacy save or a tool wrote a Dark skin into the old single slot:
+		# it is still the Dark look until the player picks one explicitly.
+		var legacy := _valid_skin_id(int(equipped_skins.get(character_key, 0)))
+		if legacy > 0 and SkinCatalog.side_of(legacy) == SkinCatalog.SIDE_DARK:
+			return legacy
+		return 0
+	if side == SkinCatalog.SIDE_LIGHT:
+		return _valid_skin_id(int(equipped_skins.get(character_key, 0)))
+	var last := int(last_equipped_skins.get(character_key, -1))
+	var light := _valid_skin_id(int(equipped_skins.get(character_key, 0)))
+	var dark := _valid_skin_id(int(equipped_dark_skins.get(character_key, 0)))
+	# `last` is authoritative only while it names a slot we still have. A probe
+	# or an old tool that writes `equipped_skins` directly owns the Light slot,
+	# so a stale last Dark id cannot hide the new value.
+	if last >= 0 and (last == light or (dark > 0 and last == dark)):
+		return _valid_skin_id(last)
+	if light > 0:
+		return light
+	return dark
 
 
-func set_equipped_skin(character_key: String, skin_id: int) -> bool:
+func get_equipped_dark_skin(character_key: String) -> int:
+	return get_equipped_skin(character_key, SkinCatalog.SIDE_DARK)
+
+
+## `side` empty -> infer it from the skin itself (0 and Light skins go to the
+## Light slot), so old one-argument call sites keep equipping what they passed.
+func set_equipped_skin(character_key: String, skin_id: int, side := "") -> bool:
 	if not equipped_skins.has(character_key):
 		return false
+	var slot_side := side
+	if slot_side != SkinCatalog.SIDE_LIGHT and slot_side != SkinCatalog.SIDE_DARK:
+		slot_side = SkinCatalog.side_of(skin_id)
 	if skin_id != 0:
 		if not is_skin_unlocked(skin_id):
 			return false
 		var item := SkinCatalog.get_item(skin_id)
 		if item.is_empty() or WeaponCatalog.class_key(int(item["class"])) != character_key:
 			return false
-	equipped_skins[character_key] = skin_id
+		if SkinCatalog.side_of(skin_id) != slot_side:
+			return false
+	if slot_side == SkinCatalog.SIDE_DARK:
+		equipped_dark_skins[character_key] = skin_id
+	else:
+		equipped_skins[character_key] = skin_id
+	last_equipped_skins[character_key] = skin_id
 	_save_loadout()
 	return true
 
@@ -1160,6 +1251,16 @@ func _on_profile_loaded(success: bool, loaded_player_id: int, server_shards: int
 		var equipped_skin := int(equipped_skins[key])
 		if equipped_skin != 0 and not is_skin_unlocked(equipped_skin):
 			equipped_skins[key] = 0
+			loadout_changed = true
+	for key in equipped_dark_skins.keys():
+		var equipped_dark := int(equipped_dark_skins[key])
+		if equipped_dark != 0 and not is_skin_unlocked(equipped_dark):
+			equipped_dark_skins[key] = 0
+			loadout_changed = true
+	for key in last_equipped_skins.keys():
+		var last_skin := int(last_equipped_skins[key])
+		if last_skin > 0 and not is_skin_unlocked(last_skin):
+			last_equipped_skins[key] = -1
 			loadout_changed = true
 	if loadout_changed:
 		_save_loadout()

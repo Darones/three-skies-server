@@ -570,8 +570,11 @@ func _on_network_connected() -> void:
 				if local_name.is_empty():
 					local_name = 'Игрок'
 				var local_key: String = ['warrior', 'mage', 'fairy'][local_class]
+				# The slot is not assigned to a side yet: show the last look, the
+				# same body the lobby showed before the search.
 				var local_skin := MetaProgression.get_equipped_skin(local_key)
-				_set_slot_entry(0, slot_index, local_name, local_class, false, local_skin)
+				var local_dark_skin := MetaProgression.get_equipped_skin(local_key, SkinCatalog.SIDE_DARK)
+				_set_slot_entry(0, slot_index, local_name, local_class, false, local_skin, local_dark_skin)
 				network_player_slots[-1] = true
 				break
 
@@ -598,7 +601,10 @@ func _on_network_player_joined(player_id: int, info: Dictionary) -> void:
 		return
 	var class_index := clampi(int(info.get('class', 0)), 0, 2)
 	var player_name := String(info.get('name', 'Игрок'))
-	_set_slot_entry(team, slot_index, player_name, class_index, false, int(info.get('skin_id', 0)))
+	_set_slot_entry(
+		team, slot_index, player_name, class_index, false,
+		int(info.get('skin_id', 0)), int(info.get('dark_skin_id', 0))
+	)
 	network_player_slots[player_id] = true
 	# Сервер перезапускает таймер ботов на каждом входе — держим
 	# обратный отсчёт синхронным, иначе он врёт игроку.
@@ -730,7 +736,10 @@ func _fill_lobby_slots(players: Array) -> void:
 		team_counts[team] += 1
 		var class_index := clampi(int(entry.get('class', 0)), 0, 2)
 		var entry_name := String(entry.get('name', 'Игрок'))
-		_set_slot_entry(team, slot_index, entry_name, class_index, bool(entry.get('bot', false)), int(entry.get('skin_id', 0)))
+		_set_slot_entry(
+			team, slot_index, entry_name, class_index, bool(entry.get('bot', false)),
+			int(entry.get('skin_id', 0)), int(entry.get('dark_skin_id', 0))
+		)
 
 
 func _on_network_match_started(room_id: int, _host_id: int, players: Array) -> void:
@@ -1135,7 +1144,7 @@ func _set_slot_player(team_index: int, slot_index: int, player_number: int, clas
 	slot['class'].text = _slot_subtitle(class_index, false, 0)
 	_apply_slot_visual(team_index, slot_index)
 
-func _set_slot_entry(team_index: int, slot_index: int, player_name: String, class_index: int, is_bot: bool, skin_id := 0) -> void:
+func _set_slot_entry(team_index: int, slot_index: int, player_name: String, class_index: int, is_bot: bool, skin_id := 0, dark_skin_id := 0) -> void:
 	var slot: Dictionary = team_slots[team_index][slot_index]
 	slot['state'] = 'bot' if is_bot else 'player'
 	# Bot names already arrive as "БОТ 1234" from game/server: never stack a
@@ -1145,9 +1154,11 @@ func _set_slot_entry(team_index: int, slot_index: int, player_name: String, clas
 		slot_name = 'БОТ · ' + player_name
 	slot['name'].text = slot_name
 	# A skin card replaces the class face only when the skin is legal for the
-	# slot's side. The server relays the equipped id; the side rule is applied
-	# here so a Light card never shows a Dark skin.
-	var side_skin := SkinCatalog.effective_skin_id(int(skin_id), team_index, class_index)
+	# slot's side. Two slots travel per player; the card uses the one for the
+	# team the server placed this slot on. The side rule is applied here so a
+	# Light card never shows a Dark skin.
+	var slot_skin := dark_skin_id if team_index == 1 and dark_skin_id > 0 else skin_id
+	var side_skin := SkinCatalog.effective_skin_id(int(slot_skin), team_index, class_index)
 	slot['skin_id'] = side_skin
 	slot['portrait'].texture = _skin_portrait(side_skin, class_index)
 	var is_local := not is_bot and player_name == MetaProgression.player_nickname

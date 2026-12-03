@@ -2825,11 +2825,23 @@ func _refresh_weapon_shop() -> void:
 		var skin_card := skin_inventory_cards[skin_id] as Control
 		if skin_card != null:
 			skin_card.visible = int(skin_id) in allowed_skins
-	var equipped_skin := MetaProgression.get_equipped_skin(hero_key)
+	# Two slots per class: a skin card is "Надето" when its own side's slot
+	# resolves to it. Slot 0 means that side's default body, so the Light
+	# "Стандарт" card is active when the Light slot is empty and the free Dark
+	# default card is active when the Dark slot is empty.
+	var equipped_light := MetaProgression.get_equipped_skin(hero_key, SkinCatalog.SIDE_LIGHT)
+	var equipped_dark := MetaProgression.get_equipped_skin(hero_key, SkinCatalog.SIDE_DARK)
 	for skin_id in skin_inventory_statuses.keys():
 		var skin_status := skin_inventory_statuses[skin_id] as Label
 		var skin_owned := MetaProgression.is_skin_unlocked(int(skin_id))
-		var skin_active := skin_owned and equipped_skin == int(skin_id)
+		var skin_side := SkinCatalog.side_of(int(skin_id))
+		var slot_skin := equipped_dark if skin_side == SkinCatalog.SIDE_DARK else equipped_light
+		var worn_on_side := SkinCatalog.effective_skin_id(
+			slot_skin,
+			1 if skin_side == SkinCatalog.SIDE_DARK else 0,
+			selected_class
+		)
+		var skin_active := skin_owned and worn_on_side == int(skin_id)
 		skin_status.text = "Надето"
 		var skin_ribbon := skin_status.get_parent() as Control
 		if skin_ribbon != null:
@@ -2840,7 +2852,7 @@ func _refresh_weapon_shop() -> void:
 			skin_button.visible = skin_owned and not skin_active
 			skin_button.disabled = false
 		_apply_inventory_card_state(skin_inventory_cards.get(skin_id) as PanelContainer, skin_active, skin_owned)
-	var default_skin_active := equipped_skin == 0
+	var default_skin_active := equipped_light == 0
 	if default_skin_icon != null:
 		default_skin_icon.texture = load("res://assets/ui/heroes/%s" % ["warrior_face.webp", "mage_face.webp", "archer_face.webp"][selected_class]) as Texture2D
 	if default_skin_status != null:
@@ -5215,8 +5227,10 @@ func _on_default_weapon_pressed() -> void:
 
 
 func _on_default_skin_pressed() -> void:
+	# The «Стандарт» card is the Light slot's default body; the Dark default
+	# is its own free wardrobe card.
 	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
-	MetaProgression.set_equipped_skin(character_key, 0)
+	MetaProgression.set_equipped_skin(character_key, 0, SkinCatalog.SIDE_LIGHT)
 	_refresh_hero_cards()
 	_refresh_avatar()
 	_refresh_weapon_shop()
@@ -5233,7 +5247,9 @@ func _on_inventory_skin_pressed(skin_id: int) -> void:
 	var character_key := WeaponCatalog.class_key(int(skin["class"]))
 	if character_key.is_empty():
 		return
-	MetaProgression.set_equipped_skin(character_key, skin_id)
+	# Each skin owns its side's slot: a Light card equips Light, a Dark card
+	# equips Dark, so a class can wear both at once.
+	MetaProgression.set_equipped_skin(character_key, skin_id, SkinCatalog.side_of(skin_id))
 	_refresh_hero_cards()
 	_refresh_avatar()
 	_refresh_weapon_shop()

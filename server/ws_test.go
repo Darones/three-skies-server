@@ -1497,7 +1497,10 @@ func TestRelayBlessingBlessesAlliesOnly(t *testing.T) {
 // carries the host's showcase skin the same way.
 func TestRosterRelaysPlayerSkin(t *testing.T) {
 	room := &wsRoom{}
-	human := &wsClient{id: 11, name: "Light", class: 0, skinID: 1}
+	human := &wsClient{
+		id: 11, name: "Light", class: 0,
+		skinID: 1, darkSkinID: 4, weaponID: 201, shieldID: 300,
+	}
 	bot := &wsBot{id: -2, name: "Bot", class: 1, skinID: 7}
 	room.players[0] = human
 	room.bots[4] = bot
@@ -1506,13 +1509,18 @@ func TestRosterRelaysPlayerSkin(t *testing.T) {
 	if len(lobby) != 1 || lobby[0].SkinID != 1 {
 		t.Fatalf("lobby skin = %+v, want player skin 1", lobby)
 	}
+	if lobby[0].DarkSkinID != 4 || lobby[0].WeaponID != 201 || lobby[0].ShieldID != 300 {
+		t.Fatalf("lobby cosmetics = %+v, want dark 4 weapon 201 shield 300", lobby[0])
+	}
 	live := matchPlayersLocked(room)
 	if len(live) != 2 {
 		t.Fatalf("live roster size = %d, want 2", len(live))
 	}
 	for _, player := range live {
-		if player.ID == human.id && player.SkinID != 1 {
-			t.Fatalf("human skin = %d, want 1", player.SkinID)
+		if player.ID == human.id {
+			if player.SkinID != 1 || player.DarkSkinID != 4 || player.WeaponID != 201 || player.ShieldID != 300 {
+				t.Fatalf("human cosmetics = %+v", player)
+			}
 		}
 		if player.ID == bot.id && player.SkinID != 7 {
 			t.Fatalf("bot skin = %d, want 7", player.SkinID)

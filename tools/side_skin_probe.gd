@@ -198,8 +198,11 @@ func _check_player_sides() -> void:
 	stub.name = "GameStub"
 	add_child(stub)
 
-	# (a) Dark skin 4 on the Light side -> default warrior; on Dark -> skeleton.
-	MetaProgression.equipped_skins["warrior"] = 4
+	# (a) Dark skin 4 in the Dark slot: on the Light side -> default warrior;
+	# on Dark -> skeleton. The Light slot is cleared so the test does not depend
+	# on whatever the local profile had in the other slot.
+	MetaProgression.equipped_skins["warrior"] = 0
+	MetaProgression.equipped_dark_skins["warrior"] = 4
 	var dark_on_light := _make_player(stub, 0, 0, Vector3(-5.1, 0.0, 0.0), "DarkSkin4Light")
 	var dark_on_dark := _make_player(stub, 0, 1, Vector3(-1.7, 0.0, 0.0), "DarkSkin4Dark")
 	_expect(int(dark_on_light._equipped_skin_id()) == 0,
@@ -217,8 +220,10 @@ func _check_player_sides() -> void:
 		"dark_skin_4_team_1": _describe_hero(dark_on_dark),
 	}
 
-	# (b) Light skin 1 on the Dark side -> free minion; on Light -> barbarian.
+	# (b) Light skin 1 in the Light slot: on the Dark side -> free minion; on
+	# Light -> barbarian.
 	MetaProgression.equipped_skins["warrior"] = 1
+	MetaProgression.equipped_dark_skins["warrior"] = 0
 	var light_on_dark := _make_player(stub, 0, 1, Vector3(1.7, 0.0, 0.0), "LightSkin1Dark")
 	var light_on_light := _make_player(stub, 0, 0, Vector3(5.1, 0.0, 0.0), "LightSkin1Light")
 	_expect(int(light_on_dark._equipped_skin_id()) == SkinCatalog.DARK_DEFAULT_SKIN_ID,
@@ -241,7 +246,8 @@ func _check_player_sides() -> void:
 	# Team assignment after the body exists (match_resumed / takeover path):
 	# one rebuild, the old Model is gone, the new skin appears.
 	var resuming := _make_player(stub, 0, 0, Vector3(0.0, -100.0, 0.0), "ResumeHero")
-	MetaProgression.equipped_skins["warrior"] = 4
+	MetaProgression.equipped_skins["warrior"] = 0
+	MetaProgression.equipped_dark_skins["warrior"] = 4
 	resuming.team = 1
 	var rebuilt := resuming.refresh_side_skin()
 	_expect(rebuilt, "refresh_side_skin did not rebuild after team 0 -> 1")
@@ -630,7 +636,12 @@ func _run_network() -> void:
 	# Dark client, or the same skin on a Light client to prove it falls back).
 	var class_key := WeaponCatalog.class_key(hero_class)
 	if not class_key.is_empty():
-		MetaProgression.equipped_skins[class_key] = equipped_skin
+		# Two slots: the probe's `--skin` belongs to the slot its catalogue side
+		# names, the other slot stays empty so the run is deterministic.
+		var skin_side := SkinCatalog.side_of(equipped_skin)
+		MetaProgression.equipped_skins[class_key] = equipped_skin if skin_side == SkinCatalog.SIDE_LIGHT else 0
+		MetaProgression.equipped_dark_skins[class_key] = equipped_skin if skin_side == SkinCatalog.SIDE_DARK else 0
+		MetaProgression.last_equipped_skins[class_key] = equipped_skin
 	if not NetworkManager.match_started.is_connected(_on_match_started):
 		NetworkManager.match_started.connect(_on_match_started)
 	if not NetworkManager.host_changed.is_connected(_on_host_changed):

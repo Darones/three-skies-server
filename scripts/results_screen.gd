@@ -450,7 +450,14 @@ func _build_content() -> void:
 	portrait_content.add_child(portrait_frame)
 	var portrait := TextureRect.new()
 	portrait.name = "HeroPortrait"
-	var results_skin := SkinCatalog.get_item(MetaProgression.get_equipped_skin(CHARACTER_KEYS[selected_class]))
+	var results_skin_id := SkinCatalog.effective_skin_id(
+		MetaProgression.get_equipped_skin(
+			CHARACTER_KEYS[selected_class], SkinCatalog.team_side(player_team)
+		),
+		player_team,
+		selected_class
+	)
+	var results_skin := SkinCatalog.get_item(results_skin_id)
 	var legendary_skin := _is_legendary_skin(results_skin)
 	var portrait_path := String(CHARACTER_ART[selected_class])
 	var showing_shop_card := false

@@ -552,33 +552,10 @@ func _update_weapon_transform() -> void:
 	# Every external item follows its own hand bone every frame; built-in gear
 	# is a child of a BoneAttachment3D and does not need this.
 	for entry in external_gear:
+		apply_gear_transform(entry, weapon_preview_turn, weapon_preview_scale)
 		var instance := entry.get("instance") as Node3D
-		var skeleton := entry.get("skeleton") as Skeleton3D
-		var bone_index := int(entry.get("bone_index", -1))
-		if instance == null or not is_instance_valid(instance) or skeleton == null \
-				or not is_instance_valid(skeleton) or bone_index < 0:
+		if instance == null or not is_instance_valid(instance):
 			continue
-		var bone_world := skeleton.global_transform * skeleton.get_bone_global_pose(bone_index)
-		# Local hand-axis placement: the same transform a BoneAttachment3D
-		# would apply to a mesh authored for the KayKit rig.
-		var rotation: Vector3 = entry.get("rotation", Vector3.ZERO)
-		var local_basis := Basis.from_euler(Vector3(
-			deg_to_rad(rotation.x), deg_to_rad(rotation.y), deg_to_rad(rotation.z)
-		))
-		if absf(float(entry.get("roll", 0.0))) > 0.01:
-			local_basis = local_basis * Basis(Vector3.UP, deg_to_rad(float(entry.get("roll", 0.0))))
-		if absf(float(entry.get("lean", 0.0))) > 0.01:
-			local_basis = Basis(Vector3.BACK, deg_to_rad(float(entry.get("lean", 0.0)))) * local_basis
-		var basis := bone_world.basis.orthonormalized() * local_basis
-		var local_position: Vector3 = entry.get("position", Vector3.ZERO)
-		var origin := bone_world.origin + bone_world.basis * local_position
-		if bool(entry.get("weapon", false)) and weapon_preview_turn != Basis.IDENTITY:
-			# Showcase readability turn, applied in world space around the grip.
-			basis = weapon_preview_turn * basis
-		var item_scale := float(entry.get("scale", 1.0))
-		if bool(entry.get("weapon", false)):
-			item_scale *= weapon_preview_scale
-		instance.global_transform = Transform3D(basis.scaled(Vector3.ONE * item_scale), origin)
 		# The weapon must disappear with the hero (death, bush stealth, fog), but
 		# only after the death clip has played: a sword that vanishes a frame
 		# before the body falls reads as a glitch.
@@ -1531,11 +1508,7 @@ func _without_shield_gear(selected: Array) -> Array:
 
 
 func _is_weapon_gear_name(gear_name: String) -> bool:
-	if gear_name.ends_with("_Shield") or gear_name == "Quiver" or gear_name == "Mug":
-		return false
-	if gear_name.begins_with("Spellbook"):
-		return false
-	return gear_name in GEAR_NAMES
+	return is_held_weapon_slot(gear_name)
 
 
 ## Rebuilds the held gear from ready-made meshes when the rig scene has no
@@ -1625,9 +1598,13 @@ func _equipped_skin_id() -> int:
 		return 0
 	var skin_id := MetaProgression.get_equipped_skin(character_key)
 	# In battle a bought skin is only worn on its own side; everywhere else
-	# (lobby preview, inventory, shop) the same skin stays visible.
+	# (lobby preview, inventory, shop) the primary look stays visible. The two
+	# slots are per class: Light wears `skin_id`, Dark wears `dark_skin_id`
+	# (0 on either slot means that side's default body).
 	if is_player and not preview_mode and game != null:
-		return SkinCatalog.effective_skin_id(skin_id, team, hero_class)
+		var side := SkinCatalog.team_side(team)
+		var side_skin := MetaProgression.get_equipped_skin(character_key, side)
+		return SkinCatalog.effective_skin_id(side_skin, team, hero_class)
 	return skin_id
 
 
@@ -1667,17 +1644,24 @@ func _selected_gear(_weapon_id: int) -> Array:
 	return GEAR_DEFAULT.get(hero_class, [])
 
 
-func _attach_purchased_gear(item_id: int, as_weapon: bool) -> void:
+## Builds a catalogue mesh and hangs it on the item's hand bone. Shared with
+## RemotePlayer so another client draws exactly the weapon/shield its owner
+## bought. `parent` receives the instance (the hero and the puppet both add it
+## to themselves, outside the fitted model holder, so the fit scale never
+## touches the prop twice). Returns the per-frame entry; {} when the item, its
+## mesh or the hand bone is missing.
+static func attach_catalogue_gear(
+	parent: Node3D, skeleton: Skeleton3D, item_id: int, as_weapon: bool
+) -> Dictionary:
+	if parent == null or skeleton == null:
+		return {}
 	var item := WeaponCatalog.get_item(item_id)
 	if item.is_empty():
-		return
+		return {}
 	var mesh := WeaponCatalog.mesh_for(item_id)
 	if mesh == null:
 		push_warning("Gear mesh missing: %s" % String(item.get("mesh", "")))
-		return
-	var skeleton := _find_skeleton_node(self)
-	if skeleton == null:
-		return
+		return {}
 	var bone_name := String(item.get("hand", "handslot.r"))
 	var bone_index := -1
 	for i in range(skeleton.get_bone_count()):
@@ -1686,13 +1670,13 @@ func _attach_purchased_gear(item_id: int, as_weapon: bool) -> void:
 			break
 	if bone_index < 0:
 		push_warning("Gear hand bone missing: %s" % bone_name)
-		return
+		return {}
 	var instance := MeshInstance3D.new()
 	instance.name = ("Shop" if as_weapon else "ShopShield") + String(item.get("name", ""))
 	instance.mesh = mesh
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	add_child(instance)
-	_disable_weapon_collisions(instance)
+	parent.add_child(instance)
+	disable_gear_collisions(instance)
 	var entry := {
 		"instance": instance,
 		"skeleton": skeleton,
@@ -1704,6 +1688,83 @@ func _attach_purchased_gear(item_id: int, as_weapon: bool) -> void:
 		"scale": float(item.get("scale", 1.0)),
 		"weapon": as_weapon,
 	}
+	apply_gear_transform(entry)
+	return entry
+
+
+## The per-frame part of the hand-bone follow. `preview_turn` and
+## `preview_scale` are the lobby showcase extras; a match and a remote puppet
+## pass the identity and 1.0.
+static func apply_gear_transform(
+	entry: Dictionary, preview_turn := Basis.IDENTITY, preview_scale := 1.0
+) -> void:
+	var instance := entry.get("instance") as Node3D
+	var skeleton := entry.get("skeleton") as Skeleton3D
+	var bone_index := int(entry.get("bone_index", -1))
+	if instance == null or not is_instance_valid(instance) or skeleton == null \
+			or not is_instance_valid(skeleton) or bone_index < 0:
+		return
+	var bone_world := skeleton.global_transform * skeleton.get_bone_global_pose(bone_index)
+	# Local hand-axis placement: the same transform a BoneAttachment3D
+	# would apply to a mesh authored for the KayKit rig.
+	var rotation: Vector3 = entry.get("rotation", Vector3.ZERO)
+	var local_basis := Basis.from_euler(Vector3(
+		deg_to_rad(rotation.x), deg_to_rad(rotation.y), deg_to_rad(rotation.z)
+	))
+	if absf(float(entry.get("roll", 0.0))) > 0.01:
+		local_basis = local_basis * Basis(Vector3.UP, deg_to_rad(float(entry.get("roll", 0.0))))
+	if absf(float(entry.get("lean", 0.0))) > 0.01:
+		local_basis = Basis(Vector3.BACK, deg_to_rad(float(entry.get("lean", 0.0)))) * local_basis
+	var basis := bone_world.basis.orthonormalized() * local_basis
+	var local_position: Vector3 = entry.get("position", Vector3.ZERO)
+	var origin := bone_world.origin + bone_world.basis * local_position
+	if bool(entry.get("weapon", false)) and preview_turn != Basis.IDENTITY:
+		# Showcase readability turn, applied in world space around the grip.
+		basis = preview_turn * basis
+	var item_scale := float(entry.get("scale", 1.0))
+	if bool(entry.get("weapon", false)):
+		item_scale *= preview_scale
+	instance.global_transform = Transform3D(basis.scaled(Vector3.ONE * item_scale), origin)
+
+
+static func disable_gear_collisions(node: Node) -> void:
+	if node is CollisionObject3D:
+		var collision_object := node as CollisionObject3D
+		collision_object.collision_layer = 0
+		collision_object.collision_mask = 0
+	for child in node.get_children():
+		disable_gear_collisions(child)
+
+
+static func find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := find_skeleton(child)
+		if found != null:
+			return found
+	return null
+
+
+## Rig slots a held weapon owns. Shared with RemotePlayer's gear selection.
+static func is_held_weapon_slot(gear_name: String) -> bool:
+	if gear_name.ends_with("_Shield") or gear_name == "Quiver" or gear_name == "Mug":
+		return false
+	if gear_name.begins_with("Spellbook"):
+		return false
+	return gear_name in GEAR_NAMES
+
+
+func _attach_purchased_gear(item_id: int, as_weapon: bool) -> void:
+	var item := WeaponCatalog.get_item(item_id)
+	if item.is_empty():
+		return
+	var skeleton := _find_skeleton_node(self)
+	var entry := attach_catalogue_gear(self, skeleton, item_id, as_weapon)
+	if entry.is_empty():
+		return
+	var instance := entry["instance"] as MeshInstance3D
+	var bone_index := int(entry["bone_index"])
 	external_gear.append(entry)
 	if as_weapon:
 		weapon_instance = instance
@@ -2002,12 +2063,7 @@ func _weapon_glow_texture() -> Texture2D:
 
 
 func _disable_weapon_collisions(node: Node) -> void:
-	if node is CollisionObject3D:
-		var collision_object := node as CollisionObject3D
-		collision_object.collision_layer = 0
-		collision_object.collision_mask = 0
-	for child in node.get_children():
-		_disable_weapon_collisions(child)
+	disable_gear_collisions(node)
 
 
 func _play_weapon_attack_animation() -> void:

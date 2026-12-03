@@ -5049,11 +5049,14 @@ func end_match(team_zero_won: bool) -> void:
 	for remote in remote_players.values():
 		if remote == null or not is_instance_valid(remote):
 			continue
+		var remote_skin := int(remote.skin_id)
+		if remote.has_method("worn_skin_id"):
+			remote_skin = int(remote.call("worn_skin_id"))
 		players_table.append({
 			"name": remote.display_name,
 			"team": remote.team,
 			"class": remote.hero_class,
-			"skin_id": int(remote.skin_id),
+			"skin_id": remote_skin,
 			"kills": remote.match_kills,
 			"deaths": remote.match_deaths,
 			"damage": int(remote.match_damage_dealt),
@@ -6378,6 +6381,10 @@ func _on_remote_player_state(player_id: int, position: Vector3, rotation_y: floa
 			"class_known": bool(known.get("class_known", false)),
 			"team": int(known.get("team", 0)),
 			"bot": bool(known.get("bot", false)),
+			"skin_id": int(known.get("skin_id", 0)),
+			"dark_skin_id": int(known.get("dark_skin_id", 0)),
+			"weapon_id": int(known.get("weapon_id", 0)),
+			"shield_id": int(known.get("shield_id", 0)),
 			"has_state": true,
 			"position": position,
 			"rotation": rotation_y,
@@ -7438,6 +7445,10 @@ func _apply_player_takeover_roster(player_id: int, bot_id: int, info: Dictionary
 			"max_hp": float(info.get("max_hp", 0.0)),
 			"hp": float(info.get("hp", 0.0)),
 			"attack_damage": float(info.get("attack_damage", 0.0)),
+			"skin_id": int(info.get("skin_id", 0)),
+			"dark_skin_id": int(info.get("dark_skin_id", 0)),
+			"weapon_id": int(info.get("weapon_id", 0)),
+			"shield_id": int(info.get("shield_id", 0)),
 		}
 		return
 

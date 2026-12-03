@@ -1106,15 +1106,25 @@ func _build_join_payload() -> Dictionary:
 		"team": _pending_team,
 		"player_id": _pending_player_id,
 	}
-	# The cosmetic skin travels with the join so every client's search/results
-	# card can show it. A fresh join has no assigned side yet (the server
-	# balances teams), so send the bought id; the card renderer applies the side
-	# rule to the team the server actually assigned.
+	# The cosmetics travel with the join so every client's search/results card
+	# and every battle puppet can show them. Two skin slots per class: `skin_id`
+	# is the Light look, `dark_skin_id` the Dark one (each 0 = that side's
+	# default body). A fresh join has no assigned side yet (the server balances
+	# teams), so both slots are sent raw; the renderer applies the side rule.
 	var join_skin := 0
+	var join_dark_skin := 0
+	var join_weapon := 0
+	var join_shield := 0
 	var join_key := WeaponCatalog.class_key(_pending_class)
 	if not join_key.is_empty():
-		join_skin = MetaProgression.get_equipped_skin(join_key)
+		join_skin = MetaProgression.get_equipped_skin(join_key, SkinCatalog.SIDE_LIGHT)
+		join_dark_skin = MetaProgression.get_equipped_skin(join_key, SkinCatalog.SIDE_DARK)
+		join_weapon = MetaProgression.get_equipped_weapon(join_key)
+		join_shield = MetaProgression.get_equipped_shield(join_key)
 	payload["skin_id"] = join_skin
+	payload["dark_skin_id"] = join_dark_skin
+	payload["weapon_id"] = join_weapon
+	payload["shield_id"] = join_shield
 	if not NetworkClient.session_token.is_empty():
 		payload["token"] = NetworkClient.session_token
 	# Extra keys are ignored by an older server, so a private room never
@@ -1134,8 +1144,20 @@ func _build_join_payload() -> Dictionary:
 		payload["class"] = int(_resume_info.get("class", _pending_class))
 		payload["class_name"] = ["warrior", "mage", "fairy"][clampi(int(payload["class"]), 0, 2)]
 		var resume_key := WeaponCatalog.class_key(clampi(int(payload["class"]), 0, 2))
-		var resume_skin := MetaProgression.get_equipped_skin(resume_key) if not resume_key.is_empty() else 0
-		payload["skin_id"] = SkinCatalog.effective_skin_id(resume_skin, clampi(int(payload["team"]), 0, 1), clampi(int(payload["class"]), 0, 2))
+		var resume_team := clampi(int(payload["team"]), 0, 1)
+		var resume_skin := MetaProgression.get_equipped_skin(resume_key, SkinCatalog.SIDE_LIGHT) if not resume_key.is_empty() else 0
+		var resume_dark_skin := MetaProgression.get_equipped_skin(resume_key, SkinCatalog.SIDE_DARK) if not resume_key.is_empty() else 0
+		# `skin_id` stays the single id an older server understands, resolved for
+		# the slot the returned team wears. New servers/clients also get the raw
+		# two slots and the gear.
+		payload["skin_id"] = SkinCatalog.effective_skin_id(
+			resume_dark_skin if resume_team == 1 and resume_dark_skin > 0 else resume_skin,
+			resume_team,
+			clampi(int(payload["class"]), 0, 2)
+		)
+		payload["dark_skin_id"] = resume_dark_skin
+		payload["weapon_id"] = MetaProgression.get_equipped_weapon(resume_key) if not resume_key.is_empty() else 0
+		payload["shield_id"] = MetaProgression.get_equipped_shield(resume_key) if not resume_key.is_empty() else 0
 		print("[NET] resume request room=%d peer=%d" % [resume_room, int(payload["peer_id"])])
 	return payload
 
@@ -1740,7 +1762,13 @@ func _make_remote_info(message: Dictionary, authoritative := true) -> Dictionary
 		"max_hp": maxf(float(message.get("max_hp", 0.0)), 0.0),
 		"hp": maxf(float(message.get("hp", 0.0)), 0.0),
 		"attack_damage": maxf(float(message.get("attack_damage", 0.0)), 0.0),
+		# Cosmetics. `skin_id` is the Light slot (and the old single id),
+		# `dark_skin_id` the Dark slot. An old server omits the new keys, so a
+		# client of either age keeps a valid default of 0.
 		"skin_id": clampi(int(message.get("skin_id", 0)), 0, 7),
+		"dark_skin_id": clampi(int(message.get("dark_skin_id", 0)), 0, 7),
+		"weapon_id": maxi(int(message.get("weapon_id", 0)), 0),
+		"shield_id": maxi(int(message.get("shield_id", 0)), 0),
 		"animation": "",
 		"hp_tick": 0,
 		"death_msec": 0,
@@ -1784,6 +1812,21 @@ func _apply_identity_fields(info: Dictionary, message: Dictionary, trust_class: 
 		var updated_skin := clampi(int(message.get("skin_id", 0)), 0, 7)
 		if updated_skin != int(info.get("skin_id", 0)):
 			info["skin_id"] = updated_skin
+			changed = true
+	if message.has("dark_skin_id"):
+		var updated_dark_skin := clampi(int(message.get("dark_skin_id", 0)), 0, 7)
+		if updated_dark_skin != int(info.get("dark_skin_id", 0)):
+			info["dark_skin_id"] = updated_dark_skin
+			changed = true
+	if message.has("weapon_id"):
+		var updated_weapon := maxi(int(message.get("weapon_id", 0)), 0)
+		if updated_weapon != int(info.get("weapon_id", 0)):
+			info["weapon_id"] = updated_weapon
+			changed = true
+	if message.has("shield_id"):
+		var updated_shield := maxi(int(message.get("shield_id", 0)), 0)
+		if updated_shield != int(info.get("shield_id", 0)):
+			info["shield_id"] = updated_shield
 			changed = true
 	return changed
 
@@ -1986,6 +2029,10 @@ func _handle_player_takeover(message: Dictionary) -> void:
 			"max_hp": float(message.get("max_hp", 0.0)),
 			"hp": float(message.get("hp", 0.0)),
 			"attack_damage": float(message.get("attack_damage", 0.0)),
+			"skin_id": int(info.get("skin_id", 0)),
+			"dark_skin_id": int(info.get("dark_skin_id", 0)),
+			"weapon_id": int(info.get("weapon_id", 0)),
+			"shield_id": int(info.get("shield_id", 0)),
 		}
 		break
 	print("[NET] player_takeover id=%d slot=%d bot=%d" % [player_id, slot, bot_id])
@@ -2261,12 +2308,18 @@ func _handle_stats(message: Dictionary) -> void:
 	info["max_hp"] = maxf(float(message.get("max_hp", 0.0)), 0.0)
 	info["hp"] = maxf(float(message.get("hp", 0.0)), 0.0)
 	info["attack_damage"] = maxf(float(message.get("attack_damage", 0.0)), 0.0)
+	# A stats packet now repeats the cosmetics, so a client that missed or
+	# dropped the roster still learns the skin/gear without waiting for a
+	# rebuild trigger. Name/class stay owned by the roster (trust_class false).
+	var identity_changed := _apply_identity_fields(info, message, false)
 	remote_stats_updated.emit(
 		player_id,
 		float(info["max_hp"]),
 		float(info["hp"]),
 		float(info["attack_damage"])
 	)
+	if identity_changed:
+		remote_player_joined.emit(player_id, info)
 
 
 func _handle_death(message: Dictionary) -> void:
