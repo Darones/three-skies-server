@@ -79,7 +79,9 @@ const SkinCatalog = preload("res://scripts/skin_catalog.gd")
 # keeps the plain body; Dark covers all three classes.
 const BOT_PREMIUM_SKINS := {
 	0: {0: 1, 2: 2},  # Light: Barbarian (warrior), Huntress (archer)
-	1: {0: 4, 1: 7, 2: 6},  # Dark: Skeleton warrior / mage / rogue
+	# Dark: the bought Skeleton-Warrior upgrades the warrior bot; mage and
+	# archer keep their free class defaults (7 / 6) via the side rule.
+	1: {0: 4},
 }
 const UI_FONT := preload("res://assets/fonts/Philosopher-Regular.ttf")
 # First-clash assets. WarmupFlow draws them in its own World3D (separate
@@ -3437,7 +3439,7 @@ func _try_assign_premium(item: Dictionary, used_skins: Array[int]) -> bool:
 	if skin_id <= 0 or used_skins.has(skin_id):
 		return false
 	# Belt and braces: the catalogue's side is the only source of truth.
-	if SkinCatalog.effective_skin_id(skin_id, bot_team) != skin_id:
+	if SkinCatalog.effective_skin_id(skin_id, bot_team, bot_class) != skin_id:
 		return false
 	_bot_skin_plan[bot_id] = skin_id
 	used_skins.append(skin_id)
@@ -3456,10 +3458,11 @@ func _reset_bot_skin_plan() -> void:
 func _bot_skin_for(bot_id: int, info: Dictionary) -> int:
 	var bot_team := clampi(int(info.get("team", 0)), 0, 1)
 	var carried := int(info.get("skin_id", 0))
+	var bot_class := clampi(int(info.get("class", 0)), 0, 2)
 	if carried > 0:
-		return SkinCatalog.effective_skin_id(carried, bot_team)
+		return SkinCatalog.effective_skin_id(carried, bot_team, bot_class)
 	_ensure_bot_skin_plan()
-	return SkinCatalog.effective_skin_id(int(_bot_skin_plan.get(bot_id, 0)), bot_team)
+	return SkinCatalog.effective_skin_id(int(_bot_skin_plan.get(bot_id, 0)), bot_team, bot_class)
 
 
 func _spawn_network_bots() -> void:
@@ -3534,7 +3537,7 @@ func _spawn_hero(cls: int, team: int, is_player: bool, pos: Vector3, difficulty 
 	# Players ignore this (their skin comes from MetaProgression). A bot only
 	# wears a skin of its own side; the host plan already obeys that, this is
 	# the last gate for a snapshot or a hand-made call.
-	h.bot_skin_id = SkinCatalog.effective_skin_id(skin_id, team) if not is_player else 0
+	h.bot_skin_id = SkinCatalog.effective_skin_id(skin_id, team, cls) if not is_player else 0
 	h.setup(self, cls, team, is_player)
 	if is_player:
 		var nickname := MetaProgression.player_nickname.strip_edges()

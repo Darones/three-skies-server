@@ -270,6 +270,8 @@ const GEAR_NAMES := [
 	# KayKit Ranger: the bow is its own gear-slot name, so the skin can show it
 	# like a built-in weapon and a shop item can hide it.
 	"Bow",
+	# Skeleton-Rogue back prop (free Dark archer default).
+	"Quiver",
 ]
 const GEAR_DEFAULT := {
 	Cls.WARRIOR: ["1H_Sword", "Spike_Shield"],
@@ -438,6 +440,13 @@ var weapon_rotation_offset := Vector3.ZERO
 var weapon_world_offset := Vector3.ZERO
 var weapon_roll := 0.0
 var weapon_lean := 0.0
+# Purchased gear (weapon and shield) is one list so a two-handed weapon, a
+# one-handed weapon + shield and the bare class default all share the same
+# per-frame bone follow. `weapon_instance` stays the weapon's entry for the
+# lobby showcase and the cast position.
+var external_gear: Array = []
+var shield_instance: Node3D = null
+var shield_attachment: Node3D = null
 # Lobby showcase only: an extra world-space turn around the grip. The catalogue
 # rotation is tuned for the match camera behind the hero; the inventory camera
 # looks at the front, where a shaft can point straight at the lens and read as a
@@ -540,34 +549,40 @@ func _find_skeleton(node: Node) -> Skeleton3D:
 
 
 func _update_weapon_transform() -> void:
-	if weapon_instance == null or not is_instance_valid(weapon_instance):
-		return
-	if weapon_skeleton == null or not is_instance_valid(weapon_skeleton) or weapon_bone_index < 0:
-		return
-	var bone_world := weapon_skeleton.global_transform * weapon_skeleton.get_bone_global_pose(weapon_bone_index)
-	# жёстко к кости руки: оружие повторяет наклон корпуса
-	var base := bone_world.basis.orthonormalized()
-	var offset_basis := Basis.from_euler(Vector3(
-		deg_to_rad(weapon_rotation_offset.x),
-		deg_to_rad(weapon_rotation_offset.y),
-		deg_to_rad(weapon_rotation_offset.z)
-	))
-	if absf(weapon_roll) > 0.01:
-		offset_basis = offset_basis * Basis(Vector3.UP, deg_to_rad(weapon_roll))
-	if absf(weapon_lean) > 0.01:
-		offset_basis = Basis(Vector3.BACK, deg_to_rad(weapon_lean)) * offset_basis
-	var basis := base * offset_basis
-	# Preview readability turn (see `weapon_preview_turn`): applied in world
-	# space around the grip, so the weapon stays attached to the same hand point.
-	if weapon_preview_turn != Basis.IDENTITY:
-		basis = weapon_preview_turn * basis
-	basis = basis.scaled(Vector3.ONE * weapon_base_scale * weapon_preview_scale)
-	# The tuner stores the offset in world space, not in the hand's local axes.
-	weapon_instance.global_transform = Transform3D(basis, bone_world.origin + weapon_world_offset)
-	# The weapon must disappear with the hero (death, bush stealth, fog), but
-	# only after the death clip has played: a sword that vanishes a frame
-	# before the body falls reads as a glitch.
-	weapon_instance.visible = (not dead or death_anim_active) and (visual == null or visual.visible)
+	# Every external item follows its own hand bone every frame; built-in gear
+	# is a child of a BoneAttachment3D and does not need this.
+	for entry in external_gear:
+		var instance := entry.get("instance") as Node3D
+		var skeleton := entry.get("skeleton") as Skeleton3D
+		var bone_index := int(entry.get("bone_index", -1))
+		if instance == null or not is_instance_valid(instance) or skeleton == null \
+				or not is_instance_valid(skeleton) or bone_index < 0:
+			continue
+		var bone_world := skeleton.global_transform * skeleton.get_bone_global_pose(bone_index)
+		# Local hand-axis placement: the same transform a BoneAttachment3D
+		# would apply to a mesh authored for the KayKit rig.
+		var rotation: Vector3 = entry.get("rotation", Vector3.ZERO)
+		var local_basis := Basis.from_euler(Vector3(
+			deg_to_rad(rotation.x), deg_to_rad(rotation.y), deg_to_rad(rotation.z)
+		))
+		if absf(float(entry.get("roll", 0.0))) > 0.01:
+			local_basis = local_basis * Basis(Vector3.UP, deg_to_rad(float(entry.get("roll", 0.0))))
+		if absf(float(entry.get("lean", 0.0))) > 0.01:
+			local_basis = Basis(Vector3.BACK, deg_to_rad(float(entry.get("lean", 0.0)))) * local_basis
+		var basis := bone_world.basis.orthonormalized() * local_basis
+		var local_position: Vector3 = entry.get("position", Vector3.ZERO)
+		var origin := bone_world.origin + bone_world.basis * local_position
+		if bool(entry.get("weapon", false)) and weapon_preview_turn != Basis.IDENTITY:
+			# Showcase readability turn, applied in world space around the grip.
+			basis = weapon_preview_turn * basis
+		var item_scale := float(entry.get("scale", 1.0))
+		if bool(entry.get("weapon", false)):
+			item_scale *= weapon_preview_scale
+		instance.global_transform = Transform3D(basis.scaled(Vector3.ONE * item_scale), origin)
+		# The weapon must disappear with the hero (death, bush stealth, fog), but
+		# only after the death clip has played: a sword that vanishes a frame
+		# before the body falls reads as a glitch.
+		instance.visible = (not dead or death_anim_active) and (visual == null or visual.visible)
 
 
 func _process(delta: float) -> void:
@@ -1295,6 +1310,10 @@ func _load_model() -> Node3D:
 	var scene_path := ""
 	var skin_id := _equipped_skin_id()
 	if skin_id > 0:
+		var skin_scene := SkinCatalog.model_scene(skin_id)
+		if skin_scene != null:
+			model_path = String(SkinCatalog.get_item(skin_id).get("model", ""))
+			return skin_scene.instantiate() as Node3D
 		var skin := SkinCatalog.get_item(skin_id)
 		if not skin.is_empty():
 			scene_path = String(skin.get("model", ""))
@@ -1428,12 +1447,50 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 
+## Fallback gear for a skeleton rig whose scene was compiled without hand
+## meshes (a stale exported `character.tscn` showed every skeleton with empty
+## hands). Item ids from WeaponCatalog: weapon + shield for the free defaults
+## and the bought Skeleton-Warrior.
+const SKIN_FALLBACK_GEAR := {
+	4: [205, 305],  # Skeleton-Warrior: blade + large shield
+	5: [206, 307],  # Minion: axe + small shield
+	6: [208, 0],    # Skeleton-Rogue: crossbow, no shield
+	7: [207, 0],    # Skeleton-Mage: staff, no shield
+}
+
+
 func _apply_gear_selection() -> void:
 	_clear_external_weapon()
+	var skin_id := _equipped_skin_id()
 	if gear_nodes.is_empty():
+		# A rig-only scene (the exported build shipped one): rebuild the gear
+		# the skin expects from the catalogue meshes instead of leaving the
+		# hands empty.
+		_attach_skin_fallback_gear(skin_id)
 		return
 	var weapon_id := _equipped_weapon_id()
+	var shield_id := _equipped_shield_id()
+	var weapon_item := WeaponCatalog.get_item(weapon_id)
+	var weapon_fits := (
+		not weapon_item.is_empty()
+		and String(weapon_item.get("kind", "weapon")) == "weapon"
+		and WeaponCatalog.fits_skin(weapon_id, skin_id)
+	)
+	var shield_item := WeaponCatalog.get_item(shield_id)
+	var shield_fits := (
+		not shield_item.is_empty()
+		and String(shield_item.get("kind", "")) == "shield"
+		and WeaponCatalog.fits_skin(shield_id, skin_id)
+	)
+	var two_handed := weapon_fits and bool(weapon_item.get("two_handed", false))
+	if two_handed:
+		# A two-handed grip leaves no arm for the shield.
+		shield_fits = false
 	var selected := _selected_gear(weapon_id)
+	if weapon_fits:
+		selected = _without_weapon_gear(selected)
+	if shield_fits or two_handed:
+		selected = _without_shield_gear(selected)
 	# Only meshes this rig really has may be shown: a skin can list the stock
 	# `1H_Sword`/`Spike_Shield` while its own rig ships axes and a round shield.
 	var shown := _resolved_gear_names(selected)
@@ -1442,12 +1499,67 @@ func _apply_gear_selection() -> void:
 		if gear_node != null and is_instance_valid(gear_node):
 			gear_node.visible = String(gear_name) in shown
 	weapon_attachment = null
-	if not shown.is_empty():
+	if weapon_fits:
+		# Purchased melee/ranged weapon: the ready-made mesh hangs on the hand
+		# bone and replaces the rig's own weapon.
+		_attach_purchased_gear(weapon_id, true)
+	elif not shown.is_empty():
 		weapon_attachment = gear_nodes.get(String(shown[0])) as Node3D
-	if _uses_external_model(weapon_id):
-		# External weapons replace the built-in gear entirely; the model is
-		# attached to the hand bone and follows the same animation.
-		_setup_external_weapon(weapon_id)
+	if shield_fits:
+		_attach_purchased_gear(shield_id, false)
+
+
+## Removes the rig's own weapon meshes while keeping shields, the quiver and
+## cosmetics (a mug, a spellbook, a hat) that are not the held weapon.
+func _without_weapon_gear(selected: Array) -> Array:
+	var filtered: Array = []
+	for gear_name in selected:
+		var name := String(gear_name)
+		if not _is_weapon_gear_name(name):
+			filtered.append(name)
+	return filtered
+
+
+func _without_shield_gear(selected: Array) -> Array:
+	var filtered: Array = []
+	for gear_name in selected:
+		if not String(gear_name).ends_with("_Shield"):
+			filtered.append(gear_name)
+	return filtered
+
+
+func _is_weapon_gear_name(gear_name: String) -> bool:
+	if gear_name.ends_with("_Shield") or gear_name == "Quiver" or gear_name == "Mug":
+		return false
+	if gear_name.begins_with("Spellbook"):
+		return false
+	return gear_name in GEAR_NAMES
+
+
+## Rebuilds the held gear from ready-made meshes when the rig scene has no
+## gear nodes at all. Player purchases win over the skin's own default.
+func _attach_skin_fallback_gear(skin_id: int) -> void:
+	var fallback: Array = SKIN_FALLBACK_GEAR.get(int(skin_id), [])
+	if fallback.is_empty():
+		return
+	var weapon_id := _equipped_weapon_id()
+	var shield_id := _equipped_shield_id()
+	var use_weapon := 0
+	if WeaponCatalog.fits_skin(weapon_id, skin_id) and not WeaponCatalog.is_shield(weapon_id):
+		use_weapon = weapon_id
+	else:
+		use_weapon = int(fallback[0])
+	var use_shield := 0
+	if fallback.size() > 1 and int(fallback[1]) > 0:
+		use_shield = int(fallback[1])
+	if WeaponCatalog.fits_skin(shield_id, skin_id) and WeaponCatalog.is_shield(shield_id):
+		use_shield = shield_id
+	if use_weapon > 0:
+		_attach_purchased_gear(use_weapon, true)
+		if bool(WeaponCatalog.get_item(use_weapon).get("two_handed", false)):
+			use_shield = 0
+	if use_shield > 0:
+		_attach_purchased_gear(use_shield, false)
 
 
 func _resolved_gear_names(selected: Array) -> Array:
@@ -1471,13 +1583,12 @@ func _resolved_gear_names(selected: Array) -> Array:
 
 
 func _uses_external_model(weapon_id: int) -> bool:
-	# Catalogue items without the `builtin` flag carry their own GLB: those
-	# replace the rig meshes and hang on the hand bone. The catalogue is empty
-	# now (no weapon is sold or owned), so this stays as the generic path.
+	# Catalogue items with a baked Mesh replace the rig meshes and hang on the
+	# hand bone.
 	var item := WeaponCatalog.get_item(weapon_id)
 	if item.is_empty() or bool(item.get("builtin", false)):
 		return false
-	return not String(item.get("model", "")).is_empty()
+	return not String(item.get("mesh", "")).is_empty()
 
 
 func _equipped_weapon_id() -> int:
@@ -1490,12 +1601,21 @@ func _equipped_weapon_id() -> int:
 	return MetaProgression.get_equipped_weapon(character_key)
 
 
+func _equipped_shield_id() -> int:
+	if not (is_player or preview_mode or game == null):
+		return 0
+	var character_key := WeaponCatalog.class_key(hero_class)
+	if character_key.is_empty():
+		return 0
+	return MetaProgression.get_equipped_shield(character_key)
+
+
 func _equipped_skin_id() -> int:
 	if not is_player and bot_skin_id > 0:
 		# Host-side showcase bot: the host assigned this id for the match, but
 		# enforce the side rule again so a stale/edited snapshot can never put a
 		# Light skin on a Dark bot (or the reverse).
-		return SkinCatalog.effective_skin_id(bot_skin_id, team)
+		return SkinCatalog.effective_skin_id(bot_skin_id, team, hero_class)
 	if not (is_player or preview_mode or game == null):
 		return 0
 	var character_key := WeaponCatalog.class_key(hero_class)
@@ -1505,7 +1625,7 @@ func _equipped_skin_id() -> int:
 	# In battle a bought skin is only worn on its own side; everywhere else
 	# (lobby preview, inventory, shop) the same skin stays visible.
 	if is_player and not preview_mode and game != null:
-		return SkinCatalog.effective_skin_id(skin_id, team)
+		return SkinCatalog.effective_skin_id(skin_id, team, hero_class)
 	return skin_id
 
 
@@ -1538,37 +1658,23 @@ func _rebuild_visual() -> void:
 
 ## A skin whose scene already ships its weapon mesh (KayKit skeletons, Ranger)
 ## keeps that mesh because its `default_gear` names the slot already in the rig.
-func _selected_gear(weapon_id: int) -> Array:
+func _selected_gear(_weapon_id: int) -> Array:
 	var skin_id := _equipped_skin_id()
 	if SkinCatalog.get_item(skin_id).size() > 0:
-		if _uses_external_model(weapon_id):
-			return []
 		return SkinCatalog.gear_for(skin_id, hero_class)
-	if _uses_external_model(weapon_id):
-		# External weapon: hide the built-in weapon and shield meshes.
-		return []
 	return GEAR_DEFAULT.get(hero_class, [])
 
 
-func _setup_external_weapon(weapon_id: int) -> void:
-	var item := WeaponCatalog.get_item(weapon_id)
+func _attach_purchased_gear(item_id: int, as_weapon: bool) -> void:
+	var item := WeaponCatalog.get_item(item_id)
 	if item.is_empty():
 		return
-	var path := String(item.get("model", ""))
-	if path.is_empty():
+	var mesh := WeaponCatalog.mesh_for(item_id)
+	if mesh == null:
+		push_warning("Gear mesh missing: %s" % String(item.get("mesh", "")))
 		return
-	var packed := load(path) as PackedScene
-	if packed == null:
-		push_warning("Weapon model missing: %s" % path)
-		return
-	var instance := packed.instantiate() as Node3D
-	if instance == null:
-		return
-	add_child(instance)
-	_disable_weapon_collisions(instance)
 	var skeleton := _find_skeleton_node(self)
 	if skeleton == null:
-		instance.queue_free()
 		return
 	var bone_name := String(item.get("hand", "handslot.r"))
 	var bone_index := -1
@@ -1577,20 +1683,42 @@ func _setup_external_weapon(weapon_id: int) -> void:
 			bone_index = i
 			break
 	if bone_index < 0:
-		instance.queue_free()
+		push_warning("Gear hand bone missing: %s" % bone_name)
 		return
-	weapon_instance = instance
-	weapon_skeleton = skeleton
-	weapon_bone_index = bone_index
-	weapon_base_scale = float(item.get("scale", 1.0))
-	weapon_rotation_offset = item.get("rotation", Vector3.ZERO)
-	weapon_world_offset = item.get("offset", Vector3.ZERO)
-	weapon_roll = float(item.get("roll", 0.0))
-	weapon_lean = float(item.get("lean", 0.0))
-	weapon_preview_turn = Basis.IDENTITY
-	weapon_preview_scale = 1.0
-	weapon_anim_player = null
-	_apply_external_weapon_glow(instance, item)
+	var instance := MeshInstance3D.new()
+	instance.name = ("Shop" if as_weapon else "ShopShield") + String(item.get("name", ""))
+	instance.mesh = mesh
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	add_child(instance)
+	_disable_weapon_collisions(instance)
+	var entry := {
+		"instance": instance,
+		"skeleton": skeleton,
+		"bone_index": bone_index,
+		"position": item.get("position", Vector3.ZERO),
+		"rotation": item.get("rotation", Vector3.ZERO),
+		"roll": float(item.get("roll", 0.0)),
+		"lean": float(item.get("lean", 0.0)),
+		"scale": float(item.get("scale", 1.0)),
+		"weapon": as_weapon,
+	}
+	external_gear.append(entry)
+	if as_weapon:
+		weapon_instance = instance
+		weapon_skeleton = skeleton
+		weapon_bone_index = bone_index
+		weapon_base_scale = float(item.get("scale", 1.0))
+		weapon_rotation_offset = item.get("rotation", Vector3.ZERO)
+		weapon_world_offset = item.get("position", Vector3.ZERO)
+		weapon_roll = float(item.get("roll", 0.0))
+		weapon_lean = float(item.get("lean", 0.0))
+		weapon_preview_turn = Basis.IDENTITY
+		weapon_preview_scale = 1.0
+		weapon_anim_player = null
+		weapon_attachment = instance
+	else:
+		shield_instance = instance
+		shield_attachment = instance
 	_update_weapon_transform()
 
 
@@ -1629,8 +1757,11 @@ func _apply_external_weapon_glow(weapon: Node3D, item: Dictionary) -> void:
 
 
 func _clear_external_weapon() -> void:
-	if weapon_instance != null and is_instance_valid(weapon_instance):
-		weapon_instance.queue_free()
+	for entry in external_gear:
+		var instance := entry.get("instance") as Node3D
+		if instance != null and is_instance_valid(instance):
+			instance.queue_free()
+	external_gear.clear()
 	weapon_instance = null
 	weapon_skeleton = null
 	weapon_bone_index = -1
@@ -1639,6 +1770,8 @@ func _clear_external_weapon() -> void:
 	weapon_lean = 0.0
 	weapon_preview_turn = Basis.IDENTITY
 	weapon_preview_scale = 1.0
+	shield_instance = null
+	shield_attachment = null
 	# The crit cast visuals live on the weapon, so a new weapon needs new ones.
 	crit_cast_visuals_ready = false
 	crit_cast_material_restores.clear()
@@ -1888,9 +2021,14 @@ func _play_weapon_attack_animation() -> void:
 
 
 func _uses_two_handed_weapon() -> bool:
-	# The gear list encodes the choice: any class or skin that lists a `2H_*`
-	# slot in its gear keeps the two-handed stance.
-	for gear_name in _selected_gear(_equipped_weapon_id()):
+	# A purchased two-handed item wins over the skin's default grip.
+	var weapon_id := _equipped_weapon_id()
+	var item := WeaponCatalog.get_item(weapon_id)
+	if not item.is_empty() and WeaponCatalog.fits_skin(weapon_id, _equipped_skin_id()):
+		return bool(item.get("two_handed", false))
+	# Otherwise the gear list encodes the choice: any class or skin that lists a
+	# `2H_*` slot in its gear keeps the two-handed stance.
+	for gear_name in _selected_gear(weapon_id):
 		if String(gear_name).begins_with("2H_"):
 			return true
 	return false
@@ -3258,7 +3396,7 @@ func preview_show_weapon_model(model_id: int, glow := Color.TRANSPARENT, glow_en
 			gear.visible = false
 			gear.material_override = null
 	weapon_attachment = null
-	_setup_external_weapon(model_id)
+	_attach_purchased_gear(model_id, true)
 	if weapon_instance == null or not is_instance_valid(weapon_instance):
 		return
 	weapon_attachment = weapon_instance

@@ -367,22 +367,24 @@ func TestGameStaticFilesAreServedFromTheGameServer(t *testing.T) {
 
 func TestSkinPrices(t *testing.T) {
 	// Skins are stored in the weapons array as 100 + skin id.
-	for _, skinID := range []int{101, 102, 103, 104, 106, 107} {
+	for _, skinID := range []int{101, 102, 103, 104} {
 		if weaponPrices[skinID] != 5000 {
 			t.Fatalf("skin %d price = %d, want 5000", skinID, weaponPrices[skinID])
 		}
 	}
-	// The KayKit minion (105) is the free Dark default: never sold.
-	if price, ok := weaponPrices[105]; ok {
-		t.Fatalf("skin 105 must not be for sale, found price %d", price)
+	// 105/106/107 are the free Dark defaults: never sold.
+	for _, freeID := range []int{105, 106, 107} {
+		if price, ok := weaponPrices[freeID]; ok {
+			t.Fatalf("free Dark default %d must not be for sale, found price %d", freeID, price)
+		}
 	}
 }
 
 // TestSkinPurchaseIdsAreKnown guards the client/server contract: SkinCatalog
 // maps skin N to unlock id 100+N, and every sellable id the catalogue ships
-// must be a known, purchasable item. 105 is the free Dark default.
+// must be a known, purchasable item. 105/106/107 are free Dark defaults.
 func TestSkinPurchaseIdsAreKnown(t *testing.T) {
-	for _, id := range []int{101, 102, 103, 104, 106, 107} {
+	for _, id := range []int{101, 102, 103, 104} {
 		if _, ok := weaponPrices[id]; !ok {
 			t.Fatalf("skin unlock id %d is missing from weaponPrices", id)
 		}
@@ -393,8 +395,10 @@ func TestSkinPurchaseIdsAreKnown(t *testing.T) {
 			t.Fatalf("validWeaponPurchase accepted skin id %d at a wrong price", id)
 		}
 	}
-	if _, ok := validWeaponPurchase(105, 0); ok {
-		t.Fatal("validWeaponPurchase accepted the free minion 105 as a sale")
+	for _, freeID := range []int{105, 106, 107} {
+		if _, ok := validWeaponPurchase(freeID, 0); ok {
+			t.Fatalf("validWeaponPurchase accepted the free Dark default %d as a sale", freeID)
+		}
 	}
 	if _, ok := validWeaponPurchase(108, 5000); ok {
 		t.Fatal("validWeaponPurchase accepted an unknown skin id")
@@ -406,13 +410,13 @@ func TestSkinPurchaseIdsAreKnown(t *testing.T) {
 // success that keeps the balance, so a retried request never charges twice.
 func TestSkinPurchaseIsIdempotent(t *testing.T) {
 	owned := "101,102"
-	for _, id := range []int{103, 104, 105, 106, 107} {
+	for _, id := range []int{103, 104, 200, 205, 305} {
 		if containsWing(owned, id) {
-			t.Fatalf("skin %d reported owned before purchase", id)
+			t.Fatalf("id %d reported owned before purchase", id)
 		}
 		owned = appendWing(owned, id)
 		if !containsWing(owned, id) {
-			t.Fatalf("skin %d not detected as owned after purchase", id)
+			t.Fatalf("id %d not detected as owned after purchase", id)
 		}
 		if containsWing(owned, 108) {
 			t.Fatal("an unpurchased id must not report owned")
@@ -427,29 +431,31 @@ func TestSkinPurchaseIsIdempotent(t *testing.T) {
 }
 
 func TestWeaponPricesCatalogue(t *testing.T) {
-	// Weapons are no longer sold: every catalogue id 1..17 must be rejected by
-	// /buy_weapon. Skin unlock ids 101,102,103,104,106,107 are the only priced
-	// entries (105 is the free Dark default).
+	// Ready-made pack gear owns the 200..208 (1000) and 300..308 (500) ranges.
+	for id := 200; id <= 208; id++ {
+		if price := weaponPrices[id]; price != 1000 {
+			t.Fatalf("weapon %d price = %d, want 1000", id, price)
+		}
+	}
+	for id := 300; id <= 308; id++ {
+		if price := weaponPrices[id]; price != 500 {
+			t.Fatalf("shield %d price = %d, want 500", id, price)
+		}
+	}
+	// The retired generated/legendary catalogue 1..17 must stay rejected.
 	for weaponID := 1; weaponID <= 17; weaponID++ {
 		if price, ok := weaponPrices[weaponID]; ok {
-			t.Fatalf("weapon %d must not be for sale, found price %d", weaponID, price)
+			t.Fatalf("retired weapon %d must not be for sale, found price %d", weaponID, price)
 		}
 	}
-	for _, skinID := range []int{101, 102, 103, 104, 106, 107} {
-		if price := weaponPrices[skinID]; price != 5000 {
-			t.Fatalf("skin %d price = %d, want 5000", skinID, price)
-		}
-	}
-	if price, ok := weaponPrices[105]; ok {
-		t.Fatalf("skin 105 must not be for sale, found price %d", price)
-	}
-	if len(weaponPrices) != 6 {
-		t.Fatalf("only six skins may be sold, got %v", weaponPrices)
+	// 4 skins + 9 weapons + 9 shields.
+	if len(weaponPrices) != 22 {
+		t.Fatalf("want 22 priced items, got %d: %v", len(weaponPrices), weaponPrices)
 	}
 }
 
 func TestWeaponPurchaseValidation(t *testing.T) {
-	// Every weapon id, including the retired short bow 5, is refused.
+	// Every retired catalogue id is refused.
 	for retiredID := 1; retiredID <= 17; retiredID++ {
 		for _, cost := range []int{0, 100, 400, 800, 1500} {
 			if _, ok := validWeaponPurchase(retiredID, cost); ok {
@@ -457,8 +463,8 @@ func TestWeaponPurchaseValidation(t *testing.T) {
 			}
 		}
 	}
-	// Skins still go through the same endpoint, six at their own price.
-	for _, skinID := range []int{101, 102, 103, 104, 106, 107} {
+	// Skins still go through the same endpoint, four at their own price.
+	for _, skinID := range []int{101, 102, 103, 104} {
 		want := weaponPrices[skinID]
 		if price, ok := validWeaponPurchase(skinID, want); !ok || price != want {
 			t.Fatalf("skin %d for %d must be accepted, got price %d ok %v", skinID, want, price, ok)
@@ -467,8 +473,21 @@ func TestWeaponPurchaseValidation(t *testing.T) {
 			t.Fatalf("skin %d with a wrong cost must be rejected", skinID)
 		}
 	}
-	if _, ok := validWeaponPurchase(105, 0); ok {
-		t.Fatal("the free minion 105 must not be purchasable")
+	// Pack weapons and shields are sold at their listed prices.
+	for _, id := range []int{200, 201, 202, 203, 204, 205, 206, 207, 208} {
+		if price, ok := validWeaponPurchase(id, 1000); !ok || price != 1000 {
+			t.Fatalf("weapon %d for 1000 must be accepted, got price %d ok %v", id, price, ok)
+		}
+	}
+	for _, id := range []int{300, 301, 302, 303, 304, 305, 306, 307, 308} {
+		if price, ok := validWeaponPurchase(id, 500); !ok || price != 500 {
+			t.Fatalf("shield %d for 500 must be accepted, got price %d ok %v", id, price, ok)
+		}
+	}
+	for _, freeID := range []int{105, 106, 107} {
+		if _, ok := validWeaponPurchase(freeID, 0); ok {
+			t.Fatalf("the free Dark default %d must not be purchasable", freeID)
+		}
 	}
 	if _, ok := validWeaponPurchase(9999, 100); ok {
 		t.Fatal("an unknown weapon must be rejected")

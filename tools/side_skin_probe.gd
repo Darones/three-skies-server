@@ -153,34 +153,38 @@ func _check_catalog() -> void:
 	for skin_id in light_ids:
 		_expect(SkinCatalog.side_of(skin_id) == SkinCatalog.SIDE_LIGHT,
 			"skin %d side %s != light" % [skin_id, SkinCatalog.side_of(skin_id)])
-		_expect(SkinCatalog.effective_skin_id(skin_id, 0) == skin_id,
+		_expect(SkinCatalog.effective_skin_id(skin_id, 0, int(SkinCatalog.get_item(skin_id)["class"])) == skin_id,
 			"skin %d hidden on its own (light) side" % skin_id)
-		_expect(SkinCatalog.effective_skin_id(skin_id, 1) == SkinCatalog.DARK_DEFAULT_SKIN_ID,
-			"skin %d on dark did not fall back to the minion" % skin_id)
+		_expect(SkinCatalog.effective_skin_id(skin_id, 1, int(SkinCatalog.get_item(skin_id)["class"]))
+			== SkinCatalog.default_skin_for_class(int(SkinCatalog.get_item(skin_id)["class"])),
+			"skin %d on dark did not fall back to its class default" % skin_id)
 		_expect(SkinCatalog.side_note(skin_id) == "Виден за Свет",
 			"skin %d side note %s" % [skin_id, SkinCatalog.side_note(skin_id)])
 	for skin_id in dark_ids:
 		_expect(SkinCatalog.side_of(skin_id) == SkinCatalog.SIDE_DARK,
 			"skin %d side %s != dark" % [skin_id, SkinCatalog.side_of(skin_id)])
-		_expect(SkinCatalog.effective_skin_id(skin_id, 1) == skin_id,
+		_expect(SkinCatalog.effective_skin_id(skin_id, 1, int(SkinCatalog.get_item(skin_id)["class"])) == skin_id,
 			"skin %d hidden on its own (dark) side" % skin_id)
-		_expect(SkinCatalog.effective_skin_id(skin_id, 0) == 0,
+		_expect(SkinCatalog.effective_skin_id(skin_id, 0, int(SkinCatalog.get_item(skin_id)["class"])) == 0,
 			"skin %d leaked to the light side" % skin_id)
-		_expect(SkinCatalog.side_note(skin_id) == "Виден за Тьму",
+		var want_note := "Бесплатно · Дефолт Тьмы" if SkinCatalog.is_free(skin_id) else "Виден за Тьму"
+		_expect(SkinCatalog.side_note(skin_id) == want_note,
 			"skin %d side note %s" % [skin_id, SkinCatalog.side_note(skin_id)])
 	_expect(SkinCatalog.DARK_DEFAULT_SKIN_ID == 5, "dark default is not skin 5")
 	_expect(SkinCatalog.side_of(5) == SkinCatalog.SIDE_DARK, "minion 5 is not dark")
-	_expect(SkinCatalog.effective_skin_id(5, 1) == 5, "minion 5 hidden on dark")
-	_expect(SkinCatalog.effective_skin_id(5, 0) == 0, "minion 5 leaked to light")
+	_expect(SkinCatalog.effective_skin_id(5, 1, 0) == 5, "minion 5 hidden on dark")
+	_expect(SkinCatalog.effective_skin_id(5, 0, 0) == 0, "minion 5 leaked to light")
 	_expect(SkinCatalog.effective_skin_id(0, 0) == 0, "skin 0 on light != 0")
-	_expect(SkinCatalog.effective_skin_id(0, 1) == 5, "skin 0 on dark != minion")
-	_expect(SkinCatalog.effective_skin_id(99, 0) == 0, "unknown skin 99 on light != 0")
-	_expect(SkinCatalog.effective_skin_id(99, 1) == 5, "unknown skin 99 on dark != minion")
-	_expect(SkinCatalog.side_note(5) == "Бесплатный дефолт Тьмы",
+	_expect(SkinCatalog.effective_skin_id(0, 1, 0) == 5, "skin 0 warrior on dark != minion")
+	_expect(SkinCatalog.effective_skin_id(0, 1, 1) == 7, "skin 0 mage on dark != skeleton mage")
+	_expect(SkinCatalog.effective_skin_id(0, 1, 2) == 6, "skin 0 archer on dark != skeleton rogue")
+	_expect(SkinCatalog.effective_skin_id(99, 0, 0) == 0, "unknown skin 99 on light != 0")
+	_expect(SkinCatalog.effective_skin_id(99, 1, 0) == 5, "unknown skin 99 on dark != minion")
+	_expect(SkinCatalog.side_note(5) == "Бесплатно · Дефолт Тьмы",
 		"minion side note %s" % SkinCatalog.side_note(5))
 	# The minion is the free Dark default, never a shop item.
 	_expect(5 not in SkinCatalog.ORDER, "skin 5 must not be in ORDER/shop")
-	_expect(SkinCatalog.ORDER.size() == 6, "ORDER has %d skins, want 6" % SkinCatalog.ORDER.size())
+	_expect(SkinCatalog.ORDER.size() == 4, "ORDER has %d skins, want 4" % SkinCatalog.ORDER.size())
 	_expect(int(SkinCatalog.get_item(5).get("price", -1)) == 0, "minion 5 price is not 0")
 	_expect(bool(SkinCatalog.get_item(5).get("not_for_sale", false)), "minion 5 is not marked free")
 	var shop_ids: Array[int] = []
@@ -276,7 +280,12 @@ func _check_minion_classes() -> void:
 	var expected_gear := {
 		0: ["1H_Sword", "Spike_Shield"],
 		1: ["1H_Wand"],
-		2: ["1H_Crossbow"],
+		2: ["1H_Crossbow", "Quiver"],
+	}
+	var expected_model := {
+		0: "skeleton_minion/character.tscn",
+		1: "skeleton_mage/character.tscn",
+		2: "skeleton_rogue/character.tscn",
 	}
 	var cases: Dictionary = {}
 	var x_positions := [-3.0, 0.0, 3.0]
@@ -288,10 +297,12 @@ func _check_minion_classes() -> void:
 		)
 		var gear := _visible_gear_names(minion)
 		var expected: Array = expected_gear[int(hero_class)]
-		_expect(int(minion._equipped_skin_id()) == SkinCatalog.DARK_DEFAULT_SKIN_ID,
-			"minion class %d equipped=%d" % [hero_class, int(minion._equipped_skin_id())])
-		_expect(String(minion.model_path).ends_with("skeleton_minion/character.tscn"),
-			"minion class %d model %s" % [hero_class, minion.model_path])
+		var want_skin := SkinCatalog.default_skin_for_class(int(hero_class))
+		_expect(int(minion._equipped_skin_id()) == want_skin,
+			"default class %d equipped=%d want=%d" % [
+				hero_class, int(minion._equipped_skin_id()), want_skin])
+		_expect(String(minion.model_path).ends_with(String(expected_model[int(hero_class)])),
+			"default class %d model %s" % [hero_class, minion.model_path])
 		for gear_name in expected:
 			_expect(gear_name in gear, "minion class %d missing %s (has %s)" % [
 				hero_class, gear_name, str(gear),
@@ -492,7 +503,7 @@ func _make_bot(parent: Node, cls: int, team_id: int, raw_skin: int, pos: Vector3
 	bot.name = node_name
 	# Mirrors game.gd::_spawn_hero: the host-side skin is filtered by side
 	# before setup() builds the body.
-	bot.bot_skin_id = SkinCatalog.effective_skin_id(raw_skin, team_id)
+	bot.bot_skin_id = SkinCatalog.effective_skin_id(raw_skin, team_id, cls)
 	parent.add_child(bot)
 	bot.setup(parent, cls, team_id, false)
 	bot.set_physics_process(false)
@@ -829,7 +840,7 @@ func _roster_rows() -> Array:
 			"team": team,
 			"class": clampi(int(entry.get("class", 0)), 0, 2),
 			"skin_id": raw_skin,
-			"effective_skin_id": SkinCatalog.effective_skin_id(raw_skin, team),
+			"effective_skin_id": SkinCatalog.effective_skin_id(raw_skin, team, int(entry.get("class", 0))),
 		})
 	return rows
 
@@ -991,7 +1002,7 @@ func _report_network() -> void:
 	var actual_team := team
 	if not self_info.is_empty():
 		actual_team = int(self_info["team"])
-	var expected_skin := SkinCatalog.effective_skin_id(equipped_skin, actual_team)
+	var expected_skin := SkinCatalog.effective_skin_id(equipped_skin, actual_team, hero_class)
 	var expected_model := _model_for_skin_or_class(expected_skin, hero_class)
 	_results["role"] = role
 	_results["tag"] = tag

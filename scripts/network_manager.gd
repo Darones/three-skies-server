@@ -1116,7 +1116,7 @@ func _build_join_payload() -> Dictionary:
 		payload["class_name"] = ["warrior", "mage", "fairy"][clampi(int(payload["class"]), 0, 2)]
 		var resume_key := WeaponCatalog.class_key(clampi(int(payload["class"]), 0, 2))
 		var resume_skin := MetaProgression.get_equipped_skin(resume_key) if not resume_key.is_empty() else 0
-		payload["skin_id"] = SkinCatalog.effective_skin_id(resume_skin, clampi(int(payload["team"]), 0, 1))
+		payload["skin_id"] = SkinCatalog.effective_skin_id(resume_skin, clampi(int(payload["team"]), 0, 1), clampi(int(payload["class"]), 0, 2))
 		print("[NET] resume request room=%d peer=%d" % [resume_room, int(payload["peer_id"])])
 	return payload
 

@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://art/generated/skeleton_rogue/rig.glb" id="1_rig"]
 [ext_resource type="AnimationLibrary" path="res://art/generated/kaykit_anim/kaykit_shared.res" id="2_anim"]
 [ext_resource type="ArrayMesh" path="res://art/generated/kaykit_weapons/crossbow.res" id="3_crossbow"]
+[ext_resource type="ArrayMesh" path="res://art/generated/kaykit_weapons/quiver.res" id="4_quiver"]
 
 [node name="Character" type="Node3D"]
 
@@ -19,3 +20,11 @@ bone_name = "handslot.r"
 
 [node name="1H_Crossbow" type="MeshInstance3D" parent="Visual/Rig_Medium/Skeleton3D/handslot_r"]
 mesh = ExtResource("3_crossbow")
+
+[node name="chest_quiver" type="BoneAttachment3D" parent="Visual/Rig_Medium/Skeleton3D"]
+bone_name = "chest"
+
+[node name="Quiver" type="MeshInstance3D" parent="Visual/Rig_Medium/Skeleton3D/chest_quiver"]
+position = Vector3(0, 0.05, -0.13)
+rotation = Vector3(0.35, 0, 0)
+mesh = ExtResource("4_quiver")

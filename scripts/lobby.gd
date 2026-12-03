@@ -1686,9 +1686,9 @@ func _build_shard_shop() -> void:
 func _shop_items_for(hero_index: int) -> Array:
 	var hero_class := int(SHOP_HERO_TABS[hero_index]["class"])
 	var items: Array = []
-	# Weapons and shields come back to the shop, so the lobby reads the
-	# catalogue records as-is (name / price / icon / side / kind). A record
-	# without a kind is a plain weapon; a shield carries "shield" in its kind.
+	# Weapons and shields are back in the shop, so the lobby reads the catalogue
+	# records as-is (name / price / kind / owner / icon). A record without a kind
+	# is a plain weapon; a shield carries "shield" in its kind.
 	for item in WeaponCatalog.items_for_class(hero_class):
 		var weapon_id := int(item["id"])
 		var card_art := String(item.get("card", ""))
@@ -1699,8 +1699,11 @@ func _shop_items_for(hero_index: int) -> Array:
 			icon = load(String(item["icon"])) as Texture2D
 		items.append({
 			"type": "weapon",
+			# The merged gear catalogue is the only source of ids: kind, owner,
+			# title, icon and unlock id are read from the record, never guessed.
 			"kind": String(item.get("kind", item.get("category", "weapon"))),
 			"id": weapon_id,
+			"unlock_id": int(item.get("unlock_id", weapon_id)),
 			"name": String(item.get("name", "")),
 			"price": int(item.get("price", 0)),
 			"icon": icon,
@@ -1710,6 +1713,10 @@ func _shop_items_for(hero_index: int) -> Array:
 			"side": String(item.get("side", "")),
 			"class": hero_class,
 			"rarity": String(item.get("rarity", "Оружие")),
+			# Card label approved by the owner: «Оружие · Воин Света»,
+			# «Щит · Воин Тьмы», ...
+			"kind_label": String(item.get("owner", "")),
+			"owner": String(item.get("owner", "")),
 			"description": String(item.get("description", "")),
 			"weapon_slot": String(item.get("weapon_slot", "")),
 		})
@@ -1745,6 +1752,11 @@ func _shop_item_label(item: Dictionary) -> String:
 	var label := String(item.get("label", "")).strip_edges()
 	if not label.is_empty():
 		return label
+	# Gear records carry the owner-approved wording with the side already in it
+	# («Оружие · Воин Света», «Щит · Владелец»), so it beats the derived guess.
+	var owner_label := String(item.get("owner", item.get("kind_label", ""))).strip_edges()
+	if not owner_label.is_empty():
+		return owner_label
 	if String(item.get("type", "")) == "skin":
 		var skin := SkinCatalog.get_item(int(item.get("id", 0)))
 		if not skin.is_empty():
@@ -2008,7 +2020,8 @@ func _make_shop_card(item: Dictionary) -> Control:
 	preview_stack.add_child(preview)
 
 	# ONE line under the art: «Скин воина тьмы», «Оружие · Воин Света»,
-	# «Щит · Воин Тьмы». No side notes, no rarity rows, no second caption.
+	# «Щит · Воин Тьмы». No side notes, no rarity rows, no second caption: the
+	# price lives in the buy button, so every card keeps the same height.
 	var skin_tier := String(item.get("tier", ""))
 	var title_color := Color(1.0, 0.82, 0.44) if (is_skin and skin_tier == "Свет") \
 		else (Color(0.78, 0.55, 1.0) if is_skin else Color(0.92, 0.85, 0.68))
@@ -2761,11 +2774,14 @@ func _refresh_weapon_shop() -> void:
 		button.disabled = is_unlocked or is_pending
 		card.add_theme_stylebox_override("panel", _wing_card_style(is_unlocked))
 	var hero_key: String = ["warrior", "mage", "fairy"][selected_class]
-	var equipped_id := MetaProgression.get_equipped_weapon(hero_key)
+	var equipped_weapon := MetaProgression.get_equipped_weapon(hero_key)
+	var equipped_shield := MetaProgression.get_equipped_shield(hero_key)
 	for weapon_id in weapon_inventory_statuses.keys():
 		var status_label := weapon_inventory_statuses[weapon_id] as Label
 		var owned: bool = weapon_id in MetaProgression.unlocked_weapons
-		var equipped: bool = owned and equipped_id == int(weapon_id)
+		var card_item := WeaponCatalog.get_item(int(weapon_id))
+		var is_shield := String(card_item.get("kind", "weapon")) == "shield"
+		var equipped: bool = owned and (equipped_shield if is_shield else equipped_weapon) == int(weapon_id)
 		var ribbon := status_label.get_parent() as Control
 		if ribbon != null:
 			ribbon.visible = equipped
@@ -2776,7 +2792,7 @@ func _refresh_weapon_shop() -> void:
 			button.visible = owned and not equipped
 			button.disabled = false
 		_apply_inventory_card_state(weapon_inventory_cards.get(weapon_id) as PanelContainer, equipped, owned)
-	var default_active := equipped_id == 0
+	var default_active := equipped_weapon == 0 and equipped_shield == 0
 	if default_weapon_icon != null:
 		default_weapon_icon.texture = _weapon_card_icon(0)
 		if default_weapon_card != null:
@@ -2792,7 +2808,7 @@ func _refresh_weapon_shop() -> void:
 		default_weapon_button.disabled = false
 	_apply_inventory_card_state(default_weapon_card, default_active, true)
 	var allowed_skins: Array[int] = []
-	for skin in SkinCatalog.items_for_class(selected_class):
+	for skin in SkinCatalog.wardrobe_items_for_class(selected_class):
 		var skin_id := int(skin["id"])
 		if MetaProgression.is_skin_unlocked(skin_id):
 			allowed_skins.append(skin_id)
@@ -3241,7 +3257,9 @@ func _weapon_card_icon(weapon_id: int) -> Texture2D:
 		var item := WeaponCatalog.get_item(weapon_id)
 		if item.is_empty():
 			return null
-		source = load(String(item.get("icon", ""))) as Texture2D
+		source = WeaponCatalog.icon_for(weapon_id)
+		if source == null:
+			source = load(String(item.get("icon", ""))) as Texture2D
 	if not _weapon_icon_reads(source):
 		# Too thin (or empty) to be recognised in a thumb: ask for a render of the
 		# real model. Returns immediately; `_apply_weapon_icon_textures()` swaps
@@ -4050,7 +4068,7 @@ func _build_player_menu() -> void:
 	default_skin_status = default_skin_entry["status"]
 	default_skin_button = default_skin_entry["button"]
 	default_skin_button.pressed.connect(_on_default_skin_pressed)
-	for skin_id in SkinCatalog.ORDER:
+	for skin_id in SkinCatalog.wardrobe_ids():
 		var skin_item := SkinCatalog.get_item(int(skin_id))
 		if skin_item.is_empty():
 			continue
@@ -4940,8 +4958,11 @@ func _refresh_preview_caption(skin_id: int) -> void:
 	if skin.is_empty():
 		preview_name_label.text = "Стандартный вид"
 		# The lobby has no battle side yet, so the showcase keeps the Light
-		# human default and names the Dark default for the same hero.
-		preview_rarity_label.text = "%s · Базовый образ" % _hero_display_name()
+		# human default and names the Dark default for THIS class.
+		var dark_default := SkinCatalog.get_item(
+			SkinCatalog.default_skin_for_class(selected_class))
+		var dark_name := String(dark_default.get("short_name", "Скелет"))
+		preview_rarity_label.text = "%s · Базовый · За Тьму: %s" % [_hero_display_name(), dark_name]
 		preview_rarity_label.add_theme_color_override("font_color", Color(0.62, 0.68, 0.78))
 		return
 	var tier := String(skin.get("tier", ""))
@@ -5179,6 +5200,7 @@ func _refresh_wing_inventory() -> void:
 func _on_default_weapon_pressed() -> void:
 	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
 	MetaProgression.set_equipped_weapon(character_key, 0)
+	MetaProgression.set_equipped_shield(character_key, 0)
 	_refresh_weapon_shop()
 	_refresh_player_menu()
 
@@ -5216,7 +5238,10 @@ func _on_inventory_weapon_pressed(weapon_id: int) -> void:
 	var weapon_character := _weapon_character_key(weapon_id)
 	if weapon_character.is_empty():
 		return
-	MetaProgression.set_equipped_weapon(weapon_character, weapon_id)
+	if WeaponCatalog.is_shield(weapon_id):
+		MetaProgression.set_equipped_shield(weapon_character, weapon_id)
+	else:
+		MetaProgression.set_equipped_weapon(weapon_character, weapon_id)
 	_refresh_weapon_shop()
 	_refresh_player_menu()
 

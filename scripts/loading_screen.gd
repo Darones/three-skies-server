@@ -1123,7 +1123,7 @@ func _set_slot_entry(team_index: int, slot_index: int, player_name: String, clas
 	# A skin card replaces the class face only when the skin is legal for the
 	# slot's side. The server relays the equipped id; the side rule is applied
 	# here so a Light card never shows a Dark skin.
-	var side_skin := SkinCatalog.effective_skin_id(int(skin_id), team_index)
+	var side_skin := SkinCatalog.effective_skin_id(int(skin_id), team_index, class_index)
 	slot['skin_id'] = side_skin
 	slot['portrait'].texture = _skin_portrait(side_skin, class_index)
 	var is_local := not is_bot and player_name == MetaProgression.player_nickname

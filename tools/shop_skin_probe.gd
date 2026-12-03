@@ -77,7 +77,9 @@ func _ready() -> void:
 	MetaProgression.equipped_skins = {"warrior": 4, "mage": 7, "fairy": 2}
 
 	print("=== skin catalogue ===")
-	_check(SkinCatalog.ORDER == [1, 2, 3, 4, 6, 7], "skin catalogue has ids 1,2,3,4,6,7")
+	# 5/6/7 are the free Dark defaults (minion / skeleton mage / skeleton rogue)
+	# after the fix/skel-gear merge: they stay wearable but leave the shop.
+	_check(SkinCatalog.ORDER == [1, 2, 3, 4], "skin catalogue has ids 1,2,3,4")
 	_check(String(SkinCatalog.get_item(3).get("model", "")).ends_with("ranger/character.tscn"),
 		"skin 3 is the light Ranger")
 	_check(String(SkinCatalog.get_item(7).get("model", "")).ends_with("skeleton_mage/character.tscn"),
@@ -86,9 +88,9 @@ func _ready() -> void:
 	var mage_skins := SkinCatalog.items_for_class(1)
 	var fairy_skins := SkinCatalog.items_for_class(2)
 	_check(warrior_skins.size() == 2, "warrior has two skins (1, 4)")
-	_check(mage_skins.size() == 1 and int(mage_skins[0]["id"]) == 7,
-		"mage has the dark skin 7")
-	_check(fairy_skins.size() == 3, "fairy has three skins (2, 3, 6)")
+	_check(mage_skins.is_empty(),
+		"the mage buys no skin: 7 is the free Dark default")
+	_check(fairy_skins.size() == 2, "fairy has two skins (2, 3)")
 	# The two base skins are still sold to their classes (removebow/legacy).
 	var warrior_ids := _skin_ids(warrior_skins)
 	var fairy_ids := _skin_ids(fairy_skins)
@@ -142,10 +144,19 @@ func _ready() -> void:
 	for i in 4:
 		await get_tree().process_frame
 	# Every class has at least one item now; the shop shows `_shop_columns()`
-	# cards per page (2 on a phone, 3 on a desktop).
-	var expected_cards := [3, 1, 2]
+	# cards per page (2 on a phone, 3 on a desktop). The expected counts come
+	# from the merged catalogue itself: gear records + sold skins per class.
 	var tab_keys := ["fairy", "mage", "warrior"]
 	var columns := int(lobby.call("_shop_columns"))
+	var expected_cards := []
+	for hero_index in 3:
+		var hero_class: int = [2, 1, 0][hero_index]
+		var items: Array = lobby.call("_shop_items_for", hero_index)
+		var want := WeaponCatalog.item_ids_for_class(hero_class).size() \
+			+ SkinCatalog.items_for_class(hero_class).size()
+		_check(items.size() == want,
+			"tab %d offers %d catalogue items (got %d)" % [hero_class, want, items.size()])
+		expected_cards.append(items.size())
 	for hero_index in 3:
 		var tab_button := lobby.find_child("ShopHeroTab" + tab_keys[hero_index],
 			true, false) as Button

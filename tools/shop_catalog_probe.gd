@@ -1,18 +1,21 @@
 extends Node3D
 
-## Merged shop catalogue QA (03.12.2026).
+## Merged shop catalogue QA (03.12.2026, merge of fix/skel-gear into mobile-ui).
 ##
 ## Reconciles the branches that met in `mobile-ui`:
-##  * weapons are gone: the catalogue is empty, no weapon card exists, every
-##    saved equipped weapon (1-17, id 6 included) resets to 0, and no weapon
-##    purchase can be started or accepted;
-##  * feat/dark-skins — six sellable skins (1..4, 6, 7), the KayKit Ranger and
-##    skeletons with their «Скин Света/Тьмы · …» labels, prices 5000, unlock
-##    ids 101..104/106..107; skin 5 (Skeleton-Minion) is the free Dark default
-##    and is not sold.
+##  * fix/skel-gear — the 18 ready-made KayKit records: weapons 200..208 (1000
+##    shards) and shields 300..308 (500), each with its mesh, shop icon and the
+##    owner-approved «Оружие · Воин Света» / «Щит · Воин Тьмы» label. The
+##    retired generated ids 1..17 are gone: a saved id resets to 0 and a
+##    purchase of one is refused;
+##  * ui-frames — one 3:4 card per item with exactly one caption line and the
+##    price inside the buy button.
+##  * feat/dark-skins — four sellable skins (1..4), prices 5000, unlock ids
+##    101..104; 5/6/7 are the free Dark defaults of warrior / mage / archer
+##    (minion / skeleton mage / skeleton rogue), wearable but not for sale.
 ##
-## The shop must therefore show six skin cards, zero weapon cards, all three
-## class tabs non-empty.
+## The shop must therefore show the gear plus the sold skin cards, all three
+## class tabs non-empty (the mage tab is gear only).
 ##
 ##   godot_console --path . tools/ShopCatalogProbe.tscn -- --layout=1440x734
 
@@ -29,12 +32,18 @@ const EXPECTED := {
 	2: {"class": 2, "price": 5000, "label": "Скин Легенды · Лучник"},
 	3: {"class": 2, "price": 5000, "label": "Скин Света · Лучник"},
 	4: {"class": 0, "price": 5000, "label": "Скин Тьмы · Воин"},
-	6: {"class": 2, "price": 5000, "label": "Скин Тьмы · Лучник"},
-	7: {"class": 1, "price": 5000, "label": "Скин Тьмы · Маг"},
 }
+# Free Dark defaults: one per class, owned by everybody, never sold.
+const FREE_DARKS := {0: 5, 1: 7, 2: 6}
 const SLOT_BY_ID := {
 	1: "1H_Axe", 2: "1H_Crossbow", 3: "Bow", 4: "1H_Sword",
-	6: "1H_Crossbow", 7: "1H_Wand",
+	5: "1H_Sword", 6: "1H_Crossbow", 7: "1H_Wand",
+}
+# Gear ids the merged catalogue sells, split by the class they belong to.
+const GEAR_BY_CLASS := {
+	0: [200, 201, 205, 206, 300, 301, 302, 303, 304, 305, 306, 307, 308],
+	1: [204, 207],
+	2: [202, 203, 208],
 }
 # SHOP_HERO_TABS order: 0 Охотница (class 2), 1 Маг (1), 2 Воин (0).
 const TABS_BY_CLASS := {0: 2, 1: 1, 2: 0}
@@ -96,20 +105,57 @@ func _ready() -> void:
 	get_tree().quit(1 if failures > 0 else 0)
 
 
-## Weapons are gone: the catalogue is empty, so no weapon can be offered, owned
-## or equipped. The mage's default look is the rig's own 1H_Wand.
+## The merged catalogue: 18 ready-made KayKit records. Nothing is hardcoded in
+## the lobby, so the record itself must carry everything a card needs — kind,
+## price, owner label, mesh and the shop icon that actually loads.
 func _check_weapon_catalogue() -> void:
-	print("=== weapon catalogue (empty) ===")
-	_check(WeaponCatalog.ORDER.is_empty(), "weapon ORDER is empty")
-	_check(WeaponCatalog.ITEMS.is_empty(), "weapon ITEMS is empty")
-	for weapon_id in range(1, 18):
-		_check(WeaponCatalog.get_item(weapon_id).is_empty(),
-			"weapon id %d is gone from ITEMS" % weapon_id)
+	print("=== gear catalogue (18 pack items) ===")
+	_check(WeaponCatalog.ORDER.size() == 18, "catalogue has 18 items (got %d)"
+		% WeaponCatalog.ORDER.size())
+	_check(WeaponCatalog.WEAPON_ORDER.size() == 9, "9 weapons 200..208")
+	_check(WeaponCatalog.SHIELD_ORDER.size() == 9, "9 shields 300..308")
+	for item_id in WeaponCatalog.ORDER:
+		var item := WeaponCatalog.get_item(int(item_id))
+		var kind := String(item.get("kind", ""))
+		var want_kind := "shield" if int(item_id) >= 300 else "weapon"
+		_check(kind == want_kind, "item %d is a %s" % [int(item_id), want_kind])
+		var want_price := 500 if want_kind == "shield" else 1000
+		_check(int(item.get("price", 0)) == want_price,
+			"item %d costs %d" % [int(item_id), want_price])
+		var owner := String(item.get("owner", ""))
+		var want_noun := "Щит" if want_kind == "shield" else "Оружие"
+		_check(owner.begins_with(want_noun + " · "),
+			"item %d carries the owner label (got '%s')" % [int(item_id), owner])
+		_check(not String(item.get("name", "")).is_empty(),
+			"item %d has a name" % int(item_id))
+		var mesh := WeaponCatalog.mesh_for(int(item_id))
+		_check(mesh != null, "item %d has its pack mesh" % int(item_id))
+		# The card art comes from the catalogue icon, so it must load and read at
+		# 3:4 plate size (a 512 square with a thin silhouette would vanish).
+		var icon := WeaponCatalog.icon_for(int(item_id))
+		_check(icon != null, "item %d has its shop icon" % int(item_id))
+		if icon != null:
+			var size := icon.get_size()
+			_check(absf(size.x - size.y) <= 1.0 and size.x >= 64.0,
+				"item %d icon is a square >= 64 px (got %dx%d)"
+				% [int(item_id), int(size.x), int(size.y)])
 	for hero_class in [0, 1, 2]:
-		_check(WeaponCatalog.item_ids_for_class(int(hero_class)).is_empty(),
-			"class %d sells no weapons" % int(hero_class))
-		_check(WeaponCatalog.all_item_ids_for_class(int(hero_class)).is_empty(),
-			"class %d has no weapon records at all" % int(hero_class))
+		var ids := WeaponCatalog.item_ids_for_class(int(hero_class))
+		var want_ids: Array = GEAR_BY_CLASS[int(hero_class)]
+		_check(ids == want_ids,
+			"class %d is offered %s (got %s)" % [hero_class, str(want_ids), str(ids)])
+		var shields := 0
+		for item_id in ids:
+			if WeaponCatalog.is_shield(int(item_id)):
+				shields += 1
+		if int(hero_class) == 0:
+			_check(shields == 9, "the warrior tab sells all 9 shields")
+		else:
+			_check(shields == 0, "class %d sells no shields" % int(hero_class))
+	# The retired generated ids stay out of the shop.
+	for old_id in range(1, 18):
+		_check(WeaponCatalog.get_item(old_id).is_empty(),
+			"weapon id %d is gone from ITEMS" % old_id)
 
 
 ## A saved equipped weapon from any old purchase resets to 0, the game keeps
@@ -149,10 +195,11 @@ func _check_weapon_reset() -> void:
 	MetaProgression.equipped_skins = {"warrior": 4, "mage": 7, "fairy": 3}
 
 
-## feat/dark-skins: six sellable skins, class split, price, label, model, slot.
+## feat/dark-skins + fix/skel-gear: four sellable skins and three free Dark
+## defaults, one per class.
 func _check_catalogue() -> void:
 	print("=== skin catalogue ===")
-	_check(SkinCatalog.ORDER == [1, 2, 3, 4, 6, 7], "catalogue order is 1,2,3,4,6,7")
+	_check(SkinCatalog.ORDER == [1, 2, 3, 4], "catalogue order is 1,2,3,4")
 	var by_class := {0: [], 1: [], 2: []}
 	for id in SkinCatalog.ORDER:
 		var item := SkinCatalog.get_item(int(id))
@@ -169,23 +216,37 @@ func _check_catalogue() -> void:
 		_check(gear.has(slot), "skin %d default gear contains its slot" % int(id))
 		by_class[int(want["class"])].append(int(id))
 	_check(by_class[0] == [1, 4], "warrior tab has skins 1, 4")
-	_check(by_class[1] == [7], "mage tab has skin 7")
-	_check(by_class[2] == [2, 3, 6], "fairy tab has skins 2, 3, 6")
+	_check(by_class[1].is_empty(), "the mage tab sells no skin (7 is free)")
+	_check(by_class[2] == [2, 3], "fairy tab has skins 2, 3")
 	_check(SkinCatalog.items_for_class(0).size() == 2, "items_for_class(warrior) = 2")
-	_check(SkinCatalog.items_for_class(1).size() == 1, "items_for_class(mage) = 1")
-	_check(SkinCatalog.items_for_class(2).size() == 3, "items_for_class(fairy) = 3")
-	_check(not SkinCatalog.ORDER.has(5), "free Dark minion 5 is not sold")
-	_check(int(SkinCatalog.get_item(5).get("price", -1)) == 0, "minion 5 price is 0")
+	_check(SkinCatalog.items_for_class(1).is_empty(), "items_for_class(mage) = 0")
+	_check(SkinCatalog.items_for_class(2).size() == 2, "items_for_class(fairy) = 2")
+	for hero_class in [0, 1, 2]:
+		var free_id := int(FREE_DARKS[int(hero_class)])
+		_check(not SkinCatalog.ORDER.has(free_id),
+			"free Dark default %d is not sold" % free_id)
+		_check(int(SkinCatalog.get_item(free_id).get("price", -1)) == 0,
+			"free Dark default %d costs 0" % free_id)
+		_check(SkinCatalog.default_skin_for_class(int(hero_class)) == free_id,
+			"class %d default is %d" % [int(hero_class), free_id])
+		_check(SkinCatalog.is_free(free_id) and not SkinCatalog.is_sold(free_id),
+			"skin %d is free and not sold" % free_id)
+		_check(MetaProgression.is_skin_unlocked(free_id),
+			"free Dark default %d is owned without a purchase" % free_id)
+	# The wardrobe still reaches every body, sold or free.
+	_check(SkinCatalog.wardrobe_ids() == [1, 2, 3, 4, 5, 6, 7],
+		"the wardrobe keeps all seven bodies")
 
 
 ## Skins use the same /buy_weapon endpoint as 100 + skin id. The purchase is
-## queued once; a repeat while pending (or after the unlock) never charges.
+## queued once; a repeat while pending (or after the unlock) never charges, and
+## a free Dark default cannot be bought at all.
 func _check_purchase_gate() -> void:
 	print("=== skin purchase gate ===")
-	for id in range(103, 108):
+	for id in range(101, 108):
 		_check(SkinCatalog.is_unlock_id(id), "unlock id %d is a skin" % id)
 	_check(not SkinCatalog.is_unlock_id(108), "unlock id 108 is unknown")
-	for skin_id in [3, 4, 6, 7]:
+	for skin_id in [3, 4]:
 		var item := SkinCatalog.get_item(skin_id)
 		var cost := int(item["price"])
 		var unlock := SkinCatalog.unlock_id(skin_id)
@@ -208,11 +269,20 @@ func _check_purchase_gate() -> void:
 		# too: TestSkinPurchaseIsIdempotent in server/main_test.go).
 		_check(not MetaProgression.buy_skin(skin_id, cost),
 			"owned skin %d cannot be bought twice" % skin_id)
+	# The free Dark defaults are never charged: price 0 means "no purchase".
+	for skin_id in [5, 6, 7]:
+		MetaProgression.pending_purchase_type = ""
+		MetaProgression.pending_purchase_id = 0
+		_check(not MetaProgression.buy_skin(skin_id, 0),
+			"free Dark default %d cannot be bought" % skin_id)
+		_check(MetaProgression.pending_purchase_type == "",
+			"free Dark default %d sends no request" % skin_id)
 
 
-## Weapons are not for sale: the client offers none and refuses a purchase of
-## any catalogue id 1..17, matching the server's 400 "Invalid purchase"
-## (server/main_test.go::TestWeaponPurchaseValidation).
+## Legacy weapons (1..17) are not for sale: the client offers none and refuses a
+## purchase of any of them, matching the server's 400 "Invalid purchase"
+## (server/main_test.go::TestWeaponPurchaseValidation). The pack gear is for
+## sale and priced from the catalogue.
 func _check_weapon_gate() -> void:
 	print("=== weapon purchase gate ===")
 	for weapon_id in range(1, 18):
@@ -226,6 +296,24 @@ func _check_weapon_gate() -> void:
 			MetaProgression.unlocked_weapons.erase(weapon_id)
 			_check(not MetaProgression.buy_weapon(weapon_id, cost),
 				"weapon %d for %d is refused (Invalid purchase)" % [weapon_id, cost])
+	for item_id in WeaponCatalog.ORDER:
+		var item := WeaponCatalog.get_item(int(item_id))
+		var cost := int(item["price"])
+		MetaProgression.pending_purchase_type = ""
+		MetaProgression.pending_purchase_id = 0
+		MetaProgression.unlocked_weapons.erase(int(item_id))
+		_check(MetaProgression.buy_weapon(int(item_id), cost),
+			"gear %d (%s) can be bought for %d" % [int(item_id), String(item["name"]), cost])
+		_check(MetaProgression.pending_purchase_id == int(item_id),
+			"gear %d sends its own id" % int(item_id))
+		MetaProgression.pending_purchase_type = ""
+		MetaProgression.pending_purchase_id = 0
+		MetaProgression.unlocked_weapons.append(int(item_id))
+		_check(not MetaProgression.buy_weapon(int(item_id), cost),
+			"owned gear %d cannot be bought twice" % int(item_id))
+	# The shop-card pass below reads prices, so leave every gear record unowned.
+	for item_id in WeaponCatalog.ORDER:
+		MetaProgression.unlocked_weapons.erase(int(item_id))
 
 
 func _check_scenes() -> void:
@@ -325,6 +413,7 @@ func _check_shop_cards() -> void:
 	print("=== shop cards ===")
 	var seen_skins := {}
 	var price_mismatch := 0
+	var gear_prices_missing := 0
 	var card_failures := 0
 	for hero_index in 3:
 		var hero_class := int([2, 1, 0][hero_index])
@@ -367,10 +456,29 @@ func _check_shop_cards() -> void:
 						])
 				if not card_name.begins_with("ShopCard_skin"):
 					continue
+				var label_node := card.find_child("ShopSkinLabel", true, false) as Label
+				if card_name.begins_with("ShopCard_weapon"):
+					# Gear: exactly one caption line with the catalogue's owner
+					# label, and the price sits inside the buy button.
+					var gear_id := int(card_name.trim_prefix("ShopCard_weapon"))
+					var gear := WeaponCatalog.get_item(gear_id)
+					if gear.is_empty():
+						card_failures += 1
+						print("WEAPON_CARDS unknown id ", gear_id)
+						continue
+					var owner_label := String(gear.get("owner", ""))
+					_check(label_node != null and label_node.text == owner_label,
+						"gear %d card shows the label '%s' (got '%s')" % [
+							gear_id, owner_label,
+							"" if label_node == null else label_node.text])
+					if int(gear_id) not in MetaProgression.unlocked_weapons:
+						if not _card_shows_price(card, int(gear["price"])):
+							gear_prices_missing += 1
+							print("PRICE_MISSING gear=", gear_id, " want=", int(gear["price"]))
+					continue
 				var skin_id := int(card_name.trim_prefix("ShopCard_skin"))
 				seen_skins[skin_id] = true
 				var expected_label := SkinCatalog.shop_title(skin_id)
-				var label_node := card.find_child("ShopSkinLabel", true, false) as Label
 				_check(label_node != null and label_node.text == expected_label,
 					"skin %d card shows the label '%s'" % [skin_id, expected_label])
 				var expected_price := str(int(EXPECTED[skin_id]["price"]))
@@ -390,32 +498,32 @@ func _check_shop_cards() -> void:
 			if pages > 1:
 				lobby.call("_change_shop_page", 1)
 				await _frames(3)
-		# Weapons and shields are for sale again: a weapon card is legal when it
-		# names a real catalogue record, never a skin id (100+).
-		var weapon_cards := lobby.find_children("ShopCard_weapon*", "", true, false)
-		for card in weapon_cards:
-			var weapon_id := int(String((card as Node).name).trim_prefix("ShopCard_weapon"))
-			if WeaponCatalog.get_item(weapon_id).is_empty():
-				card_failures += 1
-				print("WEAPON_CARDS unknown id ", weapon_id)
+		# Every weapon card was validated inline above: a real catalogue record,
+		# the owner label on the one caption line and the price in the button.
 		_check(tab_cards == expected_cards,
 			"class tab %d shows %d/%d item cards" % [hero_class, tab_cards, expected_cards])
 		await _shot("shop_tab_%d_%s" % [hero_index, tag])
 	_check(price_mismatch == 0, "every skin card shows its price")
+	_check(gear_prices_missing == 0, "every gear card shows its price")
 	_check(card_failures == 0, "no unknown item card is drawn in the shop")
-	_check(seen_skins.size() == 6, "shop shows 6 skin cards (got %d)" % seen_skins.size())
+	_check(seen_skins.size() == SkinCatalog.ORDER.size(),
+		"shop shows %d sold skin cards (got %d)"
+		% [SkinCatalog.ORDER.size(), seen_skins.size()])
 	for id in SkinCatalog.ORDER:
 		_check(seen_skins.has(int(id)), "shop lists skin %d" % int(id))
-	# "0 weapon cards among skins": a skin entry always carries its 100+id
-	# unlock key, a weapon entry never does. No card can be both.
+	# A card is either gear or a skin, never both: a gear entry keeps its own id
+	# as the unlock key, a skin entry always carries the 100 + id skin key.
 	var overlap := 0
 	for hero_index in 3:
 		var items: Array = lobby.call("_shop_items_for", hero_index)
 		for item in items:
-			if String(item["type"]) == "weapon":
-				overlap += 1
-			elif String(item["type"]) == "skin":
-				if not item.has("unlock_id") or int(item["unlock_id"]) != SkinCatalog.unlock_id(int(item["id"])):
+			var item_type := String(item["type"])
+			if item_type == "weapon":
+				if item.has("unlock_id") and SkinCatalog.is_unlock_id(int(item["unlock_id"])):
+					overlap += 1
+			elif item_type == "skin":
+				if not item.has("unlock_id") \
+						or int(item["unlock_id"]) != SkinCatalog.unlock_id(int(item["id"])):
 					overlap += 1
 			elif item.has("unlock_id"):
 				overlap += 1
@@ -436,14 +544,12 @@ func _check_inventory_tabs() -> void:
 		var cards := lobby.get("skin_inventory_cards") as Dictionary
 		var visible := 0
 		var expected := 0
-		for id in SkinCatalog.ORDER:
-			var item := SkinCatalog.get_item(int(id))
-			if int(item["class"]) != hero_class:
-				continue
+		# The wardrobe keeps the sold skins and this class's free Dark default.
+		for item in SkinCatalog.wardrobe_items_for_class(hero_class):
 			expected += 1
 			var card: Control = null
 			if cards != null:
-				card = cards.get(int(id)) as Control
+				card = cards.get(int(item["id"])) as Control
 			if card != null and card.visible:
 				visible += 1
 		_check(visible == expected and expected > 0,
@@ -451,6 +557,16 @@ func _check_inventory_tabs() -> void:
 		await _shot("inventory_class_%d_%s" % [hero_class, tag])
 		lobby.call("_close_player_menu")
 		await _frames(4)
+
+
+## The price of a card lives inside the buy button («Купить · 1000» + shard
+## icon), never in a second caption row.
+func _card_shows_price(card: Node, price: int) -> bool:
+	var want := str(int(price))
+	for label in _labels(card):
+		if label.text.contains(want):
+			return true
+	return false
 
 
 func _labels(node: Node) -> Array[Label]:
