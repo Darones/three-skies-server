@@ -11,6 +11,9 @@ const HERO_CARD_ART := [
 	"res://assets/ui/heroes/archer_keyart.webp",
 ]
 const HERO_NAMES := ["Воин", "Маг", "Охотница"]
+## Class names for the subtitle under a skin card («Скин Света · Лучник» uses
+## the class, while HERO_NAMES keeps the base character's own name).
+const HERO_CLASS_NAMES := ["Воин", "Маг", "Лучник"]
 const CLASS_FRAME_COLORS := {
 	0: Color(0.95, 0.78, 0.36),
 	1: Color(0.45, 0.78, 1.0),
@@ -163,6 +166,7 @@ var selected_class := 0
 var slot_classes: Array[int] = [HeroUnit.Cls.MAGE, HeroUnit.Cls.WARRIOR, HeroUnit.Cls.FAIRY]
 var card_images: Array[TextureRect] = []
 var card_names: Array[Label] = []
+var card_class_labels: Array[Label] = []
 var card_footers: Array[Panel] = []
 var card_portrait_materials: Array[ShaderMaterial] = []
 var cards: Array[Control] = []
@@ -5075,6 +5079,7 @@ func _on_default_weapon_pressed() -> void:
 func _on_default_skin_pressed() -> void:
 	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
 	MetaProgression.set_equipped_skin(character_key, 0)
+	_refresh_hero_cards()
 	_refresh_avatar()
 	_refresh_weapon_shop()
 	_refresh_player_menu()
@@ -5091,6 +5096,7 @@ func _on_inventory_skin_pressed(skin_id: int) -> void:
 	if character_key.is_empty():
 		return
 	MetaProgression.set_equipped_skin(character_key, skin_id)
+	_refresh_hero_cards()
 	_refresh_avatar()
 	_refresh_weapon_shop()
 	_refresh_player_menu()
@@ -5871,8 +5877,19 @@ func _localize_report_error(error: String) -> String:
 
 
 func _hero_display_name() -> String:
-	# A skin is cosmetic; the profile and inventory title show the base class.
+	# The class/base character name: the level line and the standard look keep
+	# saying «Воин»/«Маг»/«Охотница» even when a cosmetic skin is on.
 	return HERO_NAMES[selected_class]
+
+
+## The equipped skin's short name, or "" for the base look. The hero card and
+## the inventory title use it so a Ranger is not labelled «Охотница».
+func _equipped_skin_display_name() -> String:
+	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
+	var skin := SkinCatalog.get_item(MetaProgression.get_equipped_skin(character_key))
+	if skin.is_empty():
+		return ""
+	return String(skin.get("short_name", skin.get("name", "")))
 
 
 ## Keeps the balance line on the profile column's centre line. The row spans the
@@ -5904,6 +5921,9 @@ func _refresh_player_menu() -> void:
 	var character_level := int(MetaProgression.char_levels.get(character_key, 1))
 	var character_xp := int(MetaProgression.char_xps.get(character_key, 0))
 	menu_hero_name_label.text = _hero_display_name()
+	var skin_name := _equipped_skin_display_name()
+	if not skin_name.is_empty():
+		menu_hero_name_label.text = skin_name
 	_refresh_hero_preview()
 	menu_level_label.text = "Уровень %d — %s" % [character_level, _hero_display_name()]
 	var max_xp := MetaProgression.get_xp_for_next_level(character_key)
@@ -6026,7 +6046,7 @@ func _build_hero_card(slot: int, is_center: bool) -> void:
 	card.anchor_bottom = 0.5
 	var card_width := 260.0 if is_center else (160.0 if DeviceProfile.mobile_ui else 200.0)
 	var card_height := 400.0 if is_center else (250.0 if DeviceProfile.mobile_ui else 300.0)
-	var footer_height := 46.0 if is_center else 38.0
+	var footer_height := 56.0 if is_center else 48.0
 	var frame_color: Color = CLASS_FRAME_COLORS.get(slot_classes[slot], GOLD)
 	card.custom_minimum_size = Vector2(card_width, card_height)
 	if not is_center:
@@ -6110,20 +6130,38 @@ func _build_hero_card(slot: int, is_center: bool) -> void:
 	card.add_child(footer)
 
 	var name_size := 22 if is_center else (20 if DeviceProfile.mobile_ui else 15)
+	var class_size := 12 if is_center else (10 if DeviceProfile.mobile_ui else 9)
+	var footer_box := VBoxContainer.new()
+	footer_box.name = "HeroFooterBox%d" % slot
+	footer_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	footer_box.offset_left = 4.0
+	footer_box.offset_right = -4.0
+	footer_box.offset_top = 1.0
+	footer_box.offset_bottom = -1.0
+	footer_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer_box.add_theme_constant_override("separation", 0)
+	footer_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer.add_child(footer_box)
+
 	var name_label := _make_label("", name_size, PALE)
 	name_label.name = "HeroName%d" % slot
-	name_label.anchor_left = 0.0
-	name_label.anchor_top = 0.0
-	name_label.anchor_right = 1.0
-	name_label.anchor_bottom = 1.0
-	name_label.offset_left = 4.0
-	name_label.offset_right = -4.0
-	name_label.offset_top = 2.0
-	name_label.offset_bottom = -2.0
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.clip_text = true
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	footer.add_child(name_label)
+	footer_box.add_child(name_label)
+
+	# Subtitle: the hero class under an equipped skin's name ("Рейнджер" over
+	# "Лучник"); hidden on the base look, where the title is the character name.
+	var class_label := _make_label("", class_size, Color(0.62, 0.68, 0.78))
+	class_label.name = "HeroClass%d" % slot
+	class_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	class_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	class_label.clip_text = true
+	class_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	class_label.visible = false
+	footer_box.add_child(class_label)
 
 	var frame := Panel.new()
 	frame.name = "CardFrame"
@@ -6136,6 +6174,7 @@ func _build_hero_card(slot: int, is_center: bool) -> void:
 	cards.append(card)
 	card_images.append(image)
 	card_names.append(name_label)
+	card_class_labels.append(class_label)
 	card_footers.append(footer)
 	card_portrait_materials.append(portrait_material)
 
@@ -6320,9 +6359,6 @@ func _refresh_selection() -> void:
 		var outline_color: Color = (
 			GOLD if slot == 1 and not DeviceProfile.mobile_ui else frame_color
 		)
-		var texture := load(HERO_CARD_ART[hero_class]) as Texture2D
-		card_images[slot].texture = texture
-		card_names[slot].text = HERO_NAMES[hero_class]
 		for style_name in ["normal", "hover", "pressed"]:
 			cards[slot].add_theme_stylebox_override(style_name, _card_style(slot == 1, style_name != "normal", frame_color))
 		card_footers[slot].add_theme_stylebox_override("panel", _card_footer_style(frame_color))
@@ -6340,14 +6376,43 @@ func _refresh_selection() -> void:
 				else Color(0.62, 0.65, 0.72, 1.0)
 			)
 			card_names[slot].add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
+	_refresh_hero_cards()
 	_refresh_avatar()
 	_refresh_player_profile()
 	_refresh_player_menu()
 	_refresh_weapon_shop()
 
 
-func _refresh_avatar() -> void:
-	# The lobby avatar shows the same 2D skin card the shop sells
+## Every hero card follows the equipped skin: the skin's own name over its class
+## («Рейнджер» / «Лучник») and the skin's 2D card art instead of the class key
+## art. The base look keeps the character name and the class key art.
+func _refresh_hero_cards() -> void:
+	if cards.is_empty() or card_images.size() < 3 or card_class_labels.size() < 3:
+		return
+	var keys := ["warrior", "mage", "fairy"]
+	for slot in range(mini(3, slot_classes.size())):
+		var hero_class := int(slot_classes[slot])
+		var character_key: String = keys[hero_class]
+		var skin := SkinCatalog.get_item(MetaProgression.get_equipped_skin(character_key))
+		var art := load(HERO_CARD_ART[hero_class]) as Texture2D
+		if not skin.is_empty():
+			var card_path := String(skin.get("card", skin.get("icon", "")))
+			var skin_art := load(card_path) as Texture2D
+			if skin_art != null:
+				art = skin_art
+		card_images[slot].texture = art
+		var class_label := card_class_labels[slot]
+		if not skin.is_empty():
+			card_names[slot].text = String(skin.get("short_name", skin.get("name", "")))
+			class_label.text = HERO_CLASS_NAMES[hero_class]
+			class_label.visible = true
+		else:
+			card_names[slot].text = HERO_NAMES[hero_class]
+			class_label.text = ""
+			class_label.visible = false
+
+
+func _refresh_avatar() -> void:	# The lobby avatar shows the same 2D skin card the shop sells
 	# (SkinCatalog.card), not the small square icon and never the 3D model, so
 	# the chosen skin is visible everywhere outside the match.
 	if avatar == null or not is_instance_valid(avatar):
@@ -6376,6 +6441,7 @@ func _refresh_player_profile() -> void:
 	if profile_name_label == null or profile_level_label == null:
 		return
 	_refresh_avatar()
+	_refresh_hero_cards()
 	var character_key: String = ['warrior', 'mage', 'fairy'][selected_class]
 	var character_level := int(MetaProgression.char_levels.get(character_key, 1))
 	var character_xp := int(MetaProgression.char_xps.get(character_key, 0))
@@ -6390,7 +6456,10 @@ func _refresh_player_profile() -> void:
 		profile_name_holder.tooltip_text = ""
 	# The nick may have been renamed: re-derive the line box so nothing clips.
 	_fit_profile_name_holder()
-	profile_level_label.text = '%s · Уровень %d' % [_hero_display_name(), character_level]
+	var profile_hero := _equipped_skin_display_name()
+	if profile_hero.is_empty():
+		profile_hero = _hero_display_name()
+	profile_level_label.text = '%s · Уровень %d' % [profile_hero, character_level]
 	profile_name_label.add_theme_color_override('font_color', PALE)
 	profile_level_label.add_theme_color_override('font_color', Color(0.7, 0.75, 0.84))
 	profile_level_label.add_theme_color_override('font_shadow_color', Color(0.0, 0.0, 0.0, 0.7))

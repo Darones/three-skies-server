@@ -18,4 +18,5 @@ libraries = {
 bone_name = "handslot.l"
 
 [node name="Bow" type="MeshInstance3D" parent="Visual/Rig_Medium/Skeleton3D/handslot_l"]
+rotation = Vector3(0.0, 0.0, -1.5707963267948966)
 mesh = ExtResource("3_bow")

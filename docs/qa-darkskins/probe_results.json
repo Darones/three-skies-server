@@ -32,6 +32,7 @@
 				"name": "foot.r"
 			}
 		],
+		"bow_aim": [],
 		"clips": [
 			{
 				"bind_ok": true,
@@ -78,7 +79,7 @@
 				"duration": 1.10000002384186,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.422,
+				"max_bone_delta": 0.421,
 				"moved_bones": 7,
 				"name": "2H_Melee_Attack_Slice",
 				"track_count": 29
@@ -88,7 +89,7 @@
 				"duration": 0.800000011920929,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 1.608,
+				"max_bone_delta": 1.61,
 				"moved_bones": 7,
 				"name": "Death_A",
 				"track_count": 29
@@ -151,7 +152,7 @@
 		"hero_scene": {
 			"animate_player": true,
 			"attack_clip": "1H_Melee_Attack_Chop",
-			"attack_hand_delta": 0.419,
+			"attack_hand_delta": 0.417,
 			"current_anim_after_attack": "idle",
 			"fit_scale": 0.83,
 			"gear_nodes": [
@@ -170,6 +171,9 @@
 			1280,
 			720
 		],
+		"screenshots": {
+			"skeleton_warrior": "res://docs/qa-darkskins/skeleton_warrior.png"
+		},
 		"skeleton": true,
 		"skeleton_bones": 23,
 		"title": "Skeleton Warrior (KayKit, dark)"
@@ -207,13 +211,14 @@
 				"name": "foot.r"
 			}
 		],
+		"bow_aim": [],
 		"clips": [
 			{
 				"bind_ok": true,
 				"duration": 1.06666672229767,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.024,
+				"max_bone_delta": 0.023,
 				"moved_bones": 5,
 				"name": "Idle",
 				"track_count": 29
@@ -233,7 +238,7 @@
 				"duration": 0.800000011920929,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.594,
+				"max_bone_delta": 0.592,
 				"moved_bones": 7,
 				"name": "Running_A",
 				"track_count": 29
@@ -335,6 +340,9 @@
 			1280,
 			720
 		],
+		"screenshots": {
+			"skeleton_minion": "res://docs/qa-darkskins/skeleton_minion.png"
+		},
 		"skeleton": true,
 		"skeleton_bones": 23,
 		"title": "Skeleton Minion (KayKit, dark)"
@@ -372,6 +380,7 @@
 				"name": "foot.r"
 			}
 		],
+		"bow_aim": [],
 		"clips": [
 			{
 				"bind_ok": true,
@@ -388,7 +397,7 @@
 				"duration": 1.06666672229767,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.543,
+				"max_bone_delta": 0.544,
 				"moved_bones": 7,
 				"name": "Walking_A",
 				"track_count": 29
@@ -408,7 +417,7 @@
 				"duration": 1.06666672229767,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.712,
+				"max_bone_delta": 0.714,
 				"moved_bones": 7,
 				"name": "1H_Ranged_Aiming",
 				"track_count": 29
@@ -418,7 +427,7 @@
 				"duration": 1.06666672229767,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.709,
+				"max_bone_delta": 0.707,
 				"moved_bones": 7,
 				"name": "1H_Ranged_Shoot",
 				"track_count": 29
@@ -428,7 +437,7 @@
 				"duration": 0.800000011920929,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 1.607,
+				"max_bone_delta": 1.612,
 				"moved_bones": 7,
 				"name": "Death_A",
 				"track_count": 29
@@ -493,6 +502,9 @@
 			1280,
 			720
 		],
+		"screenshots": {
+			"skeleton_rogue": "res://docs/qa-darkskins/skeleton_rogue.png"
+		},
 		"skeleton": true,
 		"skeleton_bones": 23,
 		"title": "Skeleton Rogue (KayKit, dark)"
@@ -530,6 +542,7 @@
 				"name": "foot.r"
 			}
 		],
+		"bow_aim": [],
 		"clips": [
 			{
 				"bind_ok": true,
@@ -671,6 +684,9 @@
 			1280,
 			720
 		],
+		"screenshots": {
+			"skeleton_mage": "res://docs/qa-darkskins/skeleton_mage.png"
+		},
 		"skeleton": true,
 		"skeleton_bones": 23,
 		"title": "Skeleton Mage (KayKit, dark)"
@@ -706,6 +722,40 @@
 			{
 				"index": 8,
 				"name": "foot.r"
+			}
+		],
+		"bow_aim": [
+			{
+				"bow_face": [
+					0.22,
+					-0.02,
+					-0.98
+				],
+				"clip": "2H_Ranged_Aiming",
+				"dot": 0.976,
+				"forward": [
+					0.0,
+					0.0,
+					-1.0
+				],
+				"ok": true,
+				"threshold": 0.6
+			},
+			{
+				"bow_face": [
+					0.22,
+					0.0,
+					-0.98
+				],
+				"clip": "2H_Ranged_Shoot",
+				"dot": 0.976,
+				"forward": [
+					0.0,
+					0.0,
+					-1.0
+				],
+				"ok": true,
+				"threshold": 0.6
 			}
 		],
 		"clips": [
@@ -794,7 +844,7 @@
 				"duration": 0.800000011920929,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 1.609,
+				"max_bone_delta": 1.607,
 				"moved_bones": 7,
 				"name": "Death_A",
 				"track_count": 29
@@ -806,17 +856,17 @@
 			"weapons": [
 				{
 					"aabb_size": [
-						1.95,
-						0.97,
-						0.68
+						2.17,
+						0.17,
+						1.46
 					],
 					"gap_to_left_hand": 0.0,
-					"gap_to_right_hand": 0.02,
+					"gap_to_right_hand": 0.01,
 					"gear_slot": true,
 					"global_center": [
-						-0.51,
-						0.27,
-						0.02
+						-0.6,
+						0.63,
+						-0.33
 					],
 					"node": "Bow"
 				}
@@ -854,11 +904,15 @@
 		},
 		"id": "ranger",
 		"scene": "res://art/generated/ranger/character.tscn",
-		"screenshot": "res://docs/qa-darkskins/ranger.png",
+		"screenshot": "res://docs/qa-darkskins/ranger_shoot.png",
 		"screenshot_size": [
 			1280,
 			720
 		],
+		"screenshots": {
+			"ranger": "res://docs/qa-darkskins/ranger.png",
+			"ranger_shoot": "res://docs/qa-darkskins/ranger_shoot.png"
+		},
 		"skeleton": true,
 		"skeleton_bones": 23,
 		"title": "Ranger (KayKit, light)"

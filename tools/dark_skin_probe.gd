@@ -69,6 +69,7 @@ const MEASURE_BONES := ["hips", "chest", "head", "hand.r", "handslot.r", "foot.l
 
 var _cam: Camera3D
 var _results: Array = []
+var failures := 0
 
 
 func _ready() -> void:
@@ -78,8 +79,9 @@ func _ready() -> void:
 		await _probe_character(entry)
 	_write_json()
 	await _make_contact_sheet()
+	print("DARKSKIN_PROBE_FAILURES=%d" % failures)
 	print("DARKSKIN_PROBE_DONE")
-	get_tree().quit()
+	get_tree().quit(1 if failures > 0 else 0)
 
 
 func _setup_world() -> void:
@@ -202,25 +204,98 @@ func _probe_character(entry: Dictionary) -> void:
 			float(info["max_bone_delta"]), int(info["moved_bones"]),
 		])
 
-	# Hero shot at a readable attack/aim pose.
-	var shot_clip := String(entry["shot_clip"])
-	if ap.has_animation(shot_clip):
-		ap.play(shot_clip)
-		ap.seek(float(entry["shot_time"]), true)
-		ap.pause()
-	await get_tree().process_frame
-	await get_tree().process_frame
-	await RenderingServer.frame_post_draw
-	var image := get_viewport().get_texture().get_image()
-	var path := OUT_DIR + "/" + id + ".png"
-	image.save_png(ProjectSettings.globalize_path(path))
-	record["screenshot"] = path
-	record["screenshot_size"] = [image.get_width(), image.get_height()]
+	# Hero shot(s) at a readable attack/aim pose.
+	var shots: Array = [{
+		"clip": String(entry["shot_clip"]),
+		"time": float(entry["shot_time"]),
+		"name": id,
+		"camera": "default",
+	}]
+	if id == "ranger":
+		# The bow's draw is only readable mid-release; keep both the aim frame
+		# and a side frame of 2H_Ranged_Shoot where the arrow leaves forward.
+		shots.append({
+			"clip": "2H_Ranged_Shoot",
+			"time": 0.45,
+			"name": "ranger_shoot",
+			"camera": "side",
+		})
+	var bow_aims: Array = []
+	var default_camera := _cam.global_transform
+	for shot in shots:
+		var shot_name := String(shot["name"])
+		var shot_clip := String(shot["clip"])
+		var side_cam: Camera3D = null
+		if ap.has_animation(shot_clip):
+			ap.play(shot_clip)
+			ap.seek(float(shot["time"]), true)
+			ap.pause()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if String(shot["camera"]) == "side":
+			# A dedicated camera: re-aiming the probe camera between two draws
+			# left the second frame framed much tighter than its transform.
+			side_cam = Camera3D.new()
+			side_cam.fov = 30.0
+			side_cam.near = 0.05
+			add_child(side_cam)
+			side_cam.position = Vector3(6.4, 1.5, 0.0)
+			side_cam.look_at(Vector3(0.0, 1.0, 0.0), Vector3.UP)
+			side_cam.current = true
+			for i in 4:
+				await get_tree().process_frame
+		var aim := _bow_aim(model, shot_clip)
+		if not aim.is_empty():
+			bow_aims.append(aim)
+		await RenderingServer.frame_post_draw
+		var image := get_viewport().get_texture().get_image()
+		var path := OUT_DIR + "/" + shot_name + ".png"
+		image.save_png(ProjectSettings.globalize_path(path))
+		record["screenshot"] = path
+		record["screenshot_size"] = [image.get_width(), image.get_height()]
+		if not record.has("screenshots"):
+			record["screenshots"] = {}
+		(record["screenshots"] as Dictionary)[shot_name] = path
+		if side_cam != null:
+			side_cam.queue_free()
+			_cam.current = true
+		_cam.global_transform = default_camera
+	record["bow_aim"] = bow_aims
 
 	_results.append(record)
 	ap.stop()
 	model.queue_free()
 	await get_tree().process_frame
+
+
+## The bow's own face must point where the archer faces: the baked mesh keeps
+## the string at local x = -0.366 and the limb back at +X, so local +X is the
+## shooting side. The KayKit rig faces its local +Z and the ranger scene rotates
+## Visual by 180°, so Visual's world +Z axis is the character's facing.
+const BOW_AIM_MIN_DOT := 0.6
+
+
+func _bow_aim(model: Node3D, clip: String) -> Dictionary:
+	var bow := model.find_child("Bow", true, false) as MeshInstance3D
+	var visual := model.get_node_or_null("Visual") as Node3D
+	if bow == null or visual == null:
+		return {}
+	var forward := visual.global_transform.basis.z.normalized()
+	var bow_face := bow.global_transform.basis.x.normalized()
+	var dot := bow_face.dot(forward)
+	var ok := dot >= BOW_AIM_MIN_DOT
+	if not ok:
+		failures += 1
+	print("BOW_AIM clip=%s dot=%.3f ok=%s forward=%s face=%s" % [
+		clip, dot, str(ok), forward, bow_face])
+	return {
+		"clip": clip,
+		"dot": snappedf(dot, 0.001),
+		"threshold": BOW_AIM_MIN_DOT,
+		"ok": ok,
+		"forward": [snappedf(forward.x, 0.01), snappedf(forward.y, 0.01), snappedf(forward.z, 0.01)],
+		"bow_face": [snappedf(bow_face.x, 0.01), snappedf(bow_face.y, 0.01), snappedf(bow_face.z, 0.01)],
+	}
 
 
 func _measure_clip(ap: AnimationPlayer, skeleton: Skeleton3D, clip: String) -> Dictionary:

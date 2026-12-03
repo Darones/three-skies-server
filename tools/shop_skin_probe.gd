@@ -32,6 +32,10 @@ const EXPECTED := {
 	6: {"class": 2, "price": 5000, "label": "Скин Тьмы · Лучник"},
 	7: {"class": 1, "price": 5000, "label": "Скин Тьмы · Маг"},
 }
+## Lobby card subtitle: the class under a skin; the base look keeps the
+## character's own name (Huntress) and shows no subtitle.
+const CLASS_LABELS := {0: "Воин", 1: "Маг", 2: "Лучник"}
+const BASE_NAMES := {0: "Воин", 1: "Маг", 2: "Охотница"}
 
 
 func _ready() -> void:
@@ -118,6 +122,13 @@ func _ready() -> void:
 	_check_lobby_avatar()
 	await _shot("qa_shop_skins_lobby_" + tag)
 
+	print("=== hero cards follow the equipped skin ===")
+	await _check_hero_cards()
+	MetaProgression.equipped_skins = {"warrior": 4, "mage": 7, "fairy": 2}
+	lobby.set("selected_class", 2)
+	lobby.call("_refresh_selection")
+	await _frames(4)
+
 	print("=== shop tabs ===")
 	lobby.call("_open_shard_shop")
 	for i in 4:
@@ -150,6 +161,46 @@ func _ready() -> void:
 
 	print("SHOP_SKIN_FAILURES=%d" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
+
+
+## Every lobby hero card shows the equipped skin: title = skin short name,
+## subtitle = class, art = the skin's 2D card. The base look keeps the character
+## name and the class key art, with no subtitle.
+func _check_hero_cards() -> void:
+	var keys := ["warrior", "mage", "fairy"]
+	for hero_class in [0, 1, 2]:
+		lobby.set("selected_class", hero_class)
+		for skin_id in SkinCatalog.ORDER:
+			var item := SkinCatalog.get_item(int(skin_id))
+			if int(item["class"]) != hero_class:
+				continue
+			MetaProgression.set_equipped_skin(keys[hero_class], int(skin_id))
+			lobby.call("_refresh_selection")
+			await _frames(3)
+			var name_label := lobby.find_child("HeroName1", true, false) as Label
+			var class_label := lobby.find_child("HeroClass1", true, false) as Label
+			var art := lobby.find_child("HeroPortrait1", true, false) as TextureRect
+			var want_name := String(item.get("short_name", item["name"]))
+			_check(name_label != null and name_label.text == want_name,
+				"skin %d card title is '%s' (got '%s')" % [
+					int(skin_id), want_name, name_label.text if name_label != null else "<none>"])
+			_check(class_label != null and class_label.visible
+				and class_label.text == String(CLASS_LABELS[hero_class]),
+				"skin %d card subtitle is '%s'" % [int(skin_id), CLASS_LABELS[hero_class]])
+			_check(art != null and art.texture != null
+				and art.texture.resource_path == String(item["card"]),
+				"skin %d card uses its own art" % int(skin_id))
+			if int(skin_id) in [3, 6]:
+				await _shot("qa_hero_card_skin%d_%s" % [int(skin_id), tag])
+		MetaProgression.set_equipped_skin(keys[hero_class], 0)
+		lobby.call("_refresh_selection")
+		await _frames(3)
+		var base_name := lobby.find_child("HeroName1", true, false) as Label
+		var base_class := lobby.find_child("HeroClass1", true, false) as Label
+		_check(base_name != null and base_name.text == String(BASE_NAMES[hero_class]),
+			"class %d base card keeps '%s'" % [hero_class, BASE_NAMES[hero_class]])
+		_check(base_class == null or not base_class.visible,
+			"class %d base card has no subtitle" % hero_class)
 
 
 func _check_mage_inventory() -> void:
@@ -189,6 +240,22 @@ func _check_mage_inventory() -> void:
 	var menu := lobby.get("player_menu_panel") as Control
 	_check(menu != null and not _has_forbidden_skin_text(menu),
 		"inventory names no removed mage skins")
+	# Inventory title and showcase caption carry the skin, not «Маг».
+	var title := lobby.get("menu_hero_name_label") as Label
+	var caption := lobby.get("preview_name_label") as Label
+	var mage_skin := SkinCatalog.get_item(7)
+	_check(title != null and title.text == String(mage_skin.get("short_name", mage_skin["name"])),
+		"inventory title shows the skin name (got '%s')" % ("" if title == null else title.text))
+	_check(caption != null and caption.text == String(mage_skin.get("short_name", mage_skin["name"])),
+		"showcase caption shows the skin name (got '%s')" % ("" if caption == null else caption.text))
+	MetaProgression.set_equipped_skin("mage", 0)
+	lobby.call("_refresh_player_menu")
+	await _frames(6)
+	_check(title != null and title.text == "Маг",
+		"base mage keeps the class title (got '%s')" % ("" if title == null else title.text))
+	MetaProgression.set_equipped_skin("mage", 7)
+	lobby.call("_refresh_player_menu")
+	await _frames(4)
 	await _shot("qa_inventory_mage_default_%s" % tag)
 
 
@@ -307,6 +374,11 @@ func _has_forbidden_skin_text(node: Node) -> bool:
 		if text.contains("астральн") or text.contains("архимаг") or text.contains("хранитель небесного") or text.contains("тёмный маг") or text.contains("темный маг"):
 			return true
 	return false
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await get_tree().process_frame
 
 
 func _shot(screen_name: String) -> void:
