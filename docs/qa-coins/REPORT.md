@@ -115,12 +115,100 @@ final_guestB.log:85 [COIN] pickup id=12 by=3 value=1 credited=1 total=12
 Сеть: хост 34–37 сообщений/с (из них 5/с — `coin_state`), гости 10–12/с,
 `Buffer payload full` — **0**, `SCRIPT ERROR` — **0**.
 
+## Миграция хоста и реконнект (03.12, локально :8096)
+
+Владелец тестировал игру тремя профилями, поэтому прогоны шли только после
+маркера `C:\myGames3D\_audit_tmp\run_coin_migrate.ok` и только на **:8096**
+(`Battle3v3Probe` занимает :8095, его не трогали). Сервер — локальный
+`go run .`, `DATABASE_URL=""`, grace 4 с; клиенты — `--fixed-fps 60`.
+
+Новые режимы пробы:
+
+```powershell
+powershell -File tools/run_coin_repl.ps1 -Mode migrate   -Seconds 24 -DropAt 8 -Port 8096 -GraceSeconds 4 -Tag mig3
+powershell -File tools/run_coin_repl.ps1 -Mode reconnect -Seconds 24 -DropAt 8 -Port 8096 -GraceSeconds 4 -Tag rec3
+```
+
+Хост на live+8 с паркуется на базе, закрывает сокет и (в `migrate`) выходит.
+Сервер двигает роль сразу при закрытии сокета; grace 4 с держит слот для
+`reconnect`. Сравнение списков — на фиксированном `compare` (23 с): движение
+остановлено, авторитет присылает последний `coin_state` и замораживается,
+чтобы выход клиентов не менял список.
+
+Дополнительно исправлено в `game.gd` (без этого реконнект ломался):
+- на `match_resumed` `network_host` берётся из нового `host_id`; вернувшийся
+  хост вызывает `_handle_coin_host_change(false)`, выбрасывает локальный
+  список и принимает снапшоты нового хоста (иначе оставался второй список);
+- пока `match_resume_pending`, монеты и начисления заморожены — за время
+  обрыва нельзя подобрать монету и получить золото дважды.
+
+### `-Mode migrate` — PASS
+
+Хост вышел на `t=8015 ms`: в списке было `n=4, cs=2055.47, ids=5,6,7,8`,
+`gold=4`, подборов 4. Новый хост — **guestB** (`host_changed` 8114 ms):
+принял `n=4, ids=5,6,7,8`, `next_id=9` при `max_adopted=8` (id продолжились).
+После миграции оба оставшихся клиента показывают один список:
+
+| клиент | n | checksum | ids | picks после миграции | dup | gold |
+|---|---:|---:|---|---:|---:|---:|
+| guestA | 2 | 1064.23 | 21,22 | 16 | 0 | 0 |
+| guestB (новый хост) | 2 | 1064.23 | 21,22 | 16 | 0 | 16 |
+
+Вывод раннера:
+
+```
+COIN_MIGRATE_RESULT mode=migrate PASS new_host=guestB host(n=4,cs=2055.47,picks=4,dup=0,gold=4,host=False,resumed=False,left=True,adopted=0,next_id=0) guestA(n=2,cs=1064.23,picks=16,dup=0,gold=0,host=False,resumed=False,left=False,adopted=0,next_id=0) guestB(n=2,cs=1064.23,picks=16,dup=0,gold=16,host=True,resumed=False,left=False,adopted=4,next_id=9) reasons=
+```
+
+Лог принятия: `mig3_guestB.log:75 [COIN-MIGRATE] adopted host t=8120ms
+n=4 cs=2055.47 ids=5,6,7,8 next_id=9 max_adopted=8`. Дубли: у всех
+`dup_sample_count=0`, `net_dup_snapshots=0`; guestA получал `coin_state` от
+источников `1,3`, т.е. от старого и нового хоста.
+
+### `-Mode reconnect` — PASS
+
+Старый хост закрыл сокет на `t=8015 ms` (`n=3`, `cs=1371.09`, ids 6,7,8,
+`gold=5`), вернулся по resume на `t=9427 ms` уже гостем
+(`host_now=false`, view=0, remote_nodes=0 — локальный список сброшен) и к
+`compare` (23.0 с) показывал тот же список, что остальные:
+
+| клиент | n | checksum | ids | picks после | dup | gold | host сейчас |
+|---|---:|---:|---|---:|---:|---:|---|
+| host (вернулся) | 1 | 511.64 | 22 | 16 | 0 | 5 | false |
+| guestA | 1 | 511.64 | 22 | 16 | 0 | 0 | false |
+| guestB (новый хост) | 1 | 511.64 | 22 | 16 | 0 | 16 | true |
+
+Золото старого хоста: `gold_at_drop=5`, `gold_at_resume=5`,
+`compare_gold=5`, `credit_after_resume_value=0` — **не задвоилось**.
+`compare_remote_nodes=1` при `compare_n=1`: второго (локального) списка нет.
+
+Вывод раннера:
+
+```
+COIN_MIGRATE_RESULT mode=reconnect PASS new_host=guestB host(n=1,cs=511.64,picks=16,dup=0,gold=5,host=False,resumed=True,left=False,adopted=0,next_id=0) guestA(n=1,cs=511.64,picks=16,dup=0,gold=0,host=False,resumed=False,left=False,adopted=0,next_id=0) guestB(n=1,cs=511.64,picks=16,dup=0,gold=16,host=True,resumed=False,left=False,adopted=3,next_id=9) reasons=
+```
+
+Ключевые строки лога:
+
+```
+rec3_host.log:62  [COIN-MIGRATE] drop mode=reconnect role=host t=8015ms peer=1 n=3 cs=1371.09 ids=6,7,8 gold=5
+rec3_host.log:78  [NET] resumed room=7185144493614297 peer=4 via=match_start
+rec3_host.log:82  [COIN-MIGRATE] resumed state t=9427ms host_now=false view=0 remote_nodes=0
+rec3_host.log:157 [COIN-MIGRATE] compare t=23009ms role=host n=1 cs=511.64 ids=22 dup=0 picks_after=16 gold=5 host_now=false remote_nodes=1
+rec3_guestB.log:75 [COIN-MIGRATE] adopted host t=8104ms n=3 cs=1371.09 ids=6,7,8 next_id=9 max_adopted=8
+```
+
+Оба прогона — **PASS**, `COIN_REPL_SUMMARY mode=... failures=0`.
+`SCRIPT ERROR` в логах нет; сервер и прод не трогались, маркер не удалялся.
+
 ## Гейты
 
 - `go build ./...` — 0.
 - `go vet ./...` — 0.
 - `go test -count=1 ./...` — 0 (`ok three-skies-server 34.8s`).
 - `godot_console --path . --headless --quit` — 0.
+- `godot_console --path . --headless --fixed-fps 60 tools/CoinReplProbe.tscn -- --mode=reconnect --role=host --dry` — `COIN_REPL_DRY_OK`, 0.
+- `tools/run_coin_repl.ps1` разбирается парсером PowerShell (`PS_PARSE_OK`).
 - Глиф-гейт не запускался: UI-строки не менялись.
 
 ## Что проверить в игре (1–2 действия)
@@ -136,8 +224,10 @@ final_guestB.log:85 [COIN] pickup id=12 by=3 value=1 credited=1 total=12
 - База до фичи: `e7b4402` (`docs: night brief — test-room status is
   unconfirmed...`). Полный откат: `git reset --hard e7b4402` в ветке
   `feat/coin-replication` (или `git revert` коммита фичи).
-- Коммит фичи — единственный коммит этой ветки; его хэш: `git log -1
-  --format=%H` (в финальном сообщении родительской сессии указан явно).
+- Основная фича: `8bc5202` (`feat(coins): host-authoritative coin replication
+  via coin_state relay`).
+- Доработка пробы миграции/реконнекта — следующий коммит в этой ветке; его
+  хэш указан в финальном сообщении родительской сессии.
 
 ## Хвосты / ограничения
 

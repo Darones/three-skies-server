@@ -1805,6 +1805,11 @@ func _spawn_gold_coin(gold_value: int = 1, tutorial_spawn: bool = false) -> void
 
 
 func _update_gold_fountain(delta: float) -> void:
+	# A dropped connection keeps the match (and the coin ledger) frozen until
+	# the resume lands: no local pickups may be credited while the socket is
+	# gone, or the returning client would come back with extra gold.
+	if match_resume_pending:
+		return
 	# A guest never simulates coins: it renders the host's list and waits for
 	# the host's pickup events. Offline play and the tutorial keep the local
 	# path below unchanged.
@@ -7161,6 +7166,16 @@ func _on_network_match_resumed(payload: Dictionary) -> void:
 	if not network_play:
 		return
 	match_resume_pending = false
+	# The resume packet carries the current host. A host that dropped and came
+	# back usually returns as a guest: without this the stale network_host=true
+	# kept the old local coin list and the client ignored the new host's
+	# coin_state, i.e. a second list on screen.
+	var resumed_as_host := NetworkManager.is_host
+	if resumed_as_host != network_host:
+		network_host = resumed_as_host
+		_handle_coin_host_change(network_host)
+	else:
+		coin_sync_timer = 0.0
 	if state != "live" or player == null or not is_instance_valid(player):
 		return
 	var data := payload

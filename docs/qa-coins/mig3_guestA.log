@@ -1,0 +1,2019 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: ws://127.0.0.1:8096/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6571
+[MCPRegistry] runtime port 6571 registered for c:/mygames3d/three-skies-wt-coins
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8096/ws
+[NET] Подключено
+[NET] room=7185144134897785 team=1 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185144134897785 host=false team=1 players=6 bots=normal
+[NET] match_begin room=7185144134897785 start_at=1796286071223 now=1796286070723
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=1 class=0 name=CoinHost model=res://art/generated/warrior/character.tscn
+[NET] peer=3 class=2 name=CoinGuestB model=res://art/generated/fairy/character.tscn
+[NET] peer=-3 class=1 name=БОТ 2467 model=res://art/generated/mage/character.tscn
+[NET] peer=-5 class=0 name=БОТ 2889 model=res://art/generated/warrior/character.tscn
+[NET] peer=-6 class=2 name=БОТ 3100 model=res://art/generated/fairy/character.tscn
+[BOT] id=-3 ai=on host=0 moved=0.00m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=0.00m
+COIN_REPL live mode=migrate role=guestA peer=2 host=false coin_sync=true players=6
+[SCORE] server=0:0 local=0:0
+[COIN] state rx n=0 picks=0 src=1 state=live remote=true
+[COIN] sync first snapshot src=1 n=0
+[COIN] state rx n=0 picks=0 src=1 state=live remote=true
+[COIN] state rx n=0 picks=0 src=1 state=live remote=true
+[COIN] view spawn id=1 x=43.12 z=-0.08
+[NET] tx rate=4/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=10.36m
+[BOT] id=-5 ai=on host=0 moved=12.73m
+[BOT] id=-6 ai=on host=0 moved=8.91m
+[COIN] view spawn id=2 x=32.33 z=3.77
+[COIN] view spawn id=3 x=35.91 z=6.02
+[COIN] view remove id=1
+[BOT] id=-3 ai=on host=0 moved=1.26m
+[BOT] id=-5 ai=on host=0 moved=1.81m
+[BOT] id=-6 ai=on host=0 moved=1.50m
+[COIN] view spawn id=4 x=37.86 z=-5.67
+[COIN] view remove id=3
+[COIN] view remove id=2
+[COIN] view spawn id=5 x=35.75 z=5.72
+[COIN] view spawn id=6 x=32.58 z=3.82
+[COIN] view remove id=4
+[BOT] id=-3 ai=on host=0 moved=4.64m
+[BOT] id=-5 ai=on host=0 moved=1.98m
+[BOT] id=-6 ai=on host=0 moved=4.87m
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[COIN] view spawn id=7 x=34.51 z=4.44
+[DEATH] player=-3 anim=Death_A t=46.047
+[COIN] view spawn id=8 x=39.85 z=5.03
+[COIN-MIGRATE] host_changed t=7981ms new=3 local=2 became_host=false n=4 cs=2055.47
+[NET] host changed -> 3 local_host=false
+[MIGRATE] step=signal.received host=3 local=false ms=0.8
+[COIN] dropped host coins, waiting for the new host
+[MIGRATE] step=handler.total ms=2.5
+[MIGRATE] step=net.host_changed local=false host=3 ms=3.8
+[BOT] id=-3 ai=on host=0 moved=4.53m dead=1
+[BOT] id=-5 ai=on host=0 moved=5.67m
+[BOT] id=-6 ai=on host=0 moved=3.40m
+[COIN] state rx n=4 picks=0 src=3 state=live remote=true
+[COIN] sync first snapshot src=3 n=4
+[COIN] view spawn id=5 x=35.75 z=5.72
+[COIN] view spawn id=6 x=32.58 z=3.82
+[COIN] view spawn id=7 x=34.51 z=4.44
+[COIN] view spawn id=8 x=39.85 z=5.03
+[COIN] state rx n=4 picks=0 src=3 state=live remote=true
+[COIN] state rx n=4 picks=0 src=3 state=live remote=true
+[COIN] view spawn id=9 x=31.42 z=-1.36
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=7.61m
+[BOT] id=-6 ai=on host=0 moved=7.15m
+[COIN] view spawn id=10 x=42.29 z=1.29
+[COIN] view spawn id=11 x=41.17 z=-4.09
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=-1 class=0 name=БОТ 2237 model=res://art/generated/warrior/character.tscn
+[MIGRATE] step=roster.remote n=4 ms=0.0
+[MIGRATE] step=net.bot_roster n=4 host=false ms=10.1
+[COIN] view spawn id=12 x=38.77 z=5.36
+[COIN] view remove id=8
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=11.60m
+[BOT] id=-6 ai=on host=0 moved=8.93m
+[BOT] id=-1 ai=on host=0 moved=0.00m
+[COIN] view remove id=10
+[COIN] view remove id=12
+[COIN] view remove id=5
+[COIN] view remove id=7
+[COIN] view remove id=6
+[COIN] view spawn id=13 x=41.34 z=-3.53
+[COIN] view remove id=9
+[COIN] view spawn id=14 x=31.79 z=0.30
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=7.57m
+[BOT] id=-6 ai=on host=0 moved=4.67m
+[BOT] id=-1 ai=on host=0 moved=9.13m
+[COIN] view remove id=11
+[COIN] view remove id=13
+[COIN] view spawn id=15 x=33.07 z=-3.38
+[COIN] view spawn id=16 x=41.73 z=1.61
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=2.65m
+[BOT] id=-6 ai=on host=0 moved=1.68m
+[BOT] id=-1 ai=on host=0 moved=2.41m
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[DEATH] player=-1 anim=Death_A t=55.264
+[COIN] view remove id=14
+[COIN] view spawn id=17 x=31.28 z=0.64
+[COIN] view remove id=15
+[COIN] view remove id=17
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=6.09m
+[BOT] id=-6 ai=on host=0 moved=4.51m
+[BOT] id=-1 ai=on host=0 moved=2.91m dead=1
+[COIN] view remove id=16
+[COIN] view spawn id=19 x=38.04 z=4.95
+[COIN] view remove id=19
+[COIN] view spawn id=20 x=34.35 z=4.85
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.78m
+[BOT] id=-6 ai=on host=0 moved=5.25m
+[BOT] id=-1 ai=on host=0 moved=0.00m dead=1
+[COIN] view remove id=20
+[COIN] view spawn id=21 x=41.87 z=2.31
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[COIN] view spawn id=22 x=39.46 z=-5.29
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.88m
+[BOT] id=-6 ai=on host=0 moved=1.25m
+[BOT] id=-1 ai=on host=0 moved=0.00m dead=1
+[COIN-MIGRATE] compare t=23009ms role=guestA n=2 cs=1064.23 ids=21,22 dup=0 picks_after=16 gold=0 host_now=false remote_nodes=2
+NET_COIN_JSON_BEGIN
+{
+  "adopted_cs": 0.0,
+  "adopted_ids": [],
+  "adopted_n": 0,
+  "became_host": false,
+  "checksum_end": 1064.23,
+  "checksum_start": 0.0,
+  "coin_sync": true,
+  "compare_became_host": false,
+  "compare_credit_after_resume_value": 0,
+  "compare_cs": 1064.23,
+  "compare_done": true,
+  "compare_dup": 0,
+  "compare_dup_pos": 0,
+  "compare_gold": 0,
+  "compare_host_pickups": 0,
+  "compare_ids": [
+    21,
+    22
+  ],
+  "compare_msec": 23009,
+  "compare_n": 2,
+  "compare_network_host": false,
+  "compare_picks_after": 16,
+  "compare_picks_rx": 20,
+  "compare_remote_nodes": 2,
+  "compare_view_count": 2,
+  "count_drops": 17,
+  "count_rises": 19,
+  "credit_after_resume_count": 0,
+  "credit_after_resume_value": 0,
+  "drop_at_seconds": 8.0,
+  "drop_done": false,
+  "drop_msec": -1,
+  "dup_sample_count": 0,
+  "dup_total": 0,
+  "end_cs": 1064.23,
+  "end_dup": 0,
+  "end_dup_pos": 0,
+  "end_ids": [
+    21,
+    22
+  ],
+  "end_n": 2,
+  "end_remote_nodes": 2,
+  "end_view_count": 2,
+  "fail_reasons": [],
+  "gold_at_drop": 0,
+  "gold_at_resume": 0,
+  "gold_end": 0,
+  "guest_collect_at": 0.0,
+  "guest_picks_received": 20,
+  "host_changed_msec": 7981,
+  "host_pickup_total": 0,
+  "ids_at_drop": [],
+  "ids_at_migration": [
+    5,
+    6,
+    7,
+    8
+  ],
+  "is_host_end": false,
+  "left_at_drop": false,
+  "live_peer_id": 2,
+  "local_peer_id": 2,
+  "local_picked": 0,
+  "max_count": 7,
+  "max_id_before_drop": 0,
+  "migrated_new_host_id": 3,
+  "mode": "migrate",
+  "move_at_seconds": 3.0,
+  "net_after_migration_count": 67,
+  "net_credit_count": 0,
+  "net_credit_value": 0,
+  "net_dup_snapshots": 0,
+  "net_last": {
+    "cs": 1064.23,
+    "dup": 0,
+    "id_max": 22,
+    "n": 2,
+    "src": 3,
+    "t": 22393
+  },
+  "net_pick_count": 20,
+  "net_snapshot_count": 104,
+  "net_sources": {
+    "1": 37,
+    "3": 67
+  },
+  "net_sources_after_migration": {
+    "3": 67
+  },
+  "network_host_end": false,
+  "next_id_at_adoption": 0,
+  "picks_at_migration": 4,
+  "picks_at_resume": 0,
+  "resumed_host_id": 0,
+  "resumed_msec": -1,
+  "resumed_network_host": false,
+  "resumed_ok": false,
+  "resumed_peer_id": 0,
+  "resumed_remote_nodes": 0,
+  "resumed_view_count": 0,
+  "role": "guestA",
+  "run_seconds": 24.0,
+  "rx_by_type": {
+    "attack": 1,
+    "bot_roster": 1,
+    "bot_states": 320,
+    "coin_state": 104,
+    "damage": 36,
+    "death": 2,
+    "heal": 1,
+    "host_changed": 1,
+    "lobby_state": 2,
+    "match_begin": 1,
+    "match_loading": 3,
+    "match_start": 1,
+    "player_left": 1,
+    "room_joined": 1,
+    "shell_state": 191,
+    "state": 385,
+    "stats": 2,
+    "sync": 24,
+    "welcome": 1
+  },
+  "samples": [
+    {
+      "cs": 0.0,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [],
+      "n": 0,
+      "net_cs": 0.0,
+      "net_n": 0,
+      "net_src": 0,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 1
+    },
+    {
+      "cs": 0.0,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [],
+      "n": 0,
+      "net_cs": 0.0,
+      "net_n": 0,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 267
+    },
+    {
+      "cs": 0.0,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [],
+      "n": 0,
+      "net_cs": 0.0,
+      "net_n": 0,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 534
+    },
+    {
+      "cs": 0.0,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [],
+      "n": 0,
+      "net_cs": 0.0,
+      "net_n": 0,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 801
+    },
+    {
+      "cs": 575.89,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        1
+      ],
+      "n": 1,
+      "net_cs": 575.89,
+      "net_n": 1,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 1069
+    },
+    {
+      "cs": 575.89,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        1
+      ],
+      "n": 1,
+      "net_cs": 575.89,
+      "net_n": 1,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 1336
+    },
+    {
+      "cs": 575.89,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        1
+      ],
+      "n": 1,
+      "net_cs": 575.89,
+      "net_n": 1,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 1603
+    },
+    {
+      "cs": 575.89,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        1
+      ],
+      "n": 1,
+      "net_cs": 575.89,
+      "net_n": 1,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 1870
+    },
+    {
+      "cs": 1037.44,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        1,
+        2
+      ],
+      "n": 2,
+      "net_cs": 1037.44,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 2138
+    },
+    {
+      "cs": 1037.44,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        1,
+        2
+      ],
+      "n": 2,
+      "net_cs": 1037.44,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 2405
+    },
+    {
+      "cs": 1037.44,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        1,
+        2
+      ],
+      "n": 2,
+      "net_cs": 1037.44,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 2672
+    },
+    {
+      "cs": 1037.44,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        1,
+        2
+      ],
+      "n": 2,
+      "net_cs": 1037.44,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 0,
+      "t": 2939
+    },
+    {
+      "cs": 988.44,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        2,
+        3
+      ],
+      "n": 2,
+      "net_cs": 988.44,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 1,
+      "t": 3206
+    },
+    {
+      "cs": 988.44,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        2,
+        3
+      ],
+      "n": 2,
+      "net_cs": 988.44,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 1,
+      "t": 3473
+    },
+    {
+      "cs": 988.44,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        2,
+        3
+      ],
+      "n": 2,
+      "net_cs": 988.44,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 1,
+      "t": 3742
+    },
+    {
+      "cs": 988.44,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        2,
+        3
+      ],
+      "n": 2,
+      "net_cs": 988.44,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 1,
+      "t": 4008
+    },
+    {
+      "cs": 923.68,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        2,
+        4
+      ],
+      "n": 2,
+      "net_cs": 940.24,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 2,
+      "t": 4280
+    },
+    {
+      "cs": 950.94,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        2,
+        4
+      ],
+      "n": 2,
+      "net_cs": 965.3,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 2,
+      "t": 4542
+    },
+    {
+      "cs": 462.13,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        4
+      ],
+      "n": 1,
+      "net_cs": 462.13,
+      "net_n": 1,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 3,
+      "t": 4809
+    },
+    {
+      "cs": 462.13,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        4
+      ],
+      "n": 1,
+      "net_cs": 462.13,
+      "net_n": 1,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 3,
+      "t": 5076
+    },
+    {
+      "cs": 984.55,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        4,
+        5
+      ],
+      "n": 2,
+      "net_cs": 984.55,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 3,
+      "t": 5345
+    },
+    {
+      "cs": 984.55,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        4,
+        5
+      ],
+      "n": 2,
+      "net_cs": 984.55,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 3,
+      "t": 5611
+    },
+    {
+      "cs": 978.45,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        4,
+        5
+      ],
+      "n": 2,
+      "net_cs": 974.94,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 3,
+      "t": 5878
+    },
+    {
+      "cs": 987.7,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6
+      ],
+      "n": 2,
+      "net_cs": 987.7,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 6145
+    },
+    {
+      "cs": 987.7,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6
+      ],
+      "n": 2,
+      "net_cs": 987.7,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 6412
+    },
+    {
+      "cs": 987.7,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6
+      ],
+      "n": 2,
+      "net_cs": 987.7,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 6680
+    },
+    {
+      "cs": 987.7,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6
+      ],
+      "n": 2,
+      "net_cs": 987.7,
+      "net_n": 2,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 6946
+    },
+    {
+      "cs": 1483.6,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7
+      ],
+      "n": 3,
+      "net_cs": 1483.6,
+      "net_n": 3,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 7213
+    },
+    {
+      "cs": 1483.6,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7
+      ],
+      "n": 3,
+      "net_cs": 1483.6,
+      "net_n": 3,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 7480
+    },
+    {
+      "cs": 1483.6,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7
+      ],
+      "n": 3,
+      "net_cs": 1483.6,
+      "net_n": 3,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 7748
+    },
+    {
+      "cs": 0.0,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [],
+      "n": 0,
+      "net_cs": 2055.47,
+      "net_n": 4,
+      "net_src": 1,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 8015
+    },
+    {
+      "cs": 2055.47,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "n": 4,
+      "net_cs": 2055.47,
+      "net_n": 4,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 8282
+    },
+    {
+      "cs": 2055.47,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "n": 4,
+      "net_cs": 2055.47,
+      "net_n": 4,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 8551
+    },
+    {
+      "cs": 2055.47,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "n": 4,
+      "net_cs": 2055.47,
+      "net_n": 4,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 8816
+    },
+    {
+      "cs": 2464.99,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "n": 5,
+      "net_cs": 2464.99,
+      "net_n": 5,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 9084
+    },
+    {
+      "cs": 2464.99,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "n": 5,
+      "net_cs": 2464.99,
+      "net_n": 5,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 9350
+    },
+    {
+      "cs": 2464.99,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "n": 5,
+      "net_cs": 2464.99,
+      "net_n": 5,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 9618
+    },
+    {
+      "cs": 2464.99,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "n": 5,
+      "net_cs": 2464.99,
+      "net_n": 5,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 9885
+    },
+    {
+      "cs": 3040.43,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "n": 6,
+      "net_cs": 3040.43,
+      "net_n": 6,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 10153
+    },
+    {
+      "cs": 3040.43,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "n": 6,
+      "net_cs": 3040.43,
+      "net_n": 6,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 10419
+    },
+    {
+      "cs": 3040.43,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "n": 6,
+      "net_cs": 3040.43,
+      "net_n": 6,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 10686
+    },
+    {
+      "cs": 3040.43,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "n": 6,
+      "net_cs": 3040.43,
+      "net_n": 6,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 10954
+    },
+    {
+      "cs": 3559.1,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "n": 7,
+      "net_cs": 3559.1,
+      "net_n": 7,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 11221
+    },
+    {
+      "cs": 3559.1,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "n": 7,
+      "net_cs": 3559.1,
+      "net_n": 7,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 11488
+    },
+    {
+      "cs": 3559.1,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "n": 7,
+      "net_cs": 3559.1,
+      "net_n": 7,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 11755
+    },
+    {
+      "cs": 3559.1,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "n": 7,
+      "net_cs": 3559.1,
+      "net_n": 7,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 4,
+      "t": 12022
+    },
+    {
+      "cs": 3547.13,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12
+      ],
+      "n": 7,
+      "net_cs": 3547.09,
+      "net_n": 7,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 5,
+      "t": 12290
+    },
+    {
+      "cs": 1894.36,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        6,
+        7,
+        9,
+        11
+      ],
+      "n": 4,
+      "net_cs": 1917.02,
+      "net_n": 4,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 8,
+      "t": 12556
+    },
+    {
+      "cs": 1421.51,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        6,
+        9,
+        11
+      ],
+      "n": 3,
+      "net_cs": 1433.19,
+      "net_n": 3,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 9,
+      "t": 12824
+    },
+    {
+      "cs": 930.81,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        9,
+        11
+      ],
+      "n": 2,
+      "net_cs": 931.65,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 10,
+      "t": 13091
+    },
+    {
+      "cs": 1470.04,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        9,
+        11,
+        13
+      ],
+      "n": 3,
+      "net_cs": 1472.15,
+      "net_n": 3,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 10,
+      "t": 13358
+    },
+    {
+      "cs": 1043.95,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        11,
+        13
+      ],
+      "n": 2,
+      "net_cs": 1043.95,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 11,
+      "t": 13626
+    },
+    {
+      "cs": 1043.95,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        11,
+        13
+      ],
+      "n": 2,
+      "net_cs": 1043.95,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 11,
+      "t": 13892
+    },
+    {
+      "cs": 1471.31,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        11,
+        13,
+        14
+      ],
+      "n": 3,
+      "net_cs": 1471.31,
+      "net_n": 3,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 11,
+      "t": 14160
+    },
+    {
+      "cs": 1471.31,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        11,
+        13,
+        14
+      ],
+      "n": 3,
+      "net_cs": 1471.31,
+      "net_n": 3,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 11,
+      "t": 14427
+    },
+    {
+      "cs": 1469.43,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        11,
+        13,
+        14
+      ],
+      "n": 3,
+      "net_cs": 1469.09,
+      "net_n": 3,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 11,
+      "t": 14694
+    },
+    {
+      "cs": 427.36,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        14
+      ],
+      "n": 1,
+      "net_cs": 427.36,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 13,
+      "t": 14962
+    },
+    {
+      "cs": 843.25,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        14,
+        15
+      ],
+      "n": 2,
+      "net_cs": 843.25,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 13,
+      "t": 15228
+    },
+    {
+      "cs": 843.25,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        14,
+        15
+      ],
+      "n": 2,
+      "net_cs": 843.25,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 13,
+      "t": 15495
+    },
+    {
+      "cs": 843.25,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        14,
+        15
+      ],
+      "n": 2,
+      "net_cs": 843.25,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 13,
+      "t": 15762
+    },
+    {
+      "cs": 1413.69,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        14,
+        15,
+        16
+      ],
+      "n": 3,
+      "net_cs": 1413.69,
+      "net_n": 3,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 13,
+      "t": 16030
+    },
+    {
+      "cs": 1413.75,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        14,
+        15,
+        16
+      ],
+      "n": 3,
+      "net_cs": 1413.87,
+      "net_n": 3,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 13,
+      "t": 16297
+    },
+    {
+      "cs": 1413.87,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        14,
+        15,
+        16
+      ],
+      "n": 3,
+      "net_cs": 1413.87,
+      "net_n": 3,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 13,
+      "t": 16564
+    },
+    {
+      "cs": 1419.48,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        14,
+        15,
+        16
+      ],
+      "n": 3,
+      "net_cs": 1420.47,
+      "net_n": 3,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 13,
+      "t": 16831
+    },
+    {
+      "cs": 1409.7,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        15,
+        16,
+        17
+      ],
+      "n": 3,
+      "net_cs": 1408.62,
+      "net_n": 3,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 14,
+      "t": 17099
+    },
+    {
+      "cs": 990.51,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        16,
+        17
+      ],
+      "n": 2,
+      "net_cs": 986.5,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 15,
+      "t": 17366
+    },
+    {
+      "cs": 570.63,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        16
+      ],
+      "n": 1,
+      "net_cs": 570.63,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 16,
+      "t": 17633
+    },
+    {
+      "cs": 570.63,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        16
+      ],
+      "n": 1,
+      "net_cs": 570.63,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 16,
+      "t": 17900
+    },
+    {
+      "cs": 570.63,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        16
+      ],
+      "n": 1,
+      "net_cs": 570.63,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 16,
+      "t": 18167
+    },
+    {
+      "cs": 570.63,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        16
+      ],
+      "n": 1,
+      "net_cs": 570.63,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 17,
+      "t": 18434
+    },
+    {
+      "cs": 570.63,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        16
+      ],
+      "n": 1,
+      "net_cs": 570.63,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 17,
+      "t": 18701
+    },
+    {
+      "cs": 0.0,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [],
+      "n": 0,
+      "net_cs": 0.0,
+      "net_n": 0,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 18,
+      "t": 18970
+    },
+    {
+      "cs": 547.06,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        19
+      ],
+      "n": 1,
+      "net_cs": 547.06,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 18,
+      "t": 19235
+    },
+    {
+      "cs": 0.0,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [],
+      "n": 0,
+      "net_cs": 0.0,
+      "net_n": 0,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 19,
+      "t": 19503
+    },
+    {
+      "cs": 0.0,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [],
+      "n": 0,
+      "net_cs": 0.0,
+      "net_n": 0,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 19,
+      "t": 19770
+    },
+    {
+      "cs": 0.0,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [],
+      "n": 0,
+      "net_cs": 0.0,
+      "net_n": 0,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 19,
+      "t": 20037
+    },
+    {
+      "cs": 496.94,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        20
+      ],
+      "n": 1,
+      "net_cs": 496.94,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 19,
+      "t": 20305
+    },
+    {
+      "cs": 481.71,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        20
+      ],
+      "n": 1,
+      "net_cs": 456.32,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 19,
+      "t": 20571
+    },
+    {
+      "cs": 0.0,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [],
+      "n": 0,
+      "net_cs": 0.0,
+      "net_n": 0,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 20838
+    },
+    {
+      "cs": 0.0,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [],
+      "n": 0,
+      "net_cs": 0.0,
+      "net_n": 0,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 21106
+    },
+    {
+      "cs": 577.75,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        21
+      ],
+      "n": 1,
+      "net_cs": 577.75,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 21373
+    },
+    {
+      "cs": 577.75,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        21
+      ],
+      "n": 1,
+      "net_cs": 577.75,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 21641
+    },
+    {
+      "cs": 577.75,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        21
+      ],
+      "n": 1,
+      "net_cs": 577.75,
+      "net_n": 1,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 21907
+    },
+    {
+      "cs": 1064.23,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        21,
+        22
+      ],
+      "n": 2,
+      "net_cs": 1064.23,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 22174
+    },
+    {
+      "cs": 1064.23,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        21,
+        22
+      ],
+      "n": 2,
+      "net_cs": 1064.23,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 22442
+    },
+    {
+      "cs": 1064.23,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        21,
+        22
+      ],
+      "n": 2,
+      "net_cs": 1064.23,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 22709
+    },
+    {
+      "cs": 1064.23,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        21,
+        22
+      ],
+      "n": 2,
+      "net_cs": 1064.23,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 22977
+    },
+    {
+      "cs": 1064.23,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        21,
+        22
+      ],
+      "n": 2,
+      "net_cs": 1064.23,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 23243
+    },
+    {
+      "cs": 1064.23,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        21,
+        22
+      ],
+      "n": 2,
+      "net_cs": 1064.23,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 23510
+    },
+    {
+      "cs": 1064.23,
+      "dup": 0,
+      "dup_pos": 0,
+      "gold": 0,
+      "host_now": false,
+      "host_picks": 0,
+      "ids": [
+        21,
+        22
+      ],
+      "n": 2,
+      "net_cs": 1064.23,
+      "net_n": 2,
+      "net_src": 3,
+      "picked": 0,
+      "picks_rx": 20,
+      "t": 23779
+    }
+  ],
+  "tag": "mig3-guestA",
+  "tx_by_type": {
+    "client_ready": 1,
+    "join": 1,
+    "state": 288,
+    "stats": 1
+  },
+  "ws_url": "ws://127.0.0.1:8096/ws"
+}
+NET_COIN_JSON_END
+COIN_MIGRATE_RESULT role=guestA mode=migrate result=PASS n=2 cs=1064.23 ids=21,22 dup=0 picks_after=16 gold=0 host_now=false resumed=false left=false
+NET_COIN_RESULT=PASS role=guestA host=false sync=true end_count=2 drops=17 picked=0 pick_total=0 picks_rx=20 checksum=1064.23
+NET_COIN_SAVED C:\myGames3D\three-skies-wt-coins\docs\qa-coins\mig3_guestA.json
