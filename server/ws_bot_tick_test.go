@@ -75,6 +75,18 @@ func rosterBot(t *testing.T, start wsOutgoing) (int64, float64) {
 	return 0, 0
 }
 
+// TestHostSilenceDefaultFitsWatchdogBudget pins the acceptance number: a
+// backgrounded host tab must not freeze the bots for longer than five seconds.
+// The 10 s window alone used to blow that budget (measured 9.7-9.9 s of bots
+// standing still in tools/run_host_freeze.ps1, before client adoption), so the
+// default is kept at or below five seconds; the environment override exists
+// only to shorten it further for tests and local diagnosis.
+func TestHostSilenceDefaultFitsWatchdogBudget(t *testing.T) {
+	if wsHostSilenceDefault <= 0 || wsHostSilenceDefault > 5*time.Second {
+		t.Fatalf("wsHostSilenceDefault=%s, want (0, 5s]", wsHostSilenceDefault)
+	}
+}
+
 // TestBotsKeepTickingAfterHostDisconnect is the production reproduction: a
 // room with three humans plus bots, the host's socket dies without a leave,
 // and for the next five seconds the new host's bot_states keep reaching the
