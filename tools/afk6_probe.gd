@@ -18,6 +18,23 @@ extends Node3D
 ##     --role=AFK1 --pid=101 --name=AFK1 --class=0 --team=0 \
 ##     --ws=ws://127.0.0.1:8091/ws --seconds=300 --hb --out=...json
 ##
+## Harness options added for the release gate (2026-12-03):
+##   --pace=<fps>      Sleep after every frame so the loop runs at real time.
+##                     Godot's own --fixed-fps disables real-time sync, so a
+##                     fixed 60 Hz step needs this to keep 300 s of match equal
+##                     to 300 s of wall clock. Defaults to the --fixed-fps value
+##                     when that engine flag is present, 0 (off) otherwise.
+##   --freeze-mode=    hidden  - hidden-tab test without pausing the tree (old
+##                     behaviour: only NetworkManager stops processing).
+##                     pause   - real backgrounded tab: focus hidden + tree
+##                     paused (no frames, no bot AI, no packets), socket alive.
+##   --freeze-for=<s>  With pause: resume after N seconds (a tab that comes
+##                     back). 0 keeps the client frozen until the runner kills
+##                     it, so it writes no JSON.
+##
+## Frame times are measured on the wall clock (Time.get_ticks_usec), which is
+## what a player feels and what stays meaningful under a fixed engine delta.
+##
 ## This file is a test harness only; it does not change game code.
 
 const MAIN_SCENE := "res://scenes/Main.tscn"
@@ -38,6 +55,10 @@ var freeze_at := 0.0
 var drop_at := 0.0
 var out_path := ""
 var tag := "run"
+var freeze_mode := "hidden"
+var freeze_for_seconds := 0.0
+var pace_fps := -1.0
+var send_ready := false
 
 var game: Node = null
 var match_started_usec := 0
@@ -52,8 +73,11 @@ var frame_times: Array = []
 var max_frame_ms := 0.0
 var max_frame_at_msec := 0
 var slow_frames := 0
+var slow_frames_100 := 0
 var stall_frames := 0
 var last_tick_msec := 0
+var _last_frame_usec := 0
+var _pace_next_usec := 0
 
 var _watchdog: Thread = null
 var hang_max_ms := 0
@@ -109,6 +133,8 @@ var frozen := false
 var dropped := false
 var freeze_at_msec := -1
 var drop_at_msec := -1
+var freeze_start_msec := -1
+var freeze_end_msec := -1
 var tx_at_end := 0
 var rx_at_end := 0
 
@@ -135,9 +161,21 @@ func _ready() -> void:
 			freeze_at = maxf(0.0, float(arg.trim_prefix("--freeze-at=")))
 		elif arg.begins_with("--drop-at="):
 			drop_at = maxf(0.0, float(arg.trim_prefix("--drop-at=")))
+		elif arg.begins_with("--freeze-mode="):
+			freeze_mode = arg.trim_prefix("--freeze-mode=").strip_edges()
+		elif arg.begins_with("--freeze-for="):
+			freeze_for_seconds = maxf(0.0, float(arg.trim_prefix("--freeze-for=")))
+		elif arg.begins_with("--pace="):
+			pace_fps = maxf(0.0, float(arg.trim_prefix("--pace=")))
+		elif arg == "--ready":
+			send_ready = true
 		elif arg.begins_with("--out="):
 			out_path = arg.trim_prefix("--out=")
 
+	if pace_fps < 0.0:
+		# A fixed engine step without real-time sync runs the match many times
+		# faster than wall clock; pace to the same rate unless told otherwise.
+		pace_fps = float(_engine_fixed_fps())
 	if freeze_at > 0.0:
 		freeze_at_msec = int(freeze_at * 1000.0)
 	if drop_at > 0.0:
@@ -151,7 +189,16 @@ func _ready() -> void:
 		DeviceProfile.graphics_quality = "low"
 		DeviceProfile.quality_override = ""
 	DeviceProfile.apply_graphics_quality()
-	Engine.max_fps = 30
+	if pace_fps > 0.0:
+		# --fixed-fps holds delta at a constant step and disables the engine's
+		# own frame delay, so _pace() below is the wall-clock limiter. Keeping
+		# max_fps at 0 makes sure the engine does not add a second delay on top.
+		Engine.max_fps = 0
+	else:
+		Engine.max_fps = 30
+	# The probe must keep ticking while the tree is paused for the freeze, so
+	# the paused engine keeps its frame budget instead of spinning.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	for _i in 3:
 		await get_tree().process_frame
 	_start_watchdog()
@@ -232,6 +279,16 @@ func _run() -> void:
 	get_tree().set_meta("battle_prewarmed", true)
 	game = packed.instantiate()
 	add_child(game)
+	# The probe itself is PROCESS_MODE_ALWAYS so it keeps pacing during the
+	# freeze; the game must stay pausable, otherwise it inherits ALWAYS and the
+	# "backgrounded tab" freeze would not stop the match at all.
+	game.process_mode = Node.PROCESS_MODE_PAUSABLE
+	if send_ready:
+		# What the loading screen does when its warmup and threaded load finish:
+		# without it the server keeps the slot "loading" for 10 s, replaces the
+		# human with a bot and only a later takeover brings him back.
+		NetworkManager.send_client_ready()
+		print("[NET] client_ready sent role=%s" % role)
 	var live_deadline := Time.get_ticks_usec() + 60_000_000
 	while String(game.get("state")) != "live" and Time.get_ticks_usec() < live_deadline:
 		await get_tree().process_frame
@@ -252,7 +309,7 @@ func _run() -> void:
 			return
 		var at_msec := _live_msec()
 		if freeze_at_msec >= 0 and not frozen and at_msec >= freeze_at_msec:
-			_freeze_client(at_msec)
+			await _freeze_client(at_msec)
 		if drop_at_msec >= 0 and not dropped and at_msec >= drop_at_msec:
 			_drop_client(at_msec)
 		if _match_finished_at_msec >= 0 and at_msec >= _match_finished_at_msec + 5000:
@@ -263,12 +320,35 @@ func _run() -> void:
 
 func _freeze_client(at_msec: int) -> void:
 	frozen = true
-	# Same path as a hidden web tab, then stop the network loop: the socket
-	# stays open, the page sends nothing (the "hung tab" production report).
+	freeze_start_msec = at_msec
+	var frames_at_freeze := frame_count
+	# Same path as a hidden web tab: the focus gate stops application traffic
+	# and the socket stays open (the "hung background tab" production report).
 	NetworkManager.set("_focus_hidden", true)
 	NetworkManager.call("_on_app_focus_changed", true)
+	print("[NET] freeze begin role=%s at=%dms mode=%s for=%.1fs host=%s frames=%d (focus hidden, socket kept)" % [
+		role, at_msec, freeze_mode, freeze_for_seconds, str(NetworkManager.is_host), frames_at_freeze,
+	])
+	if freeze_mode == "pause":
+		# A real backgrounded tab: no game frame, no bot AI, no application
+		# packet. The probe itself stays alive only to keep pacing (it is
+		# PROCESS_MODE_ALWAYS), so the paused engine does not spin at full
+		# speed and the 10 s timer below means 10 s of wall clock.
+		get_tree().paused = true
+		if freeze_for_seconds <= 0.0:
+			return
+		await get_tree().create_timer(freeze_for_seconds, true, false, true).timeout
+		get_tree().paused = false
+		_last_frame_usec = 0
+		_pace_next_usec = 0
+		NetworkManager.call("_on_app_focus_changed", false)
+		freeze_end_msec = _live_msec()
+		print("[NET] freeze end role=%s at=%dms frames=%d (frames and packets resume)" % [
+			role, freeze_end_msec, frame_count,
+		])
+		return
+	# Legacy hidden mode: the page keeps drawing, only application packets stop.
 	NetworkManager.set_process(false)
-	print("[NET] focus hidden freeze role=%s at=%dms (no further packets, socket kept)" % [role, at_msec])
 
 
 func _drop_client(at_msec: int) -> void:
@@ -285,9 +365,17 @@ func _process(delta: float) -> void:
 	if _done:
 		return
 	last_tick_msec = Time.get_ticks_msec()
+	_pace()
+	if get_tree().paused:
+		# Intentional freeze: keep the wall-clock cadence, count no game frame.
+		return
 	if live_usec == 0:
 		return
-	var ms := delta * 1000.0
+	var now_usec := Time.get_ticks_usec()
+	if _last_frame_usec == 0:
+		_last_frame_usec = now_usec
+	var ms := float(now_usec - _last_frame_usec) / 1000.0
+	_last_frame_usec = now_usec
 	frame_count += 1
 	frame_times.append(ms)
 	if ms > max_frame_ms:
@@ -300,6 +388,8 @@ func _process(delta: float) -> void:
 			String(game.get("debug_phase")) if game != null and is_instance_valid(game) else "?",
 			role,
 		])
+	if ms >= 100.0:
+		slow_frames_100 += 1
 	if ms >= 2000.0:
 		stall_frames += 1
 
@@ -307,6 +397,41 @@ func _process(delta: float) -> void:
 	if _sample_timer <= 0.0:
 		_sample_timer = SAMPLE_INTERVAL
 		_sample(at_msec_float())
+
+
+## The wall-clock cadence comes from Engine.max_fps (set from --pace), while
+## --fixed-fps keeps delta at a constant step: 60 frames per wall second and
+## 1/60 s of game time per frame stay 1:1 without a manual sleep.
+## Wall-clock limiter for the fixed engine step. --fixed-fps disables Godot's
+## own frame delay and Engine.max_fps is ignored in that mode, so without this
+## a 300 s match runs many times faster than wall time (a 10 s freeze timer
+## would elapse in under a second). Sleeps in 1 ms chunks and busy-waits the
+## last millisecond: Windows' timer granularity makes one big delay_usec
+## oversleep by up to a full tick, which would halve the frame rate.
+func _pace() -> void:
+	if pace_fps <= 0.0:
+		return
+	var now_usec := Time.get_ticks_usec()
+	if _pace_next_usec == 0 or now_usec - _pace_next_usec > 500_000:
+		_pace_next_usec = now_usec
+	_pace_next_usec += int(1_000_000.0 / pace_fps)
+	var remaining := _pace_next_usec - Time.get_ticks_usec()
+	while remaining > 1000:
+		OS.delay_msec(1)
+		remaining = _pace_next_usec - Time.get_ticks_usec()
+	while remaining > 0:
+		remaining = _pace_next_usec - Time.get_ticks_usec()
+
+
+func _engine_fixed_fps() -> int:
+	var args := OS.get_cmdline_args()
+	for i in args.size():
+		var arg := String(args[i])
+		if arg == "--fixed-fps" and i + 1 < args.size():
+			return int(args[i + 1])
+		if arg.begins_with("--fixed-fps="):
+			return int(arg.trim_prefix("--fixed-fps="))
+	return 0
 
 
 func _sample(at_msec: int) -> void:
@@ -579,6 +704,7 @@ func _finish(reason: String) -> void:
 		"max_frame_ms": snappedf(max_frame_ms, 0.1),
 		"max_frame_at_msec": max_frame_at_msec,
 		"p95_frame_ms": snappedf(p95, 0.1),
+		"slow_frames_100": slow_frames_100,
 		"slow_frames_500": slow_frames,
 		"stall_frames_2000": stall_frames,
 		"hang_max_ms": hang_max_ms,
@@ -608,14 +734,22 @@ func _finish(reason: String) -> void:
 		},
 		"frozen": frozen,
 		"dropped": dropped,
+		"freeze": {
+			"mode": freeze_mode,
+			"at_s": freeze_at,
+			"for_s": freeze_for_seconds,
+			"from_msec": freeze_start_msec,
+			"to_msec": freeze_end_msec,
+		},
+		"pace_fps": pace_fps,
 		"identity": ident_reported,
 	}
 	print("AFK6_JSON_BEGIN")
 	print(JSON.stringify(report, "  "))
 	print("AFK6_JSON_END")
-	print("AFK6_RESULT role=%s reason=%s frames=%d max_ms=%.1f p95_ms=%.1f slow500=%d stall2000=%d hang_ms=%d afk_ms=%d coins=%d deaths=%d crystal_changes=%d" % [
-		role, reason, frame_count, max_frame_ms, p95, slow_frames, stall_frames,
-		hang_max_ms, afk_at_msec, last_coins, death_logs.size(), crystal_timeline.size(),
+	print("AFK6_RESULT role=%s reason=%s frames=%d max_ms=%.1f p95_ms=%.1f slow100=%d slow500=%d stall2000=%d hang_ms=%d afk_ms=%d coins=%d deaths=%d crystal_changes=%d" % [
+		role, reason, frame_count, max_frame_ms, p95, slow_frames_100, slow_frames,
+		stall_frames, hang_max_ms, afk_at_msec, last_coins, death_logs.size(), crystal_timeline.size(),
 	])
 	if not out_path.is_empty():
 		DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())

@@ -1,0 +1,4 @@
+﻿previously freed: 0
+SCRIPT ERROR: 0
+MIGRATE demoted lines: 1
+re-adoption bot.spawn steps: 2

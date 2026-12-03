@@ -1,0 +1,41 @@
+﻿SCRIPT ERROR: Invalid access to property or key 'team' on a base object of type 'previously freed'.
+   at: enemies_of (res://scripts/game.gd:5165)
+   GDScript backtrace (most recent call first):
+       [0] enemies_of (res://scripts/game.gd:5165)
+       [1] _attack_target (res://scripts/hero.gd:2978)
+       [2] _try_auto_attack (res://scripts/hero.gd:2904)
+       [3] _physics_process (res://scripts/hero.gd:2030)
+SCRIPT ERROR: Invalid access to property or key 'team' on a base object of type 'previously freed'.
+   at: enemies_of (res://scripts/game.gd:5165)
+   GDScript backtrace (most recent call first):
+       [0] enemies_of (res://scripts/game.gd:5165)
+       [1] _attack_target (res://scripts/hero.gd:2978)
+       [2] _try_auto_attack (res://scripts/hero.gd:2904)
+       [3] _physics_process (res://scripts/hero.gd:2030)
+SCRIPT ERROR: Invalid access to property or key 'team' on a base object of type 'previously freed'.
+   at: enemies_of (res://scripts/game.gd:5165)
+   GDScript backtrace (most recent call first):
+       [0] enemies_of (res://scripts/game.gd:5165)
+       [1] _attack_target (res://scripts/hero.gd:2978)
+       [2] _try_auto_attack (res://scripts/hero.gd:2904)
+       [3] _physics_process (res://scripts/hero.gd:2030)
+SCRIPT ERROR: Invalid access to property or key 'team' on a base object of type 'previously freed'.
+   at: enemies_of (res://scripts/game.gd:5165)
+   GDScript backtrace (most recent call first):
+       [0] enemies_of (res://scripts/game.gd:5165)
+       [1] _attack_target (res://scripts/hero.gd:2978)
+       [2] _try_auto_attack (res://scripts/hero.gd:2904)
+       [3] _physics_process (res://scripts/hero.gd:2030)
+SCRIPT ERROR: Invalid access to property or key 'team' on a base object of type 'previously freed'.
+   at: enemies_of (res://scripts/game.gd:5165)
+   GDScript backtrace (most recent call first):
+       [0] enemies_of (res://scripts/game.gd:5165)
+       [1] _attack_target (res://scripts/hero.gd:2978)
+       [2] _try_auto_attack (res://scripts/hero.gd:2904)
+       [3] _physics_process (res://scripts/hero.gd:2030)
+SCRIPT ERROR: Invalid access to property or key 'team' on a base object of type 'previously freed'.
+   at: enemies_of (res://scripts/game.gd:5165)
+   GDScript backtrace (most recent call first):
+       [0] enemies_of (res://scripts/game.gd:5165)
+       [1] _attack_target (res://scripts/hero.gd:2978)
+       [2] _try_auto_attack (res://scripts/hero.gd:2904)

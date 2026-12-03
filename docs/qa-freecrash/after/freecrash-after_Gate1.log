@@ -1,0 +1,481 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6572
+[MCPRegistry] runtime port 6572 registered for c:/mygames3d/three-skies-wt-freecrash
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8100/ws
+[NET] Подключено
+[NET] room=7185218443375449 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185218443375449 host=true team=0 players=6 bots=normal
+[ROSTER] probe role=Gate1 count=6
+[ROSTER] probe role=Gate1 id=1 bot=false name=Gate1 class=0 team=0 slot=0
+[ROSTER] probe role=Gate1 id=3 bot=false name=Gate3 class=2 team=0 slot=1
+[ROSTER] probe role=Gate1 id=-3 bot=true name=БОТ 4035 class=1 team=0 slot=2
+[ROSTER] probe role=Gate1 id=2 bot=false name=Gate2 class=1 team=1 slot=3
+[ROSTER] probe role=Gate1 id=-5 bot=true name=БОТ 4457 class=0 team=1 slot=4
+[ROSTER] probe role=Gate1 id=-6 bot=true name=БОТ 4668 class=2 team=1 slot=5
+[NET] client_ready sent role=Gate1
+[NET] match_begin room=7185218443375449 start_at=1796304647387 now=1796304646887
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=3 class=2 name=Gate3 model=res://art/generated/fairy/character.tscn
+[NET] peer=2 class=1 name=Gate2 model=res://art/generated/mage/character.tscn
+[BOT] skin plan n=2 bots=3 plan={ -3: 7, -5: 4 }
+[BOT] skin id=-3 class=1 skin=7
+[BOT] skin id=-5 class=0 skin=4
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+AFK6 live role=Gate1 name=Gate1 class=0 pid=301 peer=1 host=true players=6 room=7185218443375449
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=12ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=12ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=12ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=12ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.00m team=1 bot=1 at=12ms
+[AFK] moved id=-6 name=БОТ 4668 moved=0.00m team=1 bot=1 at=12ms
+[IDENT] probe role=Gate1 id=3 roster_name=Gate3 roster_class=2 body_name=Gate3 body_class=2 model=res://art/generated/fairy/character.tscn at=12ms
+[IDENT] probe role=Gate1 id=2 roster_name=Gate2 roster_class=1 body_name=Gate2 body_class=1 model=res://art/generated/mage/character.tscn at=12ms
+[CRYSTAL] probe role=Gate1 state=none carrier_id=0 carrier_name= at=12ms
+[HB] probe role=Gate1 frame=1 max_ms=0 slow=0 state=live phase=boot host=true afk=false coins=0
+[SCORE] server=0:0 local=0:0
+[HB] probe role=Gate1 frame=32 max_ms=18 slow=0 state=live phase=boot host=true afk=false coins=0
+[ATTACK] probe role=Gate1 source=-3 target=-5 amount=55 skill=auto at=1582ms
+[ATTACK] probe role=Gate1 source=-5 target=-3 amount=82 skill=shadow_assassin at=1750ms
+[ATTACK] probe role=Gate1 source=-5 target=-3 amount=84 skill=auto at=1751ms
+[BOT] id=-3 ai=on host=1 moved=8.90m
+[BOT] id=-5 ai=on host=1 moved=15.26m
+[BOT] id=-6 ai=on host=1 moved=8.92m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=2078ms
+[AFK] moved id=3 name=Gate3 moved=0.63m team=0 bot=0 at=2078ms
+[AFK] moved id=2 name=Gate2 moved=0.63m team=1 bot=0 at=2078ms
+[AFK] moved id=-3 name=БОТ 4035 moved=8.80m team=0 bot=1 at=2078ms
+[AFK] moved id=-5 name=БОТ 4457 moved=15.29m team=1 bot=1 at=2078ms
+[AFK] moved id=-6 name=БОТ 4668 moved=9.15m team=1 bot=1 at=2078ms
+[ATTACK] probe role=Gate1 source=-6 target=-3 amount=95 skill=auto at=2233ms
+[ATTACK] probe role=Gate1 source=-6 target=-3 amount=57 skill=stun at=2266ms
+[NET] tx rate=24/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[ATTACK] probe role=Gate1 source=-5 target=-3 amount=109 skill=auto at=2448ms
+[ATTACK] probe role=Gate1 source=-5 target=-3 amount=81 skill=auto at=3150ms
+[ATTACK] probe role=Gate1 source=-5 target=-3 amount=74 skill=auto at=3848ms
+[ATTACK] probe role=Gate1 source=-6 target=-3 amount=250 skill=auto at=3865ms
+[BOT] id=-3 ai=on host=1 moved=0.25m
+[BOT] id=-5 ai=on host=1 moved=0.52m
+[BOT] id=-6 ai=on host=1 moved=3.03m
+[ATTACK] probe role=Gate1 source=-3 target=-6 amount=58 skill=auto at=4098ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=4146ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=4146ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=4146ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.54m team=0 bot=1 at=4146ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.68m team=1 bot=1 at=4146ms
+[AFK] moved id=-6 name=БОТ 4668 moved=3.17m team=1 bot=1 at=4146ms
+[ATTACK] probe role=Gate1 source=-5 target=-3 amount=84 skill=auto at=4549ms
+[ATTACK] probe role=Gate1 source=-6 target=-3 amount=80 skill=auto at=4698ms
+[ATTACK] probe role=Gate1 source=-3 target=-5 amount=29 skill=root at=5081ms
+[ATTACK] probe role=Gate1 source=-3 target=-6 amount=49 skill=auto at=5248ms
+[ATTACK] probe role=Gate1 source=-6 target=-3 amount=187 skill=auto at=5615ms
+[DEATH] player=-3 anim=Death_A t=43.822
+[DEATH] probe role=Gate1 remote id=-3 source=-6 at=5617ms
+[BOT] id=-3 ai=on host=1 moved=1.79m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.49m
+[BOT] id=-6 ai=on host=1 moved=3.01m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=6212ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=6200ms team=0 bot=0 at=6212ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=6212ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=6212ms
+[AFK] moved id=-3 name=БОТ 4035 moved=1.54m team=0 bot=1 at=6212ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.49m team=1 bot=1 at=6212ms
+[AFK] moved id=-6 name=БОТ 4668 moved=3.01m team=1 bot=1 at=6212ms
+[NET] tx rate=39/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=2.68m
+[BOT] id=-6 ai=on host=1 moved=8.21m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=8278ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=8278ms
+[AFK] moved=0 id=3 name=Gate3 for=6200ms team=0 bot=0 at=8278ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=8278ms
+[AFK] moved=0 id=2 name=Gate2 for=6200ms team=1 bot=0 at=8278ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=8278ms
+[AFK] moved id=-5 name=БОТ 4457 moved=2.90m team=1 bot=1 at=8278ms
+[AFK] moved id=-6 name=БОТ 4668 moved=8.13m team=1 bot=1 at=8278ms
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=9.56m
+[BOT] id=-6 ai=on host=1 moved=1.93m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=10346ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=10346ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=10346ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=10346ms
+[AFK] moved id=-5 name=БОТ 4457 moved=11.65m team=1 bot=1 at=10346ms
+[AFK] moved id=-6 name=БОТ 4668 moved=2.80m team=1 bot=1 at=10346ms
+[HB] probe role=Gate1 frame=621 max_ms=18 slow=0 state=live phase=boot host=true afk=false coins=0
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=13.55m
+[BOT] id=-6 ai=on host=1 moved=8.95m
+[NET] tx rate=37/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=12411ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=12399ms team=0 bot=0 at=12411ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=12411ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=12411ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=12411ms
+[AFK] moved=0 id=-3 name=БОТ 4035 for=6199ms team=0 bot=1 at=12411ms
+[AFK] moved id=-5 name=БОТ 4457 moved=11.97m team=1 bot=1 at=12411ms
+[AFK] moved id=-6 name=БОТ 4668 moved=9.21m team=1 bot=1 at=12411ms
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.20m
+[BOT] id=-6 ai=on host=1 moved=9.08m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=14478ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=14478ms
+[AFK] moved=0 id=3 name=Gate3 for=12400ms team=0 bot=0 at=14478ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=14478ms
+[AFK] moved=0 id=2 name=Gate2 for=12400ms team=1 bot=0 at=14478ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=14478ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.20m team=1 bot=1 at=14478ms
+[AFK] moved id=-6 name=БОТ 4668 moved=9.07m team=1 bot=1 at=14478ms
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.05m
+[BOT] id=-6 ai=on host=1 moved=1.63m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=16544ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=16544ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=16544ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=16544ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.02m team=1 bot=1 at=16544ms
+[AFK] moved id=-6 name=БОТ 4668 moved=0.24m team=1 bot=1 at=16544ms
+[NET] tx rate=37/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.01m
+[BOT] id=-6 ai=on host=1 moved=0.01m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=18611ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=18599ms team=0 bot=0 at=18611ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=18611ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=18611ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=18611ms
+[AFK] moved=0 id=-3 name=БОТ 4035 for=12399ms team=0 bot=1 at=18611ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.01m team=1 bot=1 at=18611ms
+[AFK] moved id=-6 name=БОТ 4668 moved=0.01m team=1 bot=1 at=18611ms
+[NET] focus hidden state=2
+[NET] freeze begin role=Gate1 at=20013ms mode=pause for=10.0s host=true frames=1201 (focus hidden, socket kept)
+[NET] tx rate=20/s buffered=0 dropped_backlog=0 dropped_hidden=28 deduped=0
+[MIGRATE] probe role=Gate1 host_changed new_host=2 local_host=false at=23994ms
+[NET] host changed -> 2 local_host=false
+[MIGRATE] step=signal.received host=2 local=false ms=0.5
+[MIGRATE] demoted, local bots dropped=3
+[MIGRATE] step=handler.total ms=1.8
+[MIGRATE] step=net.host_changed local=false host=2 ms=2.9
+[DEATH] probe role=Gate1 remote id=-6 source=3 at=24045ms
+[NET] peer=-3 class=1 name=БОТ 4035 model=res://art/generated/skeleton_mage/character.tscn
+[NET] peer=-5 class=0 name=БОТ 4457 model=res://art/generated/skeleton_warrior/character.tscn
+[NET] peer=-6 class=2 name=БОТ 4668 model=res://art/generated/fairy/character.tscn
+[DEATH] player=-6 anim=Death_A t=62.318
+[ATTACK] probe role=Gate1 source=-3 target=-5 amount=53 skill=auto at=25695ms
+[DEATH] player=-5 anim=Death_A t=64.068
+[DEATH] probe role=Gate1 remote id=-5 source=3 at=25863ms
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=60 deduped=0
+[NET] focus visible state=2
+[NET] freeze end role=Gate1 at=30012ms frames=1201 (frames and packets resume)
+[HB] probe role=Gate1 frame=1210 max_ms=18 slow=0 state=live phase=boot host=false afk=false coins=0
+[BOT] id=-3 ai=on host=0 moved=0.00m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=30680ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=30668ms team=0 bot=0 at=30680ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=30680ms
+[AFK] moved=0 id=3 name=Gate3 for=28602ms team=0 bot=0 at=30680ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=30680ms
+[AFK] moved=0 id=2 name=Gate2 for=28602ms team=1 bot=0 at=30680ms
+[AFK] moved id=-3 name=БОТ 4035 moved=17.13m team=0 bot=1 at=30680ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.61m team=1 bot=1 at=30680ms
+[AFK] moved id=-6 name=БОТ 4668 moved=0.62m team=1 bot=1 at=30680ms
+[IDENT] probe role=Gate1 id=-3 roster_name=БОТ 4035 roster_class=1 body_name=БОТ 4035 body_class=1 model=res://art/generated/skeleton_mage/character.tscn at=30680ms
+[IDENT] probe role=Gate1 id=-5 roster_name=БОТ 4457 roster_class=0 body_name=БОТ 4457 body_class=0 model=res://art/generated/skeleton_warrior/character.tscn at=30680ms
+[IDENT] probe role=Gate1 id=-6 roster_name=БОТ 4668 roster_class=2 body_name=БОТ 4668 body_class=2 model=res://art/generated/fairy/character.tscn at=30680ms
+[BOT] id=-3 ai=on host=0 moved=12.80m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[NET] tx rate=6/s buffered=0 dropped_backlog=0 dropped_hidden=32 deduped=0
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=32747ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=32747ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=32747ms
+[AFK] moved id=-3 name=БОТ 4035 moved=8.34m team=0 bot=1 at=32747ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.00m team=1 bot=1 at=32747ms
+[AFK] moved id=-6 name=БОТ 4668 moved=0.00m team=1 bot=1 at=32747ms
+[BOT] id=-3 ai=on host=0 moved=0.49m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=34814ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=34814ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=34814ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.41m team=0 bot=1 at=34814ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.00m team=1 bot=1 at=34814ms
+[AFK] moved id=-6 name=БОТ 4668 moved=0.00m team=1 bot=1 at=34814ms
+[BOT] id=-3 ai=on host=0 moved=0.43m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=36880ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=36868ms team=0 bot=0 at=36880ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=36880ms
+[AFK] moved=0 id=3 name=Gate3 for=34802ms team=0 bot=0 at=36880ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=36880ms
+[AFK] moved=0 id=2 name=Gate2 for=34802ms team=1 bot=0 at=36880ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.45m team=0 bot=1 at=36880ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.00m team=1 bot=1 at=36880ms
+[AFK] moved=0 id=-5 name=БОТ 4457 for=6200ms team=1 bot=1 at=36880ms
+[AFK] moved id=-6 name=БОТ 4668 moved=0.00m team=1 bot=1 at=36880ms
+[AFK] moved=0 id=-6 name=БОТ 4668 for=6200ms team=1 bot=1 at=36880ms
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.46m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=38947ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=38947ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=38947ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.49m team=0 bot=1 at=38947ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.00m team=1 bot=1 at=38947ms
+[AFK] moved id=-6 name=БОТ 4668 moved=0.00m team=1 bot=1 at=38947ms
+[ATTACK] probe role=Gate1 source=-6 target=-3 amount=107 skill=auto at=39381ms
+[ATTACK] probe role=Gate1 source=-6 target=-3 amount=63 skill=stun at=39548ms
+[BOT] id=-3 ai=on host=0 moved=0.34m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=51.20m
+[ATTACK] probe role=Gate1 source=-6 target=-3 amount=92 skill=auto at=40249ms
+[HB] probe role=Gate1 frame=1830 max_ms=18 slow=0 state=live phase=boot host=false afk=false coins=0
+[ATTACK] probe role=Gate1 source=-5 target=-3 amount=53 skill=shadow_assassin at=40949ms
+[ATTACK] probe role=Gate1 source=-5 target=-3 amount=63 skill=auto at=40950ms
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=41014ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=41014ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=41014ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.17m team=0 bot=1 at=41014ms
+[AFK] moved id=-5 name=БОТ 4457 moved=51.65m team=1 bot=1 at=41014ms
+[AFK] moved id=-6 name=БОТ 4668 moved=51.19m team=1 bot=1 at=41014ms
+[ATTACK] probe role=Gate1 source=-6 target=-3 amount=250 skill=auto at=41281ms
+[DEATH] player=-3 anim=Death_A t=79.489
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=44.91m
+[BOT] id=-6 ai=on host=0 moved=3.19m
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=43080ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=43068ms team=0 bot=0 at=43080ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=43080ms
+[AFK] moved=0 id=3 name=Gate3 for=41002ms team=0 bot=0 at=43080ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=43080ms
+[AFK] moved=0 id=2 name=Gate2 for=41002ms team=1 bot=0 at=43080ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=43080ms
+[AFK] moved id=-5 name=БОТ 4457 moved=6.46m team=1 bot=1 at=43080ms
+[AFK] moved id=-6 name=БОТ 4668 moved=3.41m team=1 bot=1 at=43080ms
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=1.23m
+[BOT] id=-6 ai=on host=0 moved=4.37m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=45146ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=45146ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=45146ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=45146ms
+[AFK] moved id=-5 name=БОТ 4457 moved=6.95m team=1 bot=1 at=45146ms
+[AFK] moved id=-6 name=БОТ 4668 moved=6.24m team=1 bot=1 at=45146ms
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.89m
+[BOT] id=-6 ai=on host=0 moved=8.88m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=47213ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=47213ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=47213ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=47213ms
+[AFK] moved=0 id=-3 name=БОТ 4035 for=6199ms team=0 bot=1 at=47213ms
+[AFK] moved id=-5 name=БОТ 4457 moved=13.23m team=1 bot=1 at=47213ms
+[AFK] moved id=-6 name=БОТ 4668 moved=9.30m team=1 bot=1 at=47213ms
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.58m
+[BOT] id=-6 ai=on host=0 moved=9.07m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=49280ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=49268ms team=0 bot=0 at=49280ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=49280ms
+[AFK] moved=0 id=3 name=Gate3 for=47202ms team=0 bot=0 at=49280ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=49280ms
+[AFK] moved=0 id=2 name=Gate2 for=47202ms team=1 bot=0 at=49280ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=49280ms
+[AFK] moved id=-5 name=БОТ 4457 moved=12.91m team=1 bot=1 at=49280ms
+[AFK] moved id=-6 name=БОТ 4668 moved=9.20m team=1 bot=1 at=49280ms
+[HB] probe role=Gate1 frame=2419 max_ms=18 slow=0 state=live phase=boot host=false afk=false coins=0
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.81m
+[BOT] id=-6 ai=on host=0 moved=8.82m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=51346ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=51346ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=51346ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=51346ms
+[AFK] moved id=-5 name=БОТ 4457 moved=11.87m team=1 bot=1 at=51346ms
+[AFK] moved id=-6 name=БОТ 4668 moved=9.07m team=1 bot=1 at=51346ms
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=5.17m
+[BOT] id=-6 ai=on host=0 moved=8.97m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=53413ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=53413ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=53413ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=53413ms
+[AFK] moved=0 id=-3 name=БОТ 4035 for=12399ms team=0 bot=1 at=53413ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.01m team=1 bot=1 at=53413ms
+[AFK] moved id=-6 name=БОТ 4668 moved=9.33m team=1 bot=1 at=53413ms
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.02m
+[BOT] id=-6 ai=on host=0 moved=8.84m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=55479ms
+[AFK] moved=0 id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 for=55467ms team=0 bot=0 at=55479ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=55479ms
+[AFK] moved=0 id=3 name=Gate3 for=53401ms team=0 bot=0 at=55479ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=55479ms
+[AFK] moved=0 id=2 name=Gate2 for=53401ms team=1 bot=0 at=55479ms
+[AFK] moved id=-3 name=БОТ 4035 moved=0.00m team=0 bot=1 at=55479ms
+[AFK] moved id=-5 name=БОТ 4457 moved=0.12m team=1 bot=1 at=55479ms
+[AFK] moved id=-6 name=БОТ 4668 moved=4.15m team=1 bot=1 at=55479ms
+[BOT] id=-3 ai=on host=0 moved=51.82m
+[BOT] id=-5 ai=on host=0 moved=0.16m
+[BOT] id=-6 ai=on host=0 moved=0.17m
+[ATTACK] probe role=Gate1 source=-3 target=-5 amount=59 skill=auto at=56565ms
+[NET] tx rate=12/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=57546ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=57546ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=57546ms
+[AFK] moved id=-3 name=БОТ 4035 moved=50.45m team=0 bot=1 at=57546ms
+[AFK] moved id=-5 name=БОТ 4457 moved=6.03m team=1 bot=1 at=57546ms
+[AFK] moved id=-6 name=БОТ 4668 moved=0.74m team=1 bot=1 at=57546ms
+[ATTACK] probe role=Gate1 source=-3 target=-5 amount=66 skill=auto at=57765ms
+[ATTACK] probe role=Gate1 source=-3 target=-6 amount=39 skill=root at=58248ms
+[BOT] id=-3 ai=on host=0 moved=4.47m
+[BOT] id=-5 ai=on host=0 moved=4.52m
+[BOT] id=-6 ai=on host=0 moved=0.70m
+[AFK] moved id=1 name=РђР»РµРєСЃР°РЅРґСЂ77 moved=0.00m team=0 bot=0 at=59613ms
+[AFK] moved id=3 name=Gate3 moved=0.00m team=0 bot=0 at=59613ms
+[AFK] moved id=2 name=Gate2 moved=0.00m team=1 bot=0 at=59613ms
+[AFK] moved id=-3 name=БОТ 4035 moved=9.42m team=0 bot=1 at=59613ms
+[AFK] moved id=-5 name=БОТ 4457 moved=12.10m team=1 bot=1 at=59613ms
+[AFK] moved id=-6 name=БОТ 4668 moved=0.00m team=1 bot=1 at=59613ms
+AFK6_JSON_BEGIN
+{
+  "afk_at_msec": -1,
+  "class": 0,
+  "coins_local": 0,
+  "crystal_owner_changes_without_death": 0,
+  "crystal_timeline": [
+    {
+      "at_msec": 12,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    }
+  ],
+  "deaths": [
+    {
+      "at_msec": 5617,
+      "id": -3,
+      "source_id": -6
+    },
+    {
+      "at_msec": 24045,
+      "id": -6,
+      "source_id": 3
+    },
+    {
+      "at_msec": 25863,
+      "id": -5,
+      "source_id": 3
+    }
+  ],
+  "dmg": {
+    "bot_to_human": 0,
+    "by_me": 1,
+    "events": 55,
+    "from_sources": {
+      "-6": 9,
+      "-5": 8,
+      "-3": 8,
+      "1": 1,
+      "2": 7,
+      "3": 22
+    },
+    "human_to_human": 0,
+    "on_me": 0,
+    "to_targets": {
+      "-6": 13,
+      "-5": 18,
+      "-3": 24
+    }
+  },
+  "dropped": false,
+  "frames": 3001,
+  "freeze": {
+    "at_s": 20.0,
+    "for_s": 10.0,
+    "from_msec": 20013,
+    "mode": "pause",
+    "to_msec": 30012
+  },
+  "frozen": true,
+  "gold_local": 0,
+  "hang_events": 0,
+  "hang_max_ms": 0,
+  "identity": {
+    "-3": true,
+    "-5": true,
+    "-6": true,
+    "2": true,
+    "3": true
+  },
+  "is_host_end": false,
+  "live_msec": 60167,
+  "match_finished_at_msec": -1,
+  "max_frame_at_msec": 58447,
+  "max_frame_ms": 18.1,
+  "name": "Gate1",
+  "net": {
+    "denied": {},
+    "disconnect_count": 0,
+    "host_changes": [
+      {
+        "at_msec": 23994,
+        "local_host": false,
+        "new_host_id": 2
+      }
+    ],
+    "resume_failed": "",
+    "rx": 2950,
+    "tx": 1156
+  },
+  "p95_frame_ms": 17.4,
+  "pace_fps": 60.0,
+  "peer_id": 1,
+  "player_id": 301,
+  "reason": "elapsed",
+  "role": "Gate1",
+  "room_id": 7185218443375449,
+  "slow_frames_100": 0,
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "freecrash-after-Gate1",
+  "ws_url": "ws://127.0.0.1:8100/ws"
+}
+AFK6_JSON_END
+AFK6_RESULT role=Gate1 reason=elapsed frames=3001 max_ms=18.1 p95_ms=17.4 slow100=0 slow500=0 stall2000=0 hang_ms=0 afk_ms=-1 coins=0 deaths=3 crystal_changes=1
+AFK6_SAVED C:\myGames3D\three-skies-wt-freecrash\docs\qa-release\freecrash-after\freecrash-after_Gate1.json
+[MIGRATE] probe role=Gate1 host_changed new_host=1 local_host=true at=60172ms
+[NET] host changed -> 1 local_host=true
+[MIGRATE] step=signal.received host=1 local=true ms=0.5
+[MIGRATE] step=shell.reset ms=0.0
+[MIGRATE] step=handler.total ms=1.5
+[MIGRATE] step=net.host_changed local=true host=1 ms=2.5
+[MIGRATE] step=frame.yield ms=4.1
+[MIGRATE] adoption from known state queued=3 bots=0
+[BOT] skin adopt id=-3 class=1 skin=7
+[MIGRATE] step=bot.spawn id=-3 ms=6.7
+[BOT] skin adopt id=-5 class=0 skin=4
+[MIGRATE] step=bot.spawn id=-5 ms=6.6

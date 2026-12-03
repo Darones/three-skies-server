@@ -2319,6 +2319,8 @@ func _ai_dir(delta: float) -> Vector3:
 	var sep := Vector3.ZERO
 	if game != null and game.has_method("heroes"):
 		for other in game.heroes:
+			if other == null or not is_instance_valid(other) or other.is_queued_for_deletion():
+				continue
 			if other == self or other.dead or other.team != team:
 				continue
 			var delta_pos: Vector3 = global_position - other.global_position
@@ -2455,7 +2457,9 @@ func _update_seen_enemies() -> void:
 		return
 	var now := Time.get_ticks_msec()
 	for h in game.heroes:
-		if h.team == team or h.dead or not is_instance_valid(h):
+		if h == null or not is_instance_valid(h) or h.is_queued_for_deletion():
+			continue
+		if h.team == team or h.dead:
 			continue
 		if global_position.distance_to(h.global_position) > 10.0:
 			continue
@@ -2498,7 +2502,7 @@ func _escort_threat(carrier_node: Node3D) -> HeroUnit:
 	var best_score := 14.0
 	for h in game.heroes:
 		var enemy := h as HeroUnit
-		if enemy == null or enemy == self or enemy.team == team or enemy.dead or not is_instance_valid(enemy):
+		if enemy == null or enemy == self or enemy.team == team or enemy.dead or not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
 			continue
 		if enemy.is_hidden_from(self):
 			continue
@@ -2527,7 +2531,7 @@ func _ai_pick_target() -> Node3D:
 	var weakest: HeroUnit = null
 	var weakest_ratio := 1.0
 	for other in game.heroes:
-		if other == self or not is_instance_valid(other) or other.dead or other.team == team:
+		if other == self or not is_instance_valid(other) or other.is_queued_for_deletion() or other.dead or other.team == team:
 			continue
 		if other.is_hidden_from(self):
 			continue
@@ -2571,7 +2575,7 @@ func _ai_pick_goal() -> void:
 	# двое союзников мертвы — отходим к базе и собираемся (если боя рядом нет)
 	var dead_allies := 0
 	for ally in game.heroes:
-		if ally != self and is_instance_valid(ally) and ally.team == team and ally.dead:
+		if ally != self and is_instance_valid(ally) and not ally.is_queued_for_deletion() and ally.team == team and ally.dead:
 			dead_allies += 1
 	if dead_allies >= 2 and not carrying and near_enemy == null:
 		ai_regrouping = true
@@ -3341,7 +3345,7 @@ func _update_name_visibility() -> void:
 	if visible_to_enemy:
 		var nearest := 9999.0
 		for other in game.heroes:
-			if other == null or not is_instance_valid(other) or other.team != player_team or other.dead:
+			if other == null or not is_instance_valid(other) or other.is_queued_for_deletion() or other.team != player_team or other.dead:
 				continue
 			nearest = minf(nearest, global_position.distance_to(other.global_position))
 		# Same 10 m as the body (game.gd FOG_VIEW_RADIUS): nickname and HP bar

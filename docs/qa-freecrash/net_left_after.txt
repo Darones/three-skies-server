@@ -1,0 +1,7 @@
+﻿keeper:
+NET_LEFT_BOTS local=[] remote=[-6, -5, -3, -1] duplicates=[]
+NET_LEFT_RESULT=PASS role=keeper moved_migration=18.44m moved_roster=4.57m tx_per_s=10.2 stall_ms=800 stand_ms=266 dups=0
+guest:
+NET_LEFT_BOTS local=[-6, -5, -3, -1] remote=[] duplicates=[]
+NET_LEFT_RESULT=PASS role=guest moved_migration=19.25m moved_roster=5.58m tx_per_s=28.6 stall_ms=801 stand_ms=271 dups=0
+script_errors_in_probe_err_logs=False
