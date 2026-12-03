@@ -1,0 +1,191 @@
+﻿{
+    "tag":  "freecrash-after",
+    "generated_at":  "2026-12-03T16:31:53",
+    "verdict":  "PASS",
+    "config":  {
+                   "seconds":  60,
+                   "clients":  3,
+                   "leave_at":  0,
+                   "freeze_at":  20,
+                   "freeze_for":  10,
+                   "port":  8100,
+                   "max_p95_ms":  100,
+                   "max_frame_ms":  500,
+                   "fixed_fps":  60,
+                   "pace_fps":  60,
+                   "wall_seconds":  103
+               },
+    "players":  [
+                    {
+                        "Role":  "Gate1",
+                        "Name":  "Gate1",
+                        "Id":  301,
+                        "Class":  0,
+                        "Team":  0,
+                        "Freeze":  true,
+                        "Drop":  false
+                    },
+                    {
+                        "Role":  "Gate2",
+                        "Name":  "Gate2",
+                        "Id":  302,
+                        "Class":  1,
+                        "Team":  1,
+                        "Freeze":  false,
+                        "Drop":  true
+                    },
+                    {
+                        "Role":  "Gate3",
+                        "Name":  "Gate3",
+                        "Id":  303,
+                        "Class":  2,
+                        "Team":  0,
+                        "Freeze":  false,
+                        "Drop":  false
+                    }
+                ],
+    "clients":  [
+                    {
+                        "Role":  "Gate1",
+                        "Class":  0,
+                        "Team":  0,
+                        "Host":  true,
+                        "Frozen":  true,
+                        "Dropped":  false,
+                        "HostAtFreeze":  true,
+                        "FramesDuringFreeze":  0,
+                        "Frames":  3001,
+                        "Fps":  59.8,
+                        "MaxMs":  18.1,
+                        "P95Ms":  17.4,
+                        "Slow100":  0,
+                        "Slow500":  0,
+                        "HangMax":  0,
+                        "ScriptErr":  0,
+                        "ParseErr":  0,
+                        "BufferFull":  0,
+                        "Reason":  "elapsed",
+                        "Roster":  6,
+                        "Identity":  5,
+                        "IdentityBad":  0,
+                        "FreezeFrom":  20013,
+                        "FreezeTo":  30012,
+                        "Json":  true,
+                        "BotDamage":  25
+                    },
+                    {
+                        "Role":  "Gate2",
+                        "Class":  1,
+                        "Team":  1,
+                        "Host":  false,
+                        "Frozen":  false,
+                        "Dropped":  false,
+                        "HostAtFreeze":  false,
+                        "FramesDuringFreeze":  -1,
+                        "Frames":  3600,
+                        "Fps":  59.9,
+                        "MaxMs":  17.9,
+                        "P95Ms":  17.4,
+                        "Slow100":  0,
+                        "Slow500":  0,
+                        "HangMax":  0,
+                        "ScriptErr":  0,
+                        "ParseErr":  0,
+                        "BufferFull":  0,
+                        "Reason":  "elapsed",
+                        "Roster":  6,
+                        "Identity":  5,
+                        "IdentityBad":  0,
+                        "FreezeFrom":  -1,
+                        "FreezeTo":  -1,
+                        "Json":  true,
+                        "BotDamage":  25
+                    },
+                    {
+                        "Role":  "Gate3",
+                        "Class":  2,
+                        "Team":  0,
+                        "Host":  false,
+                        "Frozen":  false,
+                        "Dropped":  false,
+                        "HostAtFreeze":  false,
+                        "FramesDuringFreeze":  -1,
+                        "Frames":  3601,
+                        "Fps":  60,
+                        "MaxMs":  17.9,
+                        "P95Ms":  17.4,
+                        "Slow100":  0,
+                        "Slow500":  0,
+                        "HangMax":  0,
+                        "ScriptErr":  0,
+                        "ParseErr":  0,
+                        "BufferFull":  0,
+                        "Reason":  "elapsed",
+                        "Roster":  6,
+                        "Identity":  5,
+                        "IdentityBad":  0,
+                        "FreezeFrom":  -1,
+                        "FreezeTo":  -1,
+                        "Json":  true,
+                        "BotDamage":  25
+                    }
+                ],
+    "bots":  [
+                 {
+                     "Id":  -6,
+                     "Name":  "БОТ 4668",
+                     "MaxMeters":  151.97,
+                     "Samples":  30,
+                     "FirstAt":  12,
+                     "LastAt":  59944,
+                     "ZeroSpans":  3,
+                     "Damage":  9
+                 },
+                 {
+                     "Id":  -5,
+                     "Name":  "БОТ 4457",
+                     "MaxMeters":  165.15,
+                     "Samples":  30,
+                     "FirstAt":  12,
+                     "LastAt":  59944,
+                     "ZeroSpans":  3,
+                     "Damage":  8
+                 },
+                 {
+                     "Id":  -3,
+                     "Name":  "БОТ 4035",
+                     "MaxMeters":  108.66000000000001,
+                     "Samples":  30,
+                     "FirstAt":  12,
+                     "LastAt":  59944,
+                     "ZeroSpans":  5,
+                     "Damage":  8
+                 }
+             ],
+    "crystal":  {
+                    "drops":  [
+
+                              ],
+                    "drop_reasons":  {
+
+                                     },
+                    "pickups":  0,
+                    "delivers":  0,
+                    "rebinds":  0
+                },
+    "server":  {
+                   "begin_bots":  3,
+                   "bot_ticks":  13,
+                   "bot_ticks_with_bots":  13,
+                   "bot_ticks_moved":  11,
+                   "disconnects":  3,
+                   "slot_expired":  0,
+                   "host_moved":  1
+               },
+    "failures":  [
+
+                 ],
+    "warnings":  [
+                     "shard never picked up in this window: no carrier change to verify"
+                 ]
+}

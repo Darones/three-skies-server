@@ -194,13 +194,13 @@ func _draw_ground_crystal(map_rect: Rect2) -> void:
 
 func _draw_heroes(map_rect: Rect2, player_team: int) -> void:
 	for hero in game.heroes:
-		if hero == null or not is_instance_valid(hero) or int(hero.team) != player_team:
+		if hero == null or not is_instance_valid(hero) or hero.is_queued_for_deletion() or int(hero.team) != player_team:
 			continue
 		_draw_hero_marker(hero, map_rect, ALLY_COLOR, hero == game.player)
 	if game.player == null or not is_instance_valid(game.player):
 		return
 	for enemy in game.heroes:
-		if enemy == null or not is_instance_valid(enemy) or enemy.team == player_team:
+		if enemy == null or not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or enemy.team == player_team:
 			continue
 		if not enemy.is_visible_to_player(game.player):
 			continue

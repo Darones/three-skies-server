@@ -766,7 +766,7 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 	# cast, per hero (bots cast it too). Draw one frame for every fighter.
 	var ring_heroes: Array = []
 	for hero in heroes:
-		if hero == null or not is_instance_valid(hero) or not hero.has_method("_set_crit_buff_ring"):
+		if not is_live_hero(hero) or not hero.has_method("_set_crit_buff_ring"):
 			continue
 		hero.call("_set_crit_buff_ring", true)
 		ring_heroes.append(hero)
@@ -1862,7 +1862,7 @@ func _update_gold_fountain(delta: float) -> void:
 		# standing at the fountain cannot complete the task.
 		var closest_distance := TUTORIAL_COIN_PULL_RADIUS if tutorial_coin else GOLD_COIN_PULL_RADIUS
 		for hero in heroes:
-			if hero == null or not is_instance_valid(hero) or hero.dead:
+			if not is_live_hero(hero) or hero.dead:
 				continue
 			# Player-only coins (the tutorial fountain task) are pulled to the
 			# player alone; allies and enemies must not consume the lesson.
@@ -4019,7 +4019,7 @@ func _fog_vision_points() -> Array[Vector3]:
 	var nearest: Array[Vector3] = []
 	var nearest_distances: Array[float] = []
 	for ally in heroes:
-		if ally == null or not is_instance_valid(ally) or ally == player or ally.dead:
+		if not is_live_hero(ally) or ally == player or ally.dead:
 			continue
 		if ally.team != player.team:
 			continue
@@ -4108,7 +4108,7 @@ func _update_enemy_visibility() -> void:
 	var vision_ally_nodes: Array[Node3D] = []
 	var local_team := int(player.team)
 	for hero in heroes:
-		if hero != null and is_instance_valid(hero):
+		if is_live_hero(hero):
 			excluded_rids.append(hero.get_rid())
 			if hero.team == player.team and not hero.dead:
 				vision_allies.append(hero)
@@ -4120,7 +4120,7 @@ func _update_enemy_visibility() -> void:
 			vision_ally_nodes.append(remote as Node3D)
 	var space_state := get_world_3d().direct_space_state
 	for hero in heroes:
-		if hero == null or not is_instance_valid(hero):
+		if not is_live_hero(hero):
 			continue
 		if hero == player or hero.team == player.team or hero.dead:
 			hero.set_occluded_from_player(false)
@@ -4464,7 +4464,7 @@ func _find_crystal_drop_position(origin: Vector3) -> Vector3:
 				continue
 			var nearest_hero_distance := INF
 			for hero in heroes:
-				if hero == null or not is_instance_valid(hero) or hero.dead:
+				if not is_live_hero(hero) or hero.dead:
 					continue
 				var hero_position := Vector2(hero.global_position.x, hero.global_position.z)
 				var candidate_position := Vector2(candidate.x, candidate.z)
@@ -4770,7 +4770,7 @@ func _try_pickup() -> void:
 	var best: HeroUnit = null
 	var best_d := CRYSTAL_PICKUP_RADIUS
 	for h in heroes:
-		if h == null or not is_instance_valid(h) or h.dead or h.carrying:
+		if not is_live_hero(h) or h.dead or h.carrying:
 			continue
 		# The tutorial must end with the player carrying the shard; an ally bot
 		# taking it would consume the only shell and stall the lesson.
@@ -4971,7 +4971,7 @@ func end_match(team_zero_won: bool) -> void:
 	})
 	var players_table: Array = []
 	for h in heroes:
-		if h == null or not is_instance_valid(h):
+		if not is_live_hero(h):
 			continue
 		players_table.append({
 			"name": h.display_name,
@@ -5029,7 +5029,7 @@ func _get_player_place() -> int:
 	var enemies_ahead := 0
 	var teammates_ahead := 0
 	for hero in heroes:
-		if hero == null or not is_instance_valid(hero) or hero == player:
+		if not is_live_hero(hero) or hero == player:
 			continue
 		if int(hero.team) == player_team:
 			if _hero_performance_score(hero) > player_score:
@@ -5054,7 +5054,7 @@ func _is_player_mvp() -> bool:
 		return false
 	var player_score := _hero_performance_score(player)
 	for hero in heroes:
-		if hero == null or not is_instance_valid(hero) or hero == player:
+		if not is_live_hero(hero) or hero == player:
 			continue
 		if _hero_performance_score(hero) >= player_score:
 			return false
@@ -5134,7 +5134,7 @@ func network_actor_by_id(target_id: int) -> Node3D:
 	if bot != null and is_instance_valid(bot):
 		return bot as Node3D
 	for h in heroes:
-		if h != null and is_instance_valid(h) and int(h.network_id) == target_id:
+		if is_live_hero(h) and int(h.network_id) == target_id:
 			return h
 	return null
 
@@ -5159,10 +5159,20 @@ func network_allies_in_radius(center: Vector3, radius: float, team: int) -> Arra
 	return result
 
 
+## A `heroes` entry that can still be dereferenced this frame. queue_free()
+## leaves the object valid until the end of the frame, so `is_instance_valid`
+## alone is not enough: a demoted host frees its bots while they are still in
+## `heroes`, and enemies_of() then crashed on `team` of a freed body.
+func is_live_hero(h: Variant) -> bool:
+	if h == null or not is_instance_valid(h):
+		return false
+	return not (h as Node).is_queued_for_deletion()
+
+
 func enemies_of(team: int, observer: HeroUnit = null) -> Array[HeroUnit]:
 	var out: Array[HeroUnit] = []
 	for h in heroes:
-		if h.team == team or h.dead:
+		if not is_live_hero(h) or h.team == team or h.dead:
 			continue
 		if observer != null and h.is_hidden_from(observer):
 			continue
@@ -5174,7 +5184,7 @@ func nearest_enemy(from: Vector3, team: int, max_dist: float, observer: HeroUnit
 	var best: HeroUnit = null
 	var best_d := max_dist
 	for h in heroes:
-		if h.team == team or h.dead:
+		if not is_live_hero(h) or h.team == team or h.dead:
 			continue
 		if observer != null and h.is_hidden_from(observer):
 			continue
@@ -5197,7 +5207,7 @@ func enemy_within(pos: Vector3, team: int, radius: float) -> bool:
 	# Used by the bush stealth: an enemy this close reveals the hidden hero.
 	var limit := radius * radius
 	for h in heroes:
-		if h.team == team or h.dead:
+		if not is_live_hero(h) or h.team == team or h.dead:
 			continue
 		if pos.distance_squared_to(h.global_position) <= limit:
 			return true
@@ -5389,7 +5399,7 @@ func lowest_ally(from: Vector3, team: int, max_dist: float) -> HeroUnit:
 	var best: HeroUnit = null
 	var best_frac := 1.0
 	for h in heroes:
-		if h.team != team or h.dead:
+		if not is_live_hero(h) or h.team != team or h.dead:
 			continue
 		if from.distance_to(h.global_position) > max_dist:
 			continue
@@ -5403,6 +5413,8 @@ func lowest_ally(from: Vector3, team: int, max_dist: float) -> HeroUnit:
 func alive_heroes_near(center: Vector3, radius: float) -> int:
 	var count := 0
 	for h in heroes:
+		if not is_live_hero(h):
+			continue
 		if not h.dead and center.distance_to(h.global_position) <= radius:
 			count += 1
 	return count
@@ -5411,6 +5423,8 @@ func alive_heroes_near(center: Vector3, radius: float) -> int:
 func pick_shell_target() -> Node3D:
 	var options: Array[Node3D] = []
 	for h in heroes:
+		if not is_live_hero(h):
+			continue
 		if not h.dead and h.global_position.distance_to(Vector3.ZERO) < 14.5:
 			options.append(h)
 	# Guests are RemotePlayers on the host; the shell must be able to hit them
@@ -5444,7 +5458,7 @@ func aoe(center: Vector3, radius: float, amount: float, source_team: int, stun_t
 func heal_area(center: Vector3, radius: float, amount: float, team: int, max_targets: int, source: HeroUnit = null) -> void:
 	var targets: Array[HeroUnit] = []
 	for h in heroes:
-		if h.team != team or h.dead:
+		if not is_live_hero(h) or h.team != team or h.dead:
 			continue
 		if h.global_position.distance_to(center) <= radius and h.health < h.max_health:
 			targets.append(h)
@@ -5472,8 +5486,9 @@ func bless_team(team: int, duration: float, source: HeroUnit = null) -> void:
 	# bots) and RemotePlayer puppets everywhere else. Blessing only `heroes`
 	# left every human ally unbuffed in a network match.
 	for hero in heroes:
-		if hero.team == team and not hero.dead:
-			hero.apply_blessing(duration, team)
+		if not is_live_hero(hero) or hero.team != team or hero.dead:
+			continue
+		hero.apply_blessing(duration, team)
 	for remote in remote_players.values():
 		if remote == null or not is_instance_valid(remote) or bool(remote.get("dead")):
 			continue
@@ -5636,6 +5651,8 @@ func shell_bolt(pos: Vector3, radius: float, damage: float) -> void:
 	burst(pos + Vector3(0.0, 0.6, 0.0), Color(0.85, 0.65, 1.0), 34)
 	ring_fx(Vector3(pos.x, 0.2, pos.z), Color(0.85, 0.65, 1.0), radius)
 	for h in heroes:
+		if not is_live_hero(h):
+			continue
 		if not h.dead and h.global_position.distance_to(pos) <= radius:
 			if network_play and network_host and h == player:
 				# The host's own HP is server-owned too: send the shell hit to
@@ -5749,7 +5766,7 @@ func golden_blessing_fx(center: Vector3, team: int, caster: HeroUnit) -> void:
 	if caster != null and is_instance_valid(caster):
 		caster.spawn_ability_vfx(2, center)
 	for hero in heroes:
-		if hero.dead or hero.team != team:
+		if not is_live_hero(hero) or hero.dead or hero.team != team:
 			continue
 		var hero_position: Vector3 = hero.global_position
 		burst(hero_position + Vector3(0.0, 1.25, 0.0), gold, 18, caster)
@@ -6629,7 +6646,11 @@ func _handle_coin_host_change(became_host: bool) -> void:
 ## owned by the new host now; keeping the local AI bodies alive next to the
 ## replicated puppets is the "old host returns with duplicate bots" tail. Drop
 ## them and the pending adoption queue, and clear the host registry so
-## _send_bot_states cannot relay them either.
+## _send_bot_states cannot relay them either. Every list is cleaned BEFORE
+## queue_free(): the node stays valid until the end of the frame and any scan
+## that walks `heroes` in between (enemies_of in the AI target pick) crashed on
+## it with "Invalid access ... 'team' on a base object of type 'previously
+## freed'".
 func _drop_local_bots_for_demotion() -> void:
 	if not network_play or state != "live":
 		return
@@ -6637,15 +6658,55 @@ func _drop_local_bots_for_demotion() -> void:
 	for bot_id in network_bots.keys():
 		var bot = network_bots.get(bot_id)
 		if bot != null and is_instance_valid(bot):
-			bot.queue_free()
+			_retire_local_bot(bot)
 			dropped += 1
 		_bot_heartbeat_positions.erase(int(bot_id))
 	network_bots.clear()
 	NetworkManager.clear_bots()
 	_bot_spawn_order.clear()
 	_bot_spawn_pending.clear()
+	_prune_freed_heroes()
 	if dropped > 0:
 		print("[MIGRATE] demoted, local bots dropped=%d" % dropped)
+
+
+## Removes one locally simulated bot from every list that can be walked later
+## and only then frees the node. A freed body left in `heroes` is the crash
+## above; the spawn adoption queues and the heartbeat map must not keep the id
+## either, or the next migration re-spawns a ghost.
+func _retire_local_bot(bot: HeroUnit) -> void:
+	if bot == null or not is_instance_valid(bot):
+		return
+	var bot_id := int(bot.network_id)
+	# The body may be carrying the shard right now. Do not leave a vanished
+	# carrier bound: after the role move the server owns the shard and the next
+	# crystal_state rebinds it.
+	if carrier == bot or crystal_carrier_node == bot:
+		_clear_network_carrier()
+		if is_instance_valid(bot):
+			bot.carrying = false
+	heroes.erase(bot)
+	tutorial_bots.erase(bot)
+	network_bots.erase(bot_id)
+	_bot_spawn_order.erase(bot_id)
+	_bot_spawn_pending.erase(bot_id)
+	_bot_heartbeat_positions.erase(bot_id)
+	for other in network_bots.values():
+		if other != null and is_instance_valid(other):
+			var target: Variant = other.get("ai_attack_target")
+			if target == bot or target == null or not is_instance_valid(target):
+				other.set("ai_attack_target", null)
+	NetworkManager.unregister_bot(bot)
+	bot.queue_free()
+
+
+## Drops `heroes` entries whose node is already freed or waiting for the end of
+## the frame. Cheap sweep, called at the migration boundaries so older leaks
+## (a late-human takeover) cannot crash a radius or target scan.
+func _prune_freed_heroes() -> void:
+	for index in range(heroes.size() - 1, -1, -1):
+		if not is_live_hero(heroes[index]):
+			heroes.remove_at(index)
 
 
 # We inherited the shell simulation: drop the guest copy and wait for the next
@@ -6990,11 +7051,7 @@ func _on_player_takeover(player_id: int, bot_id: int, info: Dictionary) -> void:
 		return
 	_apply_player_takeover_roster(player_id, bot_id, info)
 	if network_bots.has(bot_id):
-		var bot = network_bots[bot_id]
-		network_bots.erase(bot_id)
-		NetworkManager.unregister_bot(bot)
-		if bot != null and is_instance_valid(bot):
-			bot.queue_free()
+		_retire_local_bot(network_bots[bot_id])
 	if remote_players.has(bot_id):
 		_on_remote_player_left(bot_id)
 	var existing = remote_players.get(player_id)
@@ -7443,6 +7500,8 @@ func debug_state() -> Dictionary:
 	info["sudden_death"] = sudden_death
 	var names: Array[String] = []
 	for h in heroes:
+		if not is_live_hero(h):
+			continue
 		names.append("%s t%d hp%d%s" % [h.display_name, h.team, int(h.health), " C" if h.carrying else ""])
 	info["heroes"] = names
 	if shell != null and is_instance_valid(shell):

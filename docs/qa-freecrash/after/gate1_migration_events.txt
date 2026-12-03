@@ -1,0 +1,91 @@
+﻿[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+[BOT] id=-3 ai=on host=1 moved=8.90m
+[BOT] id=-5 ai=on host=1 moved=15.26m
+[BOT] id=-6 ai=on host=1 moved=8.92m
+[BOT] id=-3 ai=on host=1 moved=0.25m
+[BOT] id=-5 ai=on host=1 moved=0.52m
+[BOT] id=-6 ai=on host=1 moved=3.03m
+[BOT] id=-3 ai=on host=1 moved=1.79m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.49m
+[BOT] id=-6 ai=on host=1 moved=3.01m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=2.68m
+[BOT] id=-6 ai=on host=1 moved=8.21m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=9.56m
+[BOT] id=-6 ai=on host=1 moved=1.93m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=13.55m
+[BOT] id=-6 ai=on host=1 moved=8.95m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.20m
+[BOT] id=-6 ai=on host=1 moved=9.08m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.05m
+[BOT] id=-6 ai=on host=1 moved=1.63m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.01m
+[BOT] id=-6 ai=on host=1 moved=0.01m
+[MIGRATE] probe role=Gate1 host_changed new_host=2 local_host=false at=23994ms
+[NET] host changed -> 2 local_host=false
+[MIGRATE] step=signal.received host=2 local=false ms=0.5
+[MIGRATE] demoted, local bots dropped=3
+[MIGRATE] step=handler.total ms=1.8
+[MIGRATE] step=net.host_changed local=false host=2 ms=2.9
+[BOT] id=-3 ai=on host=0 moved=0.00m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=0 moved=12.80m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=0 moved=0.49m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=0 moved=0.43m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=0 moved=0.46m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-3 ai=on host=0 moved=0.34m
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=51.20m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=44.91m
+[BOT] id=-6 ai=on host=0 moved=3.19m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=1.23m
+[BOT] id=-6 ai=on host=0 moved=4.37m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.89m
+[BOT] id=-6 ai=on host=0 moved=8.88m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.58m
+[BOT] id=-6 ai=on host=0 moved=9.07m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.81m
+[BOT] id=-6 ai=on host=0 moved=8.82m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=5.17m
+[BOT] id=-6 ai=on host=0 moved=8.97m
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.02m
+[BOT] id=-6 ai=on host=0 moved=8.84m
+[BOT] id=-3 ai=on host=0 moved=51.82m
+[BOT] id=-5 ai=on host=0 moved=0.16m
+[BOT] id=-6 ai=on host=0 moved=0.17m
+[BOT] id=-3 ai=on host=0 moved=4.47m
+[BOT] id=-5 ai=on host=0 moved=4.52m
+[BOT] id=-6 ai=on host=0 moved=0.70m
+[MIGRATE] probe role=Gate1 host_changed new_host=1 local_host=true at=60172ms
+[NET] host changed -> 1 local_host=true
+[MIGRATE] step=signal.received host=1 local=true ms=0.5
+[MIGRATE] step=shell.reset ms=0.0
+[MIGRATE] step=handler.total ms=1.5
+[MIGRATE] step=net.host_changed local=true host=1 ms=2.5
+[MIGRATE] step=frame.yield ms=4.1
+[MIGRATE] adoption from known state queued=3 bots=0
+[MIGRATE] step=bot.spawn id=-3 ms=6.7
+[MIGRATE] step=bot.spawn id=-5 ms=6.6
