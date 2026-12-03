@@ -241,6 +241,9 @@ func take_damage(amount: float, source: Node = null, _damage_type: String = "phy
 		game.damage_number(global_position + Vector3(0.0, 3.4, 0.0), applied_damage, 1, true)
 	if applied_damage > 0.0 and health > 0.0:
 		game.play_sfx("shell_hit", -4.0)
+		if game.has_method("sfx_qa_log"):
+			var qa_source := int((source as HeroUnit).network_id) if source is HeroUnit else 0
+			game.call("sfx_qa_log", "shell_hit", qa_source, 0, "local")
 	if source is HeroUnit:
 		(source as HeroUnit).on_damage_dealt(applied_damage)
 	if health <= 0.0:

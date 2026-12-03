@@ -162,6 +162,15 @@ const SFX_PATHS := {
 	"shell_hit": "res://audio/sfx/misc_shell_hit.mp3",
 	"shell_destroyed": "res://audio/sfx/misc_shell_destroyed.mp3",
 	"match_start": "res://audio/sfx/misc_start_kenney_hit_15.ogg",
+	# Replicated combat sounds reuse the class assets HeroUnit already preloads.
+	# They only register them in the game SFX pool so a guest can play the hit
+	# or swing of a hero it does not simulate. No new audio files.
+	"attack_warrior": "res://audio/sfx/warrior_attack_sword_01.mp3",
+	"attack_mage": "res://audio/sfx/mage_ice_ball.mp3",
+	"attack_fairy": "res://audio/sfx/fairy_bow_release_01.mp3",
+	"impact_warrior": "res://audio/sfx/warrior_hit.mp3",
+	"impact_mage": "res://audio/sfx/mage_hit.mp3",
+	"impact_fairy": "res://audio/sfx/fairy_hit.mp3",
 }
 
 var camera: Camera3D
@@ -310,6 +319,11 @@ var shell_death_event_seen := false
 var shell_spawn_id := 0
 var shell_last_boundary := 0
 var shell_audit := false
+# --- QA: network sound replication (2026-12-03) -----------------------------
+# Enabled only with `--sfx-net-log`. One [SFX-QA] line per audible combat event,
+# so a 2-3 client headless run can count what the host and each guest really
+# hear instead of trusting the call graph. Off in production.
+var _sfx_qa := false
 var sudden_death_shell_spawned := false
 var shell_trace_timer := 0.0
 var shell_echo_phase := ""
@@ -326,6 +340,9 @@ var projectiles: Array = []
 # Victim-side hit feedback: event key -> last emit time (msec). The network
 # layer already drops stale hp ticks, this just guards a literal double emit.
 var _victim_hit_fx_guard: Dictionary = {}
+# Replicated impact sound: event key -> last play time (msec). One damage packet
+# is one impact, but a stale duplicate must not double the sound.
+var _net_hit_sfx_guard: Dictionary = {}
 var burst_pool: Array[Dictionary] = []
 var ring_pool: Array[Dictionary] = []
 var root_spike_pool: Array[Dictionary] = []
@@ -386,6 +403,7 @@ var _audio_muted_by_blur := false
 func _ready() -> void:
 	randomize()
 	shell_audit = OS.get_cmdline_user_args().has("--shell-audit")
+	_sfx_qa = OS.get_cmdline_user_args().has("--sfx-net-log")
 	debug_hb = _hb_requested()
 	_coin_log = OS.get_cmdline_user_args().has("--coin-log") or OS.has_environment("THREE_SKIES_COIN_LOG")
 	tutorial_mode = bool(get_tree().get_meta("tutorial_mode", false))
@@ -2981,6 +2999,67 @@ func play_sfx(key: String, volume_db := -4.0, pitch := 1.0) -> void:
 		return
 
 
+## QA-only audible-event log. Off unless `--sfx-net-log` is passed. Local calls
+## name the event that a client heard from its own simulation (`via=local`),
+## replicated calls pass `via=net`, so the runner can tell "the host heard it
+## because it simulated it" from "the guest heard it because the server told it".
+func sfx_qa_log(event: String, source_id := 0, target_id := 0, via := "local") -> void:
+	if not _sfx_qa:
+		return
+	var wall_msec := int(Time.get_unix_time_from_system() * 1000.0)
+	print("[SFX-QA] role=%s event=%s src=%d target=%d via=%s wall=%d t=%d" % [
+		"host" if network_host else "guest", event, source_id, target_id, via,
+		wall_msec, Time.get_ticks_msec(),
+	])
+
+
+## Plays a combat sound that another client simulated. The stream comes from
+## the existing SFX pool and the existing class assets, so a guest hears the
+## same swing/impact as the owner without a new asset or channel. `event_name`
+## is the stable category for the [SFX-QA] log (hit, swing, death, ...), while
+## `stream_key` selects the class variant.
+func play_net_sfx(stream_key: String, volume_db: float, source_id: int, target_id: int, event_name: String) -> void:
+	play_sfx(stream_key, volume_db)
+	sfx_qa_log(event_name, source_id, target_id, "net")
+
+
+func _impact_sfx_key(hero_class: int) -> String:
+	match hero_class:
+		1:
+			return "impact_mage"
+		2:
+			return "impact_fairy"
+		_:
+			return "impact_warrior"
+
+
+func _impact_sfx_volume(hero_class: int) -> float:
+	# Mirrors HeroUnit._play_class_hit_sfx exactly; the mix is unchanged.
+	return -8.0 if hero_class == 1 else -7.0
+
+
+func _attack_sfx_key(hero_class: int) -> String:
+	match hero_class:
+		1:
+			return "attack_mage"
+		2:
+			return "attack_fairy"
+		_:
+			return "attack_warrior"
+
+
+func _attack_sfx_volume(hero_class: int) -> float:
+	match hero_class:
+		0:
+			return -5.0
+		1:
+			return -7.0
+		2:
+			return -6.0
+		_:
+			return -6.0
+
+
 ## Server slot -> spawn row index. Light team (0) reads slots 0..2 left to
 ## right; the dark team is mirrored, so slot 3 is the dark-side counterpart of
 ## the light slot 0 point and slot 5 of light slot 2 (server/ws.go lays both
@@ -4674,6 +4753,7 @@ func drop_crystal(pos: Vector3) -> void:
 
 
 func on_hero_died(h: HeroUnit) -> void:
+	sfx_qa_log("death", h.network_id, 0, "local")
 	burst(h.global_position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.45, 0.4), 22)
 	h.spawn_vfx_silent(HeroUnit.VFX_GOLDEN_SCENE, h.global_position + Vector3(0.0, 0.4, 0.0), 1.2)
 	play_sfx("death", -3.0)
@@ -5441,6 +5521,7 @@ func mage_storm_tick(mage: HeroUnit, radius: float, damage: float) -> void:
 
 
 func shell_bolt(pos: Vector3, radius: float, damage: float) -> void:
+	sfx_qa_log("shell_bolt", 0, 0, "local")
 	play_sfx("thunder", -2.0)
 	shake(0.7)
 	lightning_strike_fx(pos, Color(0.85, 0.65, 1.0))
@@ -5890,7 +5971,7 @@ func _on_remote_damage_received(source_id: int, target_id: int, amount: float, s
 	if source_id < 0:
 		var source_bot = remote_players.get(source_id)
 		if source_bot != null and is_instance_valid(source_bot):
-			source_bot.play_attack(skill)
+			source_bot.play_attack(skill, false)
 	var target_team := -1
 	var target_name := ""
 	var killed := false
@@ -5927,6 +6008,7 @@ func _on_remote_damage_received(source_id: int, target_id: int, amount: float, s
 	# The attacker's client already played the impact VFX synchronously; this
 	# echo is what lets the victim (and every observer) see the hit.
 	_victim_hit_fx(source_id, target_node, skill, stun, amount)
+	_net_hit_sfx(source_id, target_id, skill, amount)
 	# Damage stats come from the confirmed hit; kills are credited once from
 	# the server death packet (protocol 4), or from this hit on protocol 3.
 	# Credit every participant, not only damage against the local player's
@@ -5940,13 +6022,36 @@ func _on_remote_damage_received(source_id: int, target_id: int, amount: float, s
 		var source_remote = remote_players[source_id]
 		if source_remote != null and is_instance_valid(source_remote) and target_team != int(source_remote.team):
 			source_remote.match_damage_dealt += maxf(amount, 0.0)
-			source_remote.play_attack(skill)
+			source_remote.play_attack(skill, false)
 	elif source_id < 0:
 		var source_bot = _network_combatant(source_id)
 		if source_bot != null and is_instance_valid(source_bot) and int(source_bot.get("team")) != target_team:
 			source_bot.match_damage_dealt += maxf(amount, 0.0)
 	if killed and NetworkManager.server_protocol < 4:
 		_credit_network_kill(source_id, target_name, target_team)
+
+
+## True hit sound for every observer of a server-confirmed damage packet. In
+## network play the owner never applied damage locally (the intent returned
+## before HeroUnit._play_class_hit_sfx), so this is the only impact sound — it
+## plays exactly once per client and never doubles the owner's swing.
+func _net_hit_sfx(source_id: int, target_id: int, skill: String, amount: float) -> void:
+	var now := Time.get_ticks_msec()
+	var key := "%d|%d|%.1f|%s" % [source_id, target_id, maxf(amount, 0.0), skill]
+	if now - int(_net_hit_sfx_guard.get(key, -100000)) < 120:
+		return
+	if _net_hit_sfx_guard.size() >= 96:
+		_net_hit_sfx_guard.clear()
+	_net_hit_sfx_guard[key] = now
+	var hero_class := -1
+	var source_node := _node_for_network_id(source_id)
+	if source_node != null and is_instance_valid(source_node):
+		hero_class = int(source_node.get("hero_class"))
+	play_net_sfx(
+		_impact_sfx_key(hero_class),
+		_impact_sfx_volume(hero_class),
+		source_id, target_id, "hit"
+	)
 
 
 ## Cheap hit read for the player who was hit. One pooled 10-particle burst
@@ -6300,7 +6405,13 @@ func _on_shell_destroyed_network(team: int = -1, source_id: int = 0, spawn_id: i
 
 
 func _on_shell_damage_received(amount: float, source_id: int) -> void:
-	if NetworkManager.server_protocol < 2 or amount <= 0.0 or source_id != NetworkManager.local_peer_id:
+	if NetworkManager.server_protocol < 2 or amount <= 0.0:
+		return
+	# The server broadcasts every accepted shell hit to the whole room, so
+	# every client can play the same impact (network mode never applies shell
+	# damage locally: SkyShell.take_damage returns after the intent).
+	play_net_sfx("shell_hit", -4.0, source_id, 0, "shell_hit")
+	if source_id != NetworkManager.local_peer_id:
 		return
 	if shell_audit:
 		print("[SHELL-AUDIT] damage amount=%.0f source=%d" % [amount, source_id])
@@ -6969,6 +7080,7 @@ func _on_match_event_received(event: String, team: int, source_id: int, x := 0.0
 	elif event == "shell_bolt":
 		if not network_host:
 			var bolt_pos := Vector3(x, 0.0, z)
+			play_net_sfx("thunder", -2.0, source_id, 0, "shell_bolt")
 			lightning_strike_fx(bolt_pos, Color(0.85, 0.65, 1.0))
 			ring_fx(Vector3(bolt_pos.x, 0.2, bolt_pos.z), Color(0.85, 0.65, 1.0), 2.7)
 			shake(0.35)
