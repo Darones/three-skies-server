@@ -1,0 +1,92 @@
+{
+  "afk_at_msec": -1,
+  "class": 0,
+  "coins_local": 0,
+  "crystal_owner_changes_without_death": 0,
+  "crystal_timeline": [
+    {
+      "at_msec": 11,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    }
+  ],
+  "deaths": [
+    {
+      "at_msec": 6969,
+      "id": -3,
+      "source_id": -5
+    },
+    {
+      "at_msec": 25698,
+      "id": -6,
+      "source_id": 3
+    }
+  ],
+  "dmg": {
+    "bot_to_human": 0,
+    "by_me": 2,
+    "events": 57,
+    "from_sources": {
+      "-6": 12,
+      "-5": 13,
+      "-3": 15,
+      "1": 2,
+      "3": 15
+    },
+    "human_to_human": 0,
+    "on_me": 0,
+    "to_targets": {
+      "-6": 9,
+      "-5": 23,
+      "-3": 25
+    }
+  },
+  "dropped": false,
+  "frames": 3600,
+  "freeze": {
+    "at_s": 0.0,
+    "for_s": 0.0,
+    "from_msec": -1,
+    "mode": "hidden",
+    "to_msec": -1
+  },
+  "frozen": false,
+  "gold_local": 0,
+  "hang_events": 0,
+  "hang_max_ms": 0,
+  "identity": {
+    "2": true,
+    "3": true
+  },
+  "is_host_end": true,
+  "live_msec": 60026,
+  "match_finished_at_msec": -1,
+  "max_frame_at_msec": 29,
+  "max_frame_ms": 17.9,
+  "name": "Gate1",
+  "net": {
+    "denied": {
+      "cooldown": 2,
+      "invalid_source": 1,
+      "out_of_range": 1
+    },
+    "disconnect_count": 0,
+    "host_changes": [],
+    "resume_failed": "",
+    "rx": 2507,
+    "tx": 2321
+  },
+  "p95_frame_ms": 17.5,
+  "pace_fps": 60.0,
+  "peer_id": 1,
+  "player_id": 301,
+  "reason": "elapsed",
+  "role": "Gate1",
+  "room_id": 7185214247063413,
+  "slow_frames_100": 0,
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "smoke-3x60-Gate1",
+  "ws_url": "ws://127.0.0.1:8100/ws"
+}
