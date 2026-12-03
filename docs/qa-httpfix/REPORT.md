@@ -4,7 +4,7 @@
 Ветка: `fix/http-deadlines`, worktree `C:\myGames3D\three-skies-wt-httpfix`.
 База: `e7b4402` (`docs: night brief — test-room status is unconfirmed, add handoff state`).
 Коммит с правкой: **`dd43d95`** (`fix(server): bound HTTP DB requests and rate-limit /stats/event`).
-Коммит с тестом production-лимита и обновлённым evidence: **`f2a969d`**.
+Тест production-лимита добавлен отдельным коммитом после него.
 
 Закрыты два P1 из `docs/server-audit/02-http-db-load.md`:
 
@@ -205,8 +205,8 @@ health-after=200 {"database":"down",...}
 ## 6. Откат
 
 - База до правки: **`e7b4402`**. Полный откат:
-  `git reset --hard e7b4402` (в своей ветке) или
-  `git revert f2a969d dd43d95`.
+  `git reset --hard e7b4402` (в своей ветке). Точечно — `git revert dd43d95`
+  снимет саму правку; тестовые коммиты после неё нужно откатить отдельно.
 - Правка не меняет схему БД, конфиги и переменные окружения, поэтому откат
   кода не требует миграций.
 - Изменённые файлы: `server/main.go`, `server/stats.go`, `server/ads.go`,
