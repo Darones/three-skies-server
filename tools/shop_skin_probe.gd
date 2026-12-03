@@ -1,10 +1,17 @@
 extends Node3D
 
-## Shop/skin QA probe (26.11.2026).
+## Shop/skin QA probe (merged 03.12.2026).
 ##
-## Checks the enlarged shop cards and the 2D skin card in the lobby avatar, and
-## guards that the removed gold ЛЕГЕНДА caption stays gone. Prints geometry for
-## every card and saves frames:
+## Combines the two branches that met in `mobile-ui`:
+##  * feat/dark-skins — seven skins (1..7): the KayKit Ranger (3) and skeleton
+##    warrior/minion/rogue/mage (4..7), prices 5000 with the minion at 1500,
+##    «Скин Света/Тьмы · …» labels on the shop cards, a non-empty tab for every
+##    class, and 3D previews/wardrobe cards for the new skins;
+##  * feat/remove-short-bow — no weapon card anywhere, owned weapons stay in the
+##    inventory, the old gold «ЛЕГЕНДА» caption and the removed mage skin names
+##    (Астральный/Тёмный маг) must not come back, and the lobby avatar draws the
+##    2D skin card from ui/skins.
+##
 ##   godot_console --path . tools/ShopSkinProbe.tscn -- --layout=1440x734
 ##   godot_console --path . tools/ShopSkinProbe.tscn -- --layout=844x390 --mobile
 
@@ -15,6 +22,16 @@ var failures := 0
 var tag := "desktop"
 var mobile := false
 var lobby: Control
+
+const EXPECTED := {
+	1: {"class": 0, "price": 5000, "label": "Скин Легенды · Воин"},
+	2: {"class": 2, "price": 5000, "label": "Скин Легенды · Лучник"},
+	3: {"class": 2, "price": 5000, "label": "Скин Света · Лучник"},
+	4: {"class": 0, "price": 5000, "label": "Скин Тьмы · Воин"},
+	5: {"class": 0, "price": 1500, "label": "Скин Тьмы · Воин"},
+	6: {"class": 2, "price": 5000, "label": "Скин Тьмы · Лучник"},
+	7: {"class": 1, "price": 5000, "label": "Скин Тьмы · Маг"},
+}
 
 
 func _ready() -> void:
@@ -47,35 +64,46 @@ func _ready() -> void:
 	MetaProgression.matches_played = 128
 	MetaProgression.novice = false
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 6, 7, 8, 9, 101, 102, 103, 104])
+	MetaProgression.unlocked_weapons.assign(
+		[1, 2, 3, 4, 6, 7, 8, 9, 13, 101, 102, 103, 104, 105, 106, 107])
 	MetaProgression.equipped_weapons = {"warrior": 4, "mage": 3, "fairy": 2}
 	# Fairy wears the hunter skin so the lobby avatar must show its card; the
-	# gold ЛЕГЕНДА caption was removed and must not come back.
-	MetaProgression.equipped_skins = {"warrior": 1, "mage": 3, "fairy": 2}
+	# mage wears the dark skeleton so the wardrobe shows skin 7 as equipped.
+	MetaProgression.equipped_skins = {"warrior": 4, "mage": 7, "fairy": 2}
 
-	# Mage skins 3/4 are deleted: only skins 1/2 may exist. Legacy 103/104
-	# unlocks in the profile must be ignored instead of reviving or crashing.
-	_check(SkinCatalog.ORDER == [1, 2], "skin catalogue has only ids 1 and 2")
-	_check(SkinCatalog.get_item(3).is_empty() and SkinCatalog.get_item(4).is_empty(),
-		"mage skins 3/4 are removed from the catalogue")
-	_check(SkinCatalog.items_for_class(1).is_empty(), "mage has no skin offers")
+	print("=== skin catalogue ===")
+	_check(SkinCatalog.ORDER == [1, 2, 3, 4, 5, 6, 7], "skin catalogue has ids 1..7")
+	_check(String(SkinCatalog.get_item(3).get("model", "")).ends_with("ranger/character.tscn"),
+		"skin 3 is the light Ranger")
+	_check(String(SkinCatalog.get_item(7).get("model", "")).ends_with("skeleton_mage/character.tscn"),
+		"skin 7 is the skeleton mage")
 	var warrior_skins := SkinCatalog.items_for_class(0)
+	var mage_skins := SkinCatalog.items_for_class(1)
 	var fairy_skins := SkinCatalog.items_for_class(2)
-	_check(warrior_skins.size() == 1 and int(warrior_skins[0]["id"]) == 1,
-		"warrior keeps skin 1")
-	_check(fairy_skins.size() == 1 and int(fairy_skins[0]["id"]) == 2,
-		"fairy keeps skin 2")
-	_check(MetaProgression.get_equipped_skin("mage") == 0,
-		"legacy mage skin 3 falls back to the standard skin")
-	_check(not MetaProgression.is_skin_unlocked(3) and not MetaProgression.is_skin_unlocked(4),
-		"legacy unlocks 103/104 do not unlock skins 3/4")
-	_check(not MetaProgression.set_equipped_skin("mage", 3),
-		"removed skin 3 cannot be equipped")
-	_check(not MetaProgression.buy_skin(3, 5000) and not MetaProgression.buy_skin(4, 5000),
-		"removed skins 3/4 cannot be bought")
-	MetaProgression.equipped_skins["mage"] = 0
-	MetaProgression.unlocked_weapons.erase(103)
-	MetaProgression.unlocked_weapons.erase(104)
+	_check(warrior_skins.size() == 3, "warrior has three skins (1, 4, 5)")
+	_check(mage_skins.size() == 1 and int(mage_skins[0]["id"]) == 7,
+		"mage has the dark skin 7")
+	_check(fairy_skins.size() == 3, "fairy has three skins (2, 3, 6)")
+	# The two base skins are still sold to their classes (removebow/legacy).
+	var warrior_ids := _skin_ids(warrior_skins)
+	var fairy_ids := _skin_ids(fairy_skins)
+	_check(warrior_ids.has(1), "warrior still sells skin 1")
+	_check(fairy_ids.has(2), "fairy still sells skin 2")
+	_check(not mage_skins.any(func(s): return int(s["id"]) in [1, 2, 3, 4, 5, 6]),
+		"the mage sells none of the other classes' skins")
+	_check(MetaProgression.get_equipped_skin("mage") == 7, "mage wears the dark skin")
+	_check(MetaProgression.is_skin_unlocked(7), "dark mage skin is owned in the probe profile")
+	_check(MetaProgression.is_skin_unlocked(5), "legacy unlock 105 owns the minion skin")
+	for skin_id in SkinCatalog.ORDER:
+		var skin_item := SkinCatalog.get_item(int(skin_id))
+		var want: Dictionary = EXPECTED[int(skin_id)]
+		_check(not String(skin_item.get("label", "")).is_empty(),
+			"skin %d has a card label" % int(skin_id))
+		_check(String(skin_item.get("label", "")) == String(want["label"]),
+			"skin %d label is '%s'" % [int(skin_id), want["label"]])
+		_check(int(skin_item.get("price", 0)) == int(want["price"]),
+			"skin %d costs %d" % [int(skin_id), int(want["price"])])
+	_check(int(SkinCatalog.get_item(5)["price"]) == 1500, "minion skin costs 1500")
 
 	lobby = (load("res://scenes/Lobby.tscn") as PackedScene).instantiate() as Control
 	add_child(lobby)
@@ -90,29 +118,30 @@ func _ready() -> void:
 	_check_lobby_avatar()
 	await _shot("qa_shop_skins_lobby_" + tag)
 
+	print("=== shop tabs ===")
 	lobby.call("_open_shard_shop")
 	for i in 4:
 		await get_tree().process_frame
-	# Weapons are no longer sold: fairy and warrior each sell one skin, the mage
-	# tab has nothing and is hidden. Only the visible tabs are reported.
-	for hero_index in [0, 2]:
+	# Every class has at least one skin now, so every tab is visible and sells
+	# no weapon: 0 Охотница (3 skins), 1 Маг (1), 2 Воин (3).
+	var expected_cards := [3, 1, 3]
+	var tab_keys := ["fairy", "mage", "warrior"]
+	for hero_index in 3:
+		var tab_button := lobby.find_child("ShopHeroTab" + tab_keys[hero_index],
+			true, false) as Button
+		_check(tab_button != null and tab_button.visible,
+			"%s tab stays visible" % tab_keys[hero_index])
 		lobby.call("_select_shop_hero", hero_index)
 		for i in 4:
 			await get_tree().process_frame
-		_report_cards(hero_index)
+		_check(int(lobby.get("shop_selected_hero")) == hero_index,
+			"%s tab can be selected" % tab_keys[hero_index])
+		_report_cards(hero_index, int(expected_cards[hero_index]))
 		await _shot("qa_shop_cards_h%d_%s" % [hero_index, tag])
-
-	var mage_tab := lobby.find_child("ShopHeroTabmage", true, false) as Button
-	_check(mage_tab != null and not mage_tab.visible,
-		"empty mage tab is hidden from the shop")
-	var selected_before := int(lobby.get("shop_selected_hero"))
-	lobby.call("_select_shop_hero", 1)
-	for i in 4:
-		await get_tree().process_frame
-	_check(int(lobby.get("shop_selected_hero")) == selected_before,
-		"empty mage tab cannot be selected")
 	_check(lobby.find_children("ShopCard_weapon*", "", true, false).is_empty(),
 		"shop shows no weapon cards at all")
+	_check(not (lobby.call("_shop_items_for", 1) as Array).is_empty(),
+		"the mage tab is not empty")
 
 	lobby.call("_close_shard_shop")
 	for i in 4:
@@ -132,21 +161,31 @@ func _check_mage_inventory() -> void:
 	for i in 20:
 		await get_tree().process_frame
 	var cards := lobby.get("skin_inventory_cards") as Dictionary
-	_check(cards != null and not cards.has(3) and not cards.has(4),
-		"mage inventory has no skin cards 3/4")
+	_check(cards != null and cards.has(7), "mage inventory has the dark skin card 7")
 	_check(cards != null and cards.has(1) and cards.has(2),
 		"skins 1/2 still exist in the inventory")
 	if cards != null:
-		var skin1 := cards.get(1) as Control
-		var skin2 := cards.get(2) as Control
-		_check(skin1 != null and not skin1.visible, "warrior skin 1 is hidden for the mage")
-		_check(skin2 != null and not skin2.visible, "fairy skin 2 is hidden for the mage")
+		var skin7 := cards.get(7) as Control
+		_check(skin7 != null and skin7.visible, "mage dark skin 7 is visible")
+		# Every other class' skin stays hidden for the mage, including the
+		# Ranger (3) that reused the old removed mage id.
+		for other_id in [1, 2, 3, 4, 5, 6]:
+			var other := cards.get(int(other_id)) as Control
+			_check(other != null and not other.visible,
+				"skin %d is hidden for the mage" % int(other_id))
+	# The mage wears skin 7: the standard card is present but not the equipped one.
 	var default_card := lobby.get("default_skin_card") as Control
 	var default_status := lobby.get("default_skin_status") as Label
+	var default_button := lobby.get("default_skin_button") as Button
 	_check(default_card != null and default_card.visible,
 		"mage inventory shows the standard skin card")
 	_check(default_status != null and default_status.text == "Надето",
-		"standard mage skin is equipped")
+		"standard mage skin keeps its status label")
+	_check(default_status != null and default_status.get_parent() is Control
+		and not (default_status.get_parent() as Control).visible,
+		"standard skin ribbon is off while skin 7 is equipped")
+	_check(default_button != null and default_button.visible,
+		"standard skin shows the Надеть action")
 	var menu := lobby.get("player_menu_panel") as Control
 	_check(menu != null and not _has_forbidden_skin_text(menu),
 		"inventory names no removed mage skins")
@@ -174,7 +213,7 @@ func _check_lobby_avatar() -> void:
 			"no ЛЕГЕНДА caption on the lobby avatar")
 
 
-func _report_cards(hero_index: int) -> void:
+func _report_cards(hero_index: int, expected: int) -> void:
 	var panel := lobby.get("shop_panel") as Control
 	var row := lobby.get("shop_cards_row") as Control
 	print("--- hero tab ", hero_index, " ---")
@@ -199,6 +238,8 @@ func _report_cards(hero_index: int) -> void:
 				tex_size = preview.texture.get_size()
 		print("CARD", index, " name=", card.name, " rect=", card.get_global_rect(),
 			" image=", image_rect, " tex=", tex_size)
+		_check(not String(card.name).begins_with("ShopCard_weapon"),
+			"card %d on tab %d is not a weapon" % [index, hero_index])
 		var card_rect := card.get_global_rect()
 		_check(panel.get_global_rect().encloses(card_rect),
 			"card %d stays inside the shop panel" % index)
@@ -207,18 +248,34 @@ func _report_cards(hero_index: int) -> void:
 				"card %d image stays inside the card" % index)
 			_check(image_rect.size.x >= 0.82 * card_rect.size.x,
 				"card %d image uses at least 82%% of the card width" % index)
-		# No «ЛЕГЕНДА» tag on the art, and the skin line stays a plain "Скин".
+		# No separate «ЛЕГЕНДА» tag on the art; the Light/Dark label is the only
+		# skin tier caption and must match the catalogue.
 		_check(_legend_caption_labels(card).is_empty(),
 			"card %d has no ЛЕГЕНДА caption" % index)
-		for label in _all_labels(card):
-			var text := label.text.strip_edges()
-			if text.begins_with("Скин"):
-				_check(not text.to_lower().contains("легенд"),
-					"card %d skin line names no tier" % index)
+		var card_name := String(card.name)
+		if card_name.begins_with("ShopCard_skin"):
+			var skin_id := int(card_name.trim_prefix("ShopCard_skin"))
+			var label_node := card.find_child("ShopSkinLabel", true, false) as Label
+			_check(label_node != null and label_node.text == String(EXPECTED[skin_id]["label"]),
+				"card %d shows the label '%s'" % [index, EXPECTED[skin_id]["label"]])
+			var price_text := str(int(EXPECTED[skin_id]["price"]))
+			var has_price := false
+			for label in _all_labels(card):
+				if label.text.strip_edges() == price_text:
+					has_price = true
+			_check(has_price, "card %d shows the price %s" % [index, price_text])
 		index += 1
-	_check(index == 1, "one skin card on tab %d (got %d)" % [hero_index, index])
+	_check(index == expected, "%d skin cards on tab %d (got %d)"
+		% [expected, hero_index, index])
 	_check(not _has_forbidden_skin_text(row),
 		"tab %d names no removed skins" % hero_index)
+
+
+func _skin_ids(items: Array) -> Array:
+	var ids: Array = []
+	for item in items:
+		ids.append(int(item["id"]))
+	return ids
 
 
 func _all_labels(node: Node) -> Array[Label]:

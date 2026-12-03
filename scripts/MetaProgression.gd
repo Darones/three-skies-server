@@ -1042,7 +1042,14 @@ func buy_wing(wing_id: int, cost: int) -> bool:
 
 
 func buy_weapon(weapon_id: int, cost: int) -> bool:
-	var known_item := not WeaponCatalog.get_item(weapon_id).is_empty() or SkinCatalog.is_unlock_id(weapon_id)
+	# Weapons are no longer sold (owner's request): only skin unlock ids
+	# (100 + skin id) may reach /buy_weapon, so a stale or scripted weapon id
+	# is refused here as well as on the server instead of sending a request
+	# that always comes back "Invalid purchase".
+	var weapon_item := WeaponCatalog.get_item(weapon_id)
+	var known_item := (
+		not weapon_item.is_empty() and bool(weapon_item.get("shop_enabled", true))
+	) or SkinCatalog.is_unlock_id(weapon_id)
 	if not known_item or cost <= 0 or weapon_id in unlocked_weapons:
 		return false
 	if player_id <= 0 or not profile_loaded or pending_purchase_type != "":

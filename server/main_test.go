@@ -367,28 +367,80 @@ func TestGameStaticFilesAreServedFromTheGameServer(t *testing.T) {
 
 func TestSkinPrices(t *testing.T) {
 	// Skins are stored in the weapons array as 100 + skin id.
-	for _, skinID := range []int{101, 102} {
+	for _, skinID := range []int{101, 102, 103, 104, 106, 107} {
 		if weaponPrices[skinID] != 5000 {
 			t.Fatalf("skin %d price = %d, want 5000", skinID, weaponPrices[skinID])
 		}
+	}
+	// The cheap KayKit minion skin is the only 1500 skin.
+	if weaponPrices[105] != 1500 {
+		t.Fatalf("skin 105 price = %d, want 1500", weaponPrices[105])
+	}
+}
+
+// TestSkinPurchaseIdsAreKnown guards the client/server contract: SkinCatalog
+// maps skin N to unlock id 100+N, and every id 103..107 the catalogue now ships
+// must be a known, purchasable item.
+func TestSkinPurchaseIdsAreKnown(t *testing.T) {
+	for id := 103; id <= 107; id++ {
+		if _, ok := weaponPrices[id]; !ok {
+			t.Fatalf("skin unlock id %d is missing from weaponPrices", id)
+		}
+		if price, ok := validWeaponPurchase(id, weaponPrices[id]); !ok || price != weaponPrices[id] {
+			t.Fatalf("validWeaponPurchase rejected skin id %d at its listed price", id)
+		}
+		if _, ok := validWeaponPurchase(id, weaponPrices[id]+1); ok {
+			t.Fatalf("validWeaponPurchase accepted skin id %d at a wrong price", id)
+		}
+	}
+	if _, ok := validWeaponPurchase(108, 5000); ok {
+		t.Fatal("validWeaponPurchase accepted an unknown skin id")
+	}
+}
+
+// TestSkinPurchaseIsIdempotent documents the double-charge guard in
+// handleBuyWeapon: an owned id is detected by containsWing and answered with a
+// success that keeps the balance, so a retried request never charges twice.
+func TestSkinPurchaseIsIdempotent(t *testing.T) {
+	owned := "101,102"
+	for _, id := range []int{103, 104, 105, 106, 107} {
+		if containsWing(owned, id) {
+			t.Fatalf("skin %d reported owned before purchase", id)
+		}
+		owned = appendWing(owned, id)
+		if !containsWing(owned, id) {
+			t.Fatalf("skin %d not detected as owned after purchase", id)
+		}
+		if containsWing(owned, 108) {
+			t.Fatal("an unpurchased id must not report owned")
+		}
+	}
+	// A repeated append keeps working and the ownership check stays true: the
+	// purchase handler returns the unchanged balance for it.
+	owned = appendWing(owned, 104)
+	if !containsWing(owned, 104) {
+		t.Fatal("owned skin lost after a retried append")
 	}
 }
 
 func TestWeaponPricesCatalogue(t *testing.T) {
 	// Weapons are no longer sold: every catalogue id 1..17 must be rejected by
-	// /buy_weapon. Skin unlock ids 101 and 102 keep their 5000 price.
+	// /buy_weapon. Skin unlock ids 101..107 are the only priced entries.
 	for weaponID := 1; weaponID <= 17; weaponID++ {
 		if price, ok := weaponPrices[weaponID]; ok {
 			t.Fatalf("weapon %d must not be for sale, found price %d", weaponID, price)
 		}
 	}
-	for _, skinID := range []int{101, 102} {
+	for _, skinID := range []int{101, 102, 103, 104, 106, 107} {
 		if price := weaponPrices[skinID]; price != 5000 {
 			t.Fatalf("skin %d price = %d, want 5000", skinID, price)
 		}
 	}
-	if len(weaponPrices) != 2 {
-		t.Fatalf("only skins 101 and 102 may be sold, got %v", weaponPrices)
+	if price := weaponPrices[105]; price != 1500 {
+		t.Fatalf("skin 105 price = %d, want 1500", price)
+	}
+	if len(weaponPrices) != 7 {
+		t.Fatalf("only skins 101..107 may be sold, got %v", weaponPrices)
 	}
 }
 
@@ -401,12 +453,13 @@ func TestWeaponPurchaseValidation(t *testing.T) {
 			}
 		}
 	}
-	// Skins still go through the same endpoint.
-	for _, skinID := range []int{101, 102} {
-		if price, ok := validWeaponPurchase(skinID, 5000); !ok || price != 5000 {
-			t.Fatalf("skin %d for 5000 must be accepted, got price %d ok %v", skinID, price, ok)
+	// Skins still go through the same endpoint, all seven at their own price.
+	for _, skinID := range []int{101, 102, 103, 104, 105, 106, 107} {
+		want := weaponPrices[skinID]
+		if price, ok := validWeaponPurchase(skinID, want); !ok || price != want {
+			t.Fatalf("skin %d for %d must be accepted, got price %d ok %v", skinID, want, price, ok)
 		}
-		if _, ok := validWeaponPurchase(skinID, 4999); ok {
+		if _, ok := validWeaponPurchase(skinID, want-1); ok {
 			t.Fatalf("skin %d with a wrong cost must be rejected", skinID)
 		}
 	}

@@ -88,6 +88,17 @@ const PROP_SCENES := [
 	"res://assets/kaykit_arena/resource/Wood_Log_Stack.gltf",
 	"res://assets/kaykit_arena/resource/Textiles_A.gltf",
 	"res://assets/kaykit_arena/restaurant/pot_A.gltf",
+	# KayKit skin weapons (feat/dark-skins). The character scenes draw their own
+	# copy at spawn; baking them here keeps the mesh + texture in the loader
+	# cache so the first skeleton/ranger spawn in a match does not read them
+	# from the pack. A Mesh (not a PackedScene) is drawn as a MeshInstance3D.
+	"res://art/generated/kaykit_weapons/blade.res",
+	"res://art/generated/kaykit_weapons/shield_large_a.res",
+	"res://art/generated/kaykit_weapons/axe.res",
+	"res://art/generated/kaykit_weapons/shield_small_a.res",
+	"res://art/generated/kaykit_weapons/crossbow.res",
+	"res://art/generated/kaykit_weapons/staff.res",
+	"res://art/generated/kaykit_weapons/bow_string.res",
 ]
 
 const SPATIAL_SHADERS := [
@@ -667,6 +678,18 @@ func _warm_props() -> void:
 				await _render_frames(1)
 				report["props_warmed"] = int(report["props_warmed"]) + 1
 				_warm_step_mark(group_id)
+		elif packed is Mesh:
+			# Baked skin weapon mesh (.res): wrap it so the material and its
+			# texture are uploaded, not just referenced.
+			var blade := MeshInstance3D.new()
+			blade.mesh = packed as Mesh
+			blade.position = Vector3(-5.0 + 1.1 * float(index), 1.0, -1.6)
+			_viewport.add_child(blade)
+			await _render_frames(1)
+			blade.queue_free()
+			await _render_frames(1)
+			report["props_warmed"] = int(report["props_warmed"]) + 1
+			_warm_step_mark(group_id)
 		_emit(54.0 + 10.0 * float(index + 1) / float(total))
 		await _pace()
 

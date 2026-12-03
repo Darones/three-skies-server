@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://art/generated/ranger/rig.glb" id="1_rig"]
+[ext_resource type="AnimationLibrary" path="res://art/generated/kaykit_anim/kaykit_ranger.res" id="2_anim"]
+[ext_resource type="ArrayMesh" path="res://art/generated/kaykit_weapons/bow_string.res" id="3_bow"]
+
+[node name="Character" type="Node3D"]
+
+[node name="Visual" parent="." instance=ExtResource("1_rig")]
+rotation = Vector3(0.0, 3.141592653589793, 0.0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": ExtResource("2_anim")
+}
+
+[node name="handslot_l" type="BoneAttachment3D" parent="Visual/Rig_Medium/Skeleton3D"]
+bone_name = "handslot.l"
+
+[node name="Bow" type="MeshInstance3D" parent="Visual/Rig_Medium/Skeleton3D/handslot_l"]
+mesh = ExtResource("3_bow")
