@@ -1332,54 +1332,65 @@ func _strip_remap(file: String) -> String:
 
 
 func _fit_model(holder: Node3D) -> void:
-	var aabb := _node_aabb(holder)
-	if aabb.size.y <= 0.01:
-		return
-	var target := 2.15
-	var factor := target / aabb.size.y
-	var floor_y := aabb.position.y
-	var skin := SkinCatalog.get_item(_equipped_skin_id())
-	var skin_scale := float(skin.get("fit_scale", 0.0)) if not skin.is_empty() else 0.0
-	if skin_scale > 0.0:
-		# KayKit skins: match the base warrior's in-game size instead of pulling
-		# the AABB to the 2.15 m target. The AABB includes the held weapon, so
-		# the plain fit left the skeletons 10-25% taller than the other heroes.
-		# Feet sit on the floor using the body meshes only, so a staff tip or a
-		# low weapon never lifts the whole rig.
-		factor = skin_scale
-		var body := _node_aabb(holder, false)
-		if body.size.y > 0.01:
-			floor_y = body.position.y
+	model_fit_scale = fit_body_holder(holder)
+
+
+## Body height every hero and every skin is normalised to, in metres: the base
+## warrior's in-game body height. Measured on body meshes only (a staff tip, a
+## bow or a shield never counts), so a skeleton, a ranger and the base classes
+## stand the same height in combat regardless of their source rig scale.
+const HERO_BODY_HEIGHT := 1.65
+
+
+## Scales `holder` (the node the character model lives in, scale 1) so its body
+## AABB is HERO_BODY_HEIGHT tall and its feet sit at y = 0. Returns the factor.
+static func fit_body_holder(holder: Node3D) -> float:
+	var body := model_body_aabb(holder)
+	if body.size.y <= 0.01:
+		body = model_body_aabb(holder, true)
+		if body.size.y <= 0.01:
+			return 1.0
+	var factor := HERO_BODY_HEIGHT / body.size.y
 	holder.scale = Vector3.ONE * factor
-	holder.position.y = -floor_y * factor
-	model_fit_scale = factor
+	holder.position.y = -body.position.y * factor
+	return factor
 
 
-func _node_aabb(node: Node, include_gear := true) -> AABB:
+## AABB of the model's body meshes in `root` local space. Meshes parented to a
+## BoneAttachment3D (held weapons, shields, staffs, hats) follow the skeleton
+## and are skipped unless `include_gear` is set: they must never decide how tall
+## the body is or where the feet are.
+static func model_body_aabb(root: Node3D, include_gear := false) -> AABB:
+	return _model_body_box(root, root.global_transform.affine_inverse(), include_gear)
+
+
+## Same box in world space, i.e. after the fitted holder scale: this is the
+## height a player actually sees. Probes use it to compare in-game sizes.
+static func model_body_world_aabb(root: Node3D, include_gear := false) -> AABB:
+	return _model_body_box(root, Transform3D.IDENTITY, include_gear)
+
+
+static func _model_body_box(root: Node3D, to_space: Transform3D, include_gear: bool) -> AABB:
 	var result := AABB()
 	var first := true
-	var stack: Array[Node] = [node]
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		for c in n.get_children():
-			stack.append(c)
-		if n is MeshInstance3D and n.mesh != null:
-			var mi := n as MeshInstance3D
-			if not include_gear and _is_bone_attachment_mesh(mi):
-				continue
-			var box := mi.mesh.get_aabb()
-			box.position += mi.global_position - global_position
-			if first:
-				result = box
-				first = false
-			else:
-				result = result.merge(box)
+	for child in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := child as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		if not include_gear and is_bone_attachment_mesh(mesh_instance):
+			continue
+		var box: AABB = (to_space * mesh_instance.global_transform) * mesh_instance.mesh.get_aabb()
+		if first:
+			result = box
+			first = false
+		else:
+			result = result.merge(box)
 	return result
 
 
 ## True for weapon/armour meshes parented to a BoneAttachment3D (hands, head):
 ## they follow the skeleton and must not inflate the body floor measurement.
-func _is_bone_attachment_mesh(node: Node) -> bool:
+static func is_bone_attachment_mesh(node: Node) -> bool:
 	var parent := node.get_parent()
 	while parent != null:
 		if parent is BoneAttachment3D:

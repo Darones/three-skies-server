@@ -1,0 +1,55 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6574
+[MCPRegistry] runtime port 6574 registered for c:/mygames3d/three-skies-wt-scale
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8103/ws
+[NET] Подключено
+[NET] room=7185235689947921 team=1 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185235689947921 host=false team=0 players=6 bots=normal
+[NET] match_begin room=7185235689947921 start_at=1796308960377 now=1796308959877
+[NET] peer=1 class=0 name=ScaleHost model=res://art/generated/warrior/character.tscn
+[NET] peer=-3 class=1 name=БОТ 1499 model=res://art/generated/mage/character.tscn
+[NET] peer=3 class=1 name=ScaleGuestB model=res://art/generated/mage/character.tscn
+[NET] peer=-5 class=0 name=БОТ 1921 model=res://art/generated/warrior/character.tscn
+[NET] peer=-6 class=2 name=БОТ 2132 model=res://art/generated/fairy/character.tscn
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=-3 skin=7 model=res://art/generated/skeleton_mage/character.tscn
+[NET] peer=-5 skin=4 model=res://art/generated/skeleton_warrior/character.tscn
+[BOT] id=-3 ai=on host=0 moved=0.00m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=0.00m
+SKIN_SCALE_NET live role=guestA peer=2 host=false players=6
+[SCORE] server=0:0 local=0:0
+[BOT] id=-3 ai=on host=0 moved=11.53m
+[BOT] id=-5 ai=on host=0 moved=12.52m
+[BOT] id=-6 ai=on host=0 moved=8.90m
+[NET] tx rate=6/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.82m
+[BOT] id=-5 ai=on host=0 moved=5.44m
+[BOT] id=-6 ai=on host=0 moved=2.54m
+SKIN_SCALE_NET body role=guestA who=local id=2 class=2 skin=0 height=1.650 delta=-0.000
+SKIN_SCALE_NET body role=guestA who=remote id=1 class=0 skin=0 height=1.650 delta=-0.000
+SKIN_SCALE_NET body role=guestA who=remote id=-3 class=1 skin=7 height=1.650 delta=-0.000
+SKIN_SCALE_NET body role=guestA who=remote id=3 class=1 skin=0 height=1.650 delta=-0.000
+SKIN_SCALE_NET body role=guestA who=remote id=-5 class=0 skin=4 height=1.650 delta=-0.000
+SKIN_SCALE_NET body role=guestA who=remote id=-6 class=2 skin=0 height=1.650 delta=-0.000
+SKIN_SCALE_NET shot role=guestA target=RemotePlayer_-6 skin=0 nearest=22.99
+SKIN_SCALE_NET shot role=guestA saved=net_run6-guestA.png
+SKIN_SCALE_NET_SUMMARY role=guestA local=1.650 bodies=5 failures=0
+SKIN_SCALE_NET_RESULT=PASS role=guestA failures=[]

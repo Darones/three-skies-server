@@ -633,53 +633,10 @@ func _find_model_scene(folder: String) -> String:
 
 
 func _fit_model(holder: Node3D) -> void:
-	var bounds := _model_aabb(holder)
-	if bounds.size.y <= 0.01:
-		return
-	var factor := 2.15 / bounds.size.y
-	var floor_y := bounds.position.y
-	var skin := SkinCatalog.get_item(skin_id) if skin_id > 0 else {}
-	var skin_scale := float(skin.get("fit_scale", 0.0)) if not skin.is_empty() else 0.0
-	if skin_scale > 0.0:
-		# Same rule as HeroUnit._fit_model: a KayKit skin keeps the catalogue
-		# scale instead of being stretched to 2.15 m, and the feet are measured
-		# on body meshes only so a staff tip cannot lift the whole rig.
-		factor = skin_scale
-		var body := _model_aabb(holder, false)
-		if body.size.y > 0.01:
-			floor_y = body.position.y
-	holder.scale = Vector3.ONE * factor
-	holder.position.y = -floor_y * factor
-
-
-func _model_aabb(root: Node3D, include_gear := true) -> AABB:
-	var result := AABB()
-	var first := true
-	for child in root.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance := child as MeshInstance3D
-		if mesh_instance == null or mesh_instance.mesh == null:
-			continue
-		if not include_gear and _is_bone_attachment_mesh(mesh_instance):
-			continue
-		var box := mesh_instance.mesh.get_aabb()
-		box.position += mesh_instance.global_position - root.global_position
-		if first:
-			result = box
-			first = false
-		else:
-			result = result.merge(box)
-	return result
-
-
-## Weapon/armour meshes parented to a BoneAttachment3D (hands, head) follow the
-## skeleton and must not inflate the body floor measurement (mirrors hero.gd).
-func _is_bone_attachment_mesh(node: Node) -> bool:
-	var parent := node.get_parent()
-	while parent != null:
-		if parent is BoneAttachment3D:
-			return true
-		parent = parent.get_parent()
-	return false
+	# Exactly the local hero's rule (HeroUnit.fit_body_holder): the puppet a
+	# guest renders must be the same size as the body its owner sees, or a
+	# skeleton looks like a different character on someone else's screen.
+	HeroUnit.fit_body_holder(holder)
 
 
 func _play_idle(holder: Node3D) -> void:

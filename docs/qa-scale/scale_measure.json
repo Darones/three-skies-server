@@ -1,0 +1,528 @@
+{
+  "failures": 0,
+  "reference": "warrior",
+  "reference_height": 1.65,
+  "tolerance": 0.02,
+  "variants": [
+    {
+      "class": 0,
+      "height": 1.65,
+      "key": "warrior",
+      "local": {
+        "body": [
+          1.65,
+          0.0,
+          1.65,
+          1.3848,
+          0.725
+        ],
+        "capsule": {
+          "height": 1.70000004768372,
+          "radius": 0.419999986886978,
+          "y": 0.850000023841858
+        },
+        "fit_scale": 0.7129,
+        "full": [
+          1.7464,
+          0.0,
+          1.7464,
+          1.4716,
+          1.9699
+        ],
+        "node": "@CharacterBody3D@4",
+        "origin_y": 0.0
+      },
+      "remote": {
+        "body": [
+          1.65,
+          0.76,
+          2.41,
+          1.3848,
+          0.725
+        ],
+        "full": [
+          1.7486,
+          0.76,
+          2.5086,
+          1.4718,
+          1.9694
+        ],
+        "model_path": "res://art/generated/warrior/character.tscn",
+        "node": "@Node3D@8",
+        "origin_y": 0.76
+      },
+      "remote_height": 1.65,
+      "skin": 0,
+      "skin_name": "",
+      "title": "Воин (база)"
+    },
+    {
+      "class": 1,
+      "height": 1.65,
+      "key": "mage",
+      "local": {
+        "body": [
+          1.65,
+          0.0,
+          1.65,
+          1.4551,
+          0.9494
+        ],
+        "capsule": {
+          "height": 1.70000004768372,
+          "radius": 0.419999986886978,
+          "y": 0.850000023841858
+        },
+        "fit_scale": 0.7491,
+        "full": [
+          2.3307,
+          0.0,
+          2.3307,
+          1.7074,
+          2.1344
+        ],
+        "node": "@CharacterBody3D@11",
+        "origin_y": 0.0
+      },
+      "remote": {
+        "body": [
+          1.65,
+          0.76,
+          2.41,
+          1.4551,
+          0.9494
+        ],
+        "full": [
+          2.239,
+          0.76,
+          2.999,
+          1.6083,
+          2.0102
+        ],
+        "model_path": "res://art/generated/mage/character.tscn",
+        "node": "@Node3D@15",
+        "origin_y": 0.76
+      },
+      "remote_height": 1.65,
+      "skin": 0,
+      "skin_name": "",
+      "title": "Маг (база)"
+    },
+    {
+      "class": 2,
+      "height": 1.65,
+      "key": "fairy",
+      "local": {
+        "body": [
+          1.65,
+          0.0,
+          1.65,
+          1.4655,
+          0.7662
+        ],
+        "capsule": {
+          "height": 1.70000004768372,
+          "radius": 0.419999986886978,
+          "y": 0.850000023841858
+        },
+        "fit_scale": 0.7545,
+        "full": [
+          1.9656,
+          -0.3156,
+          1.65,
+          1.5932,
+          1.1953
+        ],
+        "node": "@CharacterBody3D@18",
+        "origin_y": 0.0
+      },
+      "remote": {
+        "body": [
+          1.65,
+          0.76,
+          2.41,
+          1.4655,
+          0.7662
+        ],
+        "full": [
+          1.9652,
+          0.4448,
+          2.41,
+          1.5932,
+          1.1951
+        ],
+        "model_path": "res://art/generated/fairy/character.tscn",
+        "node": "@Node3D@22",
+        "origin_y": 0.76
+      },
+      "remote_height": 1.65,
+      "skin": 0,
+      "skin_name": "",
+      "title": "Лучник (база)"
+    },
+    {
+      "class": 0,
+      "height": 1.65,
+      "key": "skin1",
+      "local": {
+        "body": [
+          1.65,
+          0.0,
+          1.65,
+          1.466,
+          0.7443
+        ],
+        "capsule": {
+          "height": 1.70000004768372,
+          "radius": 0.419999986886978,
+          "y": 0.850000023841858
+        },
+        "fit_scale": 0.7547,
+        "full": [
+          1.7982,
+          0.0,
+          1.7982,
+          1.466,
+          1.4905
+        ],
+        "node": "@CharacterBody3D@25",
+        "origin_y": 0.0
+      },
+      "remote": {
+        "body": [
+          1.65,
+          0.76,
+          2.41,
+          1.466,
+          0.7443
+        ],
+        "full": [
+          1.7992,
+          0.76,
+          2.5592,
+          1.466,
+          1.4902
+        ],
+        "model_path": "res://art/generated/warrior_barbarian/character.tscn",
+        "node": "@Node3D@29",
+        "origin_y": 0.76
+      },
+      "remote_height": 1.65,
+      "skin": 1,
+      "skin_name": "Варвар",
+      "title": "Скин 1 · Варвар"
+    },
+    {
+      "class": 2,
+      "height": 1.65,
+      "key": "skin2",
+      "local": {
+        "body": [
+          1.65,
+          0.0,
+          1.65,
+          1.4767,
+          0.8346
+        ],
+        "capsule": {
+          "height": 1.70000004768372,
+          "radius": 0.419999986886978,
+          "y": 0.850000023841858
+        },
+        "fit_scale": 0.7593,
+        "full": [
+          1.9663,
+          -0.3163,
+          1.65,
+          1.6044,
+          1.2373
+        ],
+        "node": "@CharacterBody3D@32",
+        "origin_y": 0.0
+      },
+      "remote": {
+        "body": [
+          1.65,
+          0.76,
+          2.41,
+          1.4767,
+          0.8346
+        ],
+        "full": [
+          1.9657,
+          0.4443,
+          2.41,
+          1.6043,
+          1.2371
+        ],
+        "model_path": "res://art/generated/fairy_hooded/character.tscn",
+        "node": "@Node3D@36",
+        "origin_y": 0.76
+      },
+      "remote_height": 1.65,
+      "skin": 2,
+      "skin_name": "Охотница в капюшоне",
+      "title": "Скин 2 · Охотница"
+    },
+    {
+      "class": 2,
+      "height": 1.65,
+      "key": "skin3",
+      "local": {
+        "body": [
+          1.65,
+          0.0,
+          1.65,
+          1.4089,
+          0.7611
+        ],
+        "capsule": {
+          "height": 1.70000004768372,
+          "radius": 0.419999986886978,
+          "y": 0.850000023841858
+        },
+        "fit_scale": 0.7253,
+        "full": [
+          1.65,
+          0.0,
+          1.65,
+          1.927,
+          1.1362
+        ],
+        "node": "@CharacterBody3D@39",
+        "origin_y": 0.0
+      },
+      "remote": {
+        "body": [
+          1.65,
+          0.76,
+          2.41,
+          1.4089,
+          0.7611
+        ],
+        "full": [
+          1.65,
+          0.76,
+          2.41,
+          1.9269,
+          1.1358
+        ],
+        "model_path": "res://art/generated/ranger/character.tscn",
+        "node": "@Node3D@43",
+        "origin_y": 0.76
+      },
+      "remote_height": 1.65,
+      "skin": 3,
+      "skin_name": "Рейнджер",
+      "title": "Скин 3 · Рейнджер"
+    },
+    {
+      "class": 0,
+      "height": 1.65,
+      "key": "skin4",
+      "local": {
+        "body": [
+          1.65,
+          0.0,
+          1.65,
+          1.4797,
+          0.6949
+        ],
+        "capsule": {
+          "height": 1.70000004768372,
+          "radius": 0.419999986886978,
+          "y": 0.850000023841858
+        },
+        "fit_scale": 0.7617,
+        "full": [
+          1.9621,
+          0.0,
+          1.9621,
+          1.4797,
+          1.5647
+        ],
+        "node": "@CharacterBody3D@46",
+        "origin_y": 0.0
+      },
+      "remote": {
+        "body": [
+          1.65,
+          0.76,
+          2.41,
+          1.4797,
+          0.6949
+        ],
+        "full": [
+          1.9627,
+          0.76,
+          2.7227,
+          1.4797,
+          1.5645
+        ],
+        "model_path": "res://art/generated/skeleton_warrior/character.tscn",
+        "node": "@Node3D@50",
+        "origin_y": 0.76
+      },
+      "remote_height": 1.65,
+      "skin": 4,
+      "skin_name": "Скелет-воин",
+      "title": "Скин 4 · Скелет-воин"
+    },
+    {
+      "class": 0,
+      "height": 1.65,
+      "key": "skin5",
+      "local": {
+        "body": [
+          1.65,
+          0.0,
+          1.65,
+          1.4764,
+          0.6949
+        ],
+        "capsule": {
+          "height": 1.70000004768372,
+          "radius": 0.419999986886978,
+          "y": 0.850000023841858
+        },
+        "fit_scale": 0.7617,
+        "full": [
+          1.65,
+          0.0,
+          1.65,
+          1.4764,
+          1.2008
+        ],
+        "node": "@CharacterBody3D@53",
+        "origin_y": 0.0
+      },
+      "remote": {
+        "body": [
+          1.65,
+          0.76,
+          2.41,
+          1.4764,
+          0.6949
+        ],
+        "full": [
+          1.65,
+          0.76,
+          2.41,
+          1.4764,
+          1.2006
+        ],
+        "model_path": "res://art/generated/skeleton_minion/character.tscn",
+        "node": "@Node3D@57",
+        "origin_y": 0.76
+      },
+      "remote_height": 1.65,
+      "skin": 5,
+      "skin_name": "Скелет-миньон",
+      "title": "Скин 5 · Скелет-миньон"
+    },
+    {
+      "class": 2,
+      "height": 1.65,
+      "key": "skin6",
+      "local": {
+        "body": [
+          1.65,
+          0.0,
+          1.65,
+          1.4797,
+          0.6949
+        ],
+        "capsule": {
+          "height": 1.70000004768372,
+          "radius": 0.419999986886978,
+          "y": 0.850000023841858
+        },
+        "fit_scale": 0.7617,
+        "full": [
+          1.7469,
+          0.0,
+          1.7469,
+          2.0119,
+          0.8988
+        ],
+        "node": "@CharacterBody3D@60",
+        "origin_y": 0.0
+      },
+      "remote": {
+        "body": [
+          1.65,
+          0.76,
+          2.41,
+          1.4797,
+          0.6949
+        ],
+        "full": [
+          1.7475,
+          0.76,
+          2.5075,
+          2.0119,
+          0.8988
+        ],
+        "model_path": "res://art/generated/skeleton_rogue/character.tscn",
+        "node": "@Node3D@64",
+        "origin_y": 0.76
+      },
+      "remote_height": 1.65,
+      "skin": 6,
+      "skin_name": "Скелет-разбойник",
+      "title": "Скин 6 · Скелет-разбойник"
+    },
+    {
+      "class": 1,
+      "height": 1.65,
+      "key": "skin7",
+      "local": {
+        "body": [
+          1.65,
+          0.0,
+          1.65,
+          1.4764,
+          0.6949
+        ],
+        "capsule": {
+          "height": 1.70000004768372,
+          "radius": 0.419999986886978,
+          "y": 0.850000023841858
+        },
+        "fit_scale": 0.7617,
+        "full": [
+          2.0917,
+          0.0,
+          2.0917,
+          1.5067,
+          1.8387
+        ],
+        "node": "@CharacterBody3D@67",
+        "origin_y": 0.0
+      },
+      "remote": {
+        "body": [
+          1.65,
+          0.76,
+          2.41,
+          1.4764,
+          0.6949
+        ],
+        "full": [
+          2.2611,
+          0.4919,
+          2.753,
+          1.4764,
+          1.3537
+        ],
+        "model_path": "res://art/generated/skeleton_mage/character.tscn",
+        "node": "@Node3D@71",
+        "origin_y": 0.76
+      },
+      "remote_height": 1.65,
+      "skin": 7,
+      "skin_name": "Скелет-маг",
+      "title": "Скин 7 · Скелет-маг"
+    }
+  ]
+}

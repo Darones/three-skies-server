@@ -1,0 +1,83 @@
+{
+  "entries": [
+    {
+      "class": 2,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": 2,
+      "skin": 0,
+      "who": "local"
+    },
+    {
+      "bot": false,
+      "class": 0,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": 1,
+      "path": "res://art/generated/warrior/character.tscn",
+      "skin": 0,
+      "who": "remote"
+    },
+    {
+      "bot": true,
+      "class": 1,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": -3,
+      "path": "res://art/generated/skeleton_mage/character.tscn",
+      "skin": 7,
+      "who": "remote"
+    },
+    {
+      "bot": false,
+      "class": 1,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": 3,
+      "path": "res://art/generated/mage/character.tscn",
+      "skin": 0,
+      "who": "remote"
+    },
+    {
+      "bot": true,
+      "class": 0,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": -5,
+      "path": "res://art/generated/skeleton_warrior/character.tscn",
+      "skin": 4,
+      "who": "remote"
+    },
+    {
+      "bot": true,
+      "class": 2,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": -6,
+      "path": "res://art/generated/fairy/character.tscn",
+      "skin": 0,
+      "who": "remote"
+    }
+  ],
+  "failures": [],
+  "host": false,
+  "peer_id": 502,
+  "role": "guestA",
+  "screenshots": [
+    {
+      "distance": 2.01,
+      "file": "net_run6-guestA.png",
+      "local": "(0.0, 0.445074, 0.0)",
+      "moved_for_shot": true,
+      "role": "guestA",
+      "size": [
+        960,
+        540
+      ],
+      "target": "(-1.431707, 0.13007, -2.656566)",
+      "target_skin": 0
+    }
+  ],
+  "tag": "run6-guestA",
+  "tolerance": 0.02
+}

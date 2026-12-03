@@ -249,8 +249,9 @@ func _check_scenes() -> void:
 		model.free()
 
 
-## Requirement 4: the KayKit skins must sit at the base warrior's in-game
-## height (fit 0.626) with their feet on the floor, weapon included.
+## Requirement 4: every KayKit skin must sit at the base warrior's in-game body
+## height (HeroUnit.HERO_BODY_HEIGHT) with its feet on the floor; the old check
+## pinned the fixed 0.626 factor that left the skeletons ~20% shorter.
 func _check_scale() -> void:
 	print("=== skin scale ===")
 	var keys := ["warrior", "mage", "fairy"]
@@ -265,9 +266,13 @@ func _check_scale() -> void:
 		hero.set_physics_process(false)
 		hero.set_preview_mode(true)
 		await _frames(2)
-		_check(absf(float(hero.model_fit_scale) - 0.626) < 0.001,
-			"skin %d fit scale is the base warrior's 0.626 (got %.3f)"
-			% [skin_id, float(hero.model_fit_scale)])
+		var holder := hero.visual.get_node_or_null("Model") as Node3D
+		var body_height := 0.0
+		if holder != null:
+			body_height = HeroUnit.model_body_world_aabb(holder).size.y
+		_check(absf(body_height - HeroUnit.HERO_BODY_HEIGHT) < 0.02,
+			"skin %d body height is the base warrior's %.2f m (got %.3f)"
+			% [skin_id, HeroUnit.HERO_BODY_HEIGHT, body_height])
 		var body_bottom := _model_bottom(hero)
 		_check(body_bottom < 900.0 and absf(body_bottom) < 0.06,
 			"skin %d feet rest on the floor (model bottom %.3f)" % [skin_id, body_bottom])

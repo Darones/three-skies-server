@@ -1,0 +1,77 @@
+{
+  "entries": [
+    {
+      "class": 0,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": 1,
+      "skin": 0,
+      "who": "local"
+    },
+    {
+      "bot": false,
+      "class": 2,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": 2,
+      "path": "res://art/generated/fairy/character.tscn",
+      "skin": 0,
+      "who": "remote"
+    },
+    {
+      "bot": false,
+      "class": 1,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": 3,
+      "path": "res://art/generated/mage/character.tscn",
+      "skin": 0,
+      "who": "remote"
+    },
+    {
+      "class": 1,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": -3,
+      "skin": 7,
+      "who": "bot"
+    },
+    {
+      "class": 0,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": -5,
+      "skin": 4,
+      "who": "bot"
+    },
+    {
+      "class": 2,
+      "delta": 0.0,
+      "height": 1.65,
+      "id": -6,
+      "skin": 0,
+      "who": "bot"
+    }
+  ],
+  "failures": [],
+  "host": true,
+  "peer_id": 501,
+  "role": "host",
+  "screenshots": [
+    {
+      "distance": 0.62,
+      "file": "net_run6-host.png",
+      "local": "(0.0, 0.445075, 0.0)",
+      "moved_for_shot": true,
+      "role": "host",
+      "size": [
+        960,
+        540
+      ],
+      "target": "(0.283586, 0.321286, 0.0)",
+      "target_skin": 0
+    }
+  ],
+  "tag": "run6-host",
+  "tolerance": 0.02
+}

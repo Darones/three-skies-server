@@ -35,8 +35,9 @@ const ITEMS := {
 	# KayKit pack (feat/dark-skins). The imported scenes already carry their own
 	# weapon mesh on handslot.l/r, named after the hero.gd gear slot; the skin
 	# therefore repeats that slot in default_gear so `_apply_gear_selection`
-	# keeps it visible. `fit_scale` normalises the pack's 2.17 m rig down to the
-	# base warrior's in-game size (hero.gd::_fit_model measures 0.626 for it).
+	# keeps it visible. No per-skin scale is stored any more: hero.gd
+	# (`fit_body_holder`) measures the body AABB and normalises every skin to
+	# HERO_BODY_HEIGHT, so the pack's tall rig and the base classes match.
 	3: {
 		"id": 3, "class": 2, "name": "Рейнджер", "short_name": "Рейнджер",
 		"rarity": "Скин", "tier": "Свет", "price": 5000,
@@ -49,7 +50,6 @@ const ITEMS := {
 		"legendary_gear": ["Bow"],
 		"weapon_slot": "Bow",
 		"native_weapon": true,
-		"fit_scale": 0.626,
 		"description": "Светлый следопыт KayKit: лук, колчан и точный выстрел.",
 	},
 	4: {
@@ -64,7 +64,6 @@ const ITEMS := {
 		"legendary_gear": ["1H_Sword", "Spike_Shield"],
 		"weapon_slot": "1H_Sword",
 		"native_weapon": true,
-		"fit_scale": 0.626,
 		"description": "Рогатый шлем, тяжёлый клинок и большой щит.",
 	},
 	5: {
@@ -79,7 +78,6 @@ const ITEMS := {
 		"legendary_gear": ["1H_Sword", "Spike_Shield"],
 		"weapon_slot": "1H_Sword",
 		"native_weapon": true,
-		"fit_scale": 0.626,
 		"description": "Мелкий скелет с топором и лёгким щитом.",
 	},
 	6: {
@@ -94,7 +92,6 @@ const ITEMS := {
 		"legendary_gear": ["1H_Crossbow"],
 		"weapon_slot": "1H_Crossbow",
 		"native_weapon": true,
-		"fit_scale": 0.626,
 		"description": "Капюшон, арбалет и тёмные кости.",
 	},
 	7: {
@@ -109,7 +106,6 @@ const ITEMS := {
 		"legendary_gear": ["1H_Wand"],
 		"weapon_slot": "1H_Wand",
 		"native_weapon": true,
-		"fit_scale": 0.626,
 		"description": "Костяной посох и багровая мантия.",
 	},
 }
