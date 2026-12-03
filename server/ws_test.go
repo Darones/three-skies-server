@@ -312,6 +312,52 @@ func TestBotStatesReachGuests(t *testing.T) {
 	}
 }
 
+func TestBotSkinRelayIsBounded(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	host := newTestClient(1, 0, 0, 0)
+	guest := newTestClient(2, 1, 0, 2)
+	room := newTestRoom(host, guest)
+	room.bots[2] = &wsBot{
+		id:           -3,
+		name:         "БОТ 1234",
+		class:        2,
+		team:         0,
+		alive:        true,
+		maxHP:        450,
+		hp:           450,
+		attackDamage: 30,
+		lastAttacks:  make(map[string]time.Time),
+	}
+	hub.rooms[room.id] = room
+
+	hub.relayBotStates(host, wsIncoming{Bots: []wsBotSnapshot{{
+		ID: -3, X: 8, Y: 0.76, Z: -6, Rotation: 1.2, MaxHP: 450, HP: 412, Alive: true, SkinID: 6,
+	}}})
+	collectMessages(t, host)
+	guestMessages := collectMessages(t, guest)
+	if len(guestMessages) != 1 || len(guestMessages[0].Bots) != 1 {
+		t.Fatalf("expected a relayed bot state, got %+v", guestMessages)
+	}
+	if got := guestMessages[0].Bots[0].SkinID; got != 6 {
+		t.Fatalf("guest skin_id = %d, want 6", got)
+	}
+
+	// Unknown ids must fall back to the plain body instead of reaching a client.
+	for _, bad := range []int{-1, 8, 99, 1000} {
+		hub.relayBotStates(host, wsIncoming{Bots: []wsBotSnapshot{{
+			ID: -3, X: 8, Y: 0.76, Z: -6, Rotation: 1.2, MaxHP: 450, HP: 412, Alive: true, SkinID: bad,
+		}}})
+		collectMessages(t, host)
+		msgs := collectMessages(t, guest)
+		if len(msgs) != 1 || len(msgs[0].Bots) != 1 {
+			t.Fatalf("bad skin %d: expected a relayed bot state, got %+v", bad, msgs)
+		}
+		if got := msgs[0].Bots[0].SkinID; got != 0 {
+			t.Fatalf("bad skin %d relayed as %d, want 0", bad, got)
+		}
+	}
+}
+
 func TestStaleBotStateCannotResurrect(t *testing.T) {
 	hub := newWebSocketHub(nil)
 	host := newTestClient(1, 0, 0, 0)

@@ -1,0 +1,117 @@
+{
+  "after": {
+    "infos": {
+      "-6": {
+        "alive": true,
+        "mesh_count": 14,
+        "model_holders": 1,
+        "model_path": "res://art/generated/fairy/character.tscn",
+        "skin_id": 0
+      },
+      "-5": {
+        "alive": false,
+        "mesh_count": 17,
+        "model_holders": 1,
+        "model_path": "res://art/generated/warrior/character.tscn",
+        "skin_id": 0
+      },
+      "-3": {
+        "alive": false,
+        "mesh_count": 12,
+        "model_holders": 1,
+        "model_path": "res://art/generated/skeleton_mage/character.tscn",
+        "skin_id": 7
+      },
+      "-1": {
+        "alive": true,
+        "mesh_count": 17,
+        "model_holders": 1,
+        "model_path": "res://art/generated/warrior/character.tscn",
+        "skin_id": 0
+      }
+    },
+    "skins": {
+      "-6": 0,
+      "-5": 0,
+      "-3": 7,
+      "-1": 0
+    },
+    "taken": true
+  },
+  "before": {
+    "infos": {
+      "-6": {
+        "alive": true,
+        "mesh_count": 14,
+        "model_holders": 1,
+        "model_path": "res://art/generated/fairy/character.tscn",
+        "skin_id": 0
+      },
+      "-5": {
+        "alive": true,
+        "mesh_count": 17,
+        "model_holders": 1,
+        "model_path": "res://art/generated/warrior/character.tscn",
+        "skin_id": 0
+      },
+      "-3": {
+        "alive": false,
+        "mesh_count": 12,
+        "model_holders": 1,
+        "model_path": "res://art/generated/skeleton_mage/character.tscn",
+        "skin_id": 7
+      }
+    },
+    "skins": {
+      "-6": 0,
+      "-5": 0,
+      "-3": 7
+    },
+    "taken": true
+  },
+  "duplicates": [],
+  "failures": [],
+  "first_skin_live_msec": -1,
+  "frames_skin_window": 178,
+  "host": false,
+  "host_changed": true,
+  "host_role_moves": 1,
+  "is_host_after_migration": false,
+  "max_frame_all_ms": 369.0,
+  "max_frame_skin_window_ms": 99.0,
+  "peer_id": 202,
+  "premium_after": 1,
+  "premium_before": 1,
+  "role": "guestA",
+  "screenshots": [
+    {
+      "active_camera": "BotSkinShotCamera",
+      "bot_id": -3,
+      "camera_pos": "(-7.334314, 2.03, -0.957738)",
+      "file": "guest_before_migration_guestA_skin7_front.png",
+      "side": "front",
+      "size": [
+        960,
+        540
+      ],
+      "skin_id": 7,
+      "target_pos": "(-3.143292, 0.13, 1.734326)",
+      "target_yaw": 0.973860681056976
+    },
+    {
+      "active_camera": "BotSkinShotCamera",
+      "bot_id": -3,
+      "camera_pos": "(1.226869, 2.03, 4.552428)",
+      "file": "guest_before_migration_guestA_skin7_back.png",
+      "side": "back",
+      "size": [
+        960,
+        540
+      ],
+      "skin_id": 7,
+      "target_pos": "(-3.481413, 0.13, 1.460488)",
+      "target_yaw": 1.90215694904327
+    }
+  ],
+  "tag": "run8-guestA"
+}

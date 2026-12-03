@@ -1,0 +1,32 @@
+{
+  "after": {
+    "infos": {},
+    "skins": {},
+    "taken": false
+  },
+  "before": {
+    "infos": {},
+    "skins": {
+      "-6": 0,
+      "-5": 4,
+      "-3": 7
+    },
+    "taken": true
+  },
+  "duplicates": [],
+  "failures": [],
+  "first_skin_live_msec": -1,
+  "frames_skin_window": 179,
+  "host": true,
+  "host_changed": false,
+  "host_role_moves": 0,
+  "is_host_after_migration": false,
+  "max_frame_all_ms": 426.7,
+  "max_frame_skin_window_ms": 41.3,
+  "peer_id": 201,
+  "premium_after": 0,
+  "premium_before": 2,
+  "role": "host",
+  "screenshots": [],
+  "tag": "run5-host"
+}

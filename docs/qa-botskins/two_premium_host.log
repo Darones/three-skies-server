@@ -1,0 +1,68 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6571
+[MCPRegistry] runtime port 6571 registered for c:/mygames3d/three-skies-wt-botskins
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8097/ws
+[NET] Подключено
+[NET] room=7185189795796101 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185189795796101 host=true team=0 players=6 bots=normal
+[NET] match_begin room=7185189795796101 start_at=1796297487072 now=1796297486572
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=3 class=2 name=SkinGuestB model=res://art/generated/fairy/character.tscn
+[NET] peer=2 class=1 name=SkinGuestA model=res://art/generated/mage/character.tscn
+[BOT] skin plan n=2 bots=3 plan={ -3: 7, -5: 4 }
+[BOT] skin id=-3 class=1 skin=7
+[BOT] skin id=-5 class=0 skin=4
+BOT_SKIN_NET first_skin role=host live+-1ms skins={ -3: 7, -5: 4, -6: 0 }
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+BOT_SKIN_NET live role=host peer=1 host=true players=6
+[SCORE] server=0:0 local=0:0
+[NET] tx rate=20/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=10.70m
+[BOT] id=-5 ai=on host=1 moved=12.66m
+[BOT] id=-6 ai=on host=1 moved=9.07m
+[BOT] id=-3 ai=on host=1 moved=2.61m
+[BOT] id=-5 ai=on host=1 moved=4.62m
+[BOT] id=-6 ai=on host=1 moved=4.11m
+[BOT] id=-3 ai=on host=1 moved=1.46m
+[BOT] id=-5 ai=on host=1 moved=6.53m
+[BOT] id=-6 ai=on host=1 moved=3.38m
+[NET] denied reason=cooldown x1
+[NET] tx rate=40/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=4.58m
+[BOT] id=-5 ai=on host=1 moved=5.60m
+[BOT] id=-6 ai=on host=1 moved=3.33m
+[NET] denied reason=cooldown x1
+[DEATH] player=-3 anim=Death_A t=50.666
+BOT_SKIN_NET before role=host host=true skins={ -3: 7, -5: 4, -6: 0 } premium=2
+[BOT] id=-3 ai=on host=1 moved=0.43m dead=1
+[BOT] id=-5 ai=on host=1 moved=6.94m
+[BOT] id=-6 ai=on host=1 moved=5.88m
+[NET] tx rate=39/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=2.27m
+[BOT] id=-6 ai=on host=1 moved=7.41m
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=7.58m
+[BOT] id=-6 ai=on host=1 moved=6.20m
+BOT_SKIN_NET host quitting at live+15.0s (migration follows)
+BOT_SKIN_NET_RESULT=PASS role=host failures=[]

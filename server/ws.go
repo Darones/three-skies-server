@@ -106,6 +106,12 @@ const (
 	deliveryLockout  = 5 * time.Second
 	botStateBotLimit = roomSlots
 
+	// botSkinMax is the highest cosmetic skin id the shipped client catalogue
+	// knows (scripts/skin_catalog.gd, ITEMS 1..7). The host picks the actual
+	// showcase skins; this bound only stops a modified client from making every
+	// guest load an arbitrary resource id.
+	botSkinMax = 7
+
 	// loadingReadyTimeout is the longest a room waits in the loading phase for
 	// client_ready from every human. After it the match begins anyway and each
 	// silent slot is taken by a bot, which the late client can take back.
@@ -329,6 +335,11 @@ type wsBot struct {
 	attackDamage   float64
 	alive          bool
 	animation      string
+	// skinID is the host's cosmetic choice for this bot, mirrored only so the
+	// server can put it in its own bot_states/bot_roster snapshots (a guest and
+	// a new host after migration read it from here). It is never persisted and
+	// never changes gameplay; 0 = the plain class body.
+	skinID         int
 	hasState       bool
 	lastDamaged    time.Time
 	lastRegen      time.Time
@@ -505,6 +516,10 @@ type wsBotSnapshot struct {
 	Alive        bool    `json:"alive"`
 	Animation    string  `json:"animation,omitempty"`
 	Tick         int64   `json:"tick,omitempty"`
+	// SkinID is a cosmetic catalogue id (scripts/skin_catalog.gd). The host
+	// assigns at most two showcase bots per match; every other value becomes 0
+	// in relayBotStates, so a client can never receive an unknown skin.
+	SkinID int `json:"skin_id,omitempty"`
 }
 
 type wsShellState struct {
@@ -3362,6 +3377,16 @@ type wsCombatant struct {
 	bot          *wsBot
 }
 
+// sanitizeBotSkinID bounds a host's cosmetic choice to the ids the shipped
+// client catalogue can render. 0 is the plain class body and must also be what
+// every unknown/manipulated value becomes; the server never invents a skin.
+func sanitizeBotSkinID(id int) int {
+	if id < 1 || id > botSkinMax {
+		return 0
+	}
+	return id
+}
+
 func (h *wsHub) relayBotStates(client *wsClient, message wsIncoming) {
 	if len(message.Bots) == 0 || len(message.Bots) > botStateBotLimit {
 		return
@@ -3406,6 +3431,10 @@ func (h *wsHub) relayBotStates(client *wsClient, message wsIncoming) {
 		bot.z = state.Z
 		bot.rotation = state.Rotation
 		bot.animation = truncateText(state.Animation, 24)
+		// Cosmetic only: the host owns the choice, the server just bounds it to
+		// the ids the shipped client catalogue knows (1..7). Anything else is
+		// the plain body. No gameplay field depends on it.
+		bot.skinID = sanitizeBotSkinID(state.SkinID)
 		// A bot carrying the shard must move its carried position with it, or
 		// a fallback drop lands where the bot picked the shard up.
 		if room.crystal != nil && room.crystal.State == "carried" && room.crystal.CarrierID == bot.id {
@@ -4731,6 +4760,7 @@ func botSnapshotsLocked(room *wsRoom) []wsBotSnapshot {
 			Alive:        bot.alive,
 			Animation:    bot.animation,
 			Tick:         bot.hpTick,
+			SkinID:       bot.skinID,
 		})
 	}
 	return snapshots
