@@ -53,8 +53,8 @@ func _ready() -> void:
 	MetaProgression.matches_played = 128
 	MetaProgression.novice = false
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 101, 102])
-	MetaProgression.equipped_weapons = {"warrior": WEAPON_ID, "mage": 15, "fairy": 5}
+	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 6, 7, 8, 9, 14, 15, 16, 101, 102])
+	MetaProgression.equipped_weapons = {"warrior": WEAPON_ID, "mage": 15, "fairy": 13}
 	var lobby := (load("res://scenes/Lobby.tscn") as PackedScene).instantiate() as Control
 	add_child(lobby)
 	for i in 20:

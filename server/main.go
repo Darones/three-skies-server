@@ -80,20 +80,11 @@ var wingPrices = map[int]int{
 	4: 5000,
 }
 
+// weaponPrices is the server-side shop: an id missing here can never be bought.
+// Weapons are no longer sold at all (owner's request), so only skin unlock ids
+// stay: 101 and 102, priced 5000 each. Their catalogue ids 1..17 remain valid
+// owned items, but /buy_weapon rejects them.
 var weaponPrices = map[int]int{
-	1:   1500,
-	2:   1500,
-	3:   1500,
-	4:   100,
-	5:   100,
-	6:   100,
-	7:   400,
-	8:   800,
-	9:   400,
-	14:  800,
-	15:  800,
-	16:  500,
-	17:  1500,
 	101: 5000,
 	102: 5000,
 }
@@ -2230,6 +2221,17 @@ func (service *api) handleBuyWing(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, buyWingResponse{Success: true, NewShards: newShards})
 }
 
+// validWeaponPurchase reports whether a buy_weapon request may proceed. The
+// weapon must still be for sale and the client-sent cost must match the server
+// price exactly, so a retired or shop-hidden id is rejected before any DB work.
+func validWeaponPurchase(weaponID, cost int) (int, bool) {
+	price, forSale := weaponPrices[weaponID]
+	if !forSale || cost != price {
+		return 0, false
+	}
+	return price, true
+}
+
 func (service *api) handleBuyWeapon(w http.ResponseWriter, r *http.Request) {
 	if !requirePost(w, r) {
 		return
@@ -2247,8 +2249,8 @@ func (service *api) handleBuyWeapon(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	price, knownWeapon := weaponPrices[request.WeaponID]
-	if request.PlayerID <= 0 || !knownWeapon || request.Cost != price {
+	price, validPurchase := validWeaponPurchase(request.WeaponID, request.Cost)
+	if request.PlayerID <= 0 || !validPurchase {
 		writeJSON(w, http.StatusBadRequest, buyWeaponResponse{Error: "Invalid purchase"})
 		return
 	}

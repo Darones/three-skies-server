@@ -40,7 +40,7 @@ func _ready() -> void:
 	MetaProgression.matches_played = 128
 	MetaProgression.novice = false
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102])
+	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 6, 7, 8, 9, 101, 102])
 	DeviceProfile.mobile_ui = force_mobile
 	get_tree().root.content_scale_size = target
 	DisplayServer.window_set_size(target)

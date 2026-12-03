@@ -1,16 +1,18 @@
 extends Node
 
 ## DIAGNOSTIC ONLY. Shop -> equip -> battle visibility:
-##  Lobby (real account) -> open shop -> buy skin 1 (Варвар, 5000) and weapon 4
-##  (Боевой топор, 100) through lobby's own shop handler -> equip both -> Play
-##  -> network battle -> read the player's model and weapon nodes.
+##  Lobby (real account) -> open shop -> buy skin 1 (Варвар, 5000) through
+##  lobby's own shop handler -> equip it -> Play -> network battle -> read the
+##  player's model and weapon nodes. Weapons are no longer sold, so the hero
+##  keeps the standard weapon.
 ##
 ##   godot_console --path . tools/ShopFlowProbe.tscn -- --pid=2 --token=... \
 ##     --name=ЛавкаТест --out=res://docs/diag-cycle/shop_flow.json
 
 const OUT_DIR := "res://docs/diag-cycle"
 const SKIN_ID := 1
-const WEAPON_ID := 4
+const SkinCatalog = preload("res://scripts/skin_catalog.gd")
+const WeaponCatalog = preload("res://scripts/weapon_catalog.gd")
 
 var player_id := 0
 var token := ""
@@ -92,7 +94,7 @@ class Watcher extends Node:
 						"waited_ms": Time.get_ticks_msec() - wait_until_ms,
 					}
 					_check(true, "skin %d unlocked through the server purchase" % SKIN_ID)
-					_buy_weapon()
+					_equip_and_play()
 				elif Time.get_ticks_msec() - wait_until_ms > 12000:
 					steps["skin_unlocked_after_buy"] = {
 						"shards": MetaProgression.sky_shards,
@@ -100,22 +102,6 @@ class Watcher extends Node:
 						"error": "timeout",
 					}
 					_fail("skin purchase did not unlock in 12 s")
-					_buy_weapon()
-			"buy_weapon":
-				if WEAPON_ID in MetaProgression.unlocked_weapons:
-					steps["weapon_unlocked_after_buy"] = {
-						"shards": MetaProgression.sky_shards,
-						"waited_ms": Time.get_ticks_msec() - wait_until_ms,
-					}
-					_check(true, "weapon %d unlocked through the server purchase" % WEAPON_ID)
-					_equip_and_play()
-				elif Time.get_ticks_msec() - wait_until_ms > 12000:
-					steps["weapon_unlocked_after_buy"] = {
-						"shards": MetaProgression.sky_shards,
-						"pending": MetaProgression.pending_purchase_type,
-						"error": "timeout",
-					}
-					_fail("weapon purchase did not unlock in 12 s")
 					_equip_and_play()
 			"battle":
 				if scene_name == "Main":
@@ -149,24 +135,6 @@ class Watcher extends Node:
 		phase = "buy_skin"
 
 
-	func _buy_weapon() -> void:
-		var item := _shop_item("weapon", WEAPON_ID)
-		if item.is_empty():
-			_fail("shop has no weapon %d" % WEAPON_ID)
-			_finish()
-			return
-		var button := lobby.find_child("ShopBuy_weapon%d" % WEAPON_ID, true, false) as Button
-		if button == null:
-			steps["weapon_button_found"] = false
-			lobby.call("_on_shop_item_pressed", item)
-		else:
-			steps["weapon_button_found"] = true
-			button.emit_signal("pressed")
-		pending_buy = "weapon"
-		wait_until_ms = Time.get_ticks_msec()
-		phase = "buy_weapon"
-
-
 	func _shop_item(type: String, id: int) -> Dictionary:
 		var items: Array = lobby.call("_shop_items_for", 0)
 		for item in items:
@@ -177,7 +145,8 @@ class Watcher extends Node:
 
 	func _equip_and_play() -> void:
 		var skin_ok := MetaProgression.set_equipped_skin("warrior", SKIN_ID)
-		var weapon_ok := MetaProgression.set_equipped_weapon("warrior", WEAPON_ID)
+		# Weapons are not sold any more: keep the standard one (id 0).
+		var weapon_ok := MetaProgression.set_equipped_weapon("warrior", 0)
 		steps["equip"] = {
 			"skin_ok": skin_ok,
 			"weapon_ok": weapon_ok,
@@ -186,7 +155,7 @@ class Watcher extends Node:
 			"shards_after": MetaProgression.sky_shards,
 		}
 		_check(skin_ok and MetaProgression.get_equipped_skin("warrior") == SKIN_ID, "skin is equipped")
-		_check(weapon_ok and MetaProgression.get_equipped_weapon("warrior") == WEAPON_ID, "weapon is equipped")
+		_check(weapon_ok and MetaProgression.get_equipped_weapon("warrior") == 0, "standard weapon is equipped")
 		await _save_shot("shop_after_buy")
 		var play: Variant = lobby.get("play_button")
 		if not (play is Button):
@@ -226,8 +195,10 @@ class Watcher extends Node:
 		}
 		var skin_model := String(SkinCatalog.get_item(SKIN_ID).get("model", ""))
 		_check(model_paths.has(skin_model), "battle hero uses the purchased skin model (%s)" % skin_model)
-		var weapon_model := String(WeaponCatalog.get_item(WEAPON_ID).get("model", ""))
-		_check(weapon_path == weapon_model, "battle hero holds the purchased weapon (%s)" % weapon_path)
+		# No weapon was bought, so the hero must not carry a shop weapon model.
+		steps["battle"]["weapon_model"] = WeaponCatalog.get_item(0).get("model", "")
+		_check(MetaProgression.get_equipped_weapon("warrior") == 0,
+			"battle hero still wears the standard weapon")
 		await _save_shot("battle")
 		_finish()
 

@@ -50,7 +50,7 @@ func _ready() -> void:
 	MetaProgression.matches_played = 128
 	MetaProgression.novice = false
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102])
+	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 6, 7, 8, 9, 101, 102])
 	DeviceProfile.mobile_ui = force_mobile or target.x < 500
 	if not native_stretch:
 		get_tree().root.content_scale_size = target
@@ -165,6 +165,9 @@ func _report_label(lb: Label, prefix: String) -> void:
 
 
 func _shot(shot_name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		print("SHOT skipped (headless): ", shot_name)
+		return
 	for i in 3:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw

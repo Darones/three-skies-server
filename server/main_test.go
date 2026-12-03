@@ -374,6 +374,47 @@ func TestSkinPrices(t *testing.T) {
 	}
 }
 
+func TestWeaponPricesCatalogue(t *testing.T) {
+	// Weapons are no longer sold: every catalogue id 1..17 must be rejected by
+	// /buy_weapon. Skin unlock ids 101 and 102 keep their 5000 price.
+	for weaponID := 1; weaponID <= 17; weaponID++ {
+		if price, ok := weaponPrices[weaponID]; ok {
+			t.Fatalf("weapon %d must not be for sale, found price %d", weaponID, price)
+		}
+	}
+	for _, skinID := range []int{101, 102} {
+		if price := weaponPrices[skinID]; price != 5000 {
+			t.Fatalf("skin %d price = %d, want 5000", skinID, price)
+		}
+	}
+	if len(weaponPrices) != 2 {
+		t.Fatalf("only skins 101 and 102 may be sold, got %v", weaponPrices)
+	}
+}
+
+func TestWeaponPurchaseValidation(t *testing.T) {
+	// Every weapon id, including the retired short bow 5, is refused.
+	for retiredID := 1; retiredID <= 17; retiredID++ {
+		for _, cost := range []int{0, 100, 400, 800, 1500} {
+			if _, ok := validWeaponPurchase(retiredID, cost); ok {
+				t.Fatalf("weapon %d with cost %d must be rejected", retiredID, cost)
+			}
+		}
+	}
+	// Skins still go through the same endpoint.
+	for _, skinID := range []int{101, 102} {
+		if price, ok := validWeaponPurchase(skinID, 5000); !ok || price != 5000 {
+			t.Fatalf("skin %d for 5000 must be accepted, got price %d ok %v", skinID, price, ok)
+		}
+		if _, ok := validWeaponPurchase(skinID, 4999); ok {
+			t.Fatalf("skin %d with a wrong cost must be rejected", skinID)
+		}
+	}
+	if _, ok := validWeaponPurchase(9999, 100); ok {
+		t.Fatal("an unknown weapon must be rejected")
+	}
+}
+
 func TestAdminTokenIsFailClosedWithoutEnvironment(t *testing.T) {
 	t.Setenv("ADMIN_TOKEN", "")
 	sentinel := adminTokenValue()

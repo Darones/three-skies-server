@@ -239,11 +239,11 @@ func TestAuthProfileResponseHidesNickname(t *testing.T) {
 }
 
 func TestSplitUnlockedItems(t *testing.T) {
-	skins, weapons := splitUnlockedItems([]int{1, 5, 101, 102})
+	skins, weapons := splitUnlockedItems([]int{1, 6, 101, 102})
 	if len(skins) != 2 || skins[0] != 101 || skins[1] != 102 {
 		t.Fatalf("skins=%v", skins)
 	}
-	if len(weapons) != 2 || weapons[0] != 1 || weapons[1] != 5 {
+	if len(weapons) != 2 || weapons[0] != 1 || weapons[1] != 6 {
 		t.Fatalf("weapons=%v", weapons)
 	}
 }

@@ -50,16 +50,6 @@ const WEAPONS := {
 		"roll": 0.0,
 		"scale": 0.65,
 	},
-	"fairy_short_bow": {
-		"name": "Короткий лук",
-		"hero": "fairy",
-		"bone": "handslot.l",
-		"path": "res://addons/low_poly_rpg_items/models/short_bow_model.glb",
-		"position": Vector3(0.0, 0.0, 0.05),
-		"rotation": Vector3(-47.4, 6.4, -14.5),
-		"roll": 0.0,
-		"scale": 1.0,
-	},
 	"fairy_elven_bow": {
 		"name": "Эльфийский лук",
 		"hero": "fairy",

@@ -18,7 +18,7 @@ func _ready() -> void:
 	MetaProgression.matches_played = 128
 	MetaProgression.novice = false
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 101, 102])
+	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 6, 7, 8, 9, 14, 15, 101, 102])
 
 	DisplayServer.window_set_size(Vector2i(1600, 900))
 	lobby = (load("res://scenes/Lobby.tscn") as PackedScene).instantiate() as Control
