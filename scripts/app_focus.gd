@@ -5,6 +5,9 @@ extends Node
 ## Скрытая вкладка:
 ##   - `get_tree().paused = true` (узлы PROCESS_MODE_ALWAYS продолжают жить);
 ##   - `AudioServer.set_bus_mute(Master, true)`.
+## Этот узел — ЕДИНСТВЕННЫЙ владелец Master-mute: сцена боя свою шину не
+## глушит, иначе два «глушителя» восстанавливают по очереди и звук остаётся
+## выключенным навсегда (регрессия 2026-12-03).
 ## Возврат во вкладку: в лобби пауза снимается, в бою — нет: показываем штатное
 ## меню паузы (hud.gd) и ждём кнопку игрока. Онлайн-бой не морозим: сервер идёт
 ## дальше, замороженный клиент рассинхронизируется (так уже устроен hud.gd).
@@ -19,6 +22,9 @@ signal focus_changed(hidden: bool)
 
 const MASTER_BUS := "Master"
 const POLL_SECONDS := 1.0
+## Ниже этой громкости «Общая громкость» считается выкрученной в ноль:
+## settings_panel.gd ставит mute при значении <= 0.001, то есть -60 dB и тише.
+const SILENT_VOLUME_DB := -60.0
 
 var _web := false
 var _bridge: Variant = null
@@ -30,8 +36,9 @@ var _overlay_reasons: Dictionary = {}
 
 # Пауза, которую поставил именно этот узел: чужую (меню паузы боя) не снимаем.
 var _own_pause := false
+# Master заглушён именно нами (не снимок чужого состояния: снимок мог быть
+# испорчен вторым «глушителем», из-за чего звук не возвращался).
 var _own_mute := false
-var _master_mute_before := false
 
 var _poll_accum := 0.0
 
@@ -266,37 +273,39 @@ func _mute_master() -> void:
 	var bus := _master_bus()
 	if bus < 0:
 		return
-	if not _own_mute:
-		_master_mute_before = AudioServer.is_bus_mute(bus)
-		_own_mute = true
+	_own_mute = true
 	AudioServer.set_bus_mute(bus, true)
 
 
 func _unmute_master() -> void:
-	if not _own_mute:
-		return
 	_own_mute = false
-	# Через кадр: game.gd тоже глушит Master по NOTIFICATION_*_FOCUS_* и может
-	# восстановить «заглушённое до блюра» состояние уже после нас.
+	# Снимаем сразу: кадр возврата не должен остаться тихим. Отложенный проход
+	# ниже страхует от события фокуса, пришедшего уже после visibilitychange.
+	_apply_audio_restore()
 	_run_audio_restore.call_deferred()
 
 
 func _run_audio_restore() -> void:
-	# Повторные проходы на случай, если событие фокуса окна пришло позже
-	# visibilitychange и снова заглушило шину.
-	for delay in [0.0, 0.25, 1.0]:
-		if delay > 0.0:
-			var tree := get_tree()
-			if tree == null:
-				return
-			await tree.create_timer(delay, true, false, true).timeout
-		if _own_mute or is_paused_by_focus():
-			return
-		_apply_audio_restore()
+	# Один короткий проход: к следующему кадру поздние события фокуса окна уже
+	# пришли. Снимок is_bus_mute не возвращаем — он мог быть снят в момент,
+	# когда шину уже заглушил кто-то другой.
+	var tree := get_tree()
+	if tree == null:
+		return
+	await tree.process_frame
+	if _own_mute or is_paused_by_focus():
+		return
+	_apply_audio_restore()
 
 
 func _apply_audio_restore() -> void:
 	var bus := _master_bus()
 	if bus < 0:
 		return
-	AudioServer.set_bus_mute(bus, _master_mute_before)
+	# Явный возврат звука. Mute остаётся только если игрок сам выкрутил
+	# «Общую громкость» в ноль — тогда тишина и есть выбранное состояние.
+	AudioServer.set_bus_mute(bus, _master_volume_is_zero(bus))
+
+
+func _master_volume_is_zero(bus: int) -> bool:
+	return AudioServer.get_bus_volume_db(bus) <= SILENT_VOLUME_DB

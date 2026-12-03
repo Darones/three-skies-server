@@ -418,8 +418,6 @@ var ambient: AudioStreamPlayer
 var sfx_streams := {}
 var sfx_players: Array[AudioStreamPlayer] = []
 var sfx_index := 0
-var _master_muted_before_blur := false
-var _audio_muted_by_blur := false
 
 
 func _ready() -> void:
@@ -2213,39 +2211,6 @@ func _setup_audio() -> void:
 		p.max_polyphony = 1
 		add_child(p)
 		sfx_players.append(p)
-
-
-func _notification(what: int) -> void:
-	# A VK mini app can be hidden without unloading the page: the iframe keeps
-	# running and the arena wind/music keeps sounding behind the feed. Mute the
-	# whole master bus while the app has no focus and restore it on return.
-	if not is_inside_tree():
-		return
-	match what:
-		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED:
-			_mute_master_for_blur()
-		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED:
-			_restore_master_audio()
-
-
-func _mute_master_for_blur() -> void:
-	if _audio_muted_by_blur:
-		return
-	var bus := AudioServer.get_bus_index("Master")
-	if bus < 0:
-		return
-	_master_muted_before_blur = AudioServer.is_bus_mute(bus)
-	AudioServer.set_bus_mute(bus, true)
-	_audio_muted_by_blur = true
-
-
-func _restore_master_audio() -> void:
-	if not _audio_muted_by_blur:
-		return
-	var bus := AudioServer.get_bus_index("Master")
-	if bus >= 0:
-		AudioServer.set_bus_mute(bus, _master_muted_before_blur)
-	_audio_muted_by_blur = false
 
 
 func _prepare_effect_pools() -> void:
@@ -7788,7 +7753,6 @@ func _exit_tree() -> void:
 		music.stop()
 	if ambient != null and is_instance_valid(ambient):
 		ambient.stop()
-	_restore_master_audio()
 	if network_play:
 		network_shutting_down = true
 		NetworkManager.unregister_local_player()
