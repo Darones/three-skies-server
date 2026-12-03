@@ -53,9 +53,9 @@ func _ready() -> void:
 	MetaProgression.matches_played = 128
 	MetaProgression.novice = false
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
-	# Owned weapons must survive in the inventory; skins 1/2 are not bought yet.
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 6, 7, 8, 9, 13, 14, 15, 16, 17])
-	MetaProgression.equipped_weapons = {"warrior": 7, "mage": 6, "fairy": 13}
+	# No weapon is owned any more: only the skins 1/2 are bought below.
+	MetaProgression.unlocked_weapons.assign([])
+	MetaProgression.equipped_weapons = {"warrior": 0, "mage": 0, "fairy": 0}
 	MetaProgression.equipped_skins = {"warrior": 0, "mage": 0, "fairy": 0}
 
 	lobby = (load("res://scenes/Lobby.tscn") as PackedScene).instantiate() as Control
@@ -67,11 +67,11 @@ func _ready() -> void:
 		await get_tree().process_frame
 
 	print("=== catalogue ===")
-	_check(WeaponCatalog.get_item(5).is_empty() and not WeaponCatalog.ORDER.has(5),
-		"short bow 5 stays retired")
-	for item_id in WeaponCatalog.ORDER:
-		_check(not bool(WeaponCatalog.get_item(int(item_id)).get("shop_enabled", true)),
-			"weapon %d is not for sale" % int(item_id))
+	_check(WeaponCatalog.ORDER.is_empty() and WeaponCatalog.ITEMS.is_empty(),
+		"the weapon catalogue is empty")
+	for weapon_id in range(1, 18):
+		_check(WeaponCatalog.get_item(weapon_id).is_empty(),
+			"weapon %d is gone from the catalogue" % weapon_id)
 
 	print("=== shop shows skins only ===")
 	for hero_index in [0, 1, 2]:
@@ -84,7 +84,7 @@ func _ready() -> void:
 	var warrior_tab := lobby.find_child("ShopHeroTabwarrior", true, false) as Button
 	_check(fairy_tab != null and fairy_tab.visible, "fairy tab stays visible")
 	_check(warrior_tab != null and warrior_tab.visible, "warrior tab stays visible")
-	_check(mage_tab != null and not mage_tab.visible, "empty mage tab is hidden")
+	_check(mage_tab != null and mage_tab.visible, "mage tab sells its dark skin")
 
 	lobby.call("_select_shop_hero", 0)
 	await _frames(4)
@@ -127,20 +127,6 @@ func _ready() -> void:
 		"second press does not charge again")
 	_check(_stub_requests() == 2, "exactly two /buy_weapon requests reached the stub")
 	await _shot("shop_after_cut_after_buy_%s" % tag)
-
-	print("=== owned weapons in the inventory ===")
-	# The inventory cards are built with the lobby: check the dictionary without
-	# opening the 3D player menu, which needs a real renderer.
-	var cards := lobby.get("weapon_inventory_cards") as Dictionary
-	for case in [{ "key": "warrior", "id": 4 }, { "key": "warrior", "id": 7 },
-			{ "key": "mage", "id": 6 }, { "key": "fairy", "id": 13 }]:
-		var key := String(case["key"])
-		var weapon_id := int(case["id"])
-		_check(cards != null and cards.has(weapon_id),
-			"inventory keeps a card for weapon %d" % weapon_id)
-		_check(MetaProgression._valid_weapon_id(weapon_id) == weapon_id,
-			"weapon %d stays valid for %s" % [weapon_id, key])
-	await _shot("inventory_owned_weapons_%s" % tag)
 
 	print("LEGEND_SHOP_FAILURES=%d" % failures)
 	get_tree().quit(1 if failures > 0 else 0)

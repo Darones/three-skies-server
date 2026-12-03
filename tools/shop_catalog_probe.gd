@@ -2,11 +2,10 @@ extends Node3D
 
 ## Merged shop catalogue QA (03.12.2026).
 ##
-## Reconciles the two branches that met in `mobile-ui`:
-##  * feat/remove-short-bow — weapons are no longer for sale at all (ids 1..17
-##    stay owned-capable but shop_enabled=false), the short bow (id 5) is gone,
-##    owned weapons 4/6/7/13 still equip, an old `equipped_weapons.fairy = 5`
-##    save rolls back to 0 and no weapon card is drawn;
+## Reconciles the branches that met in `mobile-ui`:
+##  * weapons are gone: the catalogue is empty, no weapon card exists, every
+##    saved equipped weapon (1-17, id 6 included) resets to 0, and no weapon
+##    purchase can be started or accepted;
 ##  * feat/dark-skins — seven skins (ids 1..7), the KayKit Ranger and skeletons
 ##    3..7 with their «Скин Света/Тьмы · …» labels, prices 5000 (minion 1500),
 ##    unlock ids 103..107, purchases queued once, and the shop/inventory tabs.
@@ -34,7 +33,7 @@ const EXPECTED := {
 	7: {"class": 1, "price": 5000, "label": "Скин Тьмы · Маг"},
 }
 const SLOT_BY_ID := {
-	1: "1H_Sword", 2: "1H_Crossbow", 3: "Bow", 4: "1H_Sword",
+	1: "1H_Axe", 2: "1H_Crossbow", 3: "Bow", 4: "1H_Sword",
 	5: "1H_Sword", 6: "1H_Crossbow", 7: "1H_Wand",
 }
 # SHOP_HERO_TABS order: 0 Охотница (class 2), 1 Маг (1), 2 Воин (0).
@@ -69,7 +68,7 @@ func _ready() -> void:
 	MetaProgression.equipped_skins = {"warrior": 4, "mage": 7, "fairy": 3}
 
 	await _check_weapon_catalogue()
-	_check_owned_weapons()
+	await _check_weapon_reset()
 	await _check_catalogue()
 	await _check_purchase_gate()
 	await _check_weapon_gate()
@@ -89,50 +88,57 @@ func _ready() -> void:
 	get_tree().quit(1 if failures > 0 else 0)
 
 
-## feat/remove-short-bow: no weapon is offered, the short bow is gone, and the
-## reward bow 13 keeps the retired model/icon.
+## Weapons are gone: the catalogue is empty, so no weapon can be offered, owned
+## or equipped. The mage's default look is the rig's own 1H_Wand.
 func _check_weapon_catalogue() -> void:
-	print("=== weapon catalogue (retired sale) ===")
-	_check(WeaponCatalog.get_item(5).is_empty(), "weapon id 5 is gone from ITEMS")
-	_check(not WeaponCatalog.ORDER.has(5), "weapon id 5 is gone from ORDER")
-	var bow13 := WeaponCatalog.get_item(13)
-	_check(not bow13.is_empty(), "reward bow 13 stays in the catalogue")
-	_check(String(bow13.get("model", "")).ends_with("short_bow_model.glb"),
-		"id 13 still uses the short_bow model")
-	_check(String(bow13.get("icon", "")).ends_with("short_bow.png"),
-		"id 13 still uses the short_bow icon")
-	for weapon_id in WeaponCatalog.ORDER:
-		var item := WeaponCatalog.get_item(int(weapon_id))
-		_check(not item.is_empty(), "id %d stays in the catalogue" % int(weapon_id))
-		_check(not bool(item.get("shop_enabled", true)),
-			"id %d is hidden from the shop" % int(weapon_id))
+	print("=== weapon catalogue (empty) ===")
+	_check(WeaponCatalog.ORDER.is_empty(), "weapon ORDER is empty")
+	_check(WeaponCatalog.ITEMS.is_empty(), "weapon ITEMS is empty")
+	for weapon_id in range(1, 18):
+		_check(WeaponCatalog.get_item(weapon_id).is_empty(),
+			"weapon id %d is gone from ITEMS" % weapon_id)
 	for hero_class in [0, 1, 2]:
-		var ids: Array = WeaponCatalog.item_ids_for_class(int(hero_class))
-		print("class ", hero_class, " weapons=", ids)
-		_check(ids.is_empty(), "class %d sells no weapons" % int(hero_class))
+		_check(WeaponCatalog.item_ids_for_class(int(hero_class)).is_empty(),
+			"class %d sells no weapons" % int(hero_class))
+		_check(WeaponCatalog.all_item_ids_for_class(int(hero_class)).is_empty(),
+			"class %d has no weapon records at all" % int(hero_class))
 
 
-## feat/remove-short-bow: purchased weapons keep working and old saves fall back.
-func _check_owned_weapons() -> void:
-	print("=== owned weapons still equip ===")
-	for case in [{ "key": "warrior", "id": 4 }, { "key": "warrior", "id": 7 },
-			{ "key": "mage", "id": 6 }, { "key": "fairy", "id": 13 }]:
+## A saved equipped weapon from any old purchase resets to 0, the game keeps
+## running, and the default mage look holds the built-in wand.
+func _check_weapon_reset() -> void:
+	print("=== saved weapons reset to 0 ===")
+	for weapon_id in [1, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17]:
+		_check(MetaProgression._valid_weapon_id(weapon_id) == 0,
+			"_valid_weapon_id(%d) resets to 0" % weapon_id)
+	for case in [{ "key": "warrior", "id": 4 }, { "key": "mage", "id": 6 },
+			{ "key": "warrior", "id": 7 }, { "key": "fairy", "id": 13 }]:
 		var key := String(case["key"])
 		var weapon_id := int(case["id"])
 		MetaProgression.equipped_weapons = {"warrior": 0, "mage": 0, "fairy": 0}
 		MetaProgression.equipped_weapons[key] = weapon_id
-		_check(MetaProgression.get_equipped_weapon(key) == weapon_id,
-			"owned id %d still equips for %s" % [weapon_id, key])
-		_check(MetaProgression._valid_weapon_id(weapon_id) == weapon_id,
-			"_valid_weapon_id keeps %d" % weapon_id)
-
-	print("=== old save rollback ===")
+		_check(MetaProgression.get_equipped_weapon(key) == 0,
+			"equipped %s %d resets to the standard look" % [key, weapon_id])
 	MetaProgression.equipped_weapons = {"warrior": 0, "mage": 0, "fairy": 5}
 	_check(MetaProgression.get_equipped_weapon("fairy") == 0,
 		"equipped fairy 5 rolls back to the standard weapon")
-	_check(MetaProgression._valid_weapon_id(5) == 0, "_valid_weapon_id rejects 5")
-	_check(MetaProgression._valid_weapon_id(13) == 13, "_valid_weapon_id keeps 13")
-	MetaProgression.equipped_weapons = {"warrior": 7, "mage": 6, "fairy": 13}
+
+	print("=== default mage keeps the rig wand ===")
+	MetaProgression.equipped_weapons = {"warrior": 0, "mage": 0, "fairy": 0}
+	MetaProgression.equipped_skins = {"warrior": 0, "mage": 0, "fairy": 0}
+	var mage: Node3D = load("res://tools/dark_skin_hero_unit.gd").new()
+	add_child(mage)
+	mage.setup(null, 1, 0, false)
+	mage.set_physics_process(false)
+	mage.set_preview_mode(true)
+	await _frames(2)
+	var wand := mage.find_child("1H_Wand", true, false) as MeshInstance3D
+	_check(wand != null and wand.visible, "standard mage holds the rig 1H_Wand")
+	_check(mage.weapon_instance == null, "standard mage has no external weapon")
+	mage.queue_free()
+	await _frames(1)
+	MetaProgression.equipped_weapons = {"warrior": 0, "mage": 0, "fairy": 0}
+	MetaProgression.equipped_skins = {"warrior": 4, "mage": 7, "fairy": 3}
 
 
 ## feat/dark-skins: seven skins, class split, price, label, model, weapon slot.
@@ -204,11 +210,12 @@ func _check_weapon_gate() -> void:
 		for hero_class in [0, 1, 2]:
 			offered = offered or WeaponCatalog.item_ids_for_class(hero_class).has(weapon_id)
 		_check(not offered, "weapon %d is not in any shop list" % weapon_id)
-		MetaProgression.pending_purchase_type = ""
-		MetaProgression.pending_purchase_id = 0
-		MetaProgression.unlocked_weapons.erase(weapon_id)
-		_check(not MetaProgression.buy_weapon(weapon_id, 5000),
-			"weapon %d purchase is refused (Invalid purchase)" % weapon_id)
+		for cost in [100, 400, 800, 1500, 5000]:
+			MetaProgression.pending_purchase_type = ""
+			MetaProgression.pending_purchase_id = 0
+			MetaProgression.unlocked_weapons.erase(weapon_id)
+			_check(not MetaProgression.buy_weapon(weapon_id, cost),
+				"weapon %d for %d is refused (Invalid purchase)" % [weapon_id, cost])
 
 
 func _check_scenes() -> void:
@@ -222,6 +229,11 @@ func _check_scenes() -> void:
 			continue
 		var model := packed.instantiate()
 		var slot := String(SLOT_BY_ID[int(id)])
+		if int(id) == 1:
+			# The barbarian rig ships axes only; the skin now asks for its own
+			# 1H_Axe instead of the retired catalogue fallback blade.
+			var axe := model.find_child(slot, true, false) as MeshInstance3D
+			_check(axe != null, "skin 1 ships its %s mesh" % slot)
 		if int(id) >= 3:
 			# The imported KayKit skins must ship the weapon their slot names.
 			# Skins 1/2 are the older rigs: the barbarian rig has no sword mesh

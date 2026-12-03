@@ -3,10 +3,10 @@ extends RefCounted
 ## Cosmetic hero skins. Unlocks are stored in the existing server weapons
 ## array as 100 + skin_id (101..107), so no DB migration is needed.
 
-# NOTE: warrior_barbarian/rig.glb ships only 1H_Axe, 1H_Axe_Offhand, 2H_Axe,
-# Barbarian_Round_Shield and Mug. The stock sword nodes below exist in
-# art/generated/warrior/rig.glb, so the barbarian rig needs the same meshes
-# before the skin can visibly hold a sword; the axe stays an external shop item.
+# NOTE: warrior_barbarian/rig.glb ships only axes (1H_Axe, 1H_Axe_Offhand,
+# 2H_Axe), Barbarian_Round_Shield and a Mug, so the barbarian skin asks for
+# exactly those gear slots. Nothing falls back to a catalogue blade any more:
+# the weapon catalogue is empty (no weapon is sold or owned).
 const ITEMS := {
 	1: {
 		"id": 1, "class": 0, "name": "Варвар", "short_name": "Варвар",
@@ -15,9 +15,9 @@ const ITEMS := {
 		"card": "res://ui/skins/barbarian_legend.webp",
 		"icon": "res://ui/icons/skin_barbarian.png",
 		"model": "res://art/generated/warrior_barbarian/character.tscn",
-		"default_gear": ["1H_Sword", "Spike_Shield"],
-		"legendary_gear": ["2H_Sword"],
-		"weapon_slot": "1H_Sword",
+		"default_gear": ["1H_Axe", "Barbarian_Round_Shield"],
+		"legendary_gear": ["2H_Axe"],
+		"weapon_slot": "1H_Axe",
 		"description": "Меховая шапка и ярость севера, в руках — верный меч.",
 	},
 	2: {

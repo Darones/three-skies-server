@@ -692,8 +692,10 @@ func get_equipped_weapon(character_key: String) -> int:
 	return _valid_weapon_id(int(equipped_weapons.get(character_key, 0)))
 
 
-## Keeps every saved/equipped id inside the catalogue, so adding item 14 or 15
-## does not need a new clamp bound in three places.
+## Keeps every saved/equipped id inside the catalogue, so adding a reward item
+## later does not need a new clamp bound in three places. With the weapon
+## catalogue empty every saved weapon id (1-17) resets to 0, i.e. the class
+## default look (the mage's built-in 1H_Wand included).
 func _valid_weapon_id(weapon_id: int) -> int:
 	if weapon_id == 0:
 		return 0
@@ -718,11 +720,6 @@ func set_equipped_weapon(character_key: String, weapon_id: int) -> bool:
 	equipped_weapons[character_key] = weapon_id
 	_save_loadout()
 	return true
-
-
-func toggle_weapon(character_key: String) -> void:
-	var variant_id := 1 if character_key == "warrior" else (3 if character_key == "mage" else 2)
-	set_equipped_weapon(character_key, 0 if get_equipped_weapon(character_key) != 0 else variant_id)
 
 
 func is_skin_unlocked(skin_id: int) -> bool:
@@ -753,11 +750,6 @@ func set_equipped_skin(character_key: String, skin_id: int) -> bool:
 	equipped_skins[character_key] = skin_id
 	_save_loadout()
 	return true
-
-
-func set_weapon_enabled(character_key: String, enabled: bool) -> void:
-	var variant_id := 1 if character_key == "warrior" else (3 if character_key == "mage" else 2)
-	set_equipped_weapon(character_key, variant_id if enabled else 0)
 
 
 func register_player(nickname: String) -> void:

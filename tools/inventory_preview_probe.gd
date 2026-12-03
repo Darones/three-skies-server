@@ -92,8 +92,8 @@ func _ready() -> void:
 	MetaProgression.sky_shards = 5000
 	MetaProgression.matches_played = 128
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 6, 7, 8, 9, 101, 102])
-	MetaProgression.equipped_weapons = {"warrior": 4, "mage": 3, "fairy": 2}
+	MetaProgression.unlocked_weapons.assign([101, 102, 104])
+	MetaProgression.equipped_weapons = {"warrior": 0, "mage": 0, "fairy": 0}
 	MetaProgression.equipped_skins = {"warrior": 1, "mage": 0, "fairy": 0}
 
 	lobby = (load("res://scenes/Lobby.tscn") as PackedScene).instantiate() as Control
@@ -128,19 +128,6 @@ func _ready() -> void:
 	await _check_preview_scale()
 	await _check_cards()
 	await _shot("qa_inventory_preview_%s" % tag)
-
-	# Legendary axe (id 4) is equipped at this point: swap it for the longsword.
-	var before_weapon := await _preview_hash()
-	var before_signature := String(lobby.get("preview_weapon_signature"))
-	lobby.call("_on_inventory_weapon_pressed", 7)
-	await _frames(18)
-	var after_weapon := await _preview_hash()
-	_check(after_weapon != before_weapon, "equipping a weapon re-renders the 3D preview")
-	_check(String(lobby.get("preview_weapon_signature")) != before_signature,
-		"preview weapon signature changes")
-	_check(_preview_weapon_model().contains("longsword"),
-		"preview holds the newly equipped longsword (got '%s')" % _preview_weapon_model())
-	await _shot("qa_inventory_preview_weapon_%s" % tag)
 
 	# Skin swap: the barbarian skin is on, switch to the standard look.
 	var before_skin_share := _preview_share()
@@ -426,7 +413,6 @@ const WEAPON_MIN_SCREEN_PX := 18.0
 const WEAPON_MIN_DRAWN_PX := 100
 const WEAPON_HAND_TOLERANCE := 0.02
 const WEAPON_MAX_AXIS_DEPTH := 0.60
-const WEAPON_LEGENDARY := {"warrior": 17, "mage": 15, "fairy": 8}
 ## Readability floor (owner bug 02.12.2026, second pass): a held prop has to be a
 ## silhouette, not a sliver. The old standard mage staff was 161x59 px with 375
 ## drawn pixels. Size and drawn-pixel floors are relative to the showcase frame
@@ -445,52 +431,48 @@ func _check_weapon_in_hand() -> void:
 	var keys := ["warrior", "mage", "fairy"]
 	for cls in keys.size():
 		var key: String = keys[cls]
+		# The weapon catalogue is empty: every class shows its own default look
+		# (warrior sword+shield, mage built-in 1H_Wand, huntress crossbow).
 		MetaProgression.equipped_skins[key] = 0
-		for variant in [["standard", 0], ["legendary", int(WEAPON_LEGENDARY[key])]]:
-			var kind := String(variant[0])
-			MetaProgression.equipped_weapons[key] = int(variant[1])
-			lobby.set("selected_class", cls)
-			lobby.call("_refresh_selection")
-			lobby.call("_refresh_weapon_shop")
-			lobby.call("_refresh_hero_preview")
-			await _frames(34)
-			var hero := lobby.get("preview_hero") as Node3D
-			var camera := lobby.get("preview_camera") as Camera3D
-			_check(hero != null and camera != null, "%s/%s rig exists" % [key, kind])
-			if hero == null or camera == null:
-				continue
-			var snapshot := await _weapon_snapshot(hero, camera, viewport)
-			var label := "%s/%s" % [key, kind]
-			print("WEAPON_PREVIEW %s external=%s visible=%s attached=%s grip=%.4f size=%.1fx%.1f drawn=%d axis=%.2f model=%s" % [
-				label, str(snapshot["external"]), str(snapshot["visible"]),
-				str(snapshot["attached"]), float(snapshot["grip"]),
-				(snapshot["rect"] as Rect2).size.x, (snapshot["rect"] as Rect2).size.y,
-				int(snapshot["drawn"]), float(snapshot["axis"]), String(snapshot["model"])])
-			_check(bool(snapshot["visible"]), "weapon %s model is visible" % label)
-			_check(bool(snapshot["attached"]), "weapon %s hangs on the hand bone" % label)
-			if bool(snapshot["external"]):
-				_check(float(snapshot["grip"]) <= WEAPON_HAND_TOLERANCE,
-					"weapon %s grip sits in the palm (%.3f m, limit %.2f)"
-					% [label, float(snapshot["grip"]), WEAPON_HAND_TOLERANCE])
-			var rect: Rect2 = snapshot["rect"]
-			_check(rect.size.x >= WEAPON_MIN_SCREEN_PX and rect.size.y >= WEAPON_MIN_SCREEN_PX,
-				"weapon %s has a real on-screen size (%.0fx%.0f px, limit %.0f)"
-				% [label, rect.size.x, rect.size.y, WEAPON_MIN_SCREEN_PX])
-			_check(int(snapshot["drawn"]) >= WEAPON_MIN_DRAWN_PX,
-				"weapon %s is really drawn in the showcase (%d px, limit %d)"
-				% [label, int(snapshot["drawn"]), WEAPON_MIN_DRAWN_PX])
-			if bool(snapshot["external"]):
-				_check(float(snapshot["axis"]) <= WEAPON_MAX_AXIS_DEPTH,
-					"weapon %s reads from the showcase camera (shaft %.2f of the view, limit %.2f)"
-					% [label, float(snapshot["axis"]), WEAPON_MAX_AXIS_DEPTH])
-			if kind == "legendary":
-				await _shot_named("weapon_preview_%s" % key)
-				await _shot_weapon_closeup("weapon_preview_%s_close" % key, viewport)
-			else:
-				await _shot_named("weapon_preview_%s_standard" % key)
-				await _shot_weapon_closeup("weapon_preview_%s_standard_close" % key, viewport)
+		MetaProgression.equipped_weapons[key] = 0
+		lobby.set("selected_class", cls)
+		lobby.call("_refresh_selection")
+		lobby.call("_refresh_weapon_shop")
+		lobby.call("_refresh_hero_preview")
+		await _frames(34)
+		var hero := lobby.get("preview_hero") as Node3D
+		var camera := lobby.get("preview_camera") as Camera3D
+		_check(hero != null and camera != null, "%s/standard rig exists" % key)
+		if hero == null or camera == null:
+			continue
+		var snapshot := await _weapon_snapshot(hero, camera, viewport)
+		var label := "%s/standard" % key
+		print("WEAPON_PREVIEW %s external=%s visible=%s attached=%s grip=%.4f size=%.1fx%.1f drawn=%d axis=%.2f model=%s" % [
+			label, str(snapshot["external"]), str(snapshot["visible"]),
+			str(snapshot["attached"]), float(snapshot["grip"]),
+			(snapshot["rect"] as Rect2).size.x, (snapshot["rect"] as Rect2).size.y,
+			int(snapshot["drawn"]), float(snapshot["axis"]), String(snapshot["model"])])
+		_check(bool(snapshot["visible"]), "weapon %s model is visible" % label)
+		_check(bool(snapshot["attached"]), "weapon %s hangs on the hand bone" % label)
+		if bool(snapshot["external"]):
+			_check(float(snapshot["grip"]) <= WEAPON_HAND_TOLERANCE,
+				"weapon %s grip sits in the palm (%.3f m, limit %.2f)"
+				% [label, float(snapshot["grip"]), WEAPON_HAND_TOLERANCE])
+		var rect: Rect2 = snapshot["rect"]
+		_check(rect.size.x >= WEAPON_MIN_SCREEN_PX and rect.size.y >= WEAPON_MIN_SCREEN_PX,
+			"weapon %s has a real on-screen size (%.0fx%.0f px, limit %.0f)"
+			% [label, rect.size.x, rect.size.y, WEAPON_MIN_SCREEN_PX])
+		_check(int(snapshot["drawn"]) >= WEAPON_MIN_DRAWN_PX,
+			"weapon %s is really drawn in the showcase (%d px, limit %d)"
+			% [label, int(snapshot["drawn"]), WEAPON_MIN_DRAWN_PX])
+		if bool(snapshot["external"]):
+			_check(float(snapshot["axis"]) <= WEAPON_MAX_AXIS_DEPTH,
+				"weapon %s reads from the showcase camera (shaft %.2f of the view, limit %.2f)"
+				% [label, float(snapshot["axis"]), WEAPON_MAX_AXIS_DEPTH])
+		await _shot_named("weapon_preview_%s_standard" % key)
+		await _shot_weapon_closeup("weapon_preview_%s_standard_close" % key, viewport)
 	# Leave the wardrobe as the rest of the probe expects it (the shop opens next).
-	MetaProgression.equipped_weapons["warrior"] = 7
+	MetaProgression.equipped_weapons["warrior"] = 0
 	MetaProgression.equipped_skins["warrior"] = 1
 	lobby.set("selected_class", 0)
 	lobby.call("_refresh_selection")
@@ -511,7 +493,10 @@ func _check_weapon_readability() -> void:
 	# A blade is a few pixels wide, so the silhouette is judged by its long side
 	# and by how much of it is actually drawn. Both thresholds follow the frame:
 	# the phone showcase is 844x390 and a 68 px bow is 30 % of its window.
-	var read_floor := maxf(40.0, float(viewport.size.y) * 0.25)
+	# The class base weapons are the rigs' own meshes now and the mage's built-in
+	# wand is a small prop by design (owner, 03.12.2026): 22 % of the showcase
+	# height is the floor, not the 25 % the old external staff needed.
+	var read_floor := maxf(36.0, float(viewport.size.y) * 0.22)
 	var drawn_floor := int(800.0 * clampf(area_scale, 0.18, 1.4))
 	for cls in 3:
 		var key: String = String(WeaponCatalog.CLASS_KEYS[cls])
@@ -1357,19 +1342,28 @@ func _check_shop_cards() -> void:
 		return
 	var cards := 0
 	var weapon_cards := 0
+	var skin_cards := 0
 	for child in row.get_children():
 		if child is PanelContainer:
 			cards += 1
 			var card := child as Control
 			if String(card.name).begins_with("ShopCard_weapon"):
 				weapon_cards += 1
+			elif String(card.name).begins_with("ShopCard_skin"):
+				skin_cards += 1
 			_check(panel.get_global_rect().encloses(card.get_global_rect()),
 				"shop card %s stays inside the panel" % card.name)
 			var image := card.find_child("ShopCardImage", true, false) as Control
 			_check(image != null and image.get_global_rect().size.x >= 0.8 * card.get_global_rect().size.x,
 				"shop card %s art uses the card width" % card.name)
 	_check(weapon_cards == 0, "shop row has no weapon cards (got %d)" % weapon_cards)
-	_check(cards == 1, "shop row has one skin card (got %d)" % cards)
+	# Every card on the tab is a skin: the warrior tab sells 1, 4 and 5 now that
+	# the dark-skins catalogue merged with the weapons-hidden shop.
+	var tab_items := lobby.call("_shop_items_for", int(lobby.get("shop_selected_hero"))) as Array
+	var expected := tab_items.size()
+	_check(cards == skin_cards, "shop row holds only skin cards")
+	_check(skin_cards == expected,
+		"shop row shows all %d skins of the tab (got %d)" % [expected, skin_cards])
 
 
 func _visible_cards() -> Array[Control]:

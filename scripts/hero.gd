@@ -268,29 +268,6 @@ const GEAR_DEFAULT := {
 	Cls.MAGE: ["1H_Wand"],
 	Cls.FAIRY: ["1H_Crossbow"],
 }
-const GEAR_VARIANT := {
-	Cls.WARRIOR: ["2H_Sword"],
-	Cls.MAGE: ["2H_Staff"],
-	Cls.FAIRY: ["2H_Crossbow"],
-}
-const GEAR_VARIANT_IDS := {
-	Cls.WARRIOR: 1,
-	Cls.MAGE: 3,
-	Cls.FAIRY: 2,
-}
-
-# The Barbarian skin lists the stock sword meshes in SkinCatalog, but
-# art/generated/warrior_barbarian/rig.glb only ships axes, a round shield and a
-# mug. When a requested skin blade mesh is missing, the ordinary low-poly
-# longsword (WeaponCatalog item 7) is attached to handslot.r as a visual
-# fallback: it is never unlocked, equipped or sent to the server, and shop item
-# 4 (the battle axe) stays an unrelated product.
-const SKIN_FALLBACK_BLADE_ID := 7
-# The stock mage rig ships `1H_Wand` (a pale crystal twig) and `2H_Staff`
-# (a glowing blob), while the class card shows plain wood. The standard mage
-# therefore holds catalogue item 6 — the wooden student staff — with no glow,
-# and the built-in wand mesh stays hidden.
-const MAGE_STANDARD_STAFF_ID := 6
 const SHIELD_FALLBACK_ORDER := [
 	"Barbarian_Round_Shield", "Spike_Shield", "Round_Shield",
 	"Rectangle_Shield", "Badge_Shield",
@@ -1430,8 +1407,6 @@ func _apply_gear_selection() -> void:
 		var gear_node := gear_nodes[gear_name] as MeshInstance3D
 		if gear_node != null and is_instance_valid(gear_node):
 			gear_node.visible = String(gear_name) in shown
-			if gear_node.visible:
-				_apply_builtin_weapon_glow(gear_node, weapon_id)
 	weapon_attachment = null
 	if not shown.is_empty():
 		weapon_attachment = gear_nodes.get(String(shown[0])) as Node3D
@@ -1439,20 +1414,6 @@ func _apply_gear_selection() -> void:
 		# External weapons replace the built-in gear entirely; the model is
 		# attached to the hand bone and follows the same animation.
 		_setup_external_weapon(weapon_id)
-	elif hero_class == Cls.MAGE and weapon_id == 0 and not _skin_has_native_weapon():
-		# Standard mage: the wooden staff instead of the rig's crystal twig.
-		# A skin that ships its own weapon (skeleton mage's bone staff) keeps
-		# its rig mesh instead.
-		_setup_external_weapon(MAGE_STANDARD_STAFF_ID)
-		if weapon_instance != null and is_instance_valid(weapon_instance):
-			weapon_attachment = weapon_instance
-	else:
-		var fallback_blade_id := _skin_stock_blade_id(selected)
-		if fallback_blade_id > 0:
-			# Visual fallback only (see SKIN_FALLBACK_BLADE_ID).
-			_setup_external_weapon(fallback_blade_id)
-			if weapon_instance != null and is_instance_valid(weapon_instance):
-				weapon_attachment = weapon_instance
 
 
 func _resolved_gear_names(selected: Array) -> Array:
@@ -1476,30 +1437,13 @@ func _resolved_gear_names(selected: Array) -> Array:
 
 
 func _uses_external_model(weapon_id: int) -> bool:
-	# Catalogue items without the `builtin` flag carry their own GLB (ids 4+ and
-	# the reworked legendary wizard staff 3): those replace the rig meshes and
-	# hang on the hand bone.
+	# Catalogue items without the `builtin` flag carry their own GLB: those
+	# replace the rig meshes and hang on the hand bone. The catalogue is empty
+	# now (no weapon is sold or owned), so this stays as the generic path.
 	var item := WeaponCatalog.get_item(weapon_id)
 	if item.is_empty() or bool(item.get("builtin", false)):
 		return false
 	return not String(item.get("model", "")).is_empty()
-
-
-func _skin_stock_blade_id(selected: Array) -> int:
-	# Returns WeaponCatalog item 7 when the equipped skin asks for a blade mesh
-	# its rig does not have (the Barbarian rig has axes only). 0 == show no
-	# external model, i.e. the rig already owns the requested blade.
-	if SkinCatalog.get_item(_equipped_skin_id()).is_empty():
-		return 0
-	var wants_blade := false
-	for gear_name in selected:
-		var name := String(gear_name)
-		if not (name.ends_with("_Sword") or name.ends_with("_Axe")):
-			continue
-		wants_blade = true
-		if gear_nodes.has(name):
-			return 0
-	return SKIN_FALLBACK_BLADE_ID if wants_blade else 0
 
 
 func _equipped_weapon_id() -> int:
@@ -1522,50 +1466,17 @@ func _equipped_skin_id() -> int:
 
 
 ## A skin whose scene already ships its weapon mesh (KayKit skeletons, Ranger)
-## must keep that mesh: the mage "standard staff replaces the rig wand" rule is
-## only for skins that have no weapon of their own.
-func _skin_has_native_weapon() -> bool:
-	var skin := SkinCatalog.get_item(_equipped_skin_id())
-	return not skin.is_empty() and bool(skin.get("native_weapon", false))
-
-
+## keeps that mesh because its `default_gear` names the slot already in the rig.
 func _selected_gear(weapon_id: int) -> Array:
-	if hero_class == Cls.MAGE and weapon_id == 0 and not _skin_has_native_weapon():
-		# The standard staff is an external wooden model (MAGE_STANDARD_STAFF_ID,
-		# attached in `_apply_gear_selection`), so the rig meshes stay hidden.
-		return []
 	var skin := SkinCatalog.get_item(_equipped_skin_id())
 	if not skin.is_empty():
 		if _uses_external_model(weapon_id):
 			return []
-		if weapon_id >= 1:
-			return skin.get("legendary_gear", [])
 		return skin.get("default_gear", [])
 	if _uses_external_model(weapon_id):
 		# External weapon: hide the built-in weapon and shield meshes.
 		return []
-	if weapon_id >= 1:
-		return GEAR_VARIANT.get(hero_class, [])
 	return GEAR_DEFAULT.get(hero_class, [])
-
-
-func _apply_builtin_weapon_glow(gear_node: MeshInstance3D, weapon_id: int) -> void:
-	if weapon_id < 1 or weapon_id > 3:
-		gear_node.material_override = null
-		return
-	var item := WeaponCatalog.get_item(weapon_id)
-	if item.is_empty():
-		return
-	var source := gear_node.get_active_material(0)
-	if source == null:
-		return
-	var material := source.duplicate() as StandardMaterial3D
-	if material == null:
-		return
-	material.emission_enabled = true
-	material.emission = item["glow"]
-	material.emission_energy_multiplier = float(item["glow_energy"])
-	gear_node.material_override = material
 
 
 func _setup_external_weapon(weapon_id: int) -> void:
@@ -1906,9 +1817,8 @@ func _play_weapon_attack_animation() -> void:
 
 
 func _uses_two_handed_weapon() -> bool:
-	# The gear list already encodes the choice: GEAR_VARIANT / skin
-	# `legendary_gear` swap the 1H item for its `2H_*` counterpart, and the shop
-	# catalog does the same for the equipped weapon id.
+	# The gear list encodes the choice: any class or skin that lists a `2H_*`
+	# slot in its gear keeps the two-handed stance.
 	for gear_name in _selected_gear(_equipped_weapon_id()):
 		if String(gear_name).begins_with("2H_"):
 			return true

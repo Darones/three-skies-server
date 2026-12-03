@@ -138,16 +138,17 @@ const SHOP_2H_CROSSBOW_ICON: Texture2D = preload("res://assets/ui/shop/weapon_cr
 const GEAR_1H_SWORD_ICON: Texture2D = preload("res://ui/icons/gear_1h_sword.png")
 const GEAR_STAFF_ICON: Texture2D = preload("res://ui/icons/gear_staff.png")
 const GEAR_1H_CROSSBOW_ICON: Texture2D = preload("res://ui/icons/gear_1h_crossbow.png")
-# The mage's card art is a wooden staff, so the standard weapon card uses the
-# same model's icon as the preview (not the old pink wand icon).
-const GEAR_WOODEN_STAFF_ICON: Texture2D = preload("res://ui/shop/weapons/staff_wizard.png")
+# The standard mage now holds the rig's built-in 1H_Wand, so its card uses the
+# wand art instead of the retired wooden staff render.
+const GEAR_WOODEN_STAFF_ICON: Texture2D = preload("res://ui/icons/gear_wand.png")
 ## Weapon card art ships as a 512x512 render with the model somewhere in the
-## middle, and the standard mage staff (ids 6/11 and the mage's base weapon) was
-## rendered almost edge-on: 31x450 px of dark wood. Fitted into the 72x86
-## wardrobe thumb that is a ~5 px line on a #04060a plate — the card read as an
-## empty square ("у оружия нет иконки"). Card art goes through
-## `_weapon_card_icon()`: when the catalogue icon is that thin it renders the
-## weapon model itself at 3/4 and caches it, so every class has a readable thumb.
+## middle, and a thin staff (the retired ids 6/11) was rendered almost edge-on:
+## 31x450 px of dark wood. Fitted into the 72x86 wardrobe thumb that is a ~5 px
+## line on a #04060a plate — the card read as an empty square ("у оружия нет
+## иконки"). Card art goes through `_weapon_card_icon()`: when the catalogue
+## icon is that thin it renders the weapon model itself at 3/4 and caches it, so
+## every class has a readable thumb. The class base weapons are rig meshes with
+## hand-drawn art (gear_1h_sword / gear_wand / gear_1h_crossbow), already legible.
 const WEAPON_ICON_MIN_THUMB_WIDTH := 9.0
 const WEAPON_ICON_MIN_THUMB_HEIGHT := 86.0
 const WEAPON_ICON_RENDER_SIZE := 256
@@ -3182,17 +3183,12 @@ func _weapon_icon_reads(texture: Texture2D) -> bool:
 	return fitted_width >= WEAPON_ICON_MIN_THUMB_WIDTH
 
 
-## The model to render for an unreadable card: the catalogue model, and for the
-## mage's base weapon the wooden staff hero.gd puts in the preview hand
-## (`MAGE_STANDARD_STAFF_ID`). The warrior and huntress base weapons are rig
-## meshes with no standalone file; their icons already read.
+## The model to render for an unreadable card: the catalogue model. The class
+## base weapons are rig meshes with no standalone file, so they render nothing.
 func _weapon_icon_model_path(weapon_id: int, hero_class: int) -> String:
-	var resolved_id := weapon_id
-	if resolved_id <= 0:
-		if hero_class != 1:
-			return ""
-		resolved_id = 6
-	return String(WeaponCatalog.get_item(resolved_id).get("model", ""))
+	if weapon_id <= 0:
+		return ""
+	return String(WeaponCatalog.get_item(weapon_id).get("model", ""))
 
 
 func _queue_weapon_icon_render(weapon_id: int, hero_class: int, cache_key: String) -> void:
