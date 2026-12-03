@@ -312,6 +312,52 @@ func TestBotStatesReachGuests(t *testing.T) {
 	}
 }
 
+func TestBotSkinRelayIsBounded(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	host := newTestClient(1, 0, 0, 0)
+	guest := newTestClient(2, 1, 0, 2)
+	room := newTestRoom(host, guest)
+	room.bots[2] = &wsBot{
+		id:           -3,
+		name:         "БОТ 1234",
+		class:        2,
+		team:         0,
+		alive:        true,
+		maxHP:        450,
+		hp:           450,
+		attackDamage: 30,
+		lastAttacks:  make(map[string]time.Time),
+	}
+	hub.rooms[room.id] = room
+
+	hub.relayBotStates(host, wsIncoming{Bots: []wsBotSnapshot{{
+		ID: -3, X: 8, Y: 0.76, Z: -6, Rotation: 1.2, MaxHP: 450, HP: 412, Alive: true, SkinID: 6,
+	}}})
+	collectMessages(t, host)
+	guestMessages := collectMessages(t, guest)
+	if len(guestMessages) != 1 || len(guestMessages[0].Bots) != 1 {
+		t.Fatalf("expected a relayed bot state, got %+v", guestMessages)
+	}
+	if got := guestMessages[0].Bots[0].SkinID; got != 6 {
+		t.Fatalf("guest skin_id = %d, want 6", got)
+	}
+
+	// Unknown ids must fall back to the plain body instead of reaching a client.
+	for _, bad := range []int{-1, 8, 99, 1000} {
+		hub.relayBotStates(host, wsIncoming{Bots: []wsBotSnapshot{{
+			ID: -3, X: 8, Y: 0.76, Z: -6, Rotation: 1.2, MaxHP: 450, HP: 412, Alive: true, SkinID: bad,
+		}}})
+		collectMessages(t, host)
+		msgs := collectMessages(t, guest)
+		if len(msgs) != 1 || len(msgs[0].Bots) != 1 {
+			t.Fatalf("bad skin %d: expected a relayed bot state, got %+v", bad, msgs)
+		}
+		if got := msgs[0].Bots[0].SkinID; got != 0 {
+			t.Fatalf("bad skin %d relayed as %d, want 0", bad, got)
+		}
+	}
+}
+
 func TestStaleBotStateCannotResurrect(t *testing.T) {
 	hub := newWebSocketHub(nil)
 	host := newTestClient(1, 0, 0, 0)
@@ -1280,21 +1326,43 @@ func TestBotClassesFillMissingTeamClasses(t *testing.T) {
 
 func TestBotDifficultyForNoviceRoom(t *testing.T) {
 	room := &wsRoom{novice: true, humanCount: 1}
-	room.players[0] = &wsClient{matchesPlayed: 2}
-	if got := botDifficultyForRoom(room); got != "easy" {
-		t.Fatalf("first novice matches should be easy, got %q", got)
+	room.players[0] = &wsClient{matchesPlayed: 0}
+	if got := botDifficultyForRoom(room); got != "rookie" {
+		t.Fatalf("battle 1 should be rookie, got %q", got)
+	}
+	room.players[0].matchesPlayed = 4
+	if got := botDifficultyForRoom(room); got != "rookie" {
+		t.Fatalf("battle 5 should stay rookie, got %q", got)
 	}
 	room.players[0].matchesPlayed = 5
-	if got := botDifficultyForRoom(room); got != "normal" {
-		t.Fatalf("middle novice matches should be normal, got %q", got)
+	if got := botDifficultyForRoom(room); got != "novice" {
+		t.Fatalf("battle 6 should be novice, got %q", got)
 	}
 	room.players[0].matchesPlayed = 9
+	if got := botDifficultyForRoom(room); got != "novice" {
+		t.Fatalf("battle 10 should stay novice, got %q", got)
+	}
+	room.players[0].matchesPlayed = 10
 	if got := botDifficultyForRoom(room); got != "normal" {
-		t.Fatalf("late novice matches should stay normal, got %q", got)
+		t.Fatalf("battle 11 must be normal, got %q", got)
 	}
 	room.novice = false
+	room.players[0].matchesPlayed = 0
 	if got := botDifficultyForRoom(room); got != "normal" {
 		t.Fatalf("normal pool must stay normal, got %q", got)
+	}
+}
+
+func TestBotDamageScaleForRoom(t *testing.T) {
+	cases := map[string]float64{"rookie": 0.5, "novice": 0.75, "normal": 1.0, "easy": 1.0}
+	for difficulty, want := range cases {
+		room := &wsRoom{botDifficulty: difficulty}
+		if got := botDamageScaleForRoom(room); got != want {
+			t.Fatalf("%s damage scale = %v, want %v", difficulty, got, want)
+		}
+	}
+	if got := botDamageScaleForRoom(nil); got != 1.0 {
+		t.Fatalf("nil room damage scale = %v, want 1.0", got)
 	}
 }
 
@@ -1307,8 +1375,10 @@ func TestNoviceAfterMatchesOnlyGraduates(t *testing.T) {
 	}{
 		{1, 1, true, true},
 		{5, 3, true, true},
-		{5, 4, true, false},
+		{5, 5, true, true},
+		{9, 9, true, true},
 		{10, 0, true, false},
+		{10, 10, true, false},
 		{1, 1, false, false},
 		{10, 10, false, false},
 	}
@@ -1320,9 +1390,17 @@ func TestNoviceAfterMatchesOnlyGraduates(t *testing.T) {
 }
 
 func TestBotProfilesMatchClientContract(t *testing.T) {
+	rookie := botProfileFor("rookie")
+	novice := botProfileFor("novice")
 	easy := botProfileFor("easy")
 	normal := botProfileFor("normal")
 	hard := botProfileFor("hard")
+	if rookie.damage != 0.8 || rookie.hp != 1.0 {
+		t.Fatalf("rookie profile = %+v", rookie)
+	}
+	if novice.damage != 0.8 || novice.hp != 1.0 {
+		t.Fatalf("novice profile = %+v", novice)
+	}
 	if easy.damage != 0.6 || easy.hp != 0.8 {
 		t.Fatalf("easy profile = %+v", easy)
 	}
@@ -1348,7 +1426,7 @@ func TestNoviceRoomsDoNotMixWithNormalRooms(t *testing.T) {
 	}
 }
 
-func TestStartRoomAppliesEasyBotProfile(t *testing.T) {
+func TestStartRoomAppliesRookieBotProfile(t *testing.T) {
 	hub := newWebSocketHub(nil)
 	room := &wsRoom{id: 1, state: "waiting", humanCount: 1, hostID: 1, novice: true}
 	client := newTestClient(1, 0, 0, 0)
@@ -1358,17 +1436,17 @@ func TestStartRoomAppliesEasyBotProfile(t *testing.T) {
 	if room.loadingTimer != nil {
 		defer room.loadingTimer.Stop()
 	}
-	if message.BotDifficulty != "easy" {
-		t.Fatalf("first novice match should be easy, got %q", message.BotDifficulty)
+	if message.BotDifficulty != "rookie" {
+		t.Fatalf("first novice match should be rookie, got %q", message.BotDifficulty)
 	}
 	for _, player := range message.MatchPlayers {
 		if !player.Bot {
 			continue
 		}
-		wantHP := classBaseHP[player.Class] * 0.8
-		wantDamage := classBaseDamage[player.Class] * 0.6
+		wantHP := classBaseHP[player.Class] * 1.0
+		wantDamage := classBaseDamage[player.Class] * 0.8
 		if player.MaxHP != wantHP || player.AttackDamage != wantDamage {
-			t.Fatalf("easy bot stats = hp %.0f dmg %.0f, want hp %.0f dmg %.0f", player.MaxHP, player.AttackDamage, wantHP, wantDamage)
+			t.Fatalf("rookie bot stats = hp %.0f dmg %.0f, want hp %.0f dmg %.0f", player.MaxHP, player.AttackDamage, wantHP, wantDamage)
 		}
 	}
 	if room.finishTimer != nil {
@@ -1443,5 +1521,41 @@ func TestRelayBlessingBlessesAlliesOnly(t *testing.T) {
 	hub.relayBlessing(fairy, wsIncoming{Duration: 36, SourceID: bot.id})
 	if messages := collectMessages(t, ally); findMessage(messages, "blessing") != nil {
 		t.Fatalf("non-fairy host bot broadcast a blessing: %+v", messages)
+	}
+}
+
+// TestRosterRelaysPlayerSkin keeps the search/results card contract: the skin
+// a player joined with must survive into lobby_state and match_start, and a bot
+// carries the host's showcase skin the same way.
+func TestRosterRelaysPlayerSkin(t *testing.T) {
+	room := &wsRoom{}
+	human := &wsClient{
+		id: 11, name: "Light", class: 0,
+		skinID: 1, darkSkinID: 4, weaponID: 201, shieldID: 300,
+	}
+	bot := &wsBot{id: -2, name: "Bot", class: 1, skinID: 7}
+	room.players[0] = human
+	room.bots[4] = bot
+
+	lobby := lobbyPlayersLocked(room)
+	if len(lobby) != 1 || lobby[0].SkinID != 1 {
+		t.Fatalf("lobby skin = %+v, want player skin 1", lobby)
+	}
+	if lobby[0].DarkSkinID != 4 || lobby[0].WeaponID != 201 || lobby[0].ShieldID != 300 {
+		t.Fatalf("lobby cosmetics = %+v, want dark 4 weapon 201 shield 300", lobby[0])
+	}
+	live := matchPlayersLocked(room)
+	if len(live) != 2 {
+		t.Fatalf("live roster size = %d, want 2", len(live))
+	}
+	for _, player := range live {
+		if player.ID == human.id {
+			if player.SkinID != 1 || player.DarkSkinID != 4 || player.WeaponID != 201 || player.ShieldID != 300 {
+				t.Fatalf("human cosmetics = %+v", player)
+			}
+		}
+		if player.ID == bot.id && player.SkinID != 7 {
+			t.Fatalf("bot skin = %d, want 7", player.SkinID)
+		}
 	}
 }
