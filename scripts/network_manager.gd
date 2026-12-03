@@ -45,6 +45,10 @@ signal match_event_received(event: String, team: int, source_id: int, x: float, 
 signal host_changed(new_host_id: int)
 signal gold_updated(amount: int)
 signal shop_purchase_received(item_id: String, ok: bool, gold: int)
+# Host-authoritative fountain coins: full list + the latest pickup events.
+# source_id is the host peer that produced the snapshot; a host change resets
+# the coin ids, so dedupe keys include it.
+signal coin_state_received(coins: Array, picks: Array, source_id: int)
 
 enum State { DISCONNECTED, CONNECTING, CONNECTED }
 
@@ -116,6 +120,9 @@ var match_players: Array = []
 var bot_difficulty := "normal"
 var last_match_end_reason := ""
 var server_protocol := 0
+# Welcome capability flag: the server relays the host's coin list. Old servers
+# omit it, and the client then keeps spawning coins locally as before.
+var coin_sync := false
 # Private room from the launch URL (?room=owner, optionally &open=1). Empty
 # means ordinary matchmaking: the join packet is unchanged.
 var private_room_code := ""
@@ -302,6 +309,7 @@ func connect_to_server(hero_class: int = 0, team: int = 0, player_name := "", pl
 	_pending_player_id = int(player_id)
 	local_peer_id = 0
 	server_protocol = 0
+	coin_sync = false
 	local_bots.clear()
 	remote_players.clear()
 	match_players.clear()
@@ -382,6 +390,7 @@ func disconnect_from_server(notify := true) -> void:
 	local_class = 0
 	is_host = false
 	server_protocol = 0
+	coin_sync = false
 	local_hp_tick = 0
 	_bot_hp_ticks.clear()
 	_last_score = Vector2i(-1, -1)
@@ -676,6 +685,14 @@ func send_coin_pickup(amount: int) -> void:
 	if state != State.CONNECTED or amount <= 0:
 		return
 	_send_json({"type": "coin_pickup", "amount": amount})
+
+
+## Host → server: the authoritative coin list and the latest pickups. The
+## server relays it to the room's guests and never stores it.
+func send_coin_state(coins: Array, picks: Array) -> void:
+	if state != State.CONNECTED:
+		return
+	_send_json({"type": "coin_state", "coins": coins, "picks": picks})
 
 
 func send_buy_item(item_id: String) -> void:
@@ -1334,6 +1351,16 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 				float(message.get("z", 0.0)),
 				int(message.get("shell_spawn_id", 0))
 			)
+		"coin_state":
+			# Missing "coins"/"picks" is a valid empty list: the server omits
+			# empty slices, and an empty snapshot must clear the guest's coins.
+			var synced_coins: Variant = message.get("coins", [])
+			var synced_picks: Variant = message.get("picks", [])
+			coin_state_received.emit(
+				synced_coins if synced_coins is Array else [],
+				synced_picks if synced_picks is Array else [],
+				int(message.get("source_id", 0))
+			)
 		"match_finished":
 			if message.has("score_0") or message.has("score_1"):
 				_emit_match_score(
@@ -1418,6 +1445,7 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 func _handle_welcome(message: Dictionary) -> void:
 	local_peer_id = int(message.get("id", 0))
 	server_protocol = int(message.get("protocol", 0))
+	coin_sync = bool(message.get("coin_sync", false))
 	local_hp_tick = 0
 	_bot_hp_ticks.clear()
 	welcome_received.emit(local_peer_id)

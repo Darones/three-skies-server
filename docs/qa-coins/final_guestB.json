@@ -1,0 +1,656 @@
+{
+  "checksum_end": 970.28,
+  "checksum_start": 0.0,
+  "coin_sync": true,
+  "count_drops": 14,
+  "count_rises": 16,
+  "end_count": 2,
+  "fail_reasons": [],
+  "guest_collect_at": 8.0,
+  "guest_picks_received": 17,
+  "host_pickup_total": 0,
+  "is_host": false,
+  "local_peer_id": 3,
+  "local_picked": 3,
+  "max_count": 3,
+  "move_at_seconds": 3.0,
+  "role": "guestB",
+  "run_seconds": 20.0,
+  "rx_by_type": {
+    "bot_states": 243,
+    "coin_state": 87,
+    "damage": 21,
+    "death": 1,
+    "gold": 3,
+    "heal": 1,
+    "lobby_state": 1,
+    "match_begin": 1,
+    "match_loading": 3,
+    "match_start": 1,
+    "room_joined": 1,
+    "shell_state": 162,
+    "state": 397,
+    "stats": 2,
+    "sync": 19,
+    "welcome": 1
+  },
+  "samples": [
+    {
+      "cs": 0.0,
+      "drop": 0,
+      "n": 0,
+      "picked": 0,
+      "rise": 0,
+      "t": 0
+    },
+    {
+      "cs": 0.0,
+      "drop": 0,
+      "n": 0,
+      "picked": 0,
+      "rise": 0,
+      "t": 267
+    },
+    {
+      "cs": 0.0,
+      "drop": 0,
+      "n": 0,
+      "picked": 0,
+      "rise": 0,
+      "t": 533
+    },
+    {
+      "cs": 0.0,
+      "drop": 0,
+      "n": 0,
+      "picked": 0,
+      "rise": 0,
+      "t": 800
+    },
+    {
+      "cs": 0.0,
+      "drop": 0,
+      "n": 0,
+      "picked": 0,
+      "rise": 0,
+      "t": 1067
+    },
+    {
+      "cs": 559.94,
+      "drop": 0,
+      "n": 1,
+      "picked": 0,
+      "rise": 1,
+      "t": 1333
+    },
+    {
+      "cs": 559.94,
+      "drop": 0,
+      "n": 1,
+      "picked": 0,
+      "rise": 1,
+      "t": 1600
+    },
+    {
+      "cs": 559.94,
+      "drop": 0,
+      "n": 1,
+      "picked": 0,
+      "rise": 1,
+      "t": 1867
+    },
+    {
+      "cs": 559.94,
+      "drop": 0,
+      "n": 1,
+      "picked": 0,
+      "rise": 1,
+      "t": 2133
+    },
+    {
+      "cs": 1098.11,
+      "drop": 0,
+      "n": 2,
+      "picked": 0,
+      "rise": 2,
+      "t": 2400
+    },
+    {
+      "cs": 1098.11,
+      "drop": 0,
+      "n": 2,
+      "picked": 0,
+      "rise": 2,
+      "t": 2667
+    },
+    {
+      "cs": 1098.11,
+      "drop": 0,
+      "n": 2,
+      "picked": 0,
+      "rise": 2,
+      "t": 2933
+    },
+    {
+      "cs": 559.94,
+      "drop": 1,
+      "n": 1,
+      "picked": 0,
+      "rise": 2,
+      "t": 3200
+    },
+    {
+      "cs": 1129.76,
+      "drop": 1,
+      "n": 2,
+      "picked": 0,
+      "rise": 3,
+      "t": 3467
+    },
+    {
+      "cs": 559.94,
+      "drop": 2,
+      "n": 1,
+      "picked": 0,
+      "rise": 3,
+      "t": 3733
+    },
+    {
+      "cs": 559.94,
+      "drop": 2,
+      "n": 1,
+      "picked": 0,
+      "rise": 3,
+      "t": 4000
+    },
+    {
+      "cs": 0.0,
+      "drop": 3,
+      "n": 0,
+      "picked": 0,
+      "rise": 3,
+      "t": 4267
+    },
+    {
+      "cs": 543.45,
+      "drop": 3,
+      "n": 1,
+      "picked": 0,
+      "rise": 4,
+      "t": 4534
+    },
+    {
+      "cs": 543.45,
+      "drop": 3,
+      "n": 1,
+      "picked": 0,
+      "rise": 4,
+      "t": 4800
+    },
+    {
+      "cs": 543.45,
+      "drop": 3,
+      "n": 1,
+      "picked": 0,
+      "rise": 4,
+      "t": 5067
+    },
+    {
+      "cs": 543.45,
+      "drop": 3,
+      "n": 1,
+      "picked": 0,
+      "rise": 4,
+      "t": 5333
+    },
+    {
+      "cs": 1092.77,
+      "drop": 3,
+      "n": 2,
+      "picked": 0,
+      "rise": 5,
+      "t": 5600
+    },
+    {
+      "cs": 1092.77,
+      "drop": 3,
+      "n": 2,
+      "picked": 0,
+      "rise": 5,
+      "t": 5867
+    },
+    {
+      "cs": 1092.77,
+      "drop": 3,
+      "n": 2,
+      "picked": 0,
+      "rise": 5,
+      "t": 6133
+    },
+    {
+      "cs": 1092.77,
+      "drop": 3,
+      "n": 2,
+      "picked": 0,
+      "rise": 5,
+      "t": 6400
+    },
+    {
+      "cs": 1556.04,
+      "drop": 3,
+      "n": 3,
+      "picked": 0,
+      "rise": 6,
+      "t": 6667
+    },
+    {
+      "cs": 1520.71,
+      "drop": 3,
+      "n": 3,
+      "picked": 0,
+      "rise": 6,
+      "t": 6933
+    },
+    {
+      "cs": 463.27,
+      "drop": 5,
+      "n": 1,
+      "picked": 0,
+      "rise": 6,
+      "t": 7200
+    },
+    {
+      "cs": 880.32,
+      "drop": 5,
+      "n": 2,
+      "picked": 0,
+      "rise": 7,
+      "t": 7468
+    },
+    {
+      "cs": 880.32,
+      "drop": 5,
+      "n": 2,
+      "picked": 0,
+      "rise": 7,
+      "t": 7736
+    },
+    {
+      "cs": 880.32,
+      "drop": 5,
+      "n": 2,
+      "picked": 0,
+      "rise": 7,
+      "t": 8000
+    },
+    {
+      "cs": 880.32,
+      "drop": 5,
+      "n": 2,
+      "picked": 0,
+      "rise": 7,
+      "t": 8267
+    },
+    {
+      "cs": 899.39,
+      "drop": 5,
+      "n": 2,
+      "picked": 0,
+      "rise": 7,
+      "t": 8533
+    },
+    {
+      "cs": 417.05,
+      "drop": 6,
+      "n": 1,
+      "picked": 1,
+      "rise": 7,
+      "t": 8800
+    },
+    {
+      "cs": 417.05,
+      "drop": 6,
+      "n": 1,
+      "picked": 1,
+      "rise": 7,
+      "t": 9067
+    },
+    {
+      "cs": 417.05,
+      "drop": 6,
+      "n": 1,
+      "picked": 1,
+      "rise": 7,
+      "t": 9333
+    },
+    {
+      "cs": 865.5,
+      "drop": 6,
+      "n": 2,
+      "picked": 1,
+      "rise": 8,
+      "t": 9600
+    },
+    {
+      "cs": 453.24,
+      "drop": 7,
+      "n": 1,
+      "picked": 1,
+      "rise": 8,
+      "t": 9867
+    },
+    {
+      "cs": 0.0,
+      "drop": 8,
+      "n": 0,
+      "picked": 1,
+      "rise": 8,
+      "t": 10133
+    },
+    {
+      "cs": 0.0,
+      "drop": 8,
+      "n": 0,
+      "picked": 1,
+      "rise": 8,
+      "t": 10400
+    },
+    {
+      "cs": 580.74,
+      "drop": 8,
+      "n": 1,
+      "picked": 1,
+      "rise": 9,
+      "t": 10667
+    },
+    {
+      "cs": 580.74,
+      "drop": 8,
+      "n": 1,
+      "picked": 1,
+      "rise": 9,
+      "t": 10933
+    },
+    {
+      "cs": 575.85,
+      "drop": 8,
+      "n": 1,
+      "picked": 1,
+      "rise": 9,
+      "t": 11200
+    },
+    {
+      "cs": 0.0,
+      "drop": 9,
+      "n": 0,
+      "picked": 1,
+      "rise": 9,
+      "t": 11467
+    },
+    {
+      "cs": 525.05,
+      "drop": 9,
+      "n": 1,
+      "picked": 1,
+      "rise": 10,
+      "t": 11733
+    },
+    {
+      "cs": 523.28,
+      "drop": 9,
+      "n": 1,
+      "picked": 1,
+      "rise": 10,
+      "t": 12000
+    },
+    {
+      "cs": 0.0,
+      "drop": 10,
+      "n": 0,
+      "picked": 1,
+      "rise": 10,
+      "t": 12267
+    },
+    {
+      "cs": 0.0,
+      "drop": 10,
+      "n": 0,
+      "picked": 1,
+      "rise": 10,
+      "t": 12533
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 1,
+      "rise": 11,
+      "t": 12800
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 1,
+      "rise": 11,
+      "t": 13067
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 1,
+      "rise": 11,
+      "t": 13333
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 1,
+      "rise": 11,
+      "t": 13599
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 2,
+      "rise": 11,
+      "t": 13867
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 2,
+      "rise": 11,
+      "t": 14133
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 2,
+      "rise": 11,
+      "t": 14400
+    },
+    {
+      "cs": 1058.98,
+      "drop": 10,
+      "n": 2,
+      "picked": 2,
+      "rise": 12,
+      "t": 14668
+    },
+    {
+      "cs": 0.0,
+      "drop": 12,
+      "n": 0,
+      "picked": 3,
+      "rise": 12,
+      "t": 14933
+    },
+    {
+      "cs": 0.0,
+      "drop": 12,
+      "n": 0,
+      "picked": 3,
+      "rise": 12,
+      "t": 15200
+    },
+    {
+      "cs": 0.0,
+      "drop": 12,
+      "n": 0,
+      "picked": 3,
+      "rise": 12,
+      "t": 15467
+    },
+    {
+      "cs": 0.0,
+      "drop": 12,
+      "n": 0,
+      "picked": 3,
+      "rise": 12,
+      "t": 15733
+    },
+    {
+      "cs": 399.91,
+      "drop": 12,
+      "n": 1,
+      "picked": 3,
+      "rise": 13,
+      "t": 16000
+    },
+    {
+      "cs": 399.91,
+      "drop": 12,
+      "n": 1,
+      "picked": 3,
+      "rise": 13,
+      "t": 16266
+    },
+    {
+      "cs": 399.91,
+      "drop": 12,
+      "n": 1,
+      "picked": 3,
+      "rise": 13,
+      "t": 16533
+    },
+    {
+      "cs": 977.59,
+      "drop": 12,
+      "n": 2,
+      "picked": 3,
+      "rise": 14,
+      "t": 16800
+    },
+    {
+      "cs": 576.54,
+      "drop": 13,
+      "n": 1,
+      "picked": 3,
+      "rise": 14,
+      "t": 17068
+    },
+    {
+      "cs": 576.54,
+      "drop": 13,
+      "n": 1,
+      "picked": 3,
+      "rise": 14,
+      "t": 17333
+    },
+    {
+      "cs": 576.54,
+      "drop": 13,
+      "n": 1,
+      "picked": 3,
+      "rise": 14,
+      "t": 17600
+    },
+    {
+      "cs": 1126.7,
+      "drop": 13,
+      "n": 2,
+      "picked": 3,
+      "rise": 15,
+      "t": 17867
+    },
+    {
+      "cs": 1110.47,
+      "drop": 13,
+      "n": 2,
+      "picked": 3,
+      "rise": 15,
+      "t": 18133
+    },
+    {
+      "cs": 576.54,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 18400
+    },
+    {
+      "cs": 576.54,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 18666
+    },
+    {
+      "cs": 511.59,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 18933
+    },
+    {
+      "cs": 511.59,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 19200
+    },
+    {
+      "cs": 511.59,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 19466
+    },
+    {
+      "cs": 511.59,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 19733
+    },
+    {
+      "cs": 970.28,
+      "drop": 14,
+      "n": 2,
+      "picked": 3,
+      "rise": 16,
+      "t": 20000
+    }
+  ],
+  "tag": "final-guestB",
+  "tx_by_type": {
+    "client_ready": 1,
+    "coin_pickup": 3,
+    "join": 1,
+    "state": 201,
+    "stats": 1
+  },
+  "ws_url": "ws://127.0.0.1:8095/ws"
+}

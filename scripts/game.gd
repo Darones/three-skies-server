@@ -48,6 +48,12 @@ const TUTORIAL_COIN_PULL_RADIUS := 2.8
 const GOLD_COIN_PULL_SPEED := 7.5
 const GOLD_COIN_SPAWN_BASE_RADIUS := 5.0
 const GOLD_COIN_SPAWN_EXTRA_RADIUS := 1.2
+# Host-authoritative coins: the host broadcasts the full list 5 times a second
+# (30 coins ≈ 1 KB, i.e. a few KB/s) and keeps the last pickups for 2 s so a
+# lost snapshot still credits the guest. Guests only render this list.
+const COIN_SYNC_INTERVAL := 0.2
+const COIN_PICK_KEEP_MSEC := 2000
+const COIN_PICK_LOG_MAX := 32
 const SHOP_INTERACTION_POINT := Vector3(-40.0, 0.0, 0.0)
 const BASE_POSITION_Z := 28.0
 const BASE_DELIVERY_RADIUS := 6.0
@@ -222,6 +228,27 @@ var gold_coin_timer := GOLD_COIN_INTERVAL
 var gold_coins: Array[Node3D] = []
 var gold_coin_mesh: CylinderMesh = null
 var gold_coin_material: StandardMaterial3D = null
+# --- Host-authoritative fountain coins -------------------------------------
+# The host assigns ids, spawns/pulls/removes coins and sends coin_state.
+# A guest keeps the same ids as display-only nodes and never spawns locally.
+var next_coin_id := 1
+var coin_pickup_total := 0
+var coin_picks_received := 0
+var coin_sync_timer := 0.0
+var coin_pick_log: Array[Dictionary] = []
+var remote_coin_nodes: Dictionary = {}
+var remote_coin_targets: Dictionary = {}
+var _coin_pick_seq := 0
+var _coin_seen_pick_keys: Dictionary = {}
+var _coin_log := false
+var _coin_state_sent := 0
+var _coin_state_rx_logged := 0
+# Mixed-version safety: a new guest can meet an old cached host that never
+# sends coin_state. After 3 s without the first snapshot it falls back to the
+# old local coins; the first real snapshot switches it back to the host list.
+var coin_sync_ever := false
+var coin_sync_fallback := false
+var coin_sync_wait := 0.0
 var shop_pending_item := ""
 var shop_pending_timer := 0.0
 var tutorial_mode := false
@@ -360,6 +387,7 @@ func _ready() -> void:
 	randomize()
 	shell_audit = OS.get_cmdline_user_args().has("--shell-audit")
 	debug_hb = _hb_requested()
+	_coin_log = OS.get_cmdline_user_args().has("--coin-log") or OS.has_environment("THREE_SKIES_COIN_LOG")
 	tutorial_mode = bool(get_tree().get_meta("tutorial_mode", false))
 	network_play = bool(get_tree().get_meta("network_play", false))
 	network_host = bool(get_tree().get_meta("network_host", false))
@@ -1736,6 +1764,9 @@ func _spawn_gold_coin(gold_value: int = 1, tutorial_spawn: bool = false) -> void
 	var coin_center: Vector3 = gold_fountain.global_position
 	var spawn_position := coin_center + Vector3(cos(coin_angle) * coin_radius, 0.45, sin(coin_angle) * coin_radius)
 	coin.global_position = clamp_to_arena(spawn_position)
+	var coin_id := next_coin_id
+	next_coin_id += 1
+	coin.set_meta("coin_id", coin_id)
 	coin.set_meta("gold_value", gold_value)
 	coin.set_meta("tutorial", tutorial_spawn)
 	if tutorial_spawn:
@@ -1748,9 +1779,20 @@ func _spawn_gold_coin(gold_value: int = 1, tutorial_spawn: bool = false) -> void
 		coin.set_meta("settle", 0.0)
 		coin.set_meta("age", 0.0)
 	gold_coins.append(coin)
+	if _coin_log:
+		print("[COIN] spawn id=%d x=%.2f z=%.2f count=%d value=%d" % [
+			coin_id, coin.global_position.x, coin.global_position.z,
+			gold_coins.size(), gold_value,
+		])
 
 
 func _update_gold_fountain(delta: float) -> void:
+	# A guest never simulates coins: it renders the host's list and waits for
+	# the host's pickup events. Offline play and the tutorial keep the local
+	# path below unchanged.
+	if _uses_remote_coins():
+		_update_remote_coins(delta)
+		return
 	if not tutorial_mode:
 		gold_coin_timer -= delta
 		if gold_coin_timer <= 0.0:
@@ -1775,7 +1817,9 @@ func _update_gold_fountain(delta: float) -> void:
 			if age >= 8.0:
 				_respawn_tutorial_coin(coin)
 				continue
-		var collector: HeroUnit = null
+		var collector: Node3D = null
+		var collector_hero: HeroUnit = null
+		var collector_remote_id := 0
 		# The fountain collision pushes the player about a metre away from its
 		# centre. Keep the tutorial pull tighter than the 5-6.2m coin ring so
 		# standing at the fountain cannot complete the task.
@@ -1792,24 +1836,254 @@ func _update_gold_fountain(delta: float) -> void:
 			if distance < closest_distance:
 				closest_distance = distance
 				collector = hero
+				collector_hero = hero
+		# Guests do not simulate coins. The host pulls the coin to the guest's
+		# real RemotePlayer position and removes it, so the pickup is decided by
+		# one simulation for the whole room.
+		if _coin_sync_enabled():
+			for remote_id in remote_players.keys():
+				var remote = remote_players[remote_id]
+				if remote == null or not is_instance_valid(remote):
+					continue
+				if bool(remote.get("is_bot")) or bool(remote.get("dead")):
+					continue
+				var remote_distance := Vector2(
+					(remote as Node3D).global_position.x - coin.global_position.x,
+					(remote as Node3D).global_position.z - coin.global_position.z
+				).length()
+				if remote_distance < closest_distance:
+					closest_distance = remote_distance
+					collector = remote as Node3D
+					collector_hero = null
+					collector_remote_id = int(remote_id)
 		if collector == null:
 			continue
 		var collector_target := collector.global_position + Vector3(0.0, 0.8, 0.0)
 		coin.global_position = coin.global_position.move_toward(collector_target, GOLD_COIN_PULL_SPEED * delta)
 		if coin.global_position.distance_to(collector_target) <= 0.75:
 			var coin_value := int(coin.get_meta("gold_value", 1))
+			var coin_id := int(coin.get_meta("coin_id", 0))
 			_release_gold_coin(coin)
 			gold_coins.remove_at(index)
-			collector.match_coins_collected += 1
-			if collector.is_player:
-				play_sfx("coin_pickup", -10.0)
-				award_gold(coin_value)
-				if network_play and NetworkManager.server_protocol >= 4:
-					NetworkManager.send_coin_pickup(coin_value)
-				if tutorial_mode and tutorial_controller != null:
-					tutorial_controller.call("on_coin_collected")
-			else:
-				collector.bot_gold += coin_value
+			coin_pickup_total += 1
+			var by_id := collector_remote_id
+			if collector_hero != null:
+				by_id = int(collector_hero.network_id)
+				collector_hero.match_coins_collected += 1
+				if collector_hero.is_player:
+					by_id = int(NetworkManager.local_peer_id)
+					play_sfx("coin_pickup", -10.0)
+					award_gold(coin_value)
+					if network_play and NetworkManager.server_protocol >= 4:
+						NetworkManager.send_coin_pickup(coin_value)
+					if tutorial_mode and tutorial_controller != null:
+						tutorial_controller.call("on_coin_collected")
+				else:
+					collector_hero.bot_gold += coin_value
+			# Guests receive this event in the next coin_state and credit their
+			# own gold; the host only records it (one authority for the list).
+			if _coin_sync_enabled():
+				_record_coin_pick(coin_id, by_id, coin_value)
+			if _coin_log:
+				print("[COIN] pickup id=%d by=%d value=%d total=%d" % [
+					coin_id, by_id, coin_value, coin_pickup_total,
+				])
+
+
+func _coin_sync_enabled() -> bool:
+	return network_play and NetworkManager.coin_sync
+
+
+func _uses_remote_coins() -> bool:
+	return _coin_sync_enabled() and not network_host and not coin_sync_fallback
+
+
+## Host: one pickup event. Kept for COIN_PICK_KEEP_MSEC so a dropped snapshot
+## still credits a guest; the guest dedupes by (source host, by, id).
+func _record_coin_pick(coin_id: int, by_id: int, value: int) -> void:
+	_coin_pick_seq += 1
+	coin_pick_log.append({
+		"id": _coin_pick_seq,
+		"coin": coin_id,
+		"by": by_id,
+		"value": value,
+		"t": Time.get_ticks_msec(),
+	})
+	if coin_pick_log.size() > COIN_PICK_LOG_MAX:
+		coin_pick_log.pop_front()
+
+
+## Host: full snapshot to the server. Missing "coins"/"picks" means empty on
+## the guest side, so an empty list correctly clears every displayed coin.
+func _send_coin_state() -> void:
+	var coins: Array = []
+	for coin in gold_coins:
+		if coin == null or not is_instance_valid(coin) or not coin.visible:
+			continue
+		var coin_id := int(coin.get_meta("coin_id", 0))
+		if coin_id <= 0:
+			continue
+		coins.append({
+			"id": coin_id,
+			"x": snappedf(coin.global_position.x, 0.01),
+			"z": snappedf(coin.global_position.z, 0.01),
+			"value": clampi(int(coin.get_meta("gold_value", 1)), 1, 5),
+		})
+	var now := Time.get_ticks_msec()
+	var picks: Array = []
+	for entry in coin_pick_log:
+		if now - int(entry.get("t", 0)) > COIN_PICK_KEEP_MSEC:
+			continue
+		picks.append({
+			"id": int(entry.get("id", 0)),
+			"by": int(entry.get("by", 0)),
+			"value": int(entry.get("value", 1)),
+		})
+	NetworkManager.send_coin_state(coins, picks)
+	if _coin_log and _coin_state_sent < 3:
+		_coin_state_sent += 1
+		print("[COIN] state tx n=%d picks=%d host=%s live=%s" % [
+			coins.size(), picks.size(), str(network_host), str(state),
+		])
+
+
+func _on_coin_state_received(coins: Array, picks: Array, source_id: int) -> void:
+	if _coin_log and _coin_state_rx_logged < 3:
+		_coin_state_rx_logged += 1
+		print("[COIN] state rx n=%d picks=%d src=%d state=%s remote=%s" % [
+			coins.size(), picks.size(), source_id, str(state), str(_uses_remote_coins()),
+		])
+	if not _coin_sync_enabled() or network_host or state != "live":
+		return
+	var first_snapshot := not coin_sync_ever
+	coin_sync_ever = true
+	coin_sync_wait = 0.0
+	if coin_sync_fallback:
+		# A new host started sending after the old-host fallback: drop the
+		# local coins before applying the authoritative list.
+		coin_sync_fallback = false
+		_clear_local_coins_for_remote()
+		if _coin_log:
+			print("[COIN] sync recovered from local fallback")
+	if first_snapshot and _coin_log:
+		print("[COIN] sync first snapshot src=%d n=%d" % [source_id, coins.size()])
+	_apply_remote_coin_state(coins)
+	_apply_remote_coin_picks(picks, source_id)
+
+
+func _clear_local_coins_for_remote() -> void:
+	for coin in gold_coins:
+		if coin != null and is_instance_valid(coin):
+			_release_gold_coin(coin)
+	gold_coins.clear()
+	remote_coin_nodes.clear()
+	remote_coin_targets.clear()
+
+
+func _apply_remote_coin_state(coins: Array) -> void:
+	var seen: Dictionary = {}
+	for entry in coins:
+		if not entry is Dictionary:
+			continue
+		var coin_id := int(entry.get("id", 0))
+		if coin_id <= 0:
+			continue
+		var x := float(entry.get("x", 0.0))
+		var z := float(entry.get("z", 0.0))
+		if not is_finite(x) or not is_finite(z):
+			continue
+		var target := Vector3(x, 0.45, z)
+		var node := remote_coin_nodes.get(coin_id) as MeshInstance3D
+		if node == null or not is_instance_valid(node):
+			node = _acquire_gold_coin_node()
+			if node == null:
+				continue
+			remote_coin_nodes[coin_id] = node
+			node.global_position = target
+			if _coin_log:
+				print("[COIN] view spawn id=%d x=%.2f z=%.2f" % [coin_id, x, z])
+		node.set_meta("coin_id", coin_id)
+		node.set_meta("gold_value", clampi(int(entry.get("value", 1)), 1, 5))
+		node.set_meta("tutorial", false)
+		remote_coin_targets[coin_id] = target
+		node.visible = true
+		seen[coin_id] = true
+	for coin_id in remote_coin_nodes.keys():
+		if seen.has(coin_id):
+			continue
+		var node := remote_coin_nodes.get(coin_id) as Node3D
+		remote_coin_nodes.erase(coin_id)
+		remote_coin_targets.erase(coin_id)
+		if node != null and is_instance_valid(node):
+			_release_gold_coin(node)
+		if _coin_log:
+			print("[COIN] view remove id=%d" % int(coin_id))
+	gold_coins.clear()
+	for coin_id in remote_coin_nodes.keys():
+		var node := remote_coin_nodes.get(coin_id) as Node3D
+		if node != null and is_instance_valid(node):
+			gold_coins.append(node)
+
+
+func _update_remote_coins(delta: float) -> void:
+	for coin_id in remote_coin_nodes.keys():
+		var node := remote_coin_nodes.get(coin_id) as Node3D
+		if node == null or not is_instance_valid(node):
+			remote_coin_nodes.erase(coin_id)
+			remote_coin_targets.erase(coin_id)
+			continue
+		node.rotation.y += delta * 2.0
+		var target: Vector3 = remote_coin_targets.get(coin_id, node.global_position)
+		# The host sends 5 snapshots a second; a short interpolation hides the
+		# step when a bot pulls a coin and keeps the guest view smooth.
+		node.global_position = node.global_position.lerp(target, 1.0 - exp(-12.0 * delta))
+
+
+func _apply_remote_coin_picks(picks: Array, source_id: int) -> void:
+	var local_id := int(NetworkManager.local_peer_id)
+	for entry in picks:
+		if not entry is Dictionary:
+			continue
+		var pick_id := int(entry.get("id", 0))
+		var by_id := int(entry.get("by", 0))
+		var value := clampi(int(entry.get("value", 1)), 1, 5)
+		if pick_id <= 0 or by_id == 0:
+			continue
+		var key := "%d:%d:%d" % [source_id, by_id, pick_id]
+		if _coin_seen_pick_keys.has(key):
+			continue
+		_coin_seen_pick_keys[key] = true
+		while _coin_seen_pick_keys.size() > 512:
+			_coin_seen_pick_keys.erase(_coin_seen_pick_keys.keys()[0])
+		coin_picks_received += 1
+		if by_id != local_id:
+			continue
+		if player != null and is_instance_valid(player):
+			player.match_coins_collected += 1
+		play_sfx("coin_pickup", -10.0)
+		award_gold(value)
+		if NetworkManager.server_protocol >= 4:
+			NetworkManager.send_coin_pickup(value)
+		if _coin_log:
+			print("[COIN] pickup id=%d by=%d value=%d credited=1 total=%d" % [
+				pick_id, by_id, value, coin_picks_received,
+			])
+
+
+func _acquire_gold_coin_node() -> MeshInstance3D:
+	if not _ensure_gold_coin_assets():
+		return null
+	var coin: MeshInstance3D = null
+	if not gold_coin_pool.is_empty():
+		coin = gold_coin_pool.pop_back() as MeshInstance3D
+	if coin == null:
+		coin = _new_gold_coin()
+	coin.mesh = gold_coin_mesh
+	coin.material_override = gold_coin_material
+	coin.visible = true
+	coin.scale = Vector3.ONE
+	coin.rotation = Vector3.ZERO
+	return coin
 
 
 func _respawn_tutorial_coin(coin: Node3D) -> void:
@@ -3342,6 +3616,17 @@ func _process(delta: float) -> void:
 			if shell_alive:
 				shell_pos = shell.global_position
 			NetworkManager.send_shell_state(shell_alive, shell_pos.x, shell_pos.y, shell_pos.z, shell_phase, shell_timer, shell_spawn_id)
+	if _coin_sync_enabled() and network_host and state == "live" and not NetworkManager.is_focus_hidden():
+		coin_sync_timer += delta
+		if coin_sync_timer >= COIN_SYNC_INTERVAL:
+			coin_sync_timer = 0.0
+			_send_coin_state()
+	if _coin_sync_enabled() and not network_host and state == "live" and not coin_sync_ever:
+		coin_sync_wait += delta
+		if coin_sync_wait >= 3.0:
+			coin_sync_fallback = true
+			if _coin_log:
+				print("[COIN] no host snapshots for 3 s -> local fallback")
 	if network_play and state == "live":
 		_update_bot_heartbeat(delta)
 	if not shop_pending_item.is_empty() and state == "live":
@@ -5497,6 +5782,8 @@ func _setup_network_play() -> void:
 		NetworkManager.match_score_updated.connect(_on_match_score_updated)
 	if not NetworkManager.match_event_received.is_connected(_on_match_event_received):
 		NetworkManager.match_event_received.connect(_on_match_event_received)
+	if not NetworkManager.coin_state_received.is_connected(_on_coin_state_received):
+		NetworkManager.coin_state_received.connect(_on_coin_state_received)
 	if not NetworkManager.match_finished.is_connected(_on_network_match_finished):
 		NetworkManager.match_finished.connect(_on_network_match_finished)
 	if not NetworkManager.disconnected.is_connected(_on_network_disconnected):
@@ -6060,6 +6347,7 @@ func _on_network_host_changed(new_host_id: int) -> void:
 	network_host = NetworkManager.is_host
 	print("[NET] host changed -> ", new_host_id, " local_host=", network_host)
 	_migrate_log("signal.received host=%d local=%s" % [new_host_id, str(network_host)], handler_started)
+	_handle_coin_host_change(network_host)
 	if network_host:
 		if state == "live":
 			# Cheap by design: dropping the guest copy of the shell and moving
@@ -6070,6 +6358,45 @@ func _on_network_host_changed(new_host_id: int) -> void:
 			_migrate_log("shell.reset", shell_started)
 		_run_host_migration()
 	_migrate_log("handler.total", handler_started)
+
+
+## A host change swaps coin ownership. A new host adopts the coins it already
+## displays (their ids stay unique by continuing after the highest one); a
+## former host drops its local list and waits for the new host's snapshot, so
+## the room never renders two lists at once.
+func _handle_coin_host_change(became_host: bool) -> void:
+	if not _coin_sync_enabled():
+		return
+	coin_sync_fallback = false
+	coin_sync_wait = 0.0
+	coin_sync_timer = 0.0
+	if became_host:
+		var max_id := 0
+		for coin in gold_coins:
+			if coin != null and is_instance_valid(coin):
+				max_id = maxi(max_id, int(coin.get_meta("coin_id", 0)))
+		for coin_id in remote_coin_nodes.keys():
+			max_id = maxi(max_id, int(coin_id))
+		next_coin_id = max_id + 1
+		remote_coin_nodes.clear()
+		remote_coin_targets.clear()
+		coin_pick_log.clear()
+		_coin_pick_seq = 0
+		_coin_state_sent = 0
+		_coin_state_rx_logged = 0
+		if _coin_log:
+			print("[COIN] adopted host coins n=%d next_id=%d" % [gold_coins.size(), next_coin_id])
+	else:
+		for coin in gold_coins:
+			if coin != null and is_instance_valid(coin):
+				_release_gold_coin(coin)
+		gold_coins.clear()
+		remote_coin_nodes.clear()
+		remote_coin_targets.clear()
+		coin_sync_ever = false
+		_coin_state_rx_logged = 0
+		if _coin_log:
+			print("[COIN] dropped host coins, waiting for the new host")
 
 
 # We inherited the shell simulation: drop the guest copy and wait for the next
