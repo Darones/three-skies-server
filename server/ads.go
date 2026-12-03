@@ -151,7 +151,7 @@ func (service *api) handleInterstitialShown(w http.ResponseWriter, r *http.Reque
 	// watched ad even if the client-side stats batch never flushes. The client
 	// deliberately does not send its own ok=true ad_result for interstitial, so
 	// the ad is never counted twice.
-	service.recordStats(statsEvent{
+	service.recordStats(r.Context(), statsEvent{
 		Event:    "ad_result",
 		PlayerID: request.PlayerID,
 		Payload: map[string]any{

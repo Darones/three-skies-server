@@ -61,8 +61,11 @@ const (
 	// production report). Only packets prove a client is alive, so after
 	// this window the host role moves to the player with the freshest
 	// traffic. The client sends state and bot_states at 12 Hz, so a real
-	// host misses over a hundred packets before this fires.
-	wsHostSilenceDefault = 10 * time.Second
+	// host misses ~48 packets before this fires. Four seconds keeps a visible
+	// 3.5 s main-thread hitch (a shader link) from causing a false migration,
+	// while the visible freeze stays under the five-second acceptance budget
+	// (client adoption of the bots adds ~0.2 s: 4 s + 0.2 s ≈ 4.2–4.5 s).
+	wsHostSilenceDefault = 4 * time.Second
 
 	// wsBotTickLogPeriod is the debug heartbeat interval for a live room:
 	// "[WS] bots tick room=... bots=N moved=M" once per period. A frozen
@@ -456,6 +459,10 @@ type wsIncoming struct {
 	Duration     float64         `json:"duration"`
 	Bots         []wsBotSnapshot `json:"bots"`
 	Shell        *wsShellState   `json:"shell"`
+	// Coins is the host's authoritative fountain coin list. Picks carries the
+	// most recent pickup events so a lost snapshot still credits a guest.
+	Coins []wsCoinState `json:"coins"`
+	Picks []wsCoinPick  `json:"picks"`
 }
 
 type wsBotSnapshot struct {
@@ -485,6 +492,23 @@ type wsShellState struct {
 	Phase   string  `json:"phase,omitempty"`
 	Timer   float64 `json:"timer,omitempty"`
 	SpawnID int64   `json:"spawn_id,omitempty"`
+}
+
+// wsCoinState is one fountain coin in the host's list. The server relays it
+// without owning the coin: the host is the only writer (spawn/pickup/respawn).
+type wsCoinState struct {
+	ID    int64   `json:"id"`
+	X     float64 `json:"x"`
+	Z     float64 `json:"z"`
+	Value int     `json:"value,omitempty"`
+}
+
+// wsCoinPick is a pickup that already happened on the host. Guests apply the
+// ones whose By is their own peer id (credit) and count the rest (stats).
+type wsCoinPick struct {
+	ID    int64 `json:"id"`
+	By    int64 `json:"by"`
+	Value int   `json:"value"`
 }
 
 type wsCrystalState struct {
@@ -632,6 +656,12 @@ type wsOutgoing struct {
 	TestRoom bool   `json:"test_room,omitempty"`
 	OpenRoom bool   `json:"open_room,omitempty"`
 	RoomCode string `json:"room_code,omitempty"`
+	// CoinSync tells a new client that this server relays the host's fountain
+	// coin list. Old servers omit it, so the client keeps the old local coins
+	// instead of waiting for snapshots that never arrive.
+	CoinSync bool          `json:"coin_sync,omitempty"`
+	Coins    []wsCoinState `json:"coins,omitempty"`
+	Picks    []wsCoinPick  `json:"picks,omitempty"`
 }
 
 func newWebSocketHub(db *sql.DB) *wsHub {
@@ -848,7 +878,7 @@ func (h *wsHub) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 	h.clients[client.id] = client
 	h.mu.Unlock()
 
-	client.sendJSON(wsOutgoing{Type: "welcome", ID: client.id, Protocol: 5})
+	client.sendJSON(wsOutgoing{Type: "welcome", ID: client.id, Protocol: 5, CoinSync: true})
 	log.Printf("ws client %d connected", client.id)
 
 	go client.writePump()
@@ -3752,6 +3782,75 @@ func (h *wsHub) handleCoinPickup(client *wsClient, message wsIncoming) {
 	client.sendJSON(wsOutgoing{Type: "gold", Gold: gold})
 }
 
+// The host owns the fountain coins. It sends a full list (spawn, pickup,
+// respawn) and the server only relays it to the guests: no coin state is
+// stored here, and a guest's coin_state is ignored so a modified client cannot
+// erase or duplicate coins for the room.
+func (h *wsHub) handleCoinState(client *wsClient, message wsIncoming) {
+	debug := os.Getenv("THREE_SKIES_COIN_DEBUG") != ""
+	h.mu.Lock()
+	room := h.rooms[client.roomID]
+	if room == nil || room.state != "live" || room.hostID != client.id {
+		if debug {
+			roomID, hostID := int64(0), int64(0)
+			roomState := ""
+			if room != nil {
+				roomID, hostID, roomState = room.id, room.hostID, room.state
+			}
+			log.Printf("coin_state rejected from=%d room=%d host=%d state=%q coins=%d",
+				client.id, roomID, hostID, roomState, len(message.Coins))
+		}
+		h.mu.Unlock()
+		return
+	}
+	roomID := room.id
+	targets := roomClientsLocked(room, client.id)
+	h.mu.Unlock()
+	if debug {
+		log.Printf("coin_state relay from=%d room=%d guests=%d coins=%d picks=%d",
+			client.id, roomID, len(targets), len(message.Coins), len(message.Picks))
+	}
+	if len(targets) == 0 {
+		return
+	}
+	coins := make([]wsCoinState, 0, min(len(message.Coins), 64))
+	for _, coin := range message.Coins {
+		if len(coins) >= 64 {
+			break
+		}
+		if coin.ID <= 0 || !finite(coin.X) || !finite(coin.Z) {
+			continue
+		}
+		value := coin.Value
+		if value <= 0 || value > 5 {
+			value = 1
+		}
+		coins = append(coins, wsCoinState{
+			ID:    coin.ID,
+			X:     clampArenaX(coin.X),
+			Z:     clampArenaZ(coin.Z),
+			Value: value,
+		})
+	}
+	picks := make([]wsCoinPick, 0, min(len(message.Picks), 32))
+	for _, pick := range message.Picks {
+		if len(picks) >= 32 {
+			break
+		}
+		if pick.ID <= 0 || pick.By == 0 || pick.Value <= 0 || pick.Value > 5 {
+			continue
+		}
+		picks = append(picks, pick)
+	}
+	h.sendToClients(targets, wsOutgoing{
+		Type:     "coin_state",
+		RoomID:   roomID,
+		SourceID: client.id,
+		Coins:    coins,
+		Picks:    picks,
+	})
+}
+
 func (h *wsHub) handleBuyItem(client *wsClient, message wsIncoming) {
 	itemID := strings.TrimSpace(message.ItemID)
 	price, known := matchItemPrices[itemID]
@@ -4991,6 +5090,8 @@ func (c *wsClient) readPump() {
 			c.hub.handleWorldDamage(c, message)
 		case "coin_pickup":
 			c.hub.handleCoinPickup(c, message)
+		case "coin_state":
+			c.hub.handleCoinState(c, message)
 		case "buy_item":
 			c.hub.handleBuyItem(c, message)
 		case "crystal_pickup":
