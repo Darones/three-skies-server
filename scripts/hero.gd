@@ -95,23 +95,44 @@ const BOT_BASE_CAMP_MIN_RADIUS := 13.0
 # The server mirrors damage/hp in botProfiles (server/ws.go). `normal` is the
 # old behaviour and must stay exactly as it was.
 const BOT_PROFILES := {
+	# rookie/novice: battles 1-5 and 6-10 of a new player. The damage keys are
+	# neutral here; the server applies the authoritative cut (×0.5 / ×0.75) to
+	# the final bot hit. speed/ability_chance/react make the bot read as slow
+	# and hesitant without changing the normal profile.
+	"rookie": {
+		"damage": 0.8, "hp": 1.0, "interval": 1.4, "cooldown": 1.6,
+		"aggression_min": 0.15, "aggression_max": 0.45,
+		"think_min": 0.35, "think_max": 0.65,
+		"think_interval_min": 0.9, "think_interval_max": 1.4,
+		"speed": 0.7, "ability_chance": 0.25, "react": 1.8,
+	},
+	"novice": {
+		"damage": 0.8, "hp": 1.0, "interval": 1.25, "cooldown": 1.35,
+		"aggression_min": 0.2, "aggression_max": 0.7,
+		"think_min": 0.2, "think_max": 0.45,
+		"think_interval_min": 0.75, "think_interval_max": 1.15,
+		"speed": 0.85, "ability_chance": 0.55, "react": 1.3,
+	},
 	"easy": {
 		"damage": 0.6, "hp": 0.8, "interval": 1.35, "cooldown": 1.5,
 		"aggression_min": 0.2, "aggression_max": 0.5,
 		"think_min": 0.2, "think_max": 0.5,
 		"think_interval_min": 0.7, "think_interval_max": 1.1,
+		"speed": 1.0, "ability_chance": 1.0, "react": 1.0,
 	},
 	"normal": {
 		"damage": 0.8, "hp": 1.0, "interval": 1.15, "cooldown": 1.2,
 		"aggression_min": 0.2, "aggression_max": 1.0,
 		"think_min": 0.05, "think_max": 0.35,
 		"think_interval_min": 0.55, "think_interval_max": 0.9,
+		"speed": 1.0, "ability_chance": 1.0, "react": 1.0,
 	},
 	"hard": {
 		"damage": 1.0, "hp": 1.1, "interval": 1.0, "cooldown": 1.0,
 		"aggression_min": 0.6, "aggression_max": 1.0,
 		"think_min": 0.02, "think_max": 0.2,
 		"think_interval_min": 0.4, "think_interval_max": 0.7,
+		"speed": 1.0, "ability_chance": 1.0, "react": 1.0,
 	},
 }
 const AFK_TIMEOUT := 60.0
@@ -503,6 +524,9 @@ func setup(p_game: Node, p_class: int, p_team: int, p_player: bool) -> void:
 		attack_interval *= float(profile["interval"])
 		max_health *= float(profile["hp"])
 		health = max_health
+		# Gentle mode: a rookie bot walks slower (and then accelerates via the
+		# AI acceleration), so it is easier to outrun and to kite.
+		move_speed *= float(profile.get("speed", 1.0))
 		# характер: кто-то лезет первым, кто-то держится сзади
 		ai_aggression = randf_range(float(profile["aggression_min"]), float(profile["aggression_max"]))
 	attack_animation_duration = float(data.get("attack_anim_time", 0.45))
@@ -2684,6 +2708,10 @@ func _ai_abilities() -> void:
 		return
 	if game == null:
 		return
+	# Gentle mode: a rookie usually skips the whole decision (and therefore
+	# every skill), a novice skips it less often.
+	if not is_player and randf() > float(_bot_profile().get("ability_chance", 1.0)):
+		return
 	var enemy: HeroUnit = _nearest_attackable(global_position, 13.0, false) as HeroUnit
 	var dist := global_position.distance_to(enemy.global_position) if enemy != null else 99.0
 	var shell_target: SkyShell = game.shell
@@ -2874,7 +2902,7 @@ func _ai_pick_goal() -> void:
 	if target != null and (not is_instance_valid(target) or bool(target.get("dead")) or _blocked_attack_node(target)):
 		target = null
 	if target != previous_target:
-		ai_target_lock = randf_range(0.3, 0.7)
+		ai_target_lock = randf_range(0.3, 0.7) * float(_bot_profile().get("react", 1.0))
 	ai_attack_target = target
 	if carrying:
 		ai_goal = _base_position()

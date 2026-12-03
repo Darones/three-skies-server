@@ -1869,7 +1869,7 @@ func _handle_match_start(message: Dictionary) -> void:
 	var players: Variant = message.get("match_players", [])
 	match_players = players if players is Array else []
 	bot_difficulty = String(message.get("bot_difficulty", "normal")).to_lower()
-	if bot_difficulty not in ["easy", "normal", "hard"]:
+	if bot_difficulty not in ["rookie", "novice", "easy", "normal", "hard"]:
 		bot_difficulty = "normal"
 	assigned_team = 0
 	is_host = host_id == local_peer_id and local_peer_id > 0
@@ -1937,7 +1937,7 @@ func _handle_match_begin(message: Dictionary) -> void:
 	room_id = int(message.get("room_id", room_id))
 	host_id = int(message.get("host_id", host_id))
 	var begin_difficulty := String(message.get("bot_difficulty", bot_difficulty)).to_lower()
-	if begin_difficulty in ["easy", "normal", "hard"]:
+	if begin_difficulty in ["rookie", "novice", "easy", "normal", "hard"]:
 		bot_difficulty = begin_difficulty
 	var players: Variant = message.get("match_players", [])
 	if players is Array:
@@ -1967,7 +1967,7 @@ func _handle_match_takeover(message: Dictionary) -> void:
 	if message.has("class"):
 		local_class = clampi(int(message.get("class", local_class)), 0, 2)
 	var takeover_difficulty := String(message.get("bot_difficulty", bot_difficulty)).to_lower()
-	if takeover_difficulty in ["easy", "normal", "hard"]:
+	if takeover_difficulty in ["rookie", "novice", "easy", "normal", "hard"]:
 		bot_difficulty = takeover_difficulty
 	var players: Variant = message.get("match_players", [])
 	if players is Array:

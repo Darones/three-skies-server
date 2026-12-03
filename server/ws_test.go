@@ -1326,21 +1326,43 @@ func TestBotClassesFillMissingTeamClasses(t *testing.T) {
 
 func TestBotDifficultyForNoviceRoom(t *testing.T) {
 	room := &wsRoom{novice: true, humanCount: 1}
-	room.players[0] = &wsClient{matchesPlayed: 2}
-	if got := botDifficultyForRoom(room); got != "easy" {
-		t.Fatalf("first novice matches should be easy, got %q", got)
+	room.players[0] = &wsClient{matchesPlayed: 0}
+	if got := botDifficultyForRoom(room); got != "rookie" {
+		t.Fatalf("battle 1 should be rookie, got %q", got)
+	}
+	room.players[0].matchesPlayed = 4
+	if got := botDifficultyForRoom(room); got != "rookie" {
+		t.Fatalf("battle 5 should stay rookie, got %q", got)
 	}
 	room.players[0].matchesPlayed = 5
-	if got := botDifficultyForRoom(room); got != "normal" {
-		t.Fatalf("middle novice matches should be normal, got %q", got)
+	if got := botDifficultyForRoom(room); got != "novice" {
+		t.Fatalf("battle 6 should be novice, got %q", got)
 	}
 	room.players[0].matchesPlayed = 9
+	if got := botDifficultyForRoom(room); got != "novice" {
+		t.Fatalf("battle 10 should stay novice, got %q", got)
+	}
+	room.players[0].matchesPlayed = 10
 	if got := botDifficultyForRoom(room); got != "normal" {
-		t.Fatalf("late novice matches should stay normal, got %q", got)
+		t.Fatalf("battle 11 must be normal, got %q", got)
 	}
 	room.novice = false
+	room.players[0].matchesPlayed = 0
 	if got := botDifficultyForRoom(room); got != "normal" {
 		t.Fatalf("normal pool must stay normal, got %q", got)
+	}
+}
+
+func TestBotDamageScaleForRoom(t *testing.T) {
+	cases := map[string]float64{"rookie": 0.5, "novice": 0.75, "normal": 1.0, "easy": 1.0}
+	for difficulty, want := range cases {
+		room := &wsRoom{botDifficulty: difficulty}
+		if got := botDamageScaleForRoom(room); got != want {
+			t.Fatalf("%s damage scale = %v, want %v", difficulty, got, want)
+		}
+	}
+	if got := botDamageScaleForRoom(nil); got != 1.0 {
+		t.Fatalf("nil room damage scale = %v, want 1.0", got)
 	}
 }
 
@@ -1353,8 +1375,10 @@ func TestNoviceAfterMatchesOnlyGraduates(t *testing.T) {
 	}{
 		{1, 1, true, true},
 		{5, 3, true, true},
-		{5, 4, true, false},
+		{5, 5, true, true},
+		{9, 9, true, true},
 		{10, 0, true, false},
+		{10, 10, true, false},
 		{1, 1, false, false},
 		{10, 10, false, false},
 	}
@@ -1366,9 +1390,17 @@ func TestNoviceAfterMatchesOnlyGraduates(t *testing.T) {
 }
 
 func TestBotProfilesMatchClientContract(t *testing.T) {
+	rookie := botProfileFor("rookie")
+	novice := botProfileFor("novice")
 	easy := botProfileFor("easy")
 	normal := botProfileFor("normal")
 	hard := botProfileFor("hard")
+	if rookie.damage != 0.8 || rookie.hp != 1.0 {
+		t.Fatalf("rookie profile = %+v", rookie)
+	}
+	if novice.damage != 0.8 || novice.hp != 1.0 {
+		t.Fatalf("novice profile = %+v", novice)
+	}
 	if easy.damage != 0.6 || easy.hp != 0.8 {
 		t.Fatalf("easy profile = %+v", easy)
 	}
@@ -1394,7 +1426,7 @@ func TestNoviceRoomsDoNotMixWithNormalRooms(t *testing.T) {
 	}
 }
 
-func TestStartRoomAppliesEasyBotProfile(t *testing.T) {
+func TestStartRoomAppliesRookieBotProfile(t *testing.T) {
 	hub := newWebSocketHub(nil)
 	room := &wsRoom{id: 1, state: "waiting", humanCount: 1, hostID: 1, novice: true}
 	client := newTestClient(1, 0, 0, 0)
@@ -1404,17 +1436,17 @@ func TestStartRoomAppliesEasyBotProfile(t *testing.T) {
 	if room.loadingTimer != nil {
 		defer room.loadingTimer.Stop()
 	}
-	if message.BotDifficulty != "easy" {
-		t.Fatalf("first novice match should be easy, got %q", message.BotDifficulty)
+	if message.BotDifficulty != "rookie" {
+		t.Fatalf("first novice match should be rookie, got %q", message.BotDifficulty)
 	}
 	for _, player := range message.MatchPlayers {
 		if !player.Bot {
 			continue
 		}
-		wantHP := classBaseHP[player.Class] * 0.8
-		wantDamage := classBaseDamage[player.Class] * 0.6
+		wantHP := classBaseHP[player.Class] * 1.0
+		wantDamage := classBaseDamage[player.Class] * 0.8
 		if player.MaxHP != wantHP || player.AttackDamage != wantDamage {
-			t.Fatalf("easy bot stats = hp %.0f dmg %.0f, want hp %.0f dmg %.0f", player.MaxHP, player.AttackDamage, wantHP, wantDamage)
+			t.Fatalf("rookie bot stats = hp %.0f dmg %.0f, want hp %.0f dmg %.0f", player.MaxHP, player.AttackDamage, wantHP, wantDamage)
 		}
 	}
 	if room.finishTimer != nil {

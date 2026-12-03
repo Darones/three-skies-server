@@ -168,6 +168,17 @@ type botProfile struct {
 }
 
 var botProfiles = map[string]botProfile{
+	// rookie/novice keep the normal HP and base damage here: the real damage
+	// cut for a beginner comes from botDamageScaleForRoom below, which is
+	// applied to the final validated hit.
+	"rookie": {
+		damage: 0.8, hp: 1.0, attackInterval: 1.4, abilityCooldown: 1.6,
+		aggressionMin: 0.15, aggressionMax: 0.45,
+	},
+	"novice": {
+		damage: 0.8, hp: 1.0, attackInterval: 1.25, abilityCooldown: 1.35,
+		aggressionMin: 0.2, aggressionMax: 0.7,
+	},
 	"easy": {
 		damage: 0.6, hp: 0.8, attackInterval: 1.35, abilityCooldown: 1.5,
 		aggressionMin: 0.2, aggressionMax: 0.5,
@@ -204,22 +215,43 @@ func botDifficultyForRoom(room *wsRoom) string {
 			minMatches = player.matchesPlayed
 		}
 	}
-	if humans == 0 || minMatches >= 8 {
+	if humans == 0 {
 		return "normal"
 	}
-	if minMatches <= 3 {
-		return "easy"
+	// matches_played counts FINISHED battles, so battle N runs with
+	// matches_played = N-1: rookie covers battles 1-5, novice 6-10.
+	switch {
+	case minMatches <= 4:
+		return "rookie"
+	case minMatches <= 9:
+		return "novice"
 	}
 	return "normal"
 }
 
-// noviceAfterMatches only ever graduates a player; it never promotes an
-// existing non-novice back into the novice pool.
-func noviceAfterMatches(matches, wins int, current bool) bool {
-	if matches >= 10 {
-		return false
+// botDamageScaleForRoom is the authoritative beginner damage cut. It is
+// applied to the final validated hit of a bot (and its shell hit), so it holds
+// even if the client rolls a high crit: relative to the normal profile it is
+// exactly -50% in battles 1-5 and -25% in battles 6-10.
+func botDamageScaleForRoom(room *wsRoom) float64 {
+	if room == nil {
+		return 1.0
 	}
-	if matches >= 5 && wins*5 >= matches*4 {
+	switch room.botDifficulty {
+	case "rookie":
+		return 0.5
+	case "novice":
+		return 0.75
+	}
+	return 1.0
+}
+
+// noviceAfterMatches only ever graduates a player; it never promotes an
+// existing non-novice back into the novice pool. Graduation is purely the
+// ten finished battles: a win streak must not push a beginner out of the
+// gentle pool early, the whole 1-10 range keeps the softer bots.
+func noviceAfterMatches(matches, _ int, current bool) bool {
+	if matches >= 10 {
 		return false
 	}
 	return current
@@ -3750,6 +3782,12 @@ func (h *wsHub) handleAttackIntent(client *wsClient, message wsIncoming) {
 	if skill == "ult_lightning_storm" && damage > mageUltDamageCap {
 		damage = mageUltDamageCap
 	}
+	// Gentle-mode bots hit softer: the scale is relative to the normal
+	// profile (rookie -50%, novice -25%) and is applied to the final validated
+	// hit, so a forged high roll cannot bypass it.
+	if source.bot != nil {
+		damage *= botDamageScaleForRoom(room)
+	}
 	if target.client != nil {
 		damage *= 1.0 - damageReductionFor(target.client)
 	}
@@ -3936,6 +3974,11 @@ func (h *wsHub) handleShellAttack(client *wsClient, message wsIncoming) {
 	// The shell is a PvE object; keep the legacy 800 cap so the shell kill
 	// timing is unchanged. The PvP damage cap is enforced in handleAttackIntent.
 	damage := math.Min(message.Amount, 800.0)
+	// Gentle-mode bots damage the shell less as well; the 800 cap above still
+	// bounds a forged packet.
+	if source.bot != nil {
+		damage *= botDamageScaleForRoom(room)
+	}
 	room.shell.HP = math.Max(0, room.shell.HP-damage)
 	died := room.shell.HP <= 0
 	if died {
