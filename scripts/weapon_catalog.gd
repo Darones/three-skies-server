@@ -37,6 +37,11 @@ const ITEMS := {
 		"owner": "Оружие · Лучник Света", "price": 1000,
 		"rarity": "Оружие", "skins": [0, 2, 3], "two_handed": true,
 		"hand": "handslot.r", "mesh": "res://art/generated/kaykit_weapons/crossbow_2h.res",
+		# Right-hand grip copied from the KayKit-authored crossbow node inside
+		# the fairy rig (translation -0.1046/-0.0104/0, yaw +90): the stock is
+		# baked along +Z, so without it the crossbow points across the hand.
+		"position": Vector3(-0.104628, -0.010374, 0.0),
+		"rotation": Vector3(0.0, 90.0, 0.0),
 		"icon": "res://ui/shop/weapons/gear_2h_crossbow_shop.png",
 		"description": "Тяжёлый арбалет из пака Adventurers.",
 	},
@@ -88,6 +93,11 @@ const ITEMS := {
 		"owner": "Оружие · Лучник Тьмы", "price": 1000,
 		"rarity": "Оружие", "skins": [6], "two_handed": false,
 		"hand": "handslot.r", "mesh": "res://art/generated/kaykit_weapons/crossbow.res",
+		# Same right-hand grip as item 202 / the fairy rig's own crossbow: the
+		# skeleton crossbow mesh is baked with its stock along +Z, and a bare
+		# identity under `handslot.r` turned the weapon across the hand.
+		"position": Vector3(-0.104628, -0.010374, 0.0),
+		"rotation": Vector3(0.0, 90.0, 0.0),
 		"icon": "res://ui/shop/weapons/gear_skel_crossbow_shop.png",
 		"description": "Арбалет Скелета-Разбойника.",
 	},

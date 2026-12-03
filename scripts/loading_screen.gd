@@ -1168,16 +1168,26 @@ func _class_portrait(index: int) -> Texture2D:
 		_: return FAIRY
 
 
-## The skin's 2D card (portrait, same art as the shop/lobby) when the slot
-## wears a legal skin; the class face otherwise.
+## The skin's face when the slot wears a legal skin; the class face otherwise.
+## The avatar frame is a square (KEEP_ASPECT_COVERED), so the tall 3:4 shop card
+## (480x640) was cut into a torso. Same order as the lobby avatar
+## (lobby.gd::_refresh_avatar): face -> card -> icon, then the class face.
 func _skin_portrait(skin_id: int, class_index: int) -> Texture2D:
 	var skin := SkinCatalog.get_item(skin_id)
 	if skin.is_empty():
 		return _class_portrait(class_index)
-	var path := String(skin.get('card', skin.get('icon', '')))
-	if path.is_empty():
-		return _class_portrait(class_index)
-	var texture := load(path) as Texture2D
+	var texture: Texture2D = null
+	var face_path := String(skin.get('face', ''))
+	if not face_path.is_empty():
+		texture = load(face_path) as Texture2D
+	if texture == null:
+		var card_path := String(skin.get('card', ''))
+		if not card_path.is_empty():
+			texture = load(card_path) as Texture2D
+	if texture == null:
+		var icon_path := String(skin.get('icon', ''))
+		if not icon_path.is_empty():
+			texture = load(icon_path) as Texture2D
 	return texture if texture != null else _class_portrait(class_index)
 
 

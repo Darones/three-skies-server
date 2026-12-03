@@ -121,7 +121,12 @@ func setup(player_id: int, info: Dictionary) -> void:
 	team = clampi(int(info.get("team", 0)), 0, 1)
 	is_bot = bool(info.get("bot", false))
 	skin_id = _sanitize_skin_id(int(info.get("skin_id", 0)))
-	_last_bot_animation = String(info.get("animation", ""))
+	# The spawn snapshot must NOT seed the bot animation: it is almost always
+	# "run" (bots are already moving), and `apply_bot_state` plays a clip only
+	# when the string changes. Seeded with "run", the body built as Idle by
+	# `_play_idle` never got the first Running_A, so guests saw bots glide in
+	# Idle forever. An empty seed lets the first real snapshot own the clip.
+	_last_bot_animation = ""
 	var synced_max_hp := float(info.get("max_hp", 0.0))
 	_max_hp_synced = synced_max_hp > 0.0
 	max_health = synced_max_hp if _max_hp_synced else _class_max_hp()
@@ -477,7 +482,14 @@ func _play_bot_animation(anim_name: String) -> void:
 	var anim := _animation_player.get_animation(target)
 	if anim != null:
 		anim.loop_mode = Animation.LOOP_LINEAR if wanted in ["idle", "run", "walk"] else Animation.LOOP_NONE
+	if _animation_player.current_animation == target and _animation_player.is_playing():
+		# Already in this clip: playing it again would seek back to frame 0 and
+		# jerk the puppet mid-stride. This is the common case for the repeated
+		# "run"/"idle" snapshots after a body rebuild.
+		return
 	_animation_player.play(target)
+	if game != null and bool(game.get("shell_audit")):
+		print("[RANIM] id=%d anim=%s clip=%s" % [peer_id, anim_name, target])
 
 
 func _process(delta: float) -> void:
@@ -656,6 +668,10 @@ func _play_idle(holder: Node3D) -> void:
 	# `2H_Melee_Idle` first and remote heroes stood in a melee stance.
 	_move_anim = "idle"
 	_play_bot_animation("idle")
+	# A freshly built or respawned body starts on Idle. Forget the last network
+	# animation so the next snapshot ("run"/"walk") is applied instead of being
+	# swallowed as "no change" (that kept respawned bots in Idle for good).
+	_last_bot_animation = ""
 
 
 func _find_animation_player(node: Node) -> AnimationPlayer:

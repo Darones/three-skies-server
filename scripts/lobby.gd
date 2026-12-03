@@ -1782,7 +1782,9 @@ func _shop_item_label(item: Dictionary) -> String:
 
 
 ## Skins are tall cards, weapons are icons on the same plate: 3 in a row on a
-## desktop, 2 on a phone. Phone columns keep the art big enough to read.
+## desktop, 2 on a phone. Phone columns keep the art big enough to read. The
+## column count follows the real device profile only: a narrow browser window on
+## a desktop must not halve the row.
 func _shop_columns() -> int:
 	return 2 if DeviceProfile.mobile_ui else 3
 
@@ -1903,10 +1905,18 @@ func _shop_card_metrics() -> Vector2:
 	var fixed := 12.0 + sep * 2.0 + label_h + button_h
 	var view := get_viewport_rect().size
 	var outer_h := view.y * (0.98 if mobile else 0.82)
-	if shop_panel != null and is_instance_valid(shop_panel) and shop_panel.size.y > 40.0:
-		# The anchors of the panel are the truth (the desktop shop uses more of
-		# the window than the old 0.82 estimate).
-		outer_h = shop_panel.size.y
+	var panel_w := view.x * (0.96 if mobile else 0.78)
+	if shop_panel != null and is_instance_valid(shop_panel):
+		# Size from the ANCHORED panel box, never from the measured one: a card
+		# that reports a larger minimum grows the panel, and the next rebuild
+		# would size the cards from that grown height — a ratchet up to the
+		# 460 px clamp. Same rule as loading_screen.gd::_layout_roster.
+		var anchored_h := (shop_panel.anchor_bottom - shop_panel.anchor_top) * view.y
+		if anchored_h > 40.0:
+			outer_h = anchored_h
+		var anchored_w := (shop_panel.anchor_right - shop_panel.anchor_left) * view.x
+		if anchored_w > 80.0:
+			panel_w = anchored_w
 	var area_w := 0.0
 	var area_h := 0.0
 	if shop_cards_area != null and is_instance_valid(shop_cards_area) \
@@ -1919,13 +1929,12 @@ func _shop_card_metrics() -> Vector2:
 			page_h = shop_page_label.size.y
 		var margin_bottom := 6.0 if mobile else 12.0
 		var layout_gap := 6.0 if mobile else 10.0
-		area_w = shop_cards_row.size.x
+		area_w = minf(shop_cards_row.size.x, panel_w - (2.0 * 28.0 + 40.0))
 		# Measure the chrome from the nodes (the fallback font line boxes are
 		# taller than their font size), then keep the page row inside the panel.
 		area_h = outer_h - (area_rect.position.y - panel_top) - page_h \
 			- layout_gap - margin_bottom
 	if area_w < 80.0 or area_h < 80.0:
-		var panel_w := view.x * (0.96 if mobile else 0.78)
 		area_w = panel_w - (2.0 * 28.0 + 40.0)
 		area_h = outer_h - (12.0 if mobile else 24.0) - 3.0 * (6.0 if mobile else 10.0) \
 			- (38.0 if mobile else 46.0) - (46.0 if mobile else 58.0) - 32.0

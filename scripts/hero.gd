@@ -1447,11 +1447,13 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 
-## Fallback gear for a skeleton rig whose scene was compiled without hand
-## meshes (a stale exported `character.tscn` showed every skeleton with empty
-## hands). Item ids from WeaponCatalog: weapon + shield for the free defaults
-## and the bought Skeleton-Warrior.
+## Fallback gear for a rig scene that was compiled without hand meshes (a stale
+## exported `character.tscn` showed every skeleton with empty hands). Item ids
+## from WeaponCatalog: weapon + shield for the free defaults, the bought
+## Skeleton-Warrior, and the Ranger's bow (whose scene loses its `Bow` node in
+## the exported build too).
 const SKIN_FALLBACK_GEAR := {
+	3: [203, 0],    # Ranger: bow (left hand, grip matches the scene's own Bow)
 	4: [205, 305],  # Skeleton-Warrior: blade + large shield
 	5: [206, 307],  # Minion: axe + small shield
 	6: [208, 0],    # Skeleton-Rogue: crossbow, no shield

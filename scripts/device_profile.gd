@@ -26,7 +26,12 @@ const WEB_HIGH_RENDER_SCALE := 0.9
 const WEB_SHADOW_ATLAS := 2048
 const WEB_SHADOW_ATLAS_MOBILE := 1024
 
-const PHONE_PROBE_JS := "(function(){try{var ua=navigator.userAgent||'';var touch=(navigator.maxTouchPoints||0)>0;var coarse=false;try{coarse=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);}catch(e){}var uaPhone=/Android|iPhone|iPad|iPod|Mobi|Windows Phone/i.test(ua);var narrow=(window.innerWidth||0)<=900;return uaPhone||narrow||(touch&&coarse);}catch(e){return false;}})()"
+## A phone is a phone: a real phone UA, or a touch device with no mouse at all.
+## A narrow window alone is NOT a phone — a desktop browser resized under
+## 900 px (or zoomed in) used to flip the whole game to the 960x540 touch
+## layout, which also cost the shop its third card. `any-pointer: fine` is the
+## "a mouse is connected" answer on a touch laptop, so it wins over touch.
+const PHONE_PROBE_JS := "(function(){try{var ua=navigator.userAgent||'';var touch=(navigator.maxTouchPoints||0)>0;var coarse=false;var fine=false;try{coarse=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);fine=!!(window.matchMedia&&window.matchMedia('(any-pointer: fine)').matches);}catch(e){}var uaPhone=/Android|iPhone|iPad|iPod|Mobi|Windows Phone|Silk/i.test(ua);var w=window.innerWidth||0;var h=window.innerHeight||0;var narrow=w<=900&&h<=900;return uaPhone||(touch&&!fine&&(coarse||narrow));}catch(e){return false;}})()"
 
 var mobile_ui := false
 var is_web := false
@@ -135,8 +140,11 @@ func _ready() -> void:
 		touch_controls = true
 	elif OS.has_feature("web") and not force_desktop and (
 			_web_phone
-			or OS.has_feature("web_android") or OS.has_feature("web_ios")
-			or DisplayServer.is_touchscreen_available()):
+			or OS.has_feature("web_android") or OS.has_feature("web_ios")):
+		# DisplayServer.is_touchscreen_available() is not consulted on the web:
+		# Chrome reports touch support on a touch-screen desktop (and in touch
+		# emulation), which forced the phone layout onto a desktop. The JS probe
+		# already answers the phone question (UA, or touch without a mouse).
 		mobile_ui = true
 		touch_controls = true
 

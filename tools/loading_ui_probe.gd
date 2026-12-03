@@ -273,16 +273,18 @@ func _check_skin_cards(scene: Node) -> void:
 		{"id": 2, "name": "Варвар", "class": 0, "team": 0, "skin_id": 1, "bot": false},
 		{"id": 3, "name": "Светлый", "class": 1, "team": 0, "skin_id": 0, "bot": false},
 		{"id": -4, "name": "Скелет-воин", "class": 0, "team": 1, "skin_id": 4, "bot": true},
-		{"id": -5, "name": "Миньон", "class": 1, "team": 1, "skin_id": 5, "bot": true},
+		{"id": -5, "name": "Скелет-маг", "class": 1, "team": 1, "skin_id": 7, "bot": true},
 		{"id": -6, "name": "Скелет-разбойник", "class": 2, "team": 1, "skin_id": 6, "bot": true},
 	])
 	for _i in 5:
 		await get_tree().process_frame
 	var checks := [
-		[0, 0, "skin_3.webp", "Рейнджер"],
-		[1, 0, "skin_4.webp", "Скелет-воин"],
-		[1, 1, "skin_5.webp", "Миньон"],
-		[1, 2, "skin_6.webp", "Скелет-разбойник"],
+		# The square avatar frame must get the skin's FACE, not the tall 3:4
+		# shop card (that one was centre-cropped to a torso).
+		[0, 0, "face_3.webp", "Рейнджер"],
+		[1, 0, "face_4.webp", "Скелет-воин"],
+		[1, 1, "face_7.webp", "Скелет-маг"],
+		[1, 2, "face_6.webp", "Скелет-разбойник"],
 	]
 	for check in checks:
 		var team_index := int(check[0])

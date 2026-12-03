@@ -19,6 +19,8 @@ libraries = {
 bone_name = "handslot.r"
 
 [node name="1H_Crossbow" type="MeshInstance3D" parent="Visual/Rig_Medium/Skeleton3D/handslot_r"]
+position = Vector3(-0.104628, -0.010374, 0)
+rotation = Vector3(0, 1.5707963267949, 0)
 mesh = ExtResource("3_crossbow")
 
 [node name="chest_quiver" type="BoneAttachment3D" parent="Visual/Rig_Medium/Skeleton3D"]
