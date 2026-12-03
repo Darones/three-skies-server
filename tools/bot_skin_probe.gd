@@ -35,16 +35,16 @@ func _ready() -> void:
 	# A real network bot is not the player; bot_skin_id is the host-side skin.
 	host_bot.bot_skin_id = SKIN_HOST
 	add_child(host_bot)
-	host_bot.setup(null, 2, 0, false)
+	host_bot.setup(null, 2, 1, false)
 	host_bot.set_physics_process(false)
 	host_bot.global_position = Vector3(-2.0, 0.0, 0.0)
 	host_bot.rotation.y = PI + 0.35
 
-	var guest_bot := _make_remote(-3, 2, SKIN_HOST)
+	var guest_bot := _make_remote(-3, 2, SKIN_HOST, 1)
 	guest_bot.global_position = Vector3(0.0, 0.0, 0.0)
 	guest_bot.rotation.y = PI
 
-	var guest_warrior := _make_remote(-4, 0, SKIN_GUEST)
+	var guest_warrior := _make_remote(-4, 0, SKIN_GUEST, 1)
 	guest_warrior.global_position = Vector3(2.0, 0.0, 0.0)
 	guest_warrior.rotation.y = PI - 0.35
 
@@ -84,7 +84,8 @@ func _ready() -> void:
 	guest_bot.apply_skin(99)
 	await get_tree().process_frame
 	_results["unknown_skin_applied"] = int(guest_bot.skin_id)
-	_results["unknown_skin_ok"] = int(guest_bot.skin_id) == 0
+	# Unknown ids are never rendered; on Dark the safe body is the free minion.
+	_results["unknown_skin_ok"] = int(guest_bot.skin_id) == 5
 
 	_results["ok"] = _all_ok()
 	print("BOT_SKIN_PROBE_RESULT=", "PASS" if bool(_results["ok"]) else "FAIL", " ", JSON.stringify(_results))
@@ -93,14 +94,14 @@ func _ready() -> void:
 	get_tree().quit(0 if bool(_results["ok"]) else 1)
 
 
-func _make_remote(peer_id: int, hero_class: int, skin: int) -> Node:
+func _make_remote(peer_id: int, hero_class: int, skin: int, team_id := 1) -> Node:
 	var remote = load("res://scripts/remote_player.gd").new()
 	remote.name = "ProbeRemote_%d" % peer_id
 	add_child(remote)
 	remote.game = null
 	remote.setup(peer_id, {
 		"id": peer_id, "name": "БОТ 1234", "bot": true,
-		"class": hero_class, "class_known": true, "team": 0,
+		"class": hero_class, "class_known": true, "team": team_id,
 		"hp": 950.0, "max_hp": 950.0, "skin_id": skin,
 		"position": remote.global_position, "has_state": false,
 	})

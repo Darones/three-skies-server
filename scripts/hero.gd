@@ -411,6 +411,12 @@ var visual: Node3D
 # so death/respawn, fog occlusion and the bush fade all cover it for free.
 var blob_shadow: MeshInstance3D = null
 var model_fit_scale := 1.0
+# Scene the current visual was built from ("" for the placeholder body). Probes
+# and QA read this to prove which skin/body a hero really renders.
+var model_path := ""
+# Skin id the current visual was built with (0 = plain class body). Used by
+# refresh_side_skin() to rebuild exactly once when the team changes the answer.
+var _built_skin_id := -1
 var anim_player: AnimationPlayer = null
 var current_anim := ""
 var two_handed_attack_index := -1
@@ -774,7 +780,9 @@ func _vfx_palette() -> Dictionary:
 
 
 func _tutorial_effects_off() -> bool:
-	return game != null and is_instance_valid(game) and bool(game.get("tutorial_mode"))
+	# `game.get()` on a stub may return null; compare to true instead of
+	# bool(null), which is not a valid constructor in GDScript.
+	return game != null and is_instance_valid(game) and game.get("tutorial_mode") == true
 
 
 func _tutorial_fx_suppressed() -> bool:
@@ -1250,6 +1258,7 @@ func _mirror_crossbow_tuning(tuning: Dictionary) -> Transform3D:
 
 
 func _build_visual() -> void:
+	_built_skin_id = _equipped_skin_id()
 	var model := _load_model()
 	if model != null:
 		gear_nodes.clear()
@@ -1274,6 +1283,7 @@ func _build_visual() -> void:
 
 
 func _load_model() -> Node3D:
+	model_path = ""
 	var scene_path := ""
 	var skin_id := _equipped_skin_id()
 	if skin_id > 0:
@@ -1298,6 +1308,7 @@ func _load_model() -> Node3D:
 			scene_path = _find_model_scene(folder)
 	if scene_path.is_empty():
 		return null
+	model_path = scene_path
 	var packed := load(scene_path) as PackedScene
 	if packed == null:
 		return null
@@ -1462,24 +1473,58 @@ func _equipped_weapon_id() -> int:
 
 func _equipped_skin_id() -> int:
 	if not is_player and bot_skin_id > 0:
-		# Host-side showcase bot: the host assigned this id for the match.
-		return bot_skin_id
+		# Host-side showcase bot: the host assigned this id for the match, but
+		# enforce the side rule again so a stale/edited snapshot can never put a
+		# Light skin on a Dark bot (or the reverse).
+		return SkinCatalog.effective_skin_id(bot_skin_id, team)
 	if not (is_player or preview_mode or game == null):
 		return 0
 	var character_key := WeaponCatalog.class_key(hero_class)
 	if character_key.is_empty():
 		return 0
-	return MetaProgression.get_equipped_skin(character_key)
+	var skin_id := MetaProgression.get_equipped_skin(character_key)
+	# In battle a bought skin is only worn on its own side; everywhere else
+	# (lobby preview, inventory, shop) the same skin stays visible.
+	if is_player and not preview_mode and game != null:
+		return SkinCatalog.effective_skin_id(skin_id, team)
+	return skin_id
+
+
+## Rebuild the body when a team assignment/resume changes which skin is legal.
+## Returns true only when the visual was rebuilt; safe to call every time a
+## team is set (a matching skin is a no-op, so no flicker on a normal spawn).
+func refresh_side_skin() -> bool:
+	if _built_skin_id < 0:
+		return false
+	if _equipped_skin_id() == _built_skin_id:
+		return false
+	_rebuild_visual()
+	return true
+
+
+func _rebuild_visual() -> void:
+	if visual == null:
+		return
+	# Remove every body holder by name: a rebuild must never leave the previous
+	# Model (and its weapons) next to the new one.
+	for child in visual.get_children():
+		var child_name := String(child.name)
+		if child_name == "Model" or child_name == "PlaceholderBody":
+			visual.remove_child(child)
+			child.queue_free()
+	gear_nodes.clear()
+	anim_player = null
+	_build_visual()
 
 
 ## A skin whose scene already ships its weapon mesh (KayKit skeletons, Ranger)
 ## keeps that mesh because its `default_gear` names the slot already in the rig.
 func _selected_gear(weapon_id: int) -> Array:
-	var skin := SkinCatalog.get_item(_equipped_skin_id())
-	if not skin.is_empty():
+	var skin_id := _equipped_skin_id()
+	if SkinCatalog.get_item(skin_id).size() > 0:
 		if _uses_external_model(weapon_id):
 			return []
-		return skin.get("default_gear", [])
+		return SkinCatalog.gear_for(skin_id, hero_class)
 	if _uses_external_model(weapon_id):
 		# External weapon: hide the built-in weapon and shield meshes.
 		return []
@@ -1907,6 +1952,7 @@ func _play_anim(key: String, restart: bool = false) -> void:
 
 func _build_placeholder() -> void:
 	var body := MeshInstance3D.new()
+	body.name = "PlaceholderBody"
 	var mesh := CapsuleMesh.new()
 	mesh.radius = 0.42
 	mesh.height = 1.6

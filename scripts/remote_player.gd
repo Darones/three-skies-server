@@ -189,14 +189,21 @@ func update_info(info: Dictionary) -> void:
 ## and the default weapon so a mage never keeps a warrior body.
 func apply_identity(info: Dictionary) -> void:
 	update_info(info)
+	var team_changed := false
 	if info.has("team"):
 		var updated_team := clampi(int(info.get("team", team)), 0, 1)
 		if updated_team != team:
 			team = updated_team
+			team_changed = true
 			if _name_label != null and is_instance_valid(_name_label):
 				_name_label.add_theme_color_override("font_color", _name_tag_color())
 			_refresh_visibility()
 	var skin_changed := false
+	if team_changed:
+		var reskinned := _sanitize_skin_id(skin_id)
+		if reskinned != skin_id:
+			skin_id = reskinned
+			skin_changed = true
 	if info.has("skin_id"):
 		var updated_skin := _sanitize_skin_id(int(info.get("skin_id", 0)))
 		if updated_skin != skin_id:
@@ -253,11 +260,13 @@ func apply_skin(value: int) -> void:
 ## neutral class body. The server already bounds the value, this is the second
 ## half of the same contract (and covers a stale host on an older build).
 func _sanitize_skin_id(value: int) -> int:
-	if value <= 0:
-		return 0
-	if SkinCatalog.get_item(value).is_empty():
-		return 0
-	return value
+	# Only catalogue ids are renderable; then the side rule decides the body.
+	# On Dark a missing/foreign skin becomes the free minion (5), on Light it
+	# becomes the plain human body (0), so a guest can never show a cross-side
+	# skin even if an old host sends one.
+	if value > 0 and SkinCatalog.get_item(value).is_empty():
+		value = 0
+	return SkinCatalog.effective_skin_id(value, team)
 
 
 func _class_max_hp() -> float:
@@ -579,7 +588,7 @@ func _configure_gear(model: Node) -> void:
 	var selected: Array = HeroUnit.GEAR_DEFAULT.get(hero_class, [])
 	var skin := SkinCatalog.get_item(skin_id) if skin_id > 0 else {}
 	if not skin.is_empty():
-		selected = skin.get("default_gear", selected)
+		selected = SkinCatalog.gear_for(skin_id, hero_class)
 	for child in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh := child as MeshInstance3D
 		var mesh_name := String(mesh.name)

@@ -17,6 +17,7 @@ extends Node3D
 ##     --ws=ws://127.0.0.1:8097/ws --out=...json
 
 const MAIN_SCENE := "res://scenes/Main.tscn"
+const SkinCatalog = preload("res://scripts/skin_catalog.gd")
 const SAMPLE_INTERVAL := 0.5
 const BEFORE_SECONDS := 10.0
 const SHOT_BEFORE_SECONDS := 2.0
@@ -305,7 +306,9 @@ func _body_infos() -> Dictionary:
 func _premium_count(skins: Dictionary) -> int:
 	var count := 0
 	for bot_id in skins.keys():
-		if int(skins[bot_id]) > 0:
+		var skin := int(skins[bot_id])
+		# Skin 5 is the free Dark default minion, not a premium showcase skin.
+		if skin > 0 and skin != SkinCatalog.DARK_DEFAULT_SKIN_ID:
 			count += 1
 	return count
 

@@ -1,0 +1,90 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6573
+[MCPRegistry] runtime port 6573 registered for c:/mygames3d/three-skies-wt-sideskins
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8097/ws
+[NET] Подключено
+[NET] room=7185222614894281 team=1 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185222614894281 host=false team=1 players=6 bots=normal
+[NET] match_begin room=7185222614894281 start_at=1796305691434 now=1796305690934
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=1 class=0 name=SideHost model=res://art/generated/warrior/character.tscn
+[NET] peer=2 class=2 name=SideGuestA model=res://art/generated/fairy/character.tscn
+[NET] peer=-3 class=1 name=БОТ 7819 model=res://art/generated/mage/character.tscn
+[NET] peer=-5 class=0 name=БОТ 8241 model=res://art/generated/skeleton_minion/character.tscn
+[NET] peer=-6 class=2 name=БОТ 8452 model=res://art/generated/skeleton_minion/character.tscn
+[NET] peer=-5 skin=4 model=res://art/generated/skeleton_warrior/character.tscn
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.00m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=0.00m
+SIDE_SKIN_NET live role=guestB peer=3 host=false players=6
+[SCORE] server=0:0 local=0:0
+SIDE_SKIN_NET shot role=guestB tag=guest_before_migration bot=-5 skin=4 side=front file=net_164726-premium-guestB_guestB_bot-5_skin4_front.png
+SIDE_SKIN_NET shot role=guestB tag=guest_before_migration bot=-5 skin=4 side=back file=net_164726-premium-guestB_guestB_bot-5_skin4_back.png
+[BOT] id=-3 ai=on host=0 moved=9.78m
+[BOT] id=-5 ai=on host=0 moved=18.28m
+[BOT] id=-6 ai=on host=0 moved=9.62m
+[NET] tx rate=6/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=1.70m
+[BOT] id=-5 ai=on host=0 moved=2.29m
+[BOT] id=-6 ai=on host=0 moved=5.35m
+[NET] tx rate=7/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+SIDE_SKIN_NET before role=guestB host=false skins={ -3: 0, -5: 4, -6: 5 } models={ -3: "res://art/generated/mage/character.tscn", -5: "res://art/generated/skeleton_warrior/character.tscn", -6: "res://art/generated/skeleton_minion/character.tscn" } humans={ 3: 7, 1: 0, 2: 0 } roster=[{ "id": 1, "bot": false, "team": 0, "class": 0, "skin_id": 0, "effective_skin_id": 0 }, { "id": 2, "bot": false, "team": 0, "class": 2, "skin_id": 6, "effective_skin_id": 0 }, { "id": -3, "bot": true, "team": 0, "class": 1, "skin_id": 0, "effective_skin_id": 0 }, { "id": 3, "bot": false, "team": 1, "class": 1, "skin_id": 7, "effective_skin_id": 7 }, { "id": -5, "bot": true, "team": 1, "class": 0, "skin_id": 0, "effective_skin_id": 5 }, { "id": -6, "bot": true, "team": 1, "class": 2, "skin_id": 0, "effective_skin_id": 5 }] premium=1
+[BOT] id=-3 ai=on host=0 moved=2.39m
+[BOT] id=-5 ai=on host=0 moved=1.97m
+[BOT] id=-6 ai=on host=0 moved=2.31m
+[DEATH] player=-3 anim=Death_A t=49.851
+[NET] tx rate=7/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=4.01m dead=1
+[BOT] id=-5 ai=on host=0 moved=2.34m
+[BOT] id=-6 ai=on host=0 moved=3.24m
+SIDE_SKIN_NET host_changed role=guestB live+15128ms host_now=false
+[NET] host changed -> 2 local_host=false
+[MIGRATE] step=signal.received host=2 local=false ms=0.5
+[MIGRATE] step=handler.total ms=1.1
+[MIGRATE] step=net.host_changed local=false host=2 ms=2.2
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.80m
+[BOT] id=-6 ai=on host=0 moved=4.19m
+[NET] tx rate=7/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=12.95m
+[BOT] id=-6 ai=on host=0 moved=9.11m
+[NET] peer=-1 class=0 name=БОТ 2237 model=res://art/generated/warrior/character.tscn
+[MIGRATE] step=roster.remote n=4 ms=0.0
+[MIGRATE] step=net.bot_roster n=4 host=false ms=10.6
+SIDE_SKIN_NET after role=guestB host=false host_changed=true skins={ -3: 0, -5: 4, -6: 5, -1: 0 } models={ -3: "res://art/generated/mage/character.tscn", -5: "res://art/generated/skeleton_warrior/character.tscn", -6: "res://art/generated/skeleton_minion/character.tscn", -1: "res://art/generated/warrior/character.tscn" } humans={ 3: 7, 2: 0 } premium=1
+SIDE_SKIN_NET shot role=guestB tag=guest_after_migration bot=-5 skin=4 side=front file=net_164726-premium-guestB_guestB_bot-5_skin4_front.png
+SIDE_SKIN_NET shot role=guestB tag=guest_after_migration bot=-5 skin=4 side=back file=net_164726-premium-guestB_guestB_bot-5_skin4_back.png
+[NET] tx rate=6/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=5.24m
+[BOT] id=-6 ai=on host=0 moved=7.77m
+[BOT] id=-1 ai=on host=0 moved=0.00m
+[DEATH] player=-5 anim=Death_A t=63.744
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=1.88m
+[BOT] id=-1 ai=on host=0 moved=1.07m
+[NET] tx rate=7/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=1.99m
+[BOT] id=-1 ai=on host=0 moved=2.69m
+SIDE_SKIN_NET_RESULT=PASS role=guestB failures=[]

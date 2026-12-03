@@ -1,0 +1,254 @@
+{
+  "after": {
+    "classes": {
+      "-6": 2,
+      "-5": 0,
+      "-3": 1,
+      "-1": 0,
+      "3": 1
+    },
+    "humans": {
+      "2": 0,
+      "3": 7
+    },
+    "infos": {},
+    "models": {
+      "-6": "res://art/generated/skeleton_minion/character.tscn",
+      "-5": "res://art/generated/skeleton_warrior/character.tscn",
+      "-3": "res://art/generated/mage/character.tscn",
+      "-1": "res://art/generated/warrior/character.tscn"
+    },
+    "roster": [
+      {
+        "bot": false,
+        "class": 0,
+        "effective_skin_id": 0,
+        "id": 1,
+        "skin_id": 0,
+        "team": 0
+      },
+      {
+        "bot": false,
+        "class": 2,
+        "effective_skin_id": 0,
+        "id": 2,
+        "skin_id": 6,
+        "team": 0
+      },
+      {
+        "bot": true,
+        "class": 1,
+        "effective_skin_id": 0,
+        "id": -3,
+        "skin_id": 0,
+        "team": 0
+      },
+      {
+        "bot": false,
+        "class": 1,
+        "effective_skin_id": 7,
+        "id": 3,
+        "skin_id": 7,
+        "team": 1
+      },
+      {
+        "bot": true,
+        "class": 0,
+        "effective_skin_id": 5,
+        "id": -5,
+        "skin_id": 0,
+        "team": 1
+      },
+      {
+        "bot": true,
+        "class": 2,
+        "effective_skin_id": 5,
+        "id": -6,
+        "skin_id": 0,
+        "team": 1
+      }
+    ],
+    "skins": {
+      "-6": 5,
+      "-5": 4,
+      "-3": 0,
+      "-1": 0
+    },
+    "taken": true,
+    "teams": {
+      "-6": 1,
+      "-5": 1,
+      "-3": 0,
+      "-1": 0,
+      "3": 1
+    }
+  },
+  "args": {
+    "class": 2,
+    "equipped_skin": 6,
+    "expected_model": "res://art/generated/fairy/character.tscn",
+    "expected_skin": 0,
+    "requested_team": 0,
+    "team": 0
+  },
+  "before": {
+    "classes": {
+      "-6": 2,
+      "-5": 0,
+      "-3": 1,
+      "1": 0,
+      "3": 1
+    },
+    "humans": {
+      "1": 0,
+      "2": 0,
+      "3": 7
+    },
+    "infos": {
+      "-6": {
+        "alive": true,
+        "model_holders": 1,
+        "model_path": "res://art/generated/skeleton_minion/character.tscn",
+        "skin_id": 5
+      },
+      "-5": {
+        "alive": true,
+        "model_holders": 1,
+        "model_path": "res://art/generated/skeleton_warrior/character.tscn",
+        "skin_id": 4
+      },
+      "-3": {
+        "alive": true,
+        "model_holders": 1,
+        "model_path": "res://art/generated/mage/character.tscn",
+        "skin_id": 0
+      }
+    },
+    "models": {
+      "-6": "res://art/generated/skeleton_minion/character.tscn",
+      "-5": "res://art/generated/skeleton_warrior/character.tscn",
+      "-3": "res://art/generated/mage/character.tscn"
+    },
+    "roster": [
+      {
+        "bot": false,
+        "class": 0,
+        "effective_skin_id": 0,
+        "id": 1,
+        "skin_id": 0,
+        "team": 0
+      },
+      {
+        "bot": false,
+        "class": 2,
+        "effective_skin_id": 0,
+        "id": 2,
+        "skin_id": 6,
+        "team": 0
+      },
+      {
+        "bot": true,
+        "class": 1,
+        "effective_skin_id": 0,
+        "id": -3,
+        "skin_id": 0,
+        "team": 0
+      },
+      {
+        "bot": false,
+        "class": 1,
+        "effective_skin_id": 7,
+        "id": 3,
+        "skin_id": 7,
+        "team": 1
+      },
+      {
+        "bot": true,
+        "class": 0,
+        "effective_skin_id": 5,
+        "id": -5,
+        "skin_id": 0,
+        "team": 1
+      },
+      {
+        "bot": true,
+        "class": 2,
+        "effective_skin_id": 5,
+        "id": -6,
+        "skin_id": 0,
+        "team": 1
+      }
+    ],
+    "skins": {
+      "-6": 5,
+      "-5": 4,
+      "-3": 0
+    },
+    "taken": true,
+    "teams": {
+      "-6": 1,
+      "-5": 1,
+      "-3": 0,
+      "1": 0,
+      "3": 1
+    }
+  },
+  "failures": [],
+  "host": true,
+  "host_changed": true,
+  "ok": true,
+  "peer_id": 202,
+  "premium_after": 1,
+  "premium_before": 1,
+  "role": "guestA",
+  "screenshots": [
+    {
+      "bot_id": 3,
+      "file": "net_164726-premium-guestA_guestA_bot3_skin7_front.png",
+      "side": "front",
+      "size": [
+        1280,
+        720
+      ],
+      "skin_id": 7
+    },
+    {
+      "bot_id": 3,
+      "file": "net_164726-premium-guestA_guestA_bot3_skin7_back.png",
+      "side": "back",
+      "size": [
+        1280,
+        720
+      ],
+      "skin_id": 7
+    },
+    {
+      "bot_id": -5,
+      "file": "net_164726-premium-guestA_guestA_bot-5_skin4_front.png",
+      "side": "front",
+      "size": [
+        1280,
+        720
+      ],
+      "skin_id": 4
+    },
+    {
+      "bot_id": -5,
+      "file": "net_164726-premium-guestA_guestA_bot-5_skin4_back.png",
+      "side": "back",
+      "size": [
+        1280,
+        720
+      ],
+      "skin_id": 4
+    }
+  ],
+  "self": {
+    "class": 2,
+    "holders": 1,
+    "model": "res://art/generated/fairy/character.tscn",
+    "skin": 0,
+    "team": 0
+  },
+  "tag": "164726-premium-guestA"
+}

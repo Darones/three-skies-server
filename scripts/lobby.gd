@@ -1695,6 +1695,8 @@ func _shop_items_for(hero_index: int) -> Array:
 			"card": String(skin.get("card", "")),
 			"tier": String(skin.get("tier", "")),
 			"label": String(skin.get("label", "")),
+			"title": SkinCatalog.shop_title(int(skin["id"])),
+			"side_note": SkinCatalog.side_note(int(skin["id"])),
 			"rarity": String(skin.get("rarity", "Скин")),
 			"description": String(skin.get("description", "")),
 		})
@@ -1835,6 +1837,10 @@ func _make_shop_card(item: Dictionary) -> Control:
 	var card_image := String(item.get("card", ""))
 	var is_skin := String(item["type"]) == "skin"
 	var art_min_y := 132.0 if mobile else (118.0 if compact_desktop else 150.0)
+	if is_skin and not String(item.get("side_note", "")).is_empty():
+		# The side note is one extra line under the tier tag. Give it back to
+		# the art so the card keeps the same height and the buy button its place.
+		art_min_y = maxf(96.0, art_min_y - 14.0)
 	if not is_skin:
 		art_min_y = 96.0 if mobile else art_min_y
 	var art_min_x := 120.0 if mobile else 190.0
@@ -1866,116 +1872,44 @@ func _make_shop_card(item: Dictionary) -> Control:
 	preview_stack.add_child(preview)
 
 	if is_skin:
-		# Light/Dark skin tag («Скин Тьмы · Воин») above the name · Скин · price
-		# line. The imported KayKit skins have no painted card yet, so the tag
-		# is what tells them apart from the base look at a glance.
-		var skin_label_text := String(item.get("label", ""))
-		if not skin_label_text.is_empty():
-			var skin_tier := String(item.get("tier", ""))
-			var skin_tag_color := Color(1.0, 0.82, 0.44) if skin_tier == "Свет" else Color(0.78, 0.55, 1.0)
-			var skin_tag := _make_label(skin_label_text, 11 if mobile else 12, skin_tag_color)
-			skin_tag.name = "ShopSkinLabel"
-			skin_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			skin_tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			skin_tag.clip_text = true
-			content.add_child(skin_tag)
-		# Skin caption: «Варвар · Скин · 5000» in one row when the real font
-		# metrics fit, otherwise the name on its own line (ellipsis when even
-		# that is too wide) and «Скин · 5000» under it. Both variants live in
-		# the content; a resized handler shows exactly one and gives the wrapped
-		# variant 10 px less art so the card never grows.
-		var caption_size := 15 if mobile else 16
-		var caption_fs := _fs(caption_size)
-		var caption_name := String(item["name"])
-		var caption_type := "Скин"
-		var caption_price := str(int(item["price"]))
-		var caption_gap := 5.0 if mobile else 6.0
-		var caption_type_color := Color(0.8, 0.55, 1.0)
-		var caption_price_color := Color(0.78, 0.84, 0.94)
-		var caption_dot_color := Color(0.55, 0.6, 0.72)
-		var shard_px := 14 if mobile else 16
-		var dot_w := font.get_string_size("·", HORIZONTAL_ALIGNMENT_LEFT, -1, caption_fs).x
-		var single_w := font.get_string_size(caption_name, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_fs).x
-		single_w += font.get_string_size(caption_type, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_fs).x
-		single_w += font.get_string_size(caption_price, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_fs).x
-		single_w += dot_w * 2.0 + float(shard_px) * 0.7 + caption_gap * 5.0
-		var make_caption_name := func() -> Label:
-			var lb := _make_label(caption_name, caption_size, PALE)
-			lb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			lb.clip_text = true
-			lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			return lb
-		var single_row := HBoxContainer.new()
-		single_row.name = "ShopSkinLine"
-		single_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		single_row.clip_contents = true
-		single_row.add_theme_constant_override("separation", int(caption_gap))
-		var single_name: Label = make_caption_name.call()
-		single_name.name = "ShopSkinLineName"
-		# clip_text makes a Label's minimum width 1 px, so SHRINK_CENTER would
-		# collapse the name: pin the real text width and let the row clip only
-		# if the card is narrower than the measured caption (then the two-line
-		# variant takes over on the next resize).
-		single_name.custom_minimum_size.x = ceilf(
-			font.get_string_size(caption_name, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_fs).x
-		)
-		single_name.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		single_row.add_child(single_name)
-		single_row.add_child(_make_label("·", caption_size, caption_dot_color))
-		single_row.add_child(_make_label(caption_type, caption_size, caption_type_color))
-		single_row.add_child(_make_label("·", caption_size, caption_dot_color))
-		single_row.add_child(_make_label(caption_price, caption_size, caption_price_color))
-		var single_shard := _shard_icon(shard_px)
-		single_shard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		single_row.add_child(single_shard)
-		content.add_child(single_row)
-		var split_box := VBoxContainer.new()
-		split_box.name = "ShopSkinLineSplit"
-		split_box.add_theme_constant_override("separation", 0)
-		split_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var split_name: Label = make_caption_name.call()
-		split_name.name = "ShopSkinLineSplitName"
-		split_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		split_box.add_child(split_name)
-		var meta_row := HBoxContainer.new()
-		meta_row.name = "ShopSkinLineMeta"
-		meta_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		meta_row.add_theme_constant_override("separation", int(caption_gap))
-		meta_row.add_child(_make_label(caption_type, caption_size, caption_type_color))
-		meta_row.add_child(_make_label("·", caption_size, caption_dot_color))
-		meta_row.add_child(_make_label(caption_price, caption_size, caption_price_color))
-		var meta_shard := _shard_icon(shard_px)
-		meta_shard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		meta_row.add_child(meta_shard)
-		split_box.add_child(meta_row)
-		content.add_child(split_box)
-		# Width estimate from the shop panel anchors, so the first frame already
-		# shows the right variant; the resized handler then uses the real width.
-		var viewport_w := get_viewport_rect().size.x
-		var panel_share := 0.96 if mobile else 0.78
-		var side_margin := 8.0 if mobile else 14.0
-		var arrow_w := 28.0 if mobile else 34.0
-		var row_gap := 6.0 if mobile else 10.0
-		var est_row := viewport_w * panel_share - side_margin * 2.0 - arrow_w * 2.0 - row_gap * 2.0
-		var est_content := (est_row - row_gap * 2.0) / 3.0 - 24.0
-		var start_single := single_w + 4.0 <= est_content
-		single_row.visible = start_single
-		split_box.visible = not start_single
-		if not start_single:
-			preview_stack.custom_minimum_size.y = maxf(96.0, art_min_y - 10.0)
-		var apply_caption_mode := func() -> void:
-			if not is_instance_valid(content) or content.size.x <= 1.0:
-				return
-			var fits := single_w + 4.0 <= content.size.x
-			if single_row.visible == fits:
-				return
-			single_row.visible = fits
-			split_box.visible = not fits
-			preview_stack.custom_minimum_size.y = (
-				art_min_y if fits else maxf(96.0, art_min_y - 10.0)
-			)
-		content.resized.connect(apply_caption_mode)
-		apply_caption_mode.call_deferred()
+		# One short heading, one side line, one price. The old double caption
+		# («Скин Тьмы · Воин» over «Скелет-воин · Скин · 5000») repeated the
+		# skin and made the cards different heights. The title is side+class
+		# only, the price has its own row, and every row has a fixed height.
+		var skin_tier := String(item.get("tier", ""))
+		var title_color := Color(1.0, 0.82, 0.44) if skin_tier == "Свет" else Color(0.78, 0.55, 1.0)
+		var title_text := String(item.get("title", item.get("label", "")))
+		var title := _make_label(title_text, 12 if mobile else 14, title_color)
+		title.name = "ShopSkinLabel"
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		title.clip_text = true
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title.custom_minimum_size.y = 18.0 if mobile else 20.0
+		content.add_child(title)
+		# Where the skin is actually worn. The shop never hides a bought skin,
+		# so this note is the honest half of the side rule: the item is always
+		# previewable, but in battle it shows only on its own side.
+		var side_note := String(item.get("side_note", ""))
+		var side_label := _make_label(side_note, 10 if mobile else 11, Color(0.66, 0.72, 0.84))
+		side_label.name = "ShopSkinSideNote"
+		side_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		side_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		side_label.clip_text = true
+		side_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		side_label.custom_minimum_size.y = 14.0
+		content.add_child(side_label)
+		var price_row := HBoxContainer.new()
+		price_row.name = "ShopSkinPrice"
+		price_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		price_row.add_theme_constant_override("separation", 4)
+		var price_label := _make_label(str(int(item["price"])), 15 if mobile else 17, Color(0.78, 0.84, 0.94))
+		price_label.custom_minimum_size.y = 20.0
+		price_row.add_child(price_label)
+		var price_shard := _shard_icon(14 if mobile else 16)
+		price_shard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		price_row.add_child(price_shard)
+		content.add_child(price_row)
 	else:
 		var name_label := _make_label(String(item["name"]), 15 if mobile else 19, PALE)
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -3936,7 +3870,7 @@ func _build_player_menu() -> void:
 	var weapons_grid := _make_inventory_section(inventory_sections, "ОРУЖИЕ")
 	# Скины: стандартный вид + классовые скины.
 	var default_skin_entry := _make_inventory_card(
-		"DefaultSkinCard", null, "Стандарт", "Базовый", Color(0.62, 0.68, 0.78)
+		"DefaultSkinCard", null, "Стандарт", "Базовый · Тьма: миньон", Color(0.62, 0.68, 0.78)
 	)
 	skins_grid.add_child(default_skin_entry["card"])
 	default_skin_card = default_skin_entry["card"]
@@ -4834,7 +4768,9 @@ func _refresh_preview_caption(skin_id: int) -> void:
 	var skin := SkinCatalog.get_item(skin_id)
 	if skin.is_empty():
 		preview_name_label.text = "Стандартный вид"
-		preview_rarity_label.text = "%s · Базовый образ" % _hero_display_name()
+		# The lobby has no battle side yet, so the showcase keeps the Light
+		# human default and names the Dark default for the same hero.
+		preview_rarity_label.text = "%s · Базовый · За Тьму: Скелет-Миньон" % _hero_display_name()
 		preview_rarity_label.add_theme_color_override("font_color", Color(0.62, 0.68, 0.78))
 		return
 	var tier := String(skin.get("tier", ""))

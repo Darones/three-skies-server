@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://art/generated/skeleton_minion/rig.glb" id="1_rig"]
 [ext_resource type="AnimationLibrary" path="res://art/generated/kaykit_anim/kaykit_shared.res" id="2_anim"]
 [ext_resource type="ArrayMesh" path="res://art/generated/kaykit_weapons/axe.res" id="3_axe"]
 [ext_resource type="ArrayMesh" path="res://art/generated/kaykit_weapons/shield_small_a.res" id="4_shield"]
+[ext_resource type="ArrayMesh" path="res://art/generated/kaykit_weapons/staff.res" id="5_staff"]
+[ext_resource type="ArrayMesh" path="res://art/generated/kaykit_weapons/crossbow.res" id="6_crossbow"]
 
 [node name="Character" type="Node3D"]
 
@@ -20,6 +22,14 @@ bone_name = "handslot.r"
 
 [node name="1H_Sword" type="MeshInstance3D" parent="Visual/Rig_Medium/Skeleton3D/handslot_r"]
 mesh = ExtResource("3_axe")
+
+[node name="1H_Wand" type="MeshInstance3D" parent="Visual/Rig_Medium/Skeleton3D/handslot_r"]
+position = Vector3(0, 0, -0.15)
+rotation = Vector3(0, 0, 1.5707963267949)
+mesh = ExtResource("5_staff")
+
+[node name="1H_Crossbow" type="MeshInstance3D" parent="Visual/Rig_Medium/Skeleton3D/handslot_r"]
+mesh = ExtResource("6_crossbow")
 
 [node name="handslot_l" type="BoneAttachment3D" parent="Visual/Rig_Medium/Skeleton3D"]
 bone_name = "handslot.l"
