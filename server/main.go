@@ -299,7 +299,8 @@ func main() {
 	// One instance serves the whole game, so the pool has to absorb every
 	// player join at once (each join does up to three short queries) without
 	// queueing past the 2-3 s query contexts: a timed-out session check is
-	// treated as "allowed", which is the wrong failure mode for a ban check.
+	// fail-closed (the join is rejected), so pool starvation shows up as
+	// failed joins instead of a ban-check bypass.
 	// 25 connections is well under a default PostgreSQL max_connections=100
 	// and can be tuned per host with the DB_* variables.
 	dbMaxOpen := envInt("DB_MAX_OPEN_CONNS", 25, 2, 100)
@@ -314,7 +315,20 @@ func main() {
 		dbMaxOpen, dbMaxIdle, dbLifetime, dbIdleTime)
 
 	service := &api{db: db, dbHost: databaseHost(databaseURL)}
-	hub := newWebSocketHub(db)
+	// A process without DATABASE_URL is the documented server-only/dev mode:
+	// there is no profile store to verify a session against, and
+	// newWebSocketHub(nil) already implements exactly that mode. Handing the
+	// hub the empty-DSN pool instead produced a pool whose every query fails,
+	// so after the fail-closed session check every local probe join was
+	// rejected while the log still said "serving /health only". Production
+	// always sets DATABASE_URL; this branch only keeps the local harness
+	// usable without reintroducing fail-open for a real database error.
+	var hubDB *sql.DB = db
+	if databaseURL == "" {
+		hubDB = nil
+		log.Print("WARNING: no database configured; websocket sessions run in server-only mode")
+	}
+	hub := newWebSocketHub(hubDB)
 	router := newRouter(service, hub)
 
 	startupContext, cancel := context.WithTimeout(context.Background(), 15*time.Second)
