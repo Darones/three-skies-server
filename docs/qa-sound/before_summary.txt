@@ -1,0 +1,7 @@
+﻿SFX_TAG=before mode=before seconds=24
+SOUND hit: host=no(0) guest1=no(0) guest2=no(0) delta=0
+SOUND death: host=yes(2) guest1=no(0) guest2=yes(1) delta=2
+SOUND shell_bolt: host=yes(3) guest1=no(0) guest2=no(0) delta=3
+SOUND shell_hit: host=no(0) guest1=no(0) guest2=no(0) delta=0
+SOUND swing: host=yes(17) guest1=yes(2) guest2=yes(9) delta=15
+SOUND cast: host=no(0) guest1=no(0) guest2=no(0) delta=0

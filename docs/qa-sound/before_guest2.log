@@ -1,0 +1,75 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6575
+[MCPRegistry] runtime port 6575 registered for c:/mygames3d/three-skies-wt-sound
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8096/ws
+[NET] Подключено
+[NET] room=7185106911478317 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185106911478317 host=false team=0 players=6 bots=normal
+[NET] match_begin room=7185106911478317 start_at=1796276765385 now=1796276764885
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=1 class=0 name=SfxHost model=res://art/generated/warrior/character.tscn
+[NET] peer=-3 class=1 name=БОТ 8151 model=res://art/generated/mage/character.tscn
+[NET] peer=2 class=1 name=SfxGuestOne model=res://art/generated/mage/character.tscn
+[NET] peer=-5 class=0 name=БОТ 8573 model=res://art/generated/warrior/character.tscn
+[NET] peer=-6 class=2 name=БОТ 8784 model=res://art/generated/fairy/character.tscn
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.00m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=0.00m
+NET_SFX live role=guest2 peer=3 host=false players=6
+[SCORE] server=0:0 local=0:0
+[BOT] id=-3 ai=on host=0 moved=11.41m
+[BOT] id=-5 ai=on host=0 moved=18.60m
+[BOT] id=-6 ai=on host=0 moved=9.11m
+[SFX-QA] role=guest event=swing src=0 target=0 via=local t=42045
+[NET] tx rate=7/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+NET_SFX injected=shell_attack role=guest2
+[SFX-QA] role=guest event=swing src=0 target=0 via=local t=43417
+[BOT] id=-3 ai=on host=0 moved=0.37m
+[BOT] id=-5 ai=on host=0 moved=0.49m
+[BOT] id=-6 ai=on host=0 moved=5.64m
+[SFX-QA] role=guest event=swing src=0 target=0 via=local t=45514
+[DEATH] player=-3 anim=Death_A t=45.789
+[SFX-QA] role=guest event=swing src=0 target=0 via=local t=46885
+[NET] tx rate=8/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[SFX-QA] role=guest event=swing src=0 target=0 via=local t=48263
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=1.98m
+[BOT] id=-6 ai=on host=0 moved=6.48m
+[SFX-QA] role=guest event=swing src=0 target=0 via=local t=50734
+[SFX-QA] role=guest event=swing src=0 target=0 via=local t=52111
+[DEATH] player=-5 anim=Death_A t=52.265
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.85m dead=1
+[BOT] id=-6 ai=on host=0 moved=4.96m
+[NET] tx rate=8/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[SFX-QA] role=guest event=swing src=0 target=0 via=local t=53489
+[SFX-QA] role=guest event=swing src=0 target=0 via=local t=54862
+[DEATH] player=3 anim=Death_A t=55.168
+[SFX-QA] role=guest event=death src=0 target=0 via=local t=55169
+[NET] denied reason=invalid_source x1
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=3.39m
+[NET] tx rate=4/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=0 moved=2.58m
+NET_SFX done role=guest2 peer=3 live_ms=24011

@@ -744,6 +744,8 @@ func _play_combat_sfx(channel: String, sounds: Array, volume_db: float) -> void:
 
 
 func _play_class_attack_sfx() -> void:
+	if game != null and game.has_method("sfx_qa_log"):
+		game.call("sfx_qa_log", "swing", network_id, 0, "local")
 	match hero_class:
 		Cls.WARRIOR:
 			_play_combat_sfx("attack", WARRIOR_SWING_SOUNDS, -5.0)
@@ -754,6 +756,8 @@ func _play_class_attack_sfx() -> void:
 
 
 func _play_class_hit_sfx() -> void:
+	if game != null and game.has_method("sfx_qa_log"):
+		game.call("sfx_qa_log", "hit", network_id, 0, "local")
 	match hero_class:
 		Cls.WARRIOR:
 			_play_combat_sfx("impact", WARRIOR_HIT_SOUNDS, -7.0)

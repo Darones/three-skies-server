@@ -1,0 +1,87 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6573
+[MCPRegistry] runtime port 6573 registered for c:/mygames3d/three-skies-wt-sound
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8096/ws
+[NET] Подключено
+[NET] room=7185106911478317 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185106911478317 host=true team=0 players=6 bots=normal
+[NET] match_begin room=7185106911478317 start_at=1796276765385 now=1796276764885
+[NET] peer=3 class=2 name=SfxGuestTwo model=res://art/generated/fairy/character.tscn
+[NET] peer=2 class=1 name=SfxGuestOne model=res://art/generated/mage/character.tscn
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+NET_SFX live role=host peer=1 host=true players=6
+[SCORE] server=0:0 local=0:0
+[NET] tx rate=8/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[SFX-QA] role=host event=swing src=-3 target=0 via=local t=44974
+[SFX-QA] role=host event=swing src=-5 target=0 via=local t=45158
+[NET] denied reason=out_of_range x1
+[BOT] id=-3 ai=on host=1 moved=10.29m
+[BOT] id=-5 ai=on host=1 moved=18.58m
+[BOT] id=-6 ai=on host=1 moved=9.07m
+NET_SFX injected=shell_spawn role=host
+[SFX-QA] role=host event=swing src=-6 target=0 via=local t=45950
+[SFX-QA] role=host event=swing src=-5 target=0 via=local t=46436
+[SFX-QA] role=host event=swing src=-3 target=0 via=local t=47077
+[SFX-QA] role=host event=swing src=-6 target=0 via=local t=47535
+[SFX-QA] role=host event=shell_bolt src=0 target=0 via=local t=47751
+NET_SFX injected=shell_bolt role=host
+[NET] tx rate=20/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=0.43m
+[BOT] id=-5 ai=on host=1 moved=0.90m
+[BOT] id=-6 ai=on host=1 moved=4.73m
+[SFX-QA] role=host event=swing src=-6 target=0 via=local t=49755
+[DEATH] player=-3 anim=Death_A t=49.877
+[SFX-QA] role=host event=death src=-3 target=0 via=local t=49878
+[SFX-QA] role=host event=swing src=-5 target=0 via=local t=50943
+NET_SFX injected=bot_death bot=-3 role=host
+[SFX-QA] role=host event=swing src=-6 target=0 via=local t=51340
+[SFX-QA] role=host event=swing src=-5 target=0 via=local t=52221
+[NET] tx rate=20/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[SFX-QA] role=host event=swing src=-6 target=0 via=local t=52921
+[SFX-QA] role=host event=shell_bolt src=0 target=0 via=local t=52953
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=2.09m
+[BOT] id=-6 ai=on host=1 moved=6.93m
+[SFX-QA] role=host event=swing src=-6 target=0 via=local t=54507
+[SFX-QA] role=host event=swing src=-5 target=0 via=local t=54781
+[SFX-QA] role=host event=swing src=-5 target=0 via=local t=56064
+[SFX-QA] role=host event=swing src=-6 target=0 via=local t=56095
+[DEATH] player=-5 anim=Death_A t=56.339
+[SFX-QA] role=host event=death src=-5 target=0 via=local t=56340
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.82m dead=1
+[BOT] id=-6 ai=on host=1 moved=6.01m
+[SFX-QA] role=host event=swing src=-6 target=0 via=local t=57687
+[NET] tx rate=20/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[SFX-QA] role=host event=shell_bolt src=0 target=0 via=local t=59213
+[DEATH] player=3 anim=Death_A t=59.244
+[SFX-QA] role=host event=swing src=-6 target=0 via=local t=60009
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=4.07m
+[NET] tx rate=18/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-6 ai=on host=1 moved=3.31m
+NET_SFX done role=host peer=1 live_ms=24001

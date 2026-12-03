@@ -1,0 +1,11 @@
+﻿SFX_TAG=after mode=after seconds=24
+SOUND hit: host=yes(36) guest1=yes(36) guest2=yes(36) delta=0
+SOUND latency hit: guest1_max_ms=31 guest2_max_ms=24
+SOUND death: host=yes(3) guest1=yes(3) guest2=yes(3) delta=0
+SOUND latency death: guest1_max_ms=1 guest2_max_ms=21
+SOUND shell_bolt: host=yes(1) guest1=yes(1) guest2=yes(1) delta=0
+SOUND latency shell_bolt: guest1_max_ms=31 guest2_max_ms=21
+SOUND shell_hit: host=yes(5) guest1=yes(5) guest2=yes(5) delta=0
+SOUND latency shell_hit: guest1_max_ms=28 guest2_max_ms=21
+SOUND swing: host=yes(33) guest1=yes(31) guest2=yes(28) delta=5
+SOUND cast: host=no(0) guest1=no(0) guest2=no(0) delta=0

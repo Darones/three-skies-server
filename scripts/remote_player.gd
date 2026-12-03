@@ -60,6 +60,12 @@ var target_position := Vector3.ZERO
 var target_rotation := 0.0
 var _has_target := false
 var _last_bot_animation := ""
+# Replicated swing: the attack packet and the damage echo can both call
+# play_attack() for one swing, so the sound is throttled instead of doubled.
+var _last_attack_sfx_msec := 0
+# Wall time of the last attack packet for this puppet. A damage echo that
+# follows a real attack packet must not play the swing again (ranged travel).
+var _last_attack_packet_msec := 0
 var _move_anim := ""
 var _last_state_msec := 0
 var _attack_lock_msec := 0
@@ -387,8 +393,17 @@ func _resolve_remote_anim(wanted: String) -> String:
 func _play_bot_animation(anim_name: String) -> void:
 	if anim_name.is_empty() or dead:
 		return
-	if anim_name == "attack" or anim_name == "cast":
-		play_attack(anim_name)
+	if anim_name == "attack":
+		# Bot snapshots do not carry an attack packet; this state is the swing
+		# signal guests get. `auto` selects the class swing sound and marks the
+		# swing as heard so the later damage echo cannot double it.
+		play_attack("auto")
+		return
+	if anim_name == "cast":
+		# Bot casts are silent on the simulating host too (abilities are not
+		# played for non-player HeroUnits), so keep the clip but add no
+		# guest-only sound. Human casts arrive through the attack packet.
+		play_attack("cast", true)
 		return
 	if _animation_player == null:
 		if game != null and bool(game.get("shell_audit")):
@@ -891,6 +906,11 @@ func apply_network_death() -> void:
 	dead = true
 	match_deaths += 1
 	health = 0.0
+	# A guest only sees the server death packet for a hero it does not
+	# simulate; the owner heard its own on_hero_died. Same death_soft_thud,
+	# no extra asset.
+	if game != null and game.has_method("play_net_sfx"):
+		game.call("play_net_sfx", "death", -3.0, peer_id, 0, "death")
 	_update_health_bar()
 	_set_name_visible(false)
 	if game != null and game.has_method("burst"):
@@ -1031,9 +1051,18 @@ func clear_blessing() -> void:
 	_blessing_rune = null
 
 
-func play_attack(_attack_type: String) -> void:
+func play_attack(attack_type: String, from_damage_echo := false) -> void:
 	if dead:
 		return
+	if from_damage_echo:
+		# The damage echo may repeat an ability once per target, and a ranged
+		# basic attack arrives after its attack packet. Sound it only when no
+		# packet preceded it (a host-simulated bot's swing).
+		if Time.get_ticks_msec() - _last_attack_packet_msec > 900 and attack_type.to_lower() == "auto":
+			_play_remote_attack_sfx(attack_type)
+	else:
+		_last_attack_packet_msec = Time.get_ticks_msec()
+		_play_remote_attack_sfx(attack_type)
 	_break_bush_stealth()
 	_attack_lock_msec = Time.get_ticks_msec() + 450
 	if _animation_player != null and class_known:
@@ -1064,6 +1093,27 @@ func play_attack(_attack_type: String) -> void:
 		var tween := create_tween()
 		tween.tween_property(_model_root, "scale", base_scale * 1.06, 0.08)
 		tween.tween_property(_model_root, "scale", base_scale, 0.12)
+
+
+## Swing sound for a remote hero. In network play the owner's local HeroUnit
+## played its own swing; guests never did because RemotePlayer is a puppet with
+## no combat audio. The attack packet names the swing and the damage echo
+## repeats it later, so one throttle covers both.
+func _play_remote_attack_sfx(attack_type: String) -> void:
+	if game == null or not game.has_method("play_net_sfx"):
+		return
+	var lowered := attack_type.to_lower()
+	if not (lowered.is_empty() or lowered == "auto"):
+		# This minimal pass replicates impacts, shell casts and deaths; a
+		# per-ability remote cast needs its own mapping and is out of scope.
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_attack_sfx_msec < 220:
+		return
+	_last_attack_sfx_msec = now
+	var key := String(game.call("_attack_sfx_key", hero_class))
+	var volume := float(game.call("_attack_sfx_volume", hero_class))
+	game.call("play_net_sfx", key, volume, peer_id, 0, "swing")
 
 
 func stun(_duration: float) -> void:
