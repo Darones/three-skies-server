@@ -1,0 +1,19 @@
+# Real-process smoke test, port 8098, DATABASE_URL=""
+# Built from this worktree (fix/http-deadlines), no production touched.
+# 2026-12-03
+
+health=200 {"database":"down","live_matches":0,"online_players":0,"status":"degraded","success":true,"uptime_seconds":2}
+
+stats: ok=120 limited429=10 other=0
+
+health-after=200 {"database":"down","live_matches":0,"online_players":0,"status":"degraded","success":true,"uptime_seconds":3}
+
+--- server stderr ---
+2026/12/03 09:11:34 database pool: max_open=25 max_idle=25 lifetime=30m0s idle_time=5m0s
+2026/12/03 09:11:34 WARNING: DATABASE_URL is not set; serving /health only
+2026/12/03 09:11:34 server listening on :8098 (health: /health)
+
+# 130 sequential POST /stats/event from 127.0.0.1:
+#   first 120 -> 200 (per-IP allowance 120/min)
+#   last 10  -> 429
+#   /health still 200 afterwards, process alive.

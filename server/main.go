@@ -109,6 +109,7 @@ type api struct {
 	hub           *wsHub
 	vkAuthLimiter *vkRateLimiter
 	postLimiter   *vkRateLimiter
+	statsLimiter  *vkRateLimiter
 }
 
 func (service *api) setDatabaseReady() {
@@ -452,6 +453,9 @@ func newRouter(service *api, hub *wsHub) http.Handler {
 	if service.postLimiter == nil {
 		service.postLimiter = newVKRateLimiter(postRateLimit, postRateWindow)
 	}
+	if service.statsLimiter == nil {
+		service.statsLimiter = newVKRateLimiter(statsEventRateLimit, statsEventRateWindow)
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", service.handleHealth)
 	mux.HandleFunc("/rules", service.handleRules)
@@ -520,7 +524,10 @@ func newRouter(service *api, hub *wsHub) http.Handler {
 		mux.Handle("/game-dev", devChannelHandler(http.RedirectHandler("/game-dev/", http.StatusMovedPermanently), credentials))
 		mux.Handle("/game-dev/", devChannelHandler(devFiles, credentials))
 	}
-	return cors(legalRoutes(databaseGate(service.rateLimitPOST(mux), service)))
+	// Order: the deadline is closest to the handlers so both the POST limiter
+	// and the stats limiter still answer immediately with 429, while every
+	// handler that reaches the database runs with a bounded context.
+	return cors(legalRoutes(databaseGate(service.rateLimitStats(service.rateLimitPOST(withRequestDeadlines(mux))), service)))
 }
 
 // gameWebDir returns the directory with the exported HTML5 build, or "" when
@@ -1090,6 +1097,13 @@ func cors(next http.Handler) http.Handler {
 const (
 	postRateLimit  = 120
 	postRateWindow = time.Minute
+
+	// /stats/event is unauthenticated and every accepted event is one INSERT.
+	// One client flushes a batch every ~6 s (~10 requests/min); 120/min leaves
+	// room for a dozen sessions behind one NAT while cutting a single-IP flood
+	// from thousands of inserts per second to at most 100.
+	statsEventRateLimit  = 120
+	statsEventRateWindow = time.Minute
 )
 
 // rateLimitedPostPaths are the state-changing endpoints covered by the per-IP
@@ -1129,6 +1143,28 @@ func (service *api) rateLimitPOST(next http.Handler) http.Handler {
 			return
 		}
 		if !service.postLimiter.allow(vkClientIP(r)) {
+			w.Header().Set("Retry-After", "60")
+			writeJSON(w, http.StatusTooManyRequests, map[string]any{
+				"success": false,
+				"error":   "rate_limited",
+			})
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// rateLimitStats stops one IP from turning the unauthenticated stats endpoint
+// into a database write amplifier: without it a single client can request
+// thousands of INSERTs per second. The answer is 429 with Retry-After, not a
+// timeout or a 5xx, so the caller knows the batch was rejected by policy.
+func (service *api) rateLimitStats(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/stats/event" || r.Method != http.MethodPost {
+			next.ServeHTTP(w, r)
+			return
+		}
+		if !service.statsLimiter.allow(vkClientIP(r)) {
 			w.Header().Set("Retry-After", "60")
 			writeJSON(w, http.StatusTooManyRequests, map[string]any{
 				"success": false,

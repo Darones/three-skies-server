@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/sha256"
 	"crypto/subtle"
 	"database/sql"
@@ -23,6 +24,20 @@ import (
 // token-protected page, platform detection and a separate bucket for junk
 // traffic (VK crawlers, link previews, headless browsers) so bot launches
 // never pollute the real player numbers.
+
+const (
+	// maxStatsEventsPerRequest caps one unauthenticated batch. The real client
+	// flushes at 8 events; a larger request is a client bug or an attempt to
+	// amplify writes, so it is rejected instead of silently truncated.
+	maxStatsEventsPerRequest = 50
+	// statsBatchWriteTimeout bounds all INSERTs of one batch together. It is
+	// inside apiRequestTimeout (5 s) so the handler stops writing before the
+	// HTTP deadline answers 503.
+	statsBatchWriteTimeout = 4 * time.Second
+	// statsInsertTimeout is the per-INSERT ceiling for callers that are not an
+	// API request (page_view tracking on a static route has no deadline).
+	statsInsertTimeout = 5 * time.Second
+)
 
 type statsEvent struct {
 	TS        time.Time      `json:"ts"`
@@ -194,7 +209,7 @@ func (store *statsStore) snapshot() []statsEvent {
 	return out
 }
 
-func (service *api) recordStats(event statsEvent) {
+func (service *api) recordStats(ctx context.Context, event statsEvent) {
 	if event.TS.IsZero() {
 		event.TS = time.Now()
 	}
@@ -206,11 +221,19 @@ func (service *api) recordStats(event statsEvent) {
 	if db == nil || !service.dbReady.Load() {
 		return
 	}
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if deadline, ok := ctx.Deadline(); !ok || time.Until(deadline) > statsInsertTimeout {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, statsInsertTimeout)
+		defer cancel()
+	}
 	payload, _ := json.Marshal(event.Payload)
 	if len(payload) == 0 {
 		payload = []byte("{}")
 	}
-	_, err := db.Exec(
+	_, err := db.ExecContext(ctx,
 		`INSERT INTO stats_events (ts, app, event, player_id, session_id, platform, screen, user_agent, is_bot, payload)
 		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
 		event.TS, event.App, event.Event, event.PlayerID, event.Session,
@@ -392,10 +415,15 @@ func (service *api) handleStatsEvent(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"success": false, "error": "bad json"})
 		return
 	}
-	if len(body.Events) > 50 {
-		body.Events = body.Events[:50]
+	if len(body.Events) > maxStatsEventsPerRequest {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"success": false, "error": "batch_too_large"})
+		return
 	}
 	now := time.Now()
+	// One deadline for the whole batch: if the database hangs, every remaining
+	// INSERT fails fast instead of each one waiting for its own timeout.
+	ctx, cancel := context.WithTimeout(r.Context(), statsBatchWriteTimeout)
+	defer cancel()
 	for index := range body.Events {
 		event := &body.Events[index]
 		event.Event = strings.TrimSpace(event.Event)
@@ -412,7 +440,10 @@ func (service *api) handleStatsEvent(w http.ResponseWriter, r *http.Request) {
 		if isBotUserAgent(event.UserAgent) {
 			event.IsBot = true
 		}
-		service.recordStats(*event)
+		service.recordStats(ctx, *event)
+		if ctx.Err() != nil {
+			break
+		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"success": true})
 }
@@ -1124,7 +1155,7 @@ func (service *api) trackGamePage(next http.Handler) http.Handler {
 		}
 		if gameRoot || vkGameRoot {
 			ua := r.UserAgent()
-			service.recordStats(statsEvent{
+			service.recordStats(r.Context(), statsEvent{
 				Event:     "page_view",
 				Platform:  guessPlatform(r),
 				UserAgent: ua,
