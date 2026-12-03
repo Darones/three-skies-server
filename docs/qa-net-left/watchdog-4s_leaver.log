@@ -1,0 +1,49 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6570
+[MCPRegistry] runtime port 6570 registered for c:/mygames3d/three-skies-wt-watchdog
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8090/ws
+[NET] Подключено
+[NET] room=7185111983977309 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185111983977309 host=true team=0 players=6 bots=normal
+[NET] match_begin room=7185111983977309 start_at=1796278033309 now=1796278032809
+[NET] peer=3 class=2 name=Guest model=res://art/generated/fairy/character.tscn
+[NET] peer=2 class=1 name=Keeper model=res://art/generated/mage/character.tscn
+[NET] tx rate=1/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+NET_LEFT live role=leaver peer=1 host=true players=6
+[SCORE] server=0:0 local=0:0
+[NET] tx rate=13/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=5.34m
+[BOT] id=-5 ai=on host=1 moved=4.77m
+[BOT] id=-6 ai=on host=1 moved=2.35m
+[BOT] id=-3 ai=on host=1 moved=2.06m
+[BOT] id=-5 ai=on host=1 moved=1.84m
+[BOT] id=-6 ai=on host=1 moved=5.52m
+[NET] denied reason=cooldown x1
+[DEATH] player=-3 anim=Death_A t=47.201
+[NET] tx rate=32/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=1.33m dead=1
+[BOT] id=-5 ai=on host=1 moved=1.50m
+[BOT] id=-6 ai=on host=1 moved=1.69m
+NET_LEFT leaver host_pre_drop_moved=4.63m bots=3
+NET_LEFT leaver quitting (socket dies now)

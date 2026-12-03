@@ -1,0 +1,78 @@
+{
+  "bot_ids": {
+    "duplicates": [],
+    "local": [
+      -3
+    ],
+    "remote": [
+      -6,
+      -5,
+      -1
+    ]
+  },
+  "bots_local_end": 1,
+  "expect_no_migration": false,
+  "fail_reasons": [],
+  "host_changed_at_msec": 8066,
+  "is_host": true,
+  "live_msec": 24034,
+  "local_peer_id": 2,
+  "migration_stand_msec": 267,
+  "role": "keeper",
+  "roster_at_msec": 16076,
+  "stall": {
+    "end_msec": 13333,
+    "msec": 3200,
+    "resume_msec": 13599,
+    "start_msec": 10133
+  },
+  "tag": "watchdog-4s-keeper",
+  "tx": {
+    "by_type": {
+      "bot_states": 1,
+      "client_ready": 1,
+      "join": 1,
+      "state": 241,
+      "stats": 1
+    },
+    "messages": 245,
+    "per_second": 10.2
+  },
+  "windows": {
+    "after_host_change_moved": {
+      "count": 3,
+      "max": 3.95,
+      "median": 2.58,
+      "min": 0.0,
+      "per_bot": {
+        "-6": 2.58,
+        "-5": 3.95,
+        "-3": 0.0
+      }
+    },
+    "after_roster_moved": {
+      "count": 4,
+      "max": 8.5,
+      "median": 0.86,
+      "min": 0.0,
+      "per_bot": {
+        "-6": 8.5,
+        "-5": 2.79,
+        "-3": 0.0,
+        "-1": 0.86
+      }
+    },
+    "pre_drop_moved": {
+      "count": 3,
+      "max": 5.14,
+      "median": 2.85,
+      "min": 1.75,
+      "per_bot": {
+        "-6": 5.14,
+        "-5": 2.85,
+        "-3": 1.75
+      }
+    }
+  },
+  "ws_url": "ws://127.0.0.1:8090/ws"
+}

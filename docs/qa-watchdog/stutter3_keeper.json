@@ -1,0 +1,66 @@
+{
+  "bot_ids": {
+    "duplicates": [],
+    "local": [],
+    "remote": [
+      -6,
+      -5,
+      -3
+    ]
+  },
+  "bots_local_end": 0,
+  "expect_no_migration": true,
+  "fail_reasons": [],
+  "host_changed_at_msec": -1,
+  "is_host": false,
+  "live_msec": 30033,
+  "local_peer_id": 2,
+  "migration_stand_msec": 0,
+  "role": "keeper",
+  "roster_at_msec": -1,
+  "stall": {
+    "end_msec": 19733,
+    "msec": 7733,
+    "resume_msec": 20000,
+    "start_msec": 12000
+  },
+  "tag": "stutter3-keeper",
+  "tx": {
+    "by_type": {
+      "client_ready": 1,
+      "join": 1,
+      "state": 301,
+      "stats": 1
+    },
+    "messages": 304,
+    "per_second": 10.1
+  },
+  "windows": {
+    "after_host_change_moved": {
+      "count": 0,
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "per_bot": {}
+    },
+    "after_roster_moved": {
+      "count": 0,
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "per_bot": {}
+    },
+    "pre_drop_moved": {
+      "count": 3,
+      "max": 5.97,
+      "median": 1.49,
+      "min": 1.06,
+      "per_bot": {
+        "-6": 1.06,
+        "-5": 1.49,
+        "-3": 5.97
+      }
+    }
+  },
+  "ws_url": "ws://127.0.0.1:8097/ws"
+}

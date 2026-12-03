@@ -1,0 +1,73 @@
+{
+  "bot_ids": {
+    "duplicates": [],
+    "local": [
+      -6,
+      -5,
+      -3
+    ],
+    "remote": []
+  },
+  "bots_local_end": 3,
+  "expect_no_migration": false,
+  "fail_reasons": [],
+  "host_changed_at_msec": 15933,
+  "is_host": true,
+  "live_msec": 38000,
+  "local_peer_id": 2,
+  "migration_stand_msec": 3744,
+  "role": "keeper",
+  "roster_at_msec": -1,
+  "stall": {
+    "end_msec": 15733,
+    "msec": 3467,
+    "resume_msec": 16010,
+    "start_msec": 12266
+  },
+  "tag": "return2-keeper",
+  "tx": {
+    "by_type": {
+      "attack_intent": 7,
+      "bot_states": 220,
+      "client_ready": 1,
+      "join": 1,
+      "shell_state": 181,
+      "state": 380,
+      "stats": 1
+    },
+    "messages": 791,
+    "per_second": 20.8
+  },
+  "windows": {
+    "after_host_change_moved": {
+      "count": 3,
+      "max": 30.54,
+      "median": 12.33,
+      "min": 0.0,
+      "per_bot": {
+        "-6": 12.33,
+        "-5": 30.54,
+        "-3": 0.0
+      }
+    },
+    "after_roster_moved": {
+      "count": 0,
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "per_bot": {}
+    },
+    "pre_drop_moved": {
+      "count": 3,
+      "max": 7.12,
+      "median": 3.87,
+      "min": 3.8,
+      "per_bot": {
+        "-6": 3.8,
+        "-5": 3.87,
+        "-3": 7.12
+      }
+    }
+  },
+  "ws_url": "ws://127.0.0.1:8097/ws"
+}

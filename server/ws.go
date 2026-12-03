@@ -61,8 +61,11 @@ const (
 	// production report). Only packets prove a client is alive, so after
 	// this window the host role moves to the player with the freshest
 	// traffic. The client sends state and bot_states at 12 Hz, so a real
-	// host misses over a hundred packets before this fires.
-	wsHostSilenceDefault = 10 * time.Second
+	// host misses ~48 packets before this fires. Four seconds keeps a visible
+	// 3.5 s main-thread hitch (a shader link) from causing a false migration,
+	// while the visible freeze stays under the five-second acceptance budget
+	// (client adoption of the bots adds ~0.2 s: 4 s + 0.2 s ≈ 4.2–4.5 s).
+	wsHostSilenceDefault = 4 * time.Second
 
 	// wsBotTickLogPeriod is the debug heartbeat interval for a live room:
 	// "[WS] bots tick room=... bots=N moved=M" once per period. A frozen

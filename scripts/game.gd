@@ -6468,6 +6468,14 @@ func _on_network_host_changed(new_host_id: int) -> void:
 			_reset_shell_for_new_host()
 			_migrate_log("shell.reset", shell_started)
 		_run_host_migration()
+	else:
+		# The role moved away from this client (it was backgrounded or its
+		# socket came back). Its local AI bodies must stop being simulated and
+		# must not sit next to the new host's puppets with the same ids: the
+		# server already rebroadcasts bot_states, so drop the local set and let
+		# the remote copies appear. Without this the returned old host showed
+		# two bodies per bot (local=3, remote=3, duplicates=3).
+		_drop_local_bots_for_demotion()
 	_migrate_log("handler.total", handler_started)
 
 
@@ -6508,6 +6516,29 @@ func _handle_coin_host_change(became_host: bool) -> void:
 		_coin_state_rx_logged = 0
 		if _coin_log:
 			print("[COIN] dropped host coins, waiting for the new host")
+
+
+## Demotion half of a host migration. The bots this client used to simulate are
+## owned by the new host now; keeping the local AI bodies alive next to the
+## replicated puppets is the "old host returns with duplicate bots" tail. Drop
+## them and the pending adoption queue, and clear the host registry so
+## _send_bot_states cannot relay them either.
+func _drop_local_bots_for_demotion() -> void:
+	if not network_play or state != "live":
+		return
+	var dropped := 0
+	for bot_id in network_bots.keys():
+		var bot = network_bots.get(bot_id)
+		if bot != null and is_instance_valid(bot):
+			bot.queue_free()
+			dropped += 1
+		_bot_heartbeat_positions.erase(int(bot_id))
+	network_bots.clear()
+	NetworkManager.clear_bots()
+	_bot_spawn_order.clear()
+	_bot_spawn_pending.clear()
+	if dropped > 0:
+		print("[MIGRATE] demoted, local bots dropped=%d" % dropped)
 
 
 # We inherited the shell simulation: drop the guest copy and wait for the next
