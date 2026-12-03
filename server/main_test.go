@@ -367,30 +367,39 @@ func TestGameStaticFilesAreServedFromTheGameServer(t *testing.T) {
 
 func TestSkinPrices(t *testing.T) {
 	// Skins are stored in the weapons array as 100 + skin id.
-	for _, skinID := range []int{101, 102, 103, 104, 106, 107} {
+	for _, skinID := range []int{101, 102, 103, 104} {
 		if weaponPrices[skinID] != 5000 {
 			t.Fatalf("skin %d price = %d, want 5000", skinID, weaponPrices[skinID])
 		}
 	}
-	// The KayKit minion skin 105 is the free default darkness skin: it must
-	// never be for sale, at any price.
-	if price, ok := weaponPrices[105]; ok {
-		t.Fatalf("skin 105 must not be for sale, got price %d", price)
+	// 105/106/107 are the free darkness defaults: never for sale, at any price.
+	for _, skinID := range []int{105, 106, 107} {
+		if price, ok := weaponPrices[skinID]; ok {
+			t.Fatalf("skin %d must not be for sale, got price %d", skinID, price)
+		}
+		if _, ok := validWeaponPurchase(skinID, 0); ok {
+			t.Fatalf("purchase of skin %d must be rejected even at cost 0", skinID)
+		}
 	}
-	if _, ok := validWeaponPurchase(105, 1500); ok {
-		t.Fatal("purchase of skin 105 must be rejected")
+	// Pack weapons 200..208 cost 1000, pack shields 300..308 cost 500.
+	for id := 200; id <= 208; id++ {
+		if weaponPrices[id] != 1000 {
+			t.Fatalf("weapon %d price = %d, want 1000", id, weaponPrices[id])
+		}
 	}
-	if _, ok := validWeaponPurchase(105, 0); ok {
-		t.Fatal("purchase of skin 105 must be rejected even at cost 0")
+	for id := 300; id <= 308; id++ {
+		if weaponPrices[id] != 500 {
+			t.Fatalf("shield %d price = %d, want 500", id, weaponPrices[id])
+		}
 	}
-	// Weapons 1..17 are retired: the shop sells skins only.
+	// Weapons 1..17 are retired: the old generated models are not sold.
 	for _, weaponID := range []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17} {
 		if price, ok := weaponPrices[weaponID]; ok {
 			t.Fatalf("weapon %d must not be for sale, got price %d", weaponID, price)
 		}
 	}
-	if len(weaponPrices) != 6 {
-		t.Fatalf("only skins 101..104 and 106..107 may be sold, got %v", weaponPrices)
+	if len(weaponPrices) != 22 {
+		t.Fatalf("shop must hold 4 skins, 9 pack weapons and 9 pack shields, got %v", weaponPrices)
 	}
 }
 
