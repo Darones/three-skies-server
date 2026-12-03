@@ -59,7 +59,7 @@
 				"duration": 0.800000011920929,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.594,
+				"max_bone_delta": 0.595,
 				"moved_bones": 7,
 				"name": "Running_A",
 				"track_count": 29
@@ -69,7 +69,7 @@
 				"duration": 1.06666672229767,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.495,
+				"max_bone_delta": 0.496,
 				"moved_bones": 7,
 				"name": "1H_Melee_Attack_Chop",
 				"track_count": 29
@@ -89,7 +89,7 @@
 				"duration": 0.800000011920929,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 1.61,
+				"max_bone_delta": 1.612,
 				"moved_bones": 7,
 				"name": "Death_A",
 				"track_count": 29
@@ -152,9 +152,9 @@
 		"hero_scene": {
 			"animate_player": true,
 			"attack_clip": "1H_Melee_Attack_Chop",
-			"attack_hand_delta": 0.417,
+			"attack_hand_delta": 0.314,
 			"current_anim_after_attack": "idle",
-			"fit_scale": 0.83,
+			"fit_scale": 0.626,
 			"gear_nodes": [
 				"1H_Sword",
 				"Spike_Shield"
@@ -162,7 +162,7 @@
 			"idle_playing": "idle",
 			"ok": true,
 			"skeleton_found": true,
-			"weapon_attachment": "Spike_Shield"
+			"weapon_attachment": "1H_Sword"
 		},
 		"id": "skeleton_warrior",
 		"scene": "res://art/generated/skeleton_warrior/character.tscn",
@@ -218,7 +218,7 @@
 				"duration": 1.06666672229767,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.023,
+				"max_bone_delta": 0.024,
 				"moved_bones": 5,
 				"name": "Idle",
 				"track_count": 29
@@ -238,7 +238,7 @@
 				"duration": 0.800000011920929,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.592,
+				"max_bone_delta": 0.594,
 				"moved_bones": 7,
 				"name": "Running_A",
 				"track_count": 29
@@ -248,7 +248,7 @@
 				"duration": 1.06666672229767,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.496,
+				"max_bone_delta": 0.495,
 				"moved_bones": 7,
 				"name": "1H_Melee_Attack_Chop",
 				"track_count": 29
@@ -258,7 +258,7 @@
 				"duration": 0.800000011920929,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 1.608,
+				"max_bone_delta": 1.605,
 				"moved_bones": 7,
 				"name": "Death_A",
 				"track_count": 29
@@ -321,9 +321,9 @@
 		"hero_scene": {
 			"animate_player": true,
 			"attack_clip": "1H_Melee_Attack_Chop",
-			"attack_hand_delta": 0.497,
+			"attack_hand_delta": 0.313,
 			"current_anim_after_attack": "idle",
-			"fit_scale": 0.993,
+			"fit_scale": 0.626,
 			"gear_nodes": [
 				"1H_Sword",
 				"Spike_Shield"
@@ -331,7 +331,7 @@
 			"idle_playing": "idle",
 			"ok": true,
 			"skeleton_found": true,
-			"weapon_attachment": "Spike_Shield"
+			"weapon_attachment": "1H_Sword"
 		},
 		"id": "skeleton_minion",
 		"scene": "res://art/generated/skeleton_minion/character.tscn",
@@ -397,7 +397,7 @@
 				"duration": 1.06666672229767,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.544,
+				"max_bone_delta": 0.543,
 				"moved_bones": 7,
 				"name": "Walking_A",
 				"track_count": 29
@@ -407,7 +407,7 @@
 				"duration": 0.800000011920929,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.595,
+				"max_bone_delta": 0.592,
 				"moved_bones": 7,
 				"name": "Running_A",
 				"track_count": 29
@@ -427,7 +427,7 @@
 				"duration": 1.06666672229767,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 0.707,
+				"max_bone_delta": 0.709,
 				"moved_bones": 7,
 				"name": "1H_Ranged_Shoot",
 				"track_count": 29
@@ -437,7 +437,7 @@
 				"duration": 0.800000011920929,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 1.612,
+				"max_bone_delta": 1.606,
 				"moved_bones": 7,
 				"name": "Death_A",
 				"track_count": 29
@@ -631,17 +631,17 @@
 			"weapons": [
 				{
 					"aabb_size": [
-						0.84,
-						2.11,
-						0.72
+						0.89,
+						2.17,
+						1.05
 					],
-					"gap_to_left_hand": 0.56,
+					"gap_to_left_hand": 0.54,
 					"gap_to_right_hand": 0.0,
 					"gear_slot": true,
 					"global_center": [
-						0.47,
-						0.84,
-						0.05
+						0.48,
+						0.73,
+						0.03
 					],
 					"node": "1H_Wand"
 				}
@@ -666,9 +666,9 @@
 		"hero_scene": {
 			"animate_player": true,
 			"attack_clip": "1H_Melee_Attack_Chop",
-			"attack_hand_delta": 0.409,
+			"attack_hand_delta": 0.313,
 			"current_anim_after_attack": "idle",
-			"fit_scale": 0.817,
+			"fit_scale": 0.626,
 			"gear_nodes": [
 				"1H_Wand"
 			],
@@ -844,7 +844,7 @@
 				"duration": 0.800000011920929,
 				"exists": true,
 				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
-				"max_bone_delta": 1.607,
+				"max_bone_delta": 1.605,
 				"moved_bones": 7,
 				"name": "Death_A",
 				"track_count": 29
