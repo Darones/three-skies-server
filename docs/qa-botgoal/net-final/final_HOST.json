@@ -1,0 +1,60 @@
+{
+  "afk_at_msec": -1,
+  "class": 0,
+  "coins_local": 0,
+  "crystal_owner_changes_without_death": 0,
+  "crystal_timeline": [
+    {
+      "at_msec": 0,
+      "carrier_id": 0,
+      "carrier_name": "",
+      "state": "none"
+    }
+  ],
+  "deaths": [],
+  "dmg": {
+    "bot_to_human": 0,
+    "by_me": 0,
+    "events": 0,
+    "from_sources": {},
+    "human_to_human": 0,
+    "on_me": 0,
+    "to_targets": {}
+  },
+  "dropped": false,
+  "frames": 1800,
+  "frozen": false,
+  "gold_local": 0,
+  "hang_events": 0,
+  "hang_max_ms": 0,
+  "identity": {
+    "2": true,
+    "3": true
+  },
+  "is_host_end": true,
+  "live_msec": 60081,
+  "match_finished_at_msec": -1,
+  "max_frame_at_msec": 2433,
+  "max_frame_ms": 33.4,
+  "name": "GoalHost",
+  "net": {
+    "denied": {
+      "invalid_source": 136
+    },
+    "disconnect_count": 0,
+    "host_changes": [],
+    "resume_failed": "",
+    "rx": 145,
+    "tx": 2125
+  },
+  "p95_frame_ms": 33.3,
+  "peer_id": 1,
+  "player_id": 201,
+  "reason": "elapsed",
+  "role": "HOST",
+  "room_id": 7185220835748645,
+  "slow_frames_500": 0,
+  "stall_frames_2000": 0,
+  "tag": "final-HOST",
+  "ws_url": "ws://127.0.0.1:8101/ws"
+}

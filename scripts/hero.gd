@@ -58,16 +58,22 @@ const BUSH_PROXIMITY_REVEAL := 2.0
 const BOT_MOVE_ACCELERATION := 14.0
 const BOT_RETREAT_START_RATIO := 0.22
 const BOT_RETREAT_END_RATIO := 0.4
-# Fountain coins are free gold for bots too. A bot detours to a coin only when
-# it is close by and nobody is within fighting range; combat, the crystal and
-# the shell keep their old priority whenever the coin is not basically on the
-# way. Player-only coins (the tutorial lesson) never come out of
-# game.nearest_gold_coin, so the tutorial keeps its coins personal.
+# Fountain coins are free gold for bots too. 14 m is the "take what is under
+# my feet" radius; the wider trip radius below is what sends a bot to the
+# fountain on purpose. Player-only coins (the tutorial lesson) never come out
+# of game.nearest_gold_coin, so the tutorial keeps its coins personal.
 const BOT_COIN_SEEK_RADIUS := 14.0
-# A living enemy this close outranks every economy errand (coin, shard, shell,
-# shop). The old 16 m gate was measured against the *picked target* only, so a
-# bot could stand on a coin fountain with a fight two metres away and still
-# walk to the coin.
+# The gold fountain is the only coin source and it sits at x = 37, so a 14 m
+# grab radius meant bots never walked there at all: the old fight-first rule
+# always won first. This radius asks for the economy walk from anywhere in the
+# arena without turning every distant enemy into a detour.
+const BOT_COIN_TRIP_RADIUS := 50.0
+# Already inside a swing (melee range is 3.5 m): answer it instead of walking
+# away. Farther enemies never outrank a coin or the Shell - auto-attack keeps
+# firing while the bot walks to the coin and only the movement goal changes.
+const BOT_SELF_DEFENSE_RADIUS := 5.5
+# A living enemy this close still cancels the "two allies dead" regroup, so a
+# retreat never walks through a fight.
 const BOT_ENGAGE_HOLD_RADIUS := 20.0
 # Safety net for the field report "bots stand and do nothing": a bot with no
 # attack target and no measurable movement for this long re-plans its goal
@@ -77,13 +83,15 @@ const BOT_ENGAGE_HOLD_RADIUS := 20.0
 const BOT_STALL_RESCAN_SECONDS := 2.0
 const BOT_STALL_RESCAN_COOLDOWN := 2.0
 const BOT_STALL_MOVE_EPSILON := 0.02
-# Last-resort patrol for a bot with no enemy, shard, shell or local coin.
-# It alternates between a point near the arena centre and a point near the
-# enemy base; both are kept off the exact centre so a zero-length goal can
-# never be mistaken for "no goal" again.
+# Last-resort patrol for a bot with no enemy, shard, shell or coin.
+# It alternates between a point near the arena centre and a staging point
+# outside the enemy base. The staging point used to be the enemy base +-4 m,
+# i.e. exactly the respawn ring where every hit comes back `base_shield` and
+# the bot just stood there looking at an immortal defender.
 const BOT_PATROL_ARRIVE_RADIUS := 2.5
 const BOT_PATROL_CENTER_RADIUS := 3.0
 const BOT_PATROL_BASE_RADIUS := 4.0
+const BOT_BASE_CAMP_MIN_RADIUS := 13.0
 # The server mirrors damage/hp in botProfiles (server/ws.go). `normal` is the
 # old behaviour and must stay exactly as it was.
 const BOT_PROFILES := {
@@ -2423,7 +2431,7 @@ func _ai_abilities() -> void:
 		return
 	if game == null:
 		return
-	var enemy: HeroUnit = game.nearest_enemy(global_position, team, 13.0, self)
+	var enemy: HeroUnit = _nearest_attackable(global_position, 13.0, false) as HeroUnit
 	var dist := global_position.distance_to(enemy.global_position) if enemy != null else 99.0
 	var shell_target: SkyShell = game.shell
 	var near_shell: bool = shell_target != null and is_instance_valid(shell_target) and shell_target.alive and global_position.distance_to(shell_target.global_position) < 8.0
@@ -2506,6 +2514,10 @@ func _escort_threat(carrier_node: Node3D) -> HeroUnit:
 			continue
 		if enemy.is_hidden_from(self):
 			continue
+		if _blocked_attack_node(enemy):
+			# An escort does not chase a defender standing under its own base
+			# shield either.
+			continue
 		var d: float = enemy.global_position.distance_to(carrier_node.global_position)
 		if d > 14.0:
 			continue
@@ -2583,15 +2595,31 @@ func _ai_pick_goal() -> void:
 		return
 	var target: Node3D = _ai_pick_target()
 	var previous_target = ai_attack_target
-	if previous_target != null and is_instance_valid(previous_target) and not previous_target.dead and previous_target.team != team:
+	# A target that stepped onto its own base shield (or that the server just
+	# refused) cannot be hurt right now: keeping it through the hysteresis is
+	# what parked bots on the enemy respawn ring staring at an immortal body.
+	var previous_ok: bool = (
+		previous_target != null
+		and is_instance_valid(previous_target)
+		and "team" in previous_target
+		and not bool(previous_target.get("dead"))
+		and int(previous_target.get("team")) != team
+		and not _blocked_attack_node(previous_target)
+	)
+	if previous_ok:
 		var previous_distance := global_position.distance_to(previous_target.global_position)
 		var new_distance := global_position.distance_to(target.global_position) if target != null else INF
 		if previous_distance < 30.0 and previous_distance <= new_distance * 1.18:
 			target = previous_target
 	# Humans need a moment to switch targets. Keep the old target for a short
 	# reaction window instead of snapping to the mathematically best one.
-	if ai_target_lock > 0.0 and previous_target != null and is_instance_valid(previous_target) and not previous_target.dead:
+	if ai_target_lock > 0.0 and previous_ok:
 		target = previous_target
+	# The same shield rule for the freshly picked target: a bot that walks at a
+	# shielded defender only sends intents the server answers with
+	# `base_shield`.
+	if target != null and (not is_instance_valid(target) or bool(target.get("dead")) or _blocked_attack_node(target)):
+		target = null
 	if target != previous_target:
 		ai_target_lock = randf_range(0.3, 0.7)
 	ai_attack_target = target
@@ -2615,7 +2643,7 @@ func _ai_pick_goal() -> void:
 					intercept = carrier_pos + from_carrier.normalized() * 11.0
 				ai_goal = intercept
 			else:
-				ai_attack_target = game.nearest_enemy(crystal_carrier.global_position, team, 8.0, self)
+				ai_attack_target = _nearest_attackable(crystal_carrier.global_position, 8.0, true)
 				var escort_point: Vector3 = (crystal_carrier as Node3D).global_position + Vector3(
 					cos(ai_escort_angle) * 5.5,
 					0.0,
@@ -2623,6 +2651,13 @@ func _ai_pick_goal() -> void:
 				)
 				ai_goal = game.clamp_to_arena(escort_point) if game.has_method("clamp_to_arena") else escort_point
 		elif carrier_team != team:
+			if _blocked_attack_node(crystal_carrier):
+				# The enemy carrier reached its base dome: the shard is safe
+				# there and every hit is refused. Hold the ring outside the
+				# shield instead of hugging it for a body that cannot be hurt.
+				ai_attack_target = null
+				ai_goal = _combat_goal(crystal_carrier)
+				return
 			if crystal_carrier is HeroUnit:
 				var enemy_carrier := crystal_carrier as HeroUnit
 				if enemy_carrier.is_hidden_from(self):
@@ -2635,68 +2670,65 @@ func _ai_pick_goal() -> void:
 	if ai_retreating:
 		ai_goal = _base_position()
 		return
-	# Fight first. Even when the hysteresis kept a farther target, the enemy
-	# standing next to the bot wins: ignoring it for a coin read as a broken
-	# bot.
-	var fight_target: Node3D = null
-	if target != null and is_instance_valid(target):
-		if global_position.distance_to(target.global_position) <= BOT_ENGAGE_HOLD_RADIUS:
-			fight_target = target
-	if fight_target == null and near_enemy != null:
-		fight_target = near_enemy
-	if fight_target != null:
-		ai_attack_target = fight_target
-		ai_goal = _combat_goal(fight_target)
+	# The owner's rule: coins at the gold fountain first, then the Shell, then
+	# a fight. Only an enemy already inside swing range interrupts the errand;
+	# auto-attack keeps firing at anything in attack range, so walking past a
+	# distant enemy no longer means dropping the fight entirely.
+	var close_threat: Node3D = _nearest_attackable(global_position, BOT_SELF_DEFENSE_RADIUS, false)
+	if close_threat != null:
+		ai_attack_target = close_threat
+		ai_goal = _combat_goal(close_threat)
 		return
-	# Nobody to fight: now the fountain coins, the dropped shard and the shell
-	# are worth the walk. Player-only tutorial coins never come out of
-	# nearest_gold_coin, and the 14 m limit keeps the detour local.
 	var nearby_coin: Node3D = game.nearest_gold_coin(global_position, BOT_COIN_SEEK_RADIUS)
 	if nearby_coin != null:
 		ai_goal = nearby_coin.global_position
+		return
+	var shell: SkyShell = game.shell
+	if shell != null and is_instance_valid(shell) and shell.alive:
+		ai_goal = _shell_approach_point(shell)
 		return
 	var crystal_node: Node3D = game.crystal_node
 	if game.crystal_state == "ground" and crystal_node != null and is_instance_valid(crystal_node):
 		ai_goal = _crystal_approach_point(crystal_node)
 		return
-	var shell = game.shell
-	if shell != null and is_instance_valid(shell) and shell.alive:
-		ai_goal = _shell_approach_point(shell)
+	if game.bot_has_affordable_shop_item(self):
+		if game.is_hero_near_shop(self):
+			game.purchase_bot_shop_item(self)
+		if game.bot_has_affordable_shop_item(self):
+			ai_goal = game.bot_shop_goal()
+			return
+	# The fountain is the only coin source and it sits at x = 37: the old 14 m
+	# grab radius never reached it, and the 20 m fight gate always won first.
+	# This is the walk that puts bots back on the fountain between Shell
+	# windows. When both teams do it they meet there and self-defence above
+	# turns the meeting into a fight.
+	var coin: Node3D = game.nearest_gold_coin(global_position, BOT_COIN_TRIP_RADIUS)
+	if coin != null:
+		ai_goal = coin.global_position
 		return
-	if not carrying and target == null:
+	if target != null:
+		ai_goal = _combat_goal(target)
+		return
+	if not carrying:
 		var search_point := _bush_search_point()
 		if search_point != Vector3.ZERO:
 			ai_goal = search_point
 			ai_attack_target = null
 			return
-	var enemy_distance := global_position.distance_to(target.global_position) if target != null else INF
-	if enemy_distance > 16.0:
-		if game.bot_has_affordable_shop_item(self):
-			if game.is_hero_near_shop(self):
-				game.purchase_bot_shop_item(self)
-			if game.bot_has_affordable_shop_item(self):
-				ai_goal = game.bot_shop_goal()
-				return
-		var coin: Node3D = game.nearest_gold_coin(global_position, BOT_COIN_SEEK_RADIUS)
-		if coin != null:
-			ai_goal = coin.global_position
-			return
-	if target != null:
-		ai_goal = _combat_goal(target)
-	else:
-		# No enemy, no shard, no shell, no local coin and nothing worth buying:
-		# standing on the old zero goal is how bots froze at the base while the
-		# enemy team was elsewhere. Always hand out a real patrol destination.
-		ai_goal = _ai_fallback_goal()
+	# No enemy, no shard, no shell, no coin and nothing worth buying: standing
+	# on the old zero goal is how bots froze at the base while the enemy team
+	# was elsewhere. Always hand out a real patrol destination.
+	ai_goal = _ai_fallback_goal()
 
 
 ## Last-resort destination for a bot with nothing to fight or collect. It never
 ## returns Vector3.ZERO: that value means "no plan", and every bot that reached
 ## it simply stopped (the `[BOT-STALL] ... goal=(0.0, 0.0)` field report).
-## The patrol alternates between a point near the arena centre and one near the
-## enemy base. Both points are offset by `ai_offset`, so they are never exactly
-## (0, 0), and arriving at one flips the side for the next leg - a bot with no
-## objective keeps moving across the map instead of parking on the spot.
+## The patrol alternates between a point near the arena centre and a staging
+## point outside the enemy base. Both points are offset by `ai_offset`, so they
+## are never exactly (0, 0), and arriving at one flips the side for the next
+## leg - a bot with no objective keeps moving across the map instead of parking
+## on the spot.
 func _ai_fallback_goal() -> Vector3:
 	if game == null:
 		return Vector3.ZERO
@@ -2706,7 +2738,17 @@ func _ai_fallback_goal() -> Vector3:
 	var flat_position := Vector3(global_position.x, 0.0, global_position.z)
 	var center_point := Vector3.ZERO + ai_offset.limit_length(BOT_PATROL_CENTER_RADIUS)
 	var enemy_base := Vector3(0.0, 0.0, -BASE_POSITION_Z if team == 0 else BASE_POSITION_Z)
-	var base_point := enemy_base + ai_offset.limit_length(BOT_PATROL_BASE_RADIUS)
+	# Stage outside the enemy dome instead of on its respawn ring: a bot
+	# standing inside BASE_SHIELD_RADIUS can only look at an immortal defender
+	# and every attack intent comes back `base_shield`.
+	var toward_center := Vector3.ZERO - enemy_base
+	toward_center.y = 0.0
+	var base_point := enemy_base + toward_center.normalized() * BOT_BASE_CAMP_MIN_RADIUS
+	base_point += ai_offset.limit_length(BOT_PATROL_BASE_RADIUS)
+	var base_offset := base_point - enemy_base
+	base_offset.y = 0.0
+	if base_offset.length() < BOT_BASE_CAMP_MIN_RADIUS:
+		base_point = enemy_base + base_offset.normalized() * BOT_BASE_CAMP_MIN_RADIUS
 	if game.has_method("clamp_to_arena"):
 		center_point = game.clamp_to_arena(center_point)
 		base_point = game.clamp_to_arena(base_point)
@@ -2728,6 +2770,12 @@ func _combat_goal(target: Node3D) -> Vector3:
 	var from_base := goal - enemy_base
 	from_base.y = 0.0
 	if from_base.length() < 9.0:
+		# Exactly on the base centre has no direction to normalize. Push the
+		# holding point toward the arena centre so it never collapses onto the
+		# shield dome itself.
+		if from_base.length_squared() < 0.01:
+			from_base = (Vector3.ZERO - enemy_base)
+			from_base.y = 0.0
 		goal = enemy_base + from_base.normalized() * 9.0
 	return goal + ai_offset.limit_length(maxf(attack_range * 0.5, 0.8))
 
@@ -3009,8 +3057,13 @@ func _attack_target() -> Node3D:
 	if shell_target != null and is_instance_valid(shell_target) and shell_target.alive:
 		var direction_to_shell := shell_target.global_position - global_position
 		direction_to_shell.y = 0.0
-		if global_position.distance_to(shell_target.global_position) <= attack_range and _facing_direction().dot(direction_to_shell.normalized()) >= 0.0:
-			return shell_target
+		if global_position.distance_to(shell_target.global_position) <= attack_range:
+			# Bots turn to the Shell in _try_auto_attack, exactly like they turn
+			# to a hero. The old facing gate made a bot that arrived at its
+			# approach point with the Shell behind it stand still forever: the
+			# target never came back, so it never faced it and never swung.
+			if not is_player or _facing_direction().dot(direction_to_shell.normalized()) >= 0.0:
+				return shell_target
 	return null
 
 func _face(dir: Vector3, _delta: float) -> void:
@@ -3185,7 +3238,12 @@ func _is_under_base_shield() -> bool:
 func _node_under_base_shield(node: Node3D) -> bool:
 	if node == null or not is_instance_valid(node):
 		return false
-	var node_team := int(node.get("team"))
+	# The shell and other non-hero bodies have no team. Reading .team there
+	# returned null and int(null) raised a SCRIPT ERROR on every target probe.
+	var team_value: Variant = node.get("team")
+	if team_value == null:
+		return false
+	var node_team := int(team_value)
 	var base_z := BASE_POSITION_Z if node_team == 0 else -BASE_POSITION_Z
 	var pos := node.global_position
 	return Vector2(pos.x, pos.z - base_z).length() <= BASE_SHIELD_RADIUS
@@ -3963,7 +4021,12 @@ func use_ability(index: int, manual := true) -> bool:
 	match ability_type:
 		"shadow_assassin":
 			var target: Node3D = game.nearest_enemy(origin, team, 8.0, self)
-			if target == null and game.has_method("network_nearest_enemy"):
+			if not is_player:
+				# A bot must not blink onto a defender standing under its own
+				# base shield: the damage is refused and the bot is left inside
+				# the dome, which reads as "bots camp the respawn".
+				target = _nearest_attackable(origin, 8.0, false)
+			if target == null and is_player and game.has_method("network_nearest_enemy"):
 				target = game.call("network_nearest_enemy", origin, team, 8.0)
 			if target == null:
 				ability_cds[index] = 0.0
@@ -3976,6 +4039,10 @@ func use_ability(index: int, manual := true) -> bool:
 			if offset.length_squared() < 0.001:
 				offset = -_facing_direction()
 			global_position = game.clamp_to_arena(target.global_position + offset.normalized() * 1.2)
+			if not is_player:
+				# The landing point may still clip the enemy dome. Step back
+				# outside it so the follow-up swings are not all refused.
+				_push_out_of_enemy_base()
 			var hit_position := global_position
 			target.take_damage(roll_direct_damage(attack_damage * get_blessing_damage_multiplier()), self, "physical", "shadow_assassin")
 			if target.has_method("stun"):

@@ -165,7 +165,7 @@ func _track_attacks(player: Node3D) -> void:
 		if target != null and is_instance_valid(target):
 			target_name = String(target.get("display_name")) if target.get("display_name") != null else String(target.name)
 			dist = h.global_position.distance_to((target as Node3D).global_position)
-			is_player_target = target == player or (int(target.get("team")) != int(h.get("team")) and target is not HeroUnit)
+			is_player_target = target == player or ("team" in target and int(target.get("team")) != int(h.get("team")) and target is not HeroUnit)
 		if is_player_target:
 			stats["atk_on_player"] = int(stats["atk_on_player"]) + 1
 		attack_log.append({
@@ -213,7 +213,7 @@ func _sample(player: Node3D) -> void:
 			"who": String(stats["name"]),
 			"team": int(h.get("team")),
 			"goal_kind": goal_kind,
-			"ai_target": String(ai_target.get("display_name")) if ai_target != null and is_instance_valid(ai_target) else "none",
+			"ai_target": String(ai_target.get("display_name")) if ai_target != null and is_instance_valid(ai_target) and "display_name" in ai_target else "none",
 			"attack_target": String(attack_target.get("display_name")) if attack_target != null and is_instance_valid(attack_target) else "none",
 			"dist_player": snappedf(dist_to_player, 0.1),
 			"in_range_player": dist_to_player <= float(h.get("attack_range")),

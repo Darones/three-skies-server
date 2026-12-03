@@ -178,8 +178,13 @@ func _sample() -> void:
 		var base_goal: Vector3 = h.call("_base_position")
 		var holding_on_base := at_base and goal.distance_to(base_goal) < 3.0
 		var intentional_stop := not carrying and (regrouping or (retreating and at_base) or holding_on_base)
+		if intentional_stop:
+			# A deliberate stop resets the freeze window: the bot was healing or
+			# regrouping, and the 2 s that follow it are not a "no plan" stall.
+			st["last_intentional_t"] = t
+		var intentional_recent := t - float(st.get("last_intentional_t", -99.0)) < STALL_WINDOW_SECONDS
 		var coin_s := "coin" if coin != null else "-"
-		if not valid_target and not intentional_stop and moved_2s < STALL_WINDOW_SECONDS * MOVE_EPSILON and t - float(st["last_stall_print"]) >= 2.0:
+		if not valid_target and not intentional_stop and not intentional_recent and moved_2s < STALL_WINDOW_SECONDS * MOVE_EPSILON and t - float(st["last_stall_print"]) >= 2.0:
 			st["last_stall_print"] = t
 			st["stalls"] = int(st["stalls"]) + 1
 			print("[STALLPROBE] t=%.0f %s team=%d goal=(%.1f, %.1f) kind=%s to_goal=%.1f moved2s=%.2f target=none retreat=%s carry=%s crystal=%s shell=%s %s near_attackable=%.1f" % [
