@@ -1,18 +1,19 @@
 extends RefCounted
 
 ## Cosmetic hero skins. Unlocks are stored in the existing server weapons
-## array as 100 + skin_id (101..107), so no DB migration is needed.
+## array as 100 + skin_id (101..104), so no DB migration is needed.
 ##
-## Every skin belongs to a battle side (`side`). A skin is only worn in a match
-## on its own side. Light (team 0) falls back to the plain human class body;
-## Dark (team 1) falls back to the free Skeleton-Minion (DARK_DEFAULT_SKIN_ID)
-## built on the class's own weapons and animations. The lobby, inventory and
-## shop never filter, so a bought skin is always visible in the showcase.
+## Every skin belongs to a battle side (`side`) and to one hero class. Light
+## (team 0) wears a Light skin or the plain human class body. Dark (team 1)
+## falls back to that class's free default: Skeleton-Minion (warrior),
+## Skeleton-Mage (mage) or Skeleton-Rogue (archer). Only Skeleton-Warrior (4)
+## is sold as the warrior upgrade; 5/6/7 are free defaults and stay out of the
+## shop ORDER and the server price table.
 const SIDE_LIGHT := "light"
 const SIDE_DARK := "dark"
-## Free Dark-side default: Skeleton-Minion, shown for every Dark class when no
-## Dark premium skin is equipped. Not sold (absent from ORDER and the server
-## price table); the catalogue entry stays because the battle renderer uses it.
+## Free Dark defaults, one per class. Not sold; they still live in the
+## catalogue because the battle renderer, wardrobe and preview use them.
+const DARK_DEFAULT_SKINS := {0: 5, 1: 7, 2: 6}
 const DARK_DEFAULT_SKIN_ID := 5
 const SIDE_NOTE := {
 	SIDE_LIGHT: "Виден за Свет",
@@ -88,48 +89,42 @@ const ITEMS := {
 	},
 	5: {
 		"id": 5, "class": 0, "name": "Скелет-миньон", "short_name": "Миньон",
-		"side": SIDE_DARK,
+		"side": SIDE_DARK, "default_for_class": 0,
 		"free": true, "not_for_sale": true,
 		"rarity": "Скин", "tier": "Тьма", "price": 0,
-		"label": "Дефолт Тьмы · Миньон",
+		"label": "Дефолт Тьмы · Воин",
 		"card": "res://ui/skins/skin_5.webp",
 		"face": "res://ui/skins/face_5.webp",
 		"icon": "res://assets/ui/heroes/warrior_face.webp",
 		"model": "res://art/generated/skeleton_minion/character.tscn",
 		"default_gear": ["1H_Sword", "Spike_Shield"],
-		# The minion body is one rig for all three Dark classes; the class picks
-		# its own weapon from the meshes the scene ships (axe+shield / staff /
-		# crossbow), while HeroUnit keeps the class animation set.
-		"gear_by_class": {
-			0: ["1H_Sword", "Spike_Shield"],
-			1: ["1H_Wand"],
-			2: ["1H_Crossbow"],
-		},
 		"legendary_gear": ["1H_Sword", "Spike_Shield"],
 		"weapon_slot": "1H_Sword",
 		"native_weapon": true,
-		"description": "Бесплатный дефолт Тьмы: мелкий скелет с оружием своего класса.",
+		"description": "Бесплатный дефолт Тьмы для воина: топор и малый щит.",
 	},
 	6: {
 		"id": 6, "class": 2, "name": "Скелет-разбойник", "short_name": "Скелет-разбойник",
-		"side": SIDE_DARK,
-		"rarity": "Скин", "tier": "Тьма", "price": 5000,
-		"label": "Скин Тьмы · Лучник",
+		"side": SIDE_DARK, "default_for_class": 2,
+		"free": true, "not_for_sale": true,
+		"rarity": "Скин", "tier": "Тьма", "price": 0,
+		"label": "Дефолт Тьмы · Лучник",
 		"card": "res://ui/skins/skin_6.webp",
 		"face": "res://ui/skins/face_6.webp",
 		"icon": "res://assets/ui/heroes/archer_face.webp",
 		"model": "res://art/generated/skeleton_rogue/character.tscn",
-		"default_gear": ["1H_Crossbow"],
-		"legendary_gear": ["1H_Crossbow"],
+		"default_gear": ["1H_Crossbow", "Quiver"],
+		"legendary_gear": ["1H_Crossbow", "Quiver"],
 		"weapon_slot": "1H_Crossbow",
 		"native_weapon": true,
-		"description": "Капюшон, арбалет и тёмные кости.",
+		"description": "Бесплатный дефолт Тьмы для лучника: арбалет и колчан.",
 	},
 	7: {
 		"id": 7, "class": 1, "name": "Скелет-маг", "short_name": "Скелет-маг",
-		"side": SIDE_DARK,
-		"rarity": "Скин", "tier": "Тьма", "price": 5000,
-		"label": "Скин Тьмы · Маг",
+		"side": SIDE_DARK, "default_for_class": 1,
+		"free": true, "not_for_sale": true,
+		"rarity": "Скин", "tier": "Тьма", "price": 0,
+		"label": "Дефолт Тьмы · Маг",
 		"card": "res://ui/skins/skin_7.webp",
 		"face": "res://ui/skins/face_7.webp",
 		"icon": "res://assets/ui/heroes/mage_face.webp",
@@ -138,16 +133,39 @@ const ITEMS := {
 		"legendary_gear": ["1H_Wand"],
 		"weapon_slot": "1H_Wand",
 		"native_weapon": true,
-		"description": "Костяной посох и багровая мантия.",
+		"description": "Бесплатный дефолт Тьмы для мага: костяной посох.",
 	},
 }
 
-const ORDER := [1, 2, 3, 4, 6, 7]
+## Real scenes used by the renderer. A string path inside ITEMS is invisible
+## to the exporter: the deployed PCK shipped the rig GLBs but neither the
+## character.tscn files nor their baked weapon meshes, so every skeleton ran
+## with empty hands. Preloading each scene here makes it (and its ext_resources:
+## kaykit_anim + kaykit_weapons) a hard dependency of a script that is itself
+## preloaded by the hero and lobby.
+const MODEL_SCENES := {
+	1: preload("res://art/generated/warrior_barbarian/character.tscn"),
+	2: preload("res://art/generated/fairy_hooded/character.tscn"),
+	3: preload("res://art/generated/ranger/character.tscn"),
+	4: preload("res://art/generated/skeleton_warrior/character.tscn"),
+	5: preload("res://art/generated/skeleton_minion/character.tscn"),
+	6: preload("res://art/generated/skeleton_rogue/character.tscn"),
+	7: preload("res://art/generated/skeleton_mage/character.tscn"),
+}
+
+const ORDER := [1, 2, 3, 4]
+const WARDROBE_ORDER := [1, 2, 3, 4, 5, 6, 7]
 const UNLOCK_BASE := 100
 
 
 static func get_item(skin_id: int) -> Dictionary:
 	return ITEMS.get(skin_id, {})
+
+
+## Packed scene for a skin id (0 / unknown -> null, the caller falls back to the
+## class body). Kept as the single place the renderer loads a skin body.
+static func model_scene(skin_id: int) -> PackedScene:
+	return MODEL_SCENES.get(int(skin_id), null) as PackedScene
 
 
 static func is_unlock_id(item_id: int) -> bool:
@@ -161,6 +179,32 @@ static func items_for_class(hero_class: int) -> Array:
 		if int(ITEMS[skin_id]["class"]) == hero_class:
 			result.append(ITEMS[skin_id])
 	return result
+
+
+## Everything the wardrobe may show for a class: the four sold skins plus the
+## class's free Dark default (minion / skeleton mage / skeleton rogue).
+static func wardrobe_items_for_class(hero_class: int) -> Array:
+	var result: Array = []
+	for skin_id in WARDROBE_ORDER:
+		if int(ITEMS[skin_id]["class"]) == hero_class:
+			result.append(ITEMS[skin_id])
+	return result
+
+
+static func wardrobe_ids() -> Array:
+	return WARDROBE_ORDER.duplicate()
+
+
+static func is_free(skin_id: int) -> bool:
+	return bool(ITEMS.get(int(skin_id), {}).get("free", false))
+
+
+static func is_sold(skin_id: int) -> bool:
+	return int(skin_id) in ORDER
+
+
+static func default_skin_for_class(hero_class: int) -> int:
+	return int(DARK_DEFAULT_SKINS.get(int(hero_class), DARK_DEFAULT_SKIN_ID))
 
 
 static func unlock_id(skin_id: int) -> int:
@@ -179,23 +223,32 @@ static func team_side(team: int) -> String:
 	return SIDE_DARK if int(team) == 1 else SIDE_LIGHT
 
 
-## The skin actually worn in battle. Light keeps a Light skin and otherwise
-## shows the plain human class body (0). Dark keeps a Dark skin and otherwise
-## shows the free Skeleton-Minion, so every Dark hero has a dark body even with
-## no purchase. Lobby/inventory/shop previews must not call this: they show the
-## bought skin on any side.
-static func effective_skin_id(skin_id: int, team: int) -> int:
-	if int(team) == 1:
-		if skin_id > 0 and ITEMS.has(skin_id) and side_of(skin_id) == SIDE_DARK:
+## The skin actually worn in battle. Light keeps a Light skin of its own class
+## and otherwise shows the plain human class body (0). Dark keeps a Dark skin of
+## its own class (the bought Skeleton-Warrior on warrior, or the free default)
+## and otherwise shows the class default: minion / skeleton mage / skeleton
+## rogue. A skin of another class never leaks onto this hero.
+static func effective_skin_id(skin_id: int, team: int, hero_class: int = -1) -> int:
+	var side := SIDE_DARK if int(team) == 1 else SIDE_LIGHT
+	if skin_id > 0 and ITEMS.has(skin_id) and side_of(skin_id) == side:
+		if hero_class < 0 or int(ITEMS[skin_id]["class"]) == int(hero_class):
 			return skin_id
-		return DARK_DEFAULT_SKIN_ID
-	if skin_id > 0 and ITEMS.has(skin_id) and side_of(skin_id) == SIDE_LIGHT:
-		return skin_id
+	if side == SIDE_DARK:
+		if hero_class < 0:
+			return DARK_DEFAULT_SKIN_ID
+		return default_skin_for_class(hero_class)
 	return 0
 
 
-## Gear slots for a skin on a given class. The Dark default minion is one body
-## shared by all three classes, so it carries a per-class weapon list.
+## True when this skin is the free Dark default of the given class. Used by the
+## lobby to treat it as owned without a purchase.
+static func is_default_for_class(skin_id: int, hero_class: int) -> bool:
+	return int(skin_id) == default_skin_for_class(hero_class)
+
+
+## Gear slots for a skin on a given class. The minion body is the warrior's free
+## default now; `gear_by_class` stays as a compatibility fallback for older
+## saves/probes that ask the minion for another class.
 static func gear_for(skin_id: int, hero_class: int) -> Array:
 	var skin := get_item(skin_id)
 	if skin.is_empty():
@@ -207,8 +260,8 @@ static func gear_for(skin_id: int, hero_class: int) -> Array:
 
 
 static func side_note(skin_id: int) -> String:
-	if skin_id == DARK_DEFAULT_SKIN_ID:
-		return "Бесплатный дефолт Тьмы"
+	if is_free(skin_id):
+		return "Бесплатно · Дефолт Тьмы"
 	return String(SIDE_NOTE.get(side_of(skin_id), ""))
 
 

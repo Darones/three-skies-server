@@ -266,7 +266,7 @@ func _sanitize_skin_id(value: int) -> int:
 	# skin even if an old host sends one.
 	if value > 0 and SkinCatalog.get_item(value).is_empty():
 		value = 0
-	return SkinCatalog.effective_skin_id(value, team)
+	return SkinCatalog.effective_skin_id(value, team, hero_class)
 
 
 func _class_max_hp() -> float:

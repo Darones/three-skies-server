@@ -41,6 +41,16 @@ const WEAPONS := {
 	"bow_string": "res://assets/weapons/kaykit_adventurers/bow_withString.gltf",
 	"sword_1h": "res://assets/weapons/kaykit_adventurers/sword_1handed.gltf",
 	"shield_round": "res://assets/weapons/kaykit_adventurers/shield_round.gltf",
+	# Shop stock (fix/skel-gear): ready-made Adventurers pieces only. The
+	# generated/legendary models stay retired.
+	"sword_2h": "res://assets/weapons/kaykit_adventurers/sword_2handed.gltf",
+	"axe_2h": "res://assets/weapons/kaykit_adventurers/axe_2handed.gltf",
+	"crossbow_2h": "res://assets/weapons/kaykit_adventurers/crossbow_2handed.gltf",
+	"staff_light": "res://assets/weapons/kaykit_adventurers/staff.gltf",
+	"shield_spikes": "res://assets/weapons/kaykit_adventurers/shield_spikes.gltf",
+	"shield_square": "res://assets/weapons/kaykit_adventurers/shield_square.gltf",
+	"shield_badge": "res://assets/weapons/kaykit_adventurers/shield_badge.gltf",
+	"shield_round_barbarian": "res://assets/weapons/kaykit_adventurers/shield_round_barbarian.gltf",
 }
 
 

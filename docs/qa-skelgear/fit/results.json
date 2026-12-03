@@ -1,0 +1,200 @@
+[
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.166,
+		"id": 200,
+		"kind": "weapon",
+		"model": "res://art/generated/warrior/character.tscn",
+		"name": "Р”РІСѓСЂСѓС‡РЅС‹Р№ РјРµС‡",
+		"ok": true,
+		"skin": 0
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.175,
+		"id": 201,
+		"kind": "weapon",
+		"model": "res://art/generated/warrior_barbarian/character.tscn",
+		"name": "Р”РІСѓСЂСѓС‡РЅС‹Р№ С‚РѕРїРѕСЂ",
+		"ok": true,
+		"skin": 1
+	},
+	{
+		"class": 2,
+		"gap": 0.0,
+		"head": 0.07,
+		"id": 202,
+		"kind": "weapon",
+		"model": "res://art/generated/fairy/character.tscn",
+		"name": "Р”РІСѓСЂСѓС‡РЅС‹Р№ Р°СЂР±Р°Р»РµС‚",
+		"ok": true,
+		"skin": 0
+	},
+	{
+		"class": 2,
+		"gap": 0.0,
+		"head": 0.297,
+		"id": 203,
+		"kind": "weapon",
+		"model": "res://art/generated/ranger/character.tscn",
+		"name": "Р›СѓРє Р РµР№РЅРґР¶РµСЂР°",
+		"ok": true,
+		"skin": 3
+	},
+	{
+		"class": 1,
+		"gap": 0.0,
+		"head": 0.05,
+		"id": 204,
+		"kind": "weapon",
+		"model": "res://art/generated/mage/character.tscn",
+		"name": "РџРѕСЃРѕС… РјР°РіР°",
+		"ok": true,
+		"skin": 0
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.264,
+		"id": 205,
+		"kind": "weapon",
+		"model": "res://art/generated/skeleton_warrior/character.tscn",
+		"name": "РљРѕСЃС‚СЏРЅРѕР№ РєР»РёРЅРѕРє",
+		"ok": true,
+		"skin": 4
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.196,
+		"id": 206,
+		"kind": "weapon",
+		"model": "res://art/generated/skeleton_warrior/character.tscn",
+		"name": "РљРѕСЃС‚СЏРЅРѕР№ С‚РѕРїРѕСЂ",
+		"ok": true,
+		"skin": 4
+	},
+	{
+		"class": 1,
+		"gap": 0.0,
+		"head": 0.0,
+		"id": 207,
+		"kind": "weapon",
+		"model": "res://art/generated/skeleton_mage/character.tscn",
+		"name": "РљРѕСЃС‚СЏРЅРѕР№ РїРѕСЃРѕС…",
+		"ok": true,
+		"skin": 7
+	},
+	{
+		"class": 2,
+		"gap": 0.0,
+		"head": 0.073,
+		"id": 208,
+		"kind": "weapon",
+		"model": "res://art/generated/skeleton_rogue/character.tscn",
+		"name": "РљРѕСЃС‚СЏРЅРѕР№ Р°СЂР±Р°Р»РµС‚",
+		"ok": true,
+		"skin": 6
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.106,
+		"id": 300,
+		"kind": "shield",
+		"model": "res://art/generated/warrior/character.tscn",
+		"name": "РљСЂСѓРіР»С‹Р№ С‰РёС‚",
+		"ok": true,
+		"skin": 0
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.076,
+		"id": 301,
+		"kind": "shield",
+		"model": "res://art/generated/warrior/character.tscn",
+		"name": "Р©РёС‚ СЃ С€РёРїР°РјРё",
+		"ok": true,
+		"skin": 0
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.065,
+		"id": 302,
+		"kind": "shield",
+		"model": "res://art/generated/warrior/character.tscn",
+		"name": "РџСЂСЏРјРѕСѓРіРѕР»СЊРЅС‹Р№ С‰РёС‚",
+		"ok": true,
+		"skin": 0
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.08,
+		"id": 303,
+		"kind": "shield",
+		"model": "res://art/generated/warrior/character.tscn",
+		"name": "Р©РёС‚ СЃ РіРµСЂР±РѕРј",
+		"ok": true,
+		"skin": 0
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.127,
+		"id": 304,
+		"kind": "shield",
+		"model": "res://art/generated/warrior_barbarian/character.tscn",
+		"name": "РљСЂСѓРіР»С‹Р№ С‰РёС‚ РІР°СЂРІР°СЂР°",
+		"ok": true,
+		"skin": 1
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.074,
+		"id": 305,
+		"kind": "shield",
+		"model": "res://art/generated/skeleton_warrior/character.tscn",
+		"name": "Р‘РѕР»СЊС€РѕР№ С‰РёС‚ Рђ",
+		"ok": true,
+		"skin": 4
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.074,
+		"id": 306,
+		"kind": "shield",
+		"model": "res://art/generated/skeleton_warrior/character.tscn",
+		"name": "Р‘РѕР»СЊС€РѕР№ С‰РёС‚ Р‘",
+		"ok": true,
+		"skin": 4
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.236,
+		"id": 307,
+		"kind": "shield",
+		"model": "res://art/generated/skeleton_warrior/character.tscn",
+		"name": "РњР°Р»С‹Р№ С‰РёС‚ Рђ",
+		"ok": true,
+		"skin": 4
+	},
+	{
+		"class": 0,
+		"gap": 0.0,
+		"head": 0.236,
+		"id": 308,
+		"kind": "shield",
+		"model": "res://art/generated/skeleton_warrior/character.tscn",
+		"name": "РњР°Р»С‹Р№ С‰РёС‚ Р‘",
+		"ok": true,
+		"skin": 4
+	}
+]

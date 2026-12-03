@@ -81,17 +81,42 @@ var wingPrices = map[int]int{
 }
 
 // weaponPrices is the server-side shop: an id missing here can never be bought.
-// Weapons are no longer sold at all (owner's request), so only skin unlock ids
-// stay: 101,102,103,104,106,107. The KayKit minion 105 is the free Dark-side
-// default (client-side), not a purchase. Their catalogue ids 1..17 remain valid
-// owned items, but /buy_weapon rejects them.
+//
+//	100 + skin id      skins 1..4 (101,102,103,104), 5000 each
+//	200..208           KayKit weapon meshes, 1000 each
+//	300..308           KayKit shields, 500 each
+//
+// Skins 5/6/7 are the free Dark defaults and are never sold (105/106/107 are
+// rejected). Ids 1..17 stay retired. Must stay in sync with
+// scripts/weapon_catalog.gd and scripts/skin_catalog.gd.
 var weaponPrices = map[int]int{
+	// Skins
 	101: 5000,
 	102: 5000,
 	103: 5000,
 	104: 5000,
-	106: 5000,
-	107: 5000,
+	// Adventurers weapons
+	200: 1000, // sword_2handed
+	201: 1000, // axe_2handed
+	202: 1000, // crossbow_2handed
+	203: 1000, // bow
+	204: 1000, // staff
+	// Skeletons weapons
+	205: 1000, // Skeleton_Blade
+	206: 1000, // Skeleton_Axe
+	207: 1000, // Skeleton_Staff
+	208: 1000, // Skeleton_Crossbow
+	// Adventurers shields
+	300: 500, // shield_round
+	301: 500, // shield_spikes
+	302: 500, // shield_square
+	303: 500, // shield_badge
+	304: 500, // shield_round_barbarian
+	// Skeletons shields
+	305: 500, // Skeleton_Shield_Large_A
+	306: 500, // Skeleton_Shield_Large_B
+	307: 500, // Skeleton_Shield_Small_A
+	308: 500, // Skeleton_Shield_Small_B
 }
 
 var startedAt = time.Now()

@@ -1677,11 +1677,16 @@ func _shop_items_for(hero_index: int) -> Array:
 	for item in WeaponCatalog.items_for_class(hero_class):
 		items.append({
 			"type": "weapon",
+			"kind": String(item.get("kind", "weapon")),
 			"id": int(item["id"]),
 			"name": String(item["name"]),
 			"price": int(item["price"]),
 			"icon": _weapon_card_icon(int(item["id"])),
 			"rarity": String(item.get("rarity", "Оружие")),
+			# Card label approved by the owner: «Оружие · Воин Света»,
+			# «Щит · Воин Тьмы», ...
+			"kind_label": String(item.get("owner", "")),
+			"owner": String(item.get("owner", "")),
 			"description": String(item.get("description", "")),
 		})
 	for skin in SkinCatalog.items_for_class(hero_class):
@@ -1916,7 +1921,7 @@ func _make_shop_card(item: Dictionary) -> Control:
 		name_label.clip_text = true
 		content.add_child(name_label)
 		var rarity := String(item.get("rarity", "Оружие"))
-		var type_name := "Крылья" if String(item["type"]) == "wing" else ("Скин" if String(item["type"]) == "skin" else "Оружие · %s" % rarity)
+		var type_name := "Крылья" if String(item["type"]) == "wing" else ("Скин" if String(item["type"]) == "skin" else String(item.get("kind_label", "Оружие · %s" % rarity)))
 		var type_color := GOLD if rarity == "Легендарное" else (Color(0.8, 0.55, 1.0) if String(item["type"]) == "skin" else (Color(1.0, 0.55, 0.4) if rarity == "Редкое" else Color(0.62, 0.68, 0.78)))
 		var type_row := HBoxContainer.new()
 		type_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2636,11 +2641,14 @@ func _refresh_weapon_shop() -> void:
 		button.disabled = is_unlocked or is_pending
 		card.add_theme_stylebox_override("panel", _wing_card_style(is_unlocked))
 	var hero_key: String = ["warrior", "mage", "fairy"][selected_class]
-	var equipped_id := MetaProgression.get_equipped_weapon(hero_key)
+	var equipped_weapon := MetaProgression.get_equipped_weapon(hero_key)
+	var equipped_shield := MetaProgression.get_equipped_shield(hero_key)
 	for weapon_id in weapon_inventory_statuses.keys():
 		var status_label := weapon_inventory_statuses[weapon_id] as Label
 		var owned: bool = weapon_id in MetaProgression.unlocked_weapons
-		var equipped: bool = owned and equipped_id == int(weapon_id)
+		var card_item := WeaponCatalog.get_item(int(weapon_id))
+		var is_shield := String(card_item.get("kind", "weapon")) == "shield"
+		var equipped: bool = owned and (equipped_shield if is_shield else equipped_weapon) == int(weapon_id)
 		var ribbon := status_label.get_parent() as Control
 		if ribbon != null:
 			ribbon.visible = equipped
@@ -2651,7 +2659,7 @@ func _refresh_weapon_shop() -> void:
 			button.visible = owned and not equipped
 			button.disabled = false
 		_apply_inventory_card_state(weapon_inventory_cards.get(weapon_id) as PanelContainer, equipped, owned)
-	var default_active := equipped_id == 0
+	var default_active := equipped_weapon == 0 and equipped_shield == 0
 	if default_weapon_icon != null:
 		default_weapon_icon.texture = _weapon_card_icon(0)
 		if default_weapon_card != null:
@@ -2667,7 +2675,7 @@ func _refresh_weapon_shop() -> void:
 		default_weapon_button.disabled = false
 	_apply_inventory_card_state(default_weapon_card, default_active, true)
 	var allowed_skins: Array[int] = []
-	for skin in SkinCatalog.items_for_class(selected_class):
+	for skin in SkinCatalog.wardrobe_items_for_class(selected_class):
 		var skin_id := int(skin["id"])
 		if MetaProgression.is_skin_unlocked(skin_id):
 			allowed_skins.append(skin_id)
@@ -3084,7 +3092,9 @@ func _weapon_card_icon(weapon_id: int) -> Texture2D:
 		var item := WeaponCatalog.get_item(weapon_id)
 		if item.is_empty():
 			return null
-		source = load(String(item.get("icon", ""))) as Texture2D
+		source = WeaponCatalog.icon_for(weapon_id)
+		if source == null:
+			source = load(String(item.get("icon", ""))) as Texture2D
 	if not _weapon_icon_reads(source):
 		# Too thin (or empty) to be recognised in a thumb: ask for a render of the
 		# real model. Returns immediately; `_apply_weapon_icon_textures()` swaps
@@ -3870,7 +3880,7 @@ func _build_player_menu() -> void:
 	var weapons_grid := _make_inventory_section(inventory_sections, "ОРУЖИЕ")
 	# Скины: стандартный вид + классовые скины.
 	var default_skin_entry := _make_inventory_card(
-		"DefaultSkinCard", null, "Стандарт", "Базовый · Тьма: миньон", Color(0.62, 0.68, 0.78)
+		"DefaultSkinCard", null, "Стандарт", "Базовый вид класса", Color(0.62, 0.68, 0.78)
 	)
 	skins_grid.add_child(default_skin_entry["card"])
 	default_skin_card = default_skin_entry["card"]
@@ -3878,7 +3888,7 @@ func _build_player_menu() -> void:
 	default_skin_status = default_skin_entry["status"]
 	default_skin_button = default_skin_entry["button"]
 	default_skin_button.pressed.connect(_on_default_skin_pressed)
-	for skin_id in SkinCatalog.ORDER:
+	for skin_id in SkinCatalog.wardrobe_ids():
 		var skin_item := SkinCatalog.get_item(int(skin_id))
 		if skin_item.is_empty():
 			continue
@@ -4769,8 +4779,11 @@ func _refresh_preview_caption(skin_id: int) -> void:
 	if skin.is_empty():
 		preview_name_label.text = "Стандартный вид"
 		# The lobby has no battle side yet, so the showcase keeps the Light
-		# human default and names the Dark default for the same hero.
-		preview_rarity_label.text = "%s · Базовый · За Тьму: Скелет-Миньон" % _hero_display_name()
+		# human default and names the Dark default for THIS class.
+		var dark_default := SkinCatalog.get_item(
+			SkinCatalog.default_skin_for_class(selected_class))
+		var dark_name := String(dark_default.get("short_name", "Скелет"))
+		preview_rarity_label.text = "%s · Базовый · За Тьму: %s" % [_hero_display_name(), dark_name]
 		preview_rarity_label.add_theme_color_override("font_color", Color(0.62, 0.68, 0.78))
 		return
 	var tier := String(skin.get("tier", ""))
@@ -5008,6 +5021,7 @@ func _refresh_wing_inventory() -> void:
 func _on_default_weapon_pressed() -> void:
 	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
 	MetaProgression.set_equipped_weapon(character_key, 0)
+	MetaProgression.set_equipped_shield(character_key, 0)
 	_refresh_weapon_shop()
 	_refresh_player_menu()
 
@@ -5045,7 +5059,10 @@ func _on_inventory_weapon_pressed(weapon_id: int) -> void:
 	var weapon_character := _weapon_character_key(weapon_id)
 	if weapon_character.is_empty():
 		return
-	MetaProgression.set_equipped_weapon(weapon_character, weapon_id)
+	if WeaponCatalog.is_shield(weapon_id):
+		MetaProgression.set_equipped_shield(weapon_character, weapon_id)
+	else:
+		MetaProgression.set_equipped_weapon(weapon_character, weapon_id)
 	_refresh_weapon_shop()
 	_refresh_player_menu()
 

@@ -55,6 +55,7 @@ var equipped_wing: int = 0
 var equipped_wings: Dictionary = {"warrior": 0, "mage": 0, "fairy": 0}
 var weapons_enabled: Dictionary = {"warrior": true, "mage": true, "fairy": true}
 var equipped_weapons: Dictionary = {"warrior": 0, "mage": 0, "fairy": 0}
+var equipped_shields: Dictionary = {"warrior": 0, "mage": 0, "fairy": 0}
 var equipped_skins: Dictionary = {"warrior": 0, "mage": 0, "fairy": 0}
 var unlocked_wings: Array[int] = []
 var unlocked_weapons: Array[int] = []
@@ -617,6 +618,7 @@ func reset_all() -> void:
 	equipped_wing = 0
 	equipped_wings = {"warrior": 0, "mage": 0, "fairy": 0}
 	equipped_weapons = {"warrior": 0, "mage": 0, "fairy": 0}
+	equipped_shields = {"warrior": 0, "mage": 0, "fairy": 0}
 	equipped_skins = {"warrior": 0, "mage": 0, "fairy": 0}
 	unlocked_wings.clear()
 	unlocked_weapons.clear()
@@ -667,6 +669,8 @@ func _load_loadout() -> void:
 			if bool(config.get_value("weapons", String(key), false)):
 				fallback = 1 if String(key) == "warrior" else (3 if String(key) == "mage" else 2)
 		equipped_weapons[key] = _valid_weapon_id(int(config.get_value("equipped", String(key), fallback)))
+	for key in equipped_shields.keys():
+		equipped_shields[key] = _valid_shield_id(int(config.get_value("shield", String(key), 0)))
 	for key in equipped_skins.keys():
 		equipped_skins[key] = _valid_skin_id(int(config.get_value("skin", String(key), 0)))
 
@@ -679,6 +683,8 @@ func _save_loadout() -> void:
 	for key in equipped_weapons.keys():
 		config.set_value("equipped", String(key), int(equipped_weapons[key]))
 		config.set_value("weapons", String(key), int(equipped_weapons[key]) != 0)
+	for key in equipped_shields.keys():
+		config.set_value("shield", String(key), int(equipped_shields[key]))
 	for key in equipped_skins.keys():
 		config.set_value("skin", String(key), int(equipped_skins[key]))
 	config.save(LOADOUT_PATH)
@@ -693,13 +699,24 @@ func get_equipped_weapon(character_key: String) -> int:
 
 
 ## Keeps every saved/equipped id inside the catalogue, so adding a reward item
-## later does not need a new clamp bound in three places. With the weapon
-## catalogue empty every saved weapon id (1-17) resets to 0, i.e. the class
-## default look (the mage's built-in 1H_Wand included).
+## later does not need a new clamp bound in three places. With the catalogue
+## empty every saved weapon id (1-17) resets to 0, i.e. the class default look.
 func _valid_weapon_id(weapon_id: int) -> int:
 	if weapon_id == 0:
 		return 0
-	return weapon_id if not WeaponCatalog.get_item(weapon_id).is_empty() else 0
+	var item := WeaponCatalog.get_item(weapon_id)
+	if item.is_empty() or String(item.get("kind", "weapon")) != "weapon":
+		return 0
+	return weapon_id
+
+
+func _valid_shield_id(shield_id: int) -> int:
+	if shield_id == 0:
+		return 0
+	var item := WeaponCatalog.get_item(shield_id)
+	if item.is_empty() or String(item.get("kind", "")) != "shield":
+		return 0
+	return shield_id
 
 
 func _valid_skin_id(skin_id: int) -> int:
@@ -717,14 +734,41 @@ func set_equipped_weapon(character_key: String, weapon_id: int) -> bool:
 		var item := WeaponCatalog.get_item(weapon_id)
 		if item.is_empty() or WeaponCatalog.class_key(int(item["class"])) != character_key:
 			return false
+		if String(item.get("kind", "weapon")) != "weapon":
+			return false
 	equipped_weapons[character_key] = weapon_id
 	_save_loadout()
 	return true
 
 
-func is_skin_unlocked(skin_id: int) -> bool:
-	if SkinCatalog.get_item(skin_id).is_empty():
+func get_equipped_shield(character_key: String) -> int:
+	return _valid_shield_id(int(equipped_shields.get(character_key, 0)))
+
+
+func set_equipped_shield(character_key: String, shield_id: int) -> bool:
+	if not equipped_shields.has(character_key):
 		return false
+	if shield_id != 0:
+		if shield_id not in unlocked_weapons:
+			return false
+		var item := WeaponCatalog.get_item(shield_id)
+		if item.is_empty() or WeaponCatalog.class_key(int(item["class"])) != character_key:
+			return false
+		if String(item.get("kind", "")) != "shield":
+			return false
+	equipped_shields[character_key] = shield_id
+	_save_loadout()
+	return true
+
+
+func is_skin_unlocked(skin_id: int) -> bool:
+	var item := SkinCatalog.get_item(skin_id)
+	if item.is_empty():
+		return false
+	# The free Dark defaults (minion / skeleton mage / skeleton rogue) are
+	# owned by every player; only the four sold skins need a purchase.
+	if bool(item.get("free", false)):
+		return true
 	return SkinCatalog.unlock_id(skin_id) in unlocked_weapons
 
 
@@ -1106,6 +1150,11 @@ func _on_profile_loaded(success: bool, loaded_player_id: int, server_shards: int
 		var equipped_weapon := int(equipped_weapons[key])
 		if equipped_weapon != 0 and equipped_weapon not in unlocked_weapons:
 			equipped_weapons[key] = 0
+			loadout_changed = true
+	for key in equipped_shields.keys():
+		var equipped_shield := int(equipped_shields[key])
+		if equipped_shield != 0 and equipped_shield not in unlocked_weapons:
+			equipped_shields[key] = 0
 			loadout_changed = true
 	for key in equipped_skins.keys():
 		var equipped_skin := int(equipped_skins[key])
