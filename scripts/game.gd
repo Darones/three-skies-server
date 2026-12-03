@@ -3087,6 +3087,37 @@ func _attack_sfx_volume(hero_class: int) -> float:
 			return -6.0
 
 
+## Replicated cast sound. The attack packet names the skill, so a guest plays the
+## closest sound already in the SFX pool instead of staying silent. No new
+## assets: these are the caster's class/ability keys (or "magic"/"thunder").
+func _remote_cast_sfx_key(skill: String) -> String:
+	match skill:
+		"fear_ult", "ult_lightning_storm":
+			return "thunder"
+		"golden_blessing", "heal", "crit_buff":
+			return "fairy_ult"
+		"stun_shot", "crit_shot":
+			return "attack_fairy"
+		"shadow_assassin", "root":
+			return "magic"
+		"stun", "fairy_ult":
+			# Impact tags, not casts: the hit sound already plays from the
+			# damage packet, and a cast sound here would double it.
+			return ""
+		_:
+			return "magic"
+
+
+func _remote_cast_sfx_volume(skill: String) -> float:
+	match skill:
+		"fear_ult", "ult_lightning_storm", "golden_blessing":
+			return -4.0
+		"heal", "crit_buff":
+			return -9.0
+		_:
+			return -7.0
+
+
 ## Server slot -> spawn row index. Light team (0) reads slots 0..2 left to
 ## right; the dark team is mirrored, so slot 3 is the dark-side counterpart of
 ## the light slot 0 point and slot 5 of light slot 2 (server/ws.go lays both
@@ -5621,6 +5652,20 @@ func _update_projectiles(delta: float) -> void:
 			_release_projectile(node, bool(p.get("pooled", false)))
 			continue
 		p["life"] = float(p["life"]) - delta
+		if bool(p.get("visual_only", false)):
+			# Replicated cast projectile: it never applies damage (the hit is
+			# server-owned and arrives as its own packet), it only has to fly in
+			# the cast direction and pop at the end.
+			if float(p["life"]) <= 0.0:
+				burst(node.global_position, p["color"], 8)
+				_release_projectile(node, true)
+				continue
+			var travel: Vector3 = p.get("dir", Vector3.FORWARD)
+			node.global_position += travel * 26.0 * delta
+			if bool(p.get("bolt", false)):
+				node.look_at(node.global_position + travel, Vector3.UP)
+			keep.append(p)
+			continue
 		if p["life"] <= 0.0:
 			_release_projectile(node, bool(p.get("pooled", false)))
 			continue
@@ -5669,6 +5714,40 @@ func _update_projectiles(delta: float) -> void:
 			node.look_at(node.global_position + to_goal.normalized(), Vector3.UP)
 		keep.append(p)
 	projectiles = keep
+
+
+## Visual-only projectile for a replicated cast. Damage is server-owned and
+## arrives in its own packet, so this one only flies and pops: giving it a
+## target would let an observer's client roll a second hit.
+func spawn_remote_projectile_vfx(from: Vector3, direction: Vector3, palette: Dictionary, class_id: int, effect_type: String = "") -> void:
+	var node := _acquire_projectile()
+	if node == null:
+		return
+	var color: Color = palette.get("primary", Color(1.0, 0.8, 0.4))
+	var is_bolt := clampi(class_id, 0, 2) == HeroUnit.Cls.FAIRY
+	node.mesh = projectile_bolt_mesh if is_bolt else projectile_mesh
+	var mat := node.material_override as StandardMaterial3D
+	if mat != null:
+		mat.albedo_color = color
+		mat.emission = color
+	node.visible = true
+	node.global_position = from
+	projectiles.append({
+		"node": node,
+		"target": null,
+		"damage": 0.0,
+		"color": color,
+		"source": null,
+		"stun": 0.0,
+		"damage_type": "magic",
+		"effect_type": effect_type,
+		"crit": false,
+		"bolt": is_bolt,
+		"life": 1.2,
+		"pooled": true,
+		"visual_only": true,
+		"dir": direction.normalized(),
+	})
 
 
 func melee_fx(_from: Vector3, to: Vector3, source: Variant = null) -> void:
@@ -5872,6 +5951,206 @@ func fear_pulse_fx(center: Vector3, radius: float, color: Color, source: Variant
 	burst(center + Vector3(0.0, 0.7, 0.0), color, 40, source)
 	_activate_ring(Vector3(center.x, 0.28, center.z), color, 0.62, Vector3.ONE * 0.4, Vector3(radius, 1.0, radius), true, 0.9)
 	_activate_ring(Vector3(center.x, 0.32, center.z), Color(1.0, 0.82, 0.55), 0.48, Vector3.ONE * 0.3, Vector3(radius * 0.72, 1.0, radius * 0.72), true, 0.75)
+
+
+## Replicated cast VFX. The `attack` packet names only the skill: damage, stuns,
+## heals and the blessing are server-owned and arrive in their own packets, so
+## this function must never touch HP. It replays the visible part of
+## HeroUnit.use_ability() at the caster's pose, so an enemy or a spectator sees
+## what the caster sees instead of just a spark on the victim.
+func spawn_remote_cast_vfx(attack_type: String, origin: Vector3, rotation_y: float, class_id: int, caster_team: int) -> void:
+	var key := attack_type.to_lower()
+	var palette := _remote_vfx_palette(class_id)
+	var primary: Color = palette.get("primary", Color(1.0, 0.78, 0.4))
+	var feet := origin
+	var aim := _remote_cast_aim(origin, rotation_y, caster_team)
+	# Same convention as HeroUnit._facing_direction(): forward is -basis.z, and
+	# on the wire the packet carries visual.global_rotation.y.
+	var forward := Vector3(-sin(rotation_y), 0.0, -cos(rotation_y))
+	if forward.length_squared() < 0.01:
+		forward = aim
+	match key:
+		"shadow_assassin":
+			# The packet is sent after the blink, so it carries the landing
+			# point; the trail is drawn back along the caster's facing.
+			_spawn_remote_ability_scene(1, feet, class_id)
+			dash_fx(feet - forward * 4.0, feet, primary)
+		"crit_buff":
+			_spawn_remote_ability_scene(1, feet + Vector3(0.0, 0.4, 0.0), class_id)
+			ring_fx(feet, primary, 1.9)
+			burst(feet, primary, 16)
+		"crit_shot":
+			# The bow tint during the channel stays caster-side; the flash marks
+			# where the charged shot was released.
+			_spawn_remote_ability_scene(2, feet + Vector3(0.0, 1.2, 0.0), class_id)
+			burst(feet + Vector3(0.0, 1.2, 0.0), Color(1.0, 0.42, 0.32), 12)
+			ring_fx(feet, Color(1.0, 0.42, 0.32), 1.6)
+		"fear_ult":
+			_spawn_remote_ability_scene(2, feet, class_id)
+			fear_pulse_fx(feet, HeroUnit.WARRIOR_ULT_RADIUS, primary)
+			earthquake_fx(feet, HeroUnit.WARRIOR_ULT_RADIUS, 1.5)
+		"root":
+			_spawn_remote_ability_scene(0, feet, class_id)
+			burst(feet + Vector3(0.0, 1.2, 0.0), primary, 14)
+			spawn_remote_projectile_vfx(feet + Vector3(0.0, 1.2, 0.0), aim, palette, class_id, "root")
+		"heal":
+			_spawn_remote_ability_scene(1, feet, class_id)
+			burst(feet, Color(0.65, 1.0, 0.75), 18)
+			_remote_heal_rings(feet, caster_team)
+		"ult_lightning_storm":
+			_spawn_remote_ability_scene(2, feet, class_id)
+			burst(feet, Color(0.35, 0.78, 1.0), 28)
+			ring_fx(feet, Color(0.35, 0.8, 1.0), HeroUnit.MAGE_STORM_RADIUS)
+			# Every storm tick arrives as a damage packet; _victim_hit_fx() draws
+			# the bolt on the victim, so this is only the opening of the storm.
+		"stun_shot":
+			_spawn_remote_ability_scene(0, feet, class_id)
+			burst(feet, primary, 10)
+			spawn_remote_projectile_vfx(feet + Vector3(0.0, 1.3, 0.0), aim, palette, class_id, "stun")
+		"golden_blessing":
+			_spawn_remote_ability_scene(2, feet, class_id)
+			fairy_ult_burst_fx(feet, HeroUnit.FAIRY_ULT_RADIUS, primary)
+			golden_blessing_fx(feet, caster_team, null)
+		"stun", "fairy_ult":
+			# Impact tags, not cast names: "stun" is the stun shot's projectile
+			# effect type and "fairy_ult" the blessing's damage tag. The cast
+			# itself was already drawn from the attack packet and the impact is
+			# drawn on the victim by _victim_hit_fx(); a cast flash here would
+			# fire on every damage echo.
+			return
+		_:
+			# Unknown/renamed skill: a class-coloured cast flash instead of
+			# silence, so a future ability still reads on a remote screen.
+			_spawn_remote_ability_scene(0, feet, class_id)
+			burst(feet + Vector3(0.0, 1.0, 0.0), primary, 14)
+			ring_fx(feet, primary, 2.0)
+
+
+## Heal cast: the local path rings every ally it healed; an observer does not
+## know the heal rolls, so it rings the allies standing in the same radius.
+func _remote_heal_rings(center: Vector3, caster_team: int) -> void:
+	var heal_color := Color(0.58, 1.0, 0.7)
+	ring_fx(center, heal_color, 3.0)
+	for hero in heroes:
+		if not is_live_hero(hero) or hero.dead or hero.team != caster_team:
+			continue
+		if center.distance_to(hero.global_position) > 10.0:
+			continue
+		var hero_position := hero.global_position
+		ring_fx(Vector3(hero_position.x, 0.3, hero_position.z), heal_color, 1.25)
+	for remote_ally in network_allies_in_radius(center, 10.0, caster_team):
+		if remote_ally == null or not is_instance_valid(remote_ally):
+			continue
+		var ally_position: Vector3 = (remote_ally as Node3D).global_position
+		ring_fx(Vector3(ally_position.x, 0.3, ally_position.z), heal_color, 1.25)
+
+
+## Mirrors HeroUnit._vfx_palette for a class id, so a remote cast sparks in the
+## caster's own palette instead of borrowing the local hero's.
+func _remote_vfx_palette(class_id: int) -> Dictionary:
+	match clampi(class_id, 0, 2):
+		0:
+			return {
+				"primary": Color(1.0, 0.3, 0.16),
+				"secondary": Color(1.0, 0.72, 0.24),
+				"light": Color(1.0, 0.38, 0.12),
+			}
+		1:
+			return {
+				"primary": Color(0.28, 0.7, 1.0),
+				"secondary": Color(0.78, 0.94, 1.0),
+				"light": Color(0.3, 0.64, 1.0),
+			}
+		_:
+			return {
+				"primary": Color(0.68, 1.0, 0.42),
+				"secondary": Color(1.0, 0.8, 0.28),
+				"light": Color(0.78, 1.0, 0.45),
+			}
+
+
+## Where the replicated projectile should fly: the nearest enemy of the caster's
+## team (a local hero, a host bot or another puppet), else the caster's facing.
+## The attack packet has no target id (it is sent as 0), so this is a best read.
+func _remote_cast_aim(origin: Vector3, rotation_y: float, caster_team: int) -> Vector3:
+	# 14 m covers the longest ability range (Huntress 11 m) without aiming at
+	# somebody the caster could not have targeted.
+	var target: Node3D = nearest_enemy(origin, caster_team, 14.0)
+	if target == null:
+		target = network_nearest_enemy(origin, caster_team, 14.0)
+	var aim := Vector3.ZERO
+	if target != null and is_instance_valid(target):
+		aim = target.global_position - origin
+	aim.y = 0.0
+	if aim.length_squared() < 0.01:
+		aim = Vector3(-sin(rotation_y), 0.0, -cos(rotation_y))
+	if aim.length_squared() < 0.01:
+		aim = Vector3.FORWARD
+	return aim.normalized()
+
+
+## Same hit-scene family HeroUnit.spawn_ability_vfx uses, selected by class and
+## ability slot. scene-based sparks are desktop-only: on a phone the pooled
+## burst/ring above already reads as the cast and the particle budget is tight.
+func _spawn_remote_ability_scene(index: int, pos: Vector3, class_id: int) -> void:
+	if DeviceProfile.mobile_ui:
+		return
+	var scene: PackedScene = HeroUnit.VFX_HIT_SCENE
+	match clampi(class_id, 0, 2):
+		0:
+			match index:
+				0:
+					scene = HeroUnit.VFX_HIT_02_SCENE
+				1:
+					scene = HeroUnit.VFX_LIGHTNING_SCENE
+				_:
+					scene = HeroUnit.VFX_BIG_IMPACT_SCENE
+		1:
+			match index:
+				0:
+					scene = HeroUnit.VFX_HIT_SCENE
+				1:
+					scene = HeroUnit.VFX_GOLDEN_SCENE
+				_:
+					scene = HeroUnit.VFX_LIGHTNING_SCENE
+		_:
+			match index:
+				0:
+					scene = HeroUnit.VFX_HIT_SCENE
+				1:
+					scene = HeroUnit.VFX_LIGHTNING_SCENE
+				_:
+					scene = HeroUnit.VFX_GOLDEN_SCENE
+	if scene == null:
+		return
+	var effect := scene.instantiate()
+	if effect == null or not (effect is Node3D):
+		if effect != null:
+			effect.queue_free()
+		return
+	var node := effect as Node3D
+	add_child(node)
+	node.global_position = pos + Vector3(0.0, 0.6, 0.0)
+	var effect_scale := 1.15 if index <= 0 else (1.5 if index == 1 else 2.0)
+	node.scale = Vector3.ONE * effect_scale
+	var palette := _remote_vfx_palette(class_id)
+	# VFXControllerBB exposes these; the guard keeps a different effect scene
+	# from erroring on a missing property.
+	if node.has_method("_set_shader_param"):
+		node.set("one_shot", true)
+		node.set("primary_color", palette["primary"])
+		node.set("secondary_color", palette["secondary"])
+		node.set("emission", 1.6)
+		node.set("light_color", palette["primary"])
+		node.set("light_energy", 2.0)
+	# Casts are rare (cooldowns start at 8 s) and one_shot stops the animation,
+	# so the node is freed on a timer instead of entering HeroUnit's VFX pool.
+	if node.has_method("play"):
+		node.call("play")
+	get_tree().create_timer(1.6).timeout.connect(func() -> void:
+		if is_instance_valid(node):
+			node.queue_free()
+	, CONNECT_ONE_SHOT)
 
 
 func stun_impact_fx(pos: Vector3, color: Color, source: Variant = null) -> void:
@@ -6152,6 +6431,12 @@ func _on_remote_player_left(player_id: int) -> void:
 func _on_remote_attack_received(player_id: int, attack_type: String, _target_id: int) -> void:
 	var remote = remote_players.get(player_id)
 	if remote != null and is_instance_valid(remote):
+		# The attack packet carries the caster's own pose at the moment of the
+		# cast, which is fresher than the 12 Hz state snapshot (Shadow Dash moves
+		# the caster 8 m instantly). Only the interpolation target is set, so the
+		# puppet never pops.
+		if int(NetworkManager.last_attack_source_id) == player_id and Time.get_ticks_msec() - int(NetworkManager.last_attack_msec) < 800:
+			remote.call("apply_cast_pose", NetworkManager.last_attack_position, float(NetworkManager.last_attack_rotation))
 		remote.play_attack(attack_type)
 
 
@@ -6275,6 +6560,16 @@ func _victim_hit_fx(source_id: int, target_node: Node3D, skill: String, stun: fl
 	var color := _hit_fx_color(source_id, skill)
 	var pos := target_node.global_position
 	burst(pos + Vector3(0.0, 1.0, 0.0), color, 10)
+	var skill_key := skill.to_lower()
+	if skill_key == "ult_lightning_storm":
+		# Every storm tick lands on a victim, so drawing the bolt here makes the
+		# mage ultimate visible for everyone it hits, not only on the caster's
+		# screen (the cast packet covers just the opening).
+		lightning_strike_fx(pos, color)
+	elif skill_key == "root":
+		root_snare_fx(pos, Color(0.35, 0.92, 0.48))
+	elif skill_key == "stun" or skill_key == "stun_shot":
+		stun_impact_fx(pos, color)
 	if stun > 0.0:
 		ring_fx(pos, color, 1.5)
 

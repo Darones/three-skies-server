@@ -123,6 +123,14 @@ var match_players: Array = []
 var bot_difficulty := "normal"
 var last_match_end_reason := ""
 var server_protocol := 0
+# Pose carried by the newest `attack` packet. The signal keeps its three
+# arguments (probes and the damage echo rely on them); the replicated cast VFX
+# reads the caster's own position/facing from here, because a blink moves the
+# caster several metres in one frame and the 12 Hz state snapshot lags behind.
+var last_attack_position := Vector3.ZERO
+var last_attack_rotation := 0.0
+var last_attack_msec := 0
+var last_attack_source_id := 0
 # Welcome capability flag: the server relays the host's coin list. Old servers
 # omit it, and the client then keeps spawning coins locally as before.
 var coin_sync := false
@@ -2152,6 +2160,14 @@ func _handle_attack(message: Dictionary) -> void:
 	var source_id := int(message.get("source_id", message.get("id", 0)))
 	if source_id <= 0 or source_id == local_peer_id:
 		return
+	last_attack_position = Vector3(
+		float(message.get("x", 0.0)),
+		float(message.get("y", 0.0)),
+		float(message.get("z", 0.0))
+	)
+	last_attack_rotation = float(message.get("rotation", 0.0))
+	last_attack_msec = Time.get_ticks_msec()
+	last_attack_source_id = source_id
 	remote_attack_received.emit(
 		source_id,
 		String(message.get("attack_type", "auto")),

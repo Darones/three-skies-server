@@ -25,6 +25,9 @@ const BUSH_REVEAL_DURATION := 3.0
 # only has to keep up with the fog refresh.
 const NAME_VIEW_DISTANCE := 10.0
 const NAME_REFRESH_INTERVAL := 0.2
+# Attack types that are a basic swing rather than a named skill. They already
+# show their impact through the victim spark; only named skills replay VFX.
+const BASIC_ATTACK_TYPES := ["", "auto", "attack", "cast"]
 
 var peer_id := 0
 var display_name := ""
@@ -71,6 +74,11 @@ var _last_attack_sfx_msec := 0
 # Wall time of the last attack packet for this puppet. A damage echo that
 # follows a real attack packet must not play the swing again (ranged travel).
 var _last_attack_packet_msec := 0
+# Replicated cast VFX dedupe: one cast produces the attack packet plus one
+# damage echo per target, and both call play_attack(). The shortest skill
+# cooldown is 8 s, so one second of dedupe can only merge one cast.
+var _last_cast_vfx_msec := 0
+var _last_cast_vfx_type := ""
 var _move_anim := ""
 var _last_state_msec := 0
 var _attack_lock_msec := 0
@@ -1131,6 +1139,12 @@ func play_attack(attack_type: String, from_damage_echo := false) -> void:
 		_play_remote_attack_sfx(attack_type)
 	_break_bush_stealth()
 	_attack_lock_msec = Time.get_ticks_msec() + 450
+	# Replicated cast VFX: the packet names the skill, so this puppet shows the
+	# same effect its owner saw. The owner never reaches this path (the server
+	# does not relay an attack back to its sender), so the local cast is never
+	# doubled. The damage echo that follows is merged by the cast throttle.
+	if not BASIC_ATTACK_TYPES.has(attack_type.to_lower()):
+		_play_remote_cast_vfx(attack_type)
 	if _animation_player != null and class_known:
 		# Exact per-class combat clips: the mage fires `Spellcast_Shoot` and the
 		# Huntress `1H_Ranged_Shoot`. The old `"spellcast"`/`"cast"` search
@@ -1170,8 +1184,18 @@ func _play_remote_attack_sfx(attack_type: String) -> void:
 		return
 	var lowered := attack_type.to_lower()
 	if not (lowered.is_empty() or lowered == "auto"):
-		# This minimal pass replicates impacts, shell casts and deaths; a
-		# per-ability remote cast needs its own mapping and is out of scope.
+		# Named ability: play the cast sound the owner heard, from the same SFX
+		# pool. Skills are rare, so the shared 220 ms throttle is enough.
+		if not game.has_method("_remote_cast_sfx_key"):
+			return
+		var cast_key := String(game.call("_remote_cast_sfx_key", lowered))
+		if cast_key.is_empty():
+			return
+		var cast_now := Time.get_ticks_msec()
+		if cast_now - _last_attack_sfx_msec < 220:
+			return
+		_last_attack_sfx_msec = cast_now
+		game.call("play_net_sfx", cast_key, float(game.call("_remote_cast_sfx_volume", lowered)), peer_id, 0, "cast")
 		return
 	var now := Time.get_ticks_msec()
 	if now - _last_attack_sfx_msec < 220:
@@ -1180,6 +1204,45 @@ func _play_remote_attack_sfx(attack_type: String) -> void:
 	var key := String(game.call("_attack_sfx_key", hero_class))
 	var volume := float(game.call("_attack_sfx_volume", hero_class))
 	game.call("play_net_sfx", key, volume, peer_id, 0, "swing")
+
+
+## Pose carried by an attack packet. Sent at the moment of the cast, it is
+## fresher than the 12 Hz state snapshot (Shadow Dash moves the caster several
+## metres in one frame). Only the interpolation target is set, so the puppet
+## keeps gliding instead of popping.
+func apply_cast_pose(position: Vector3, rotation_y: float) -> void:
+	target_position = position
+	target_rotation = rotation_y
+	_has_target = true
+
+
+## Replicated ability VFX. Only named skills reach this path; the game side
+## replays the visible part of HeroUnit.use_ability() in the caster's palette
+## and never touches HP, which stays server-owned.
+func _play_remote_cast_vfx(attack_type: String) -> void:
+	if game == null or not is_instance_valid(game):
+		return
+	if not game.has_method("spawn_remote_cast_vfx"):
+		return
+	var lowered := attack_type.to_lower()
+	var now := Time.get_ticks_msec()
+	if lowered == _last_cast_vfx_type and now - _last_cast_vfx_msec < _cast_vfx_dedupe_msec(lowered):
+		return
+	_last_cast_vfx_type = lowered
+	_last_cast_vfx_msec = now
+	var origin := target_position if _has_target else global_position
+	var facing := target_rotation if _has_target else rotation.y
+	game.call("spawn_remote_cast_vfx", lowered, origin, facing, hero_class, team)
+
+
+## How long one cast owns the VFX slot. One cast produces the attack packet plus
+## a damage echo per target (and the storm repeats its skill name on every
+## 1 s tick), while the shortest cooldown is 8 s, so a long window can only ever
+## merge duplicates of the same cast.
+func _cast_vfx_dedupe_msec(skill: String) -> int:
+	if skill == "ult_lightning_storm":
+		return 8000
+	return 3000
 
 
 func stun(_duration: float) -> void:
