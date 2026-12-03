@@ -1178,6 +1178,9 @@ func _send_bot_states() -> void:
 			"attack_damage": maxf(float(bot.get("attack_damage")), 0.0),
 			"alive": not bool(bot.get("dead")),
 			"animation": String(bot.get("current_anim")),
+			# Cosmetic showcase skin assigned by this host; the server bounds it
+			# and relays it to every guest and to a later host after migration.
+			"skin_id": int(bot.get("bot_skin_id")),
 		})
 	if bots.is_empty():
 		return
@@ -1664,6 +1667,7 @@ func _make_remote_info(message: Dictionary, authoritative := true) -> Dictionary
 		"max_hp": maxf(float(message.get("max_hp", 0.0)), 0.0),
 		"hp": maxf(float(message.get("hp", 0.0)), 0.0),
 		"attack_damage": maxf(float(message.get("attack_damage", 0.0)), 0.0),
+		"skin_id": clampi(int(message.get("skin_id", 0)), 0, 7),
 		"animation": "",
 		"hp_tick": 0,
 		"death_msec": 0,
@@ -1700,6 +1704,13 @@ func _apply_identity_fields(info: Dictionary, message: Dictionary, trust_class: 
 		if updated_team != int(info.get("team", 0)) or not bool(info.get("team_known", false)):
 			info["team"] = updated_team
 			info["team_known"] = true
+			changed = true
+	if message.has("skin_id"):
+		# Cosmetic, bot-only. Kept on the entry so an adopted host and every
+		# guest share the same id and a puppet is rebuilt only when it changes.
+		var updated_skin := clampi(int(message.get("skin_id", 0)), 0, 7)
+		if updated_skin != int(info.get("skin_id", 0)):
+			info["skin_id"] = updated_skin
 			changed = true
 	return changed
 

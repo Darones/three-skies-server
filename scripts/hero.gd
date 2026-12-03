@@ -317,6 +317,10 @@ var is_player := false
 var bot_difficulty := "normal"
 var gear_nodes: Dictionary = {}
 var network_id := 0
+## Cosmetic skin for a host-simulated showcase bot. Set before setup(); 0 means
+## the plain class rig. Player heroes never read it (they use MetaProgression),
+## so a bot skin can never leak into the local player's outfit.
+var bot_skin_id := 0
 var afk_active := false
 var afk_idle_time := 0.0
 var afk_label: Label3D = null
@@ -1513,6 +1517,9 @@ func _equipped_weapon_id() -> int:
 
 
 func _equipped_skin_id() -> int:
+	if not is_player and bot_skin_id > 0:
+		# Host-side showcase bot: the host assigned this id for the match.
+		return bot_skin_id
 	if not (is_player or preview_mode or game == null):
 		return 0
 	var character_key := WeaponCatalog.class_key(hero_class)

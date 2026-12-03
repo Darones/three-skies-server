@@ -70,6 +70,11 @@ const CRYSTAL_MODEL_SCALE := 1.0
 const CRYSTAL_MODEL_Y := -0.5
 const CRYSTAL_EMISSION_COLOR := Color(0.16, 0.68, 1.0)
 const BOT_NAME_PREFIX := "БОТ"
+# Showcase bot skins: one premium rig per bot class (SkinCatalog ids). The host
+# gives 1-2 bots per match one of these so a bot-filled lobby is not six copies
+# of the same three base rigs. Class -> skin keeps the rig's own weapons and the
+# class animation set valid; a skin is never applied to a mismatched class.
+const BOT_PREMIUM_SKINS := {0: 4, 1: 7, 2: 6}
 const UI_FONT := preload("res://assets/fonts/Philosopher-Regular.ttf")
 # First-clash assets. WarmupFlow draws them in its own World3D (separate
 # environment/fog/shadow state), which was not enough on Compatibility: the
@@ -306,6 +311,15 @@ var _migration_active := false
 var _bot_spawn_order: Array[int] = []
 var _bot_spawn_pending: Dictionary = {}
 var _bot_spawn_running := false
+# --- Showcase bot skins ------------------------------------------------------
+# bot_id -> SkinCatalog id for this match. Computed once from the frozen match
+# roster (ids, classes, slots) plus the room id, then only read: every host and
+# guest derives the same answer, so the value in each bot_states frame never
+# flickers and a host migration cannot skin a different set of bots. Everything
+# not in the plan (a mid-match replacement) is the plain body unless the server
+# snapshot already carries an id.
+var _bot_skin_plan: Dictionary = {}
+var _bot_skin_plan_ready := false
 # Arena/Bushes/BushZone_* Areas. HeroUnit uses their body_entered signal;
 # RemotePlayer has no body, so game.gd tests the synced position instead.
 var bush_zones: Array[Area3D] = []
@@ -3179,6 +3193,7 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 	network_bots.clear()
 	_bot_heartbeat_positions.clear()
 	_bot_heartbeat_timer = 0.0
+	_reset_bot_skin_plan()
 	if network_play:
 		NetworkManager.clear_bots()
 	var player_team := requested_team
@@ -3313,7 +3328,84 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 			announce("Бой за осколки!", Color(1.0, 0.86, 0.55), 2.6)
 
 
+## Deterministic showcase-skin plan for the match. Computed once from the frozen
+## match roster (bot ids, classes) and the room id; both are identical on every
+## client, so the host, all guests and a promoted host after migration agree on
+## which bots wear skins. 1 or 2 bots receive a premium skin of their own class;
+## the rest stay 0. Never called per frame and never re-rolled mid-match.
+func _ensure_bot_skin_plan() -> void:
+	if _bot_skin_plan_ready:
+		return
+	_bot_skin_plan.clear()
+	var entries: Array = []
+	var ids: Array[int] = []
+	for entry in network_match_players:
+		if not entry is Dictionary or not bool(entry.get("bot", false)):
+			continue
+		var bot_id := int(entry.get("id", 0))
+		if bot_id >= 0:
+			continue
+		ids.append(bot_id)
+		entries.append(entry)
+	if entries.is_empty():
+		# The roster is not here yet (a body arrived before match_start): leave
+		# the plan unbuilt so the next call can still assign skins.
+		return
+	_bot_skin_plan_ready = true
+	ids.sort()
+	var seed := 17
+	for bot_id in ids:
+		seed = (seed * 131 + absi(bot_id) * 7) % 1000003
+	seed = (seed * 131 + absi(NetworkManager.room_id)) % 1000003
+	var premium_count := 1 + (seed % 2)
+	# Order candidates by a stable per-bot hash instead of roster order: the
+	# same two bots win on every client regardless of how the array arrived.
+	var order: Array = []
+	for entry in entries:
+		var bot_id := int(entry.get("id", 0))
+		var bot_class := clampi(int(entry.get("class", 0)), 0, 2)
+		order.append({
+			"id": bot_id,
+			"class": bot_class,
+			"key": (seed + absi(bot_id) * 7919) % 1000003,
+		})
+	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["key"]) < int(b["key"]))
+	var used_skins: Array[int] = []
+	var assigned := 0
+	for item in order:
+		if assigned >= premium_count:
+			break
+		var skin_id := int(BOT_PREMIUM_SKINS.get(int(item["class"]), 0))
+		if skin_id <= 0 or used_skins.has(skin_id):
+			continue
+		_bot_skin_plan[int(item["id"])] = skin_id
+		used_skins.append(skin_id)
+		assigned += 1
+	if not _bot_skin_plan.is_empty():
+		print("[BOT] skin plan n=%d bots=%d plan=%s" % [
+			_bot_skin_plan.size(), entries.size(), str(_bot_skin_plan),
+		])
+
+
+func _reset_bot_skin_plan() -> void:
+	_bot_skin_plan.clear()
+	_bot_skin_plan_ready = false
+
+
+## Skin for one bot. A snapshot that already carries an id (a host-migration
+## adoption or a replacement bot) wins; otherwise the deterministic match plan
+## is used. 0 means the plain class body.
+func _bot_skin_for(bot_id: int, info: Dictionary) -> int:
+	var carried := int(info.get("skin_id", 0))
+	if carried > 0:
+		return carried
+	_ensure_bot_skin_plan()
+	return int(_bot_skin_plan.get(bot_id, 0))
+
+
 func _spawn_network_bots() -> void:
+	_ensure_bot_skin_plan()
 	var next_index := [0, 0]
 	var used_slots := _network_occupied_slots()
 	for entry in network_match_players:
@@ -3322,9 +3414,16 @@ func _spawn_network_bots() -> void:
 		var bot_team := clampi(int(entry.get("team", 0)), 0, 1)
 		var bot_class := clampi(int(entry.get("class", 0)), 0, 2)
 		var pos := _network_bot_spot(entry, next_index, used_slots)
-		var bot := _spawn_hero(bot_class, bot_team, false, pos, bot_difficulty)
-		bot.network_id = int(entry.get("id", 0))
+		var bot_id := int(entry.get("id", 0))
+		var bot := _spawn_hero(
+			bot_class, bot_team, false, pos, bot_difficulty, _bot_skin_for(bot_id, entry)
+		)
+		bot.network_id = bot_id
 		bot.set_display_name(network_bot_name(entry))
+		if int(bot.bot_skin_id) > 0:
+			print("[BOT] skin id=%d class=%d skin=%d" % [
+				bot_id, bot_class, int(bot.bot_skin_id),
+			])
 		network_bots[bot.network_id] = bot
 		NetworkManager.register_bot(bot)
 		if DeviceProfile.mobile_ui:
@@ -3366,11 +3465,14 @@ func _apply_network_takeover_state(hero: HeroUnit) -> void:
 	])
 
 
-func _spawn_hero(cls: int, team: int, is_player: bool, pos: Vector3, difficulty := "normal") -> HeroUnit:
+func _spawn_hero(cls: int, team: int, is_player: bool, pos: Vector3, difficulty := "normal", skin_id := 0) -> HeroUnit:
 	var h := HeroUnit.new()
 	h.name = ("Player" if is_player else "%s_%d_%d" % [HeroUnit.CLASS_DATA[cls]["name"], team, heroes.size()])
 	add_child(h)
 	h.bot_difficulty = difficulty
+	# Before setup(): it builds the visual, so the skin has to be known first.
+	# Players ignore this (their skin comes from MetaProgression).
+	h.bot_skin_id = skin_id if not is_player else 0
 	h.setup(self, cls, team, is_player)
 	if is_player:
 		var nickname := MetaProgression.player_nickname.strip_edges()
@@ -6648,6 +6750,7 @@ func _queue_known_bots_for_adoption() -> void:
 		debug_phase = "adopt_queue"
 	if not network_host or not network_play:
 		return
+	_ensure_bot_skin_plan()
 	var known: Dictionary = {}
 	for entry in network_match_players:
 		if entry is Dictionary and bool(entry.get("bot", false)):
@@ -6680,6 +6783,9 @@ func _queue_known_bots_for_adoption() -> void:
 		puppet_info["hp"] = maxf(float(remote.get("health")), 0.0)
 		puppet_info["max_hp"] = maxf(float(remote.get("max_health")), 1.0)
 		puppet_info["alive"] = not bool(remote.get("dead"))
+		# The puppet was drawn with the old host's skin; carry it so the new
+		# host's bot and every guest keep the same body across the migration.
+		puppet_info["skin_id"] = int(remote.get("skin_id"))
 		known[int(bot_id)] = puppet_info
 	var queued := 0
 	for bot_id in known.keys():
@@ -6955,9 +7061,17 @@ func _spawn_network_bot_from_info(info: Dictionary) -> HeroUnit:
 		pos = Vector3(0.0, 0.76, 28.0 if bot_team == 0 else -28.0)
 	# Same difficulty as the match_start bots: an adopted/replacement bot
 	# must not silently fall back to "normal" when the room plays easy/hard.
-	var bot := _spawn_hero(bot_class, bot_team, false, pos, bot_difficulty)
+	# The skin comes from the snapshot first (a migration must keep the body the
+	# match already showed) and from the deterministic plan otherwise.
+	var bot := _spawn_hero(
+		bot_class, bot_team, false, pos, bot_difficulty, _bot_skin_for(bot_id, info)
+	)
 	bot.network_id = bot_id
 	bot.set_display_name(network_bot_name(info))
+	if int(bot.bot_skin_id) > 0:
+		print("[BOT] skin adopt id=%d class=%d skin=%d" % [
+			bot_id, bot_class, int(bot.bot_skin_id),
+		])
 	var max_hp := maxf(float(info.get("max_hp", bot.max_health)), 1.0)
 	bot.max_health = max_hp
 	bot.health = clampf(float(info.get("hp", max_hp)), 1.0, max_hp)

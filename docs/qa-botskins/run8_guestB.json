@@ -1,0 +1,88 @@
+{
+  "after": {
+    "infos": {},
+    "skins": {
+      "-6": 0,
+      "-5": 0,
+      "-3": 7,
+      "-1": 0
+    },
+    "taken": true
+  },
+  "before": {
+    "infos": {
+      "-6": {
+        "alive": true,
+        "mesh_count": 14,
+        "model_holders": 1,
+        "model_path": "res://art/generated/fairy/character.tscn",
+        "skin_id": 0
+      },
+      "-5": {
+        "alive": true,
+        "mesh_count": 17,
+        "model_holders": 1,
+        "model_path": "res://art/generated/warrior/character.tscn",
+        "skin_id": 0
+      },
+      "-3": {
+        "alive": false,
+        "mesh_count": 12,
+        "model_holders": 1,
+        "model_path": "res://art/generated/skeleton_mage/character.tscn",
+        "skin_id": 7
+      }
+    },
+    "skins": {
+      "-6": 0,
+      "-5": 0,
+      "-3": 7
+    },
+    "taken": true
+  },
+  "duplicates": [],
+  "failures": [],
+  "first_skin_live_msec": -1,
+  "frames_skin_window": 179,
+  "host": true,
+  "host_changed": true,
+  "host_role_moves": 1,
+  "is_host_after_migration": true,
+  "max_frame_all_ms": 388.0,
+  "max_frame_skin_window_ms": 36.3,
+  "peer_id": 203,
+  "premium_after": 1,
+  "premium_before": 1,
+  "role": "guestB",
+  "screenshots": [
+    {
+      "active_camera": "BotSkinShotCamera",
+      "bot_id": -3,
+      "camera_pos": "(-7.497774, 2.03, -1.371305)",
+      "file": "guest_before_migration_guestB_skin7_front.png",
+      "side": "front",
+      "size": [
+        960,
+        540
+      ],
+      "skin_id": 7,
+      "target_pos": "(-3.487147, 0.13, 1.470795)",
+      "target_yaw": 0.910842180252075
+    },
+    {
+      "active_camera": "BotSkinShotCamera",
+      "bot_id": -3,
+      "camera_pos": "(0.749397, 2.03, 4.486038)",
+      "file": "guest_before_migration_guestB_skin7_back.png",
+      "side": "back",
+      "size": [
+        960,
+        540
+      ],
+      "skin_id": 7,
+      "target_pos": "(-3.790269, 0.13, 1.216919)",
+      "target_yaw": 1.86263871192932
+    }
+  ],
+  "tag": "run8-guestB"
+}

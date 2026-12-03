@@ -1,0 +1,112 @@
+{
+  "duplicate_holders": false,
+  "guest": {
+    "animate_player": true,
+    "height": 2.538,
+    "mesh_count": 13,
+    "model_path": "res://art/generated/skeleton_rogue/character.tscn",
+    "model_scale": 0.626,
+    "name_tag": true,
+    "skin_id": 6,
+    "visible_gear": [
+      "1H_Crossbow"
+    ]
+  },
+  "guest_warrior": {
+    "animate_player": true,
+    "height": 2.166,
+    "mesh_count": 14,
+    "model_path": "res://art/generated/skeleton_warrior/character.tscn",
+    "model_scale": 0.626,
+    "name_tag": true,
+    "skin_id": 4,
+    "visible_gear": [
+      "1H_Sword",
+      "Spike_Shield"
+    ]
+  },
+  "host": {
+    "animate_player": true,
+    "current_anim": "idle",
+    "fit_scale": 0.626,
+    "height": 2.538,
+    "mesh_count": 15,
+    "skin_id": 6,
+    "visible_gear": [
+      "TeamRing",
+      "BlobShadow",
+      "Skeleton_Rogue_Hood",
+      "Skeleton_Rogue_Cape",
+      "Skeleton_Rogue_ArmLeft",
+      "Skeleton_Rogue_ArmRight",
+      "Skeleton_Rogue_Body",
+      "Skeleton_Rogue_Eyes",
+      "Skeleton_Rogue_Head",
+      "Skeleton_Rogue_Jaw",
+      "Skeleton_Rogue_LegLeft",
+      "Skeleton_Rogue_LegRight",
+      "1H_Crossbow"
+    ]
+  },
+  "mesh_count_stable": true,
+  "ok": true,
+  "screenshots": [
+    "stage_host6_guest6_guest4.png",
+    "stage_after_skin_changes.png"
+  ],
+  "skin_changes": [
+    {
+      "applied_skin": 4,
+      "mesh_count": 14,
+      "model_holders": 1,
+      "model_path": "res://art/generated/skeleton_warrior/character.tscn",
+      "skin_id": 4,
+      "visible_gear": [
+        "1H_Sword",
+        "Spike_Shield"
+      ]
+    },
+    {
+      "applied_skin": 7,
+      "mesh_count": 12,
+      "model_holders": 1,
+      "model_path": "res://art/generated/skeleton_mage/character.tscn",
+      "skin_id": 7,
+      "visible_gear": [
+        "1H_Wand"
+      ]
+    },
+    {
+      "applied_skin": 6,
+      "mesh_count": 13,
+      "model_holders": 1,
+      "model_path": "res://art/generated/skeleton_rogue/character.tscn",
+      "skin_id": 6,
+      "visible_gear": [
+        "1H_Crossbow"
+      ]
+    },
+    {
+      "applied_skin": 0,
+      "mesh_count": 14,
+      "model_holders": 1,
+      "model_path": "res://art/generated/fairy/character.tscn",
+      "skin_id": 0,
+      "visible_gear": [
+        "1H_Crossbow"
+      ]
+    },
+    {
+      "applied_skin": 6,
+      "mesh_count": 13,
+      "model_holders": 1,
+      "model_path": "res://art/generated/skeleton_rogue/character.tscn",
+      "skin_id": 6,
+      "visible_gear": [
+        "1H_Crossbow"
+      ]
+    }
+  ],
+  "unknown_skin_applied": 0,
+  "unknown_skin_ok": true
+}

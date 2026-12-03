@@ -2,6 +2,7 @@ extends Node3D
 
 const FONT: FontFile = preload("res://assets/fonts/Philosopher-Regular.ttf")
 const WorldNameLayer := preload("res://scripts/world_name_layer.gd")
+const SkinCatalog := preload("res://scripts/skin_catalog.gd")
 const BLESSING_RUNE_TEXTURE: Texture2D = preload("res://ui/fx/blessing_rune.png")
 const MODEL_DIRS := [
 	"res://art/generated/warrior",
@@ -50,6 +51,10 @@ var death_anim_active := false
 var death_body_visible := false
 var carrying := false
 var is_bot := false
+## Cosmetic skin the host assigned to this puppet (0 = plain class rig). The
+## body is rebuilt in place when the value changes, so a host migration that
+## carries a different id never leaves two Model holders or two weapons.
+var skin_id := 0
 var match_kills := 0
 var match_deaths := 0
 var match_damage_dealt := 0.0
@@ -115,6 +120,7 @@ func setup(player_id: int, info: Dictionary) -> void:
 		print("[NET] remote class missing peer=%d (spawn: placeholder body)" % player_id)
 	team = clampi(int(info.get("team", 0)), 0, 1)
 	is_bot = bool(info.get("bot", false))
+	skin_id = _sanitize_skin_id(int(info.get("skin_id", 0)))
 	_last_bot_animation = String(info.get("animation", ""))
 	var synced_max_hp := float(info.get("max_hp", 0.0))
 	_max_hp_synced = synced_max_hp > 0.0
@@ -190,13 +196,25 @@ func apply_identity(info: Dictionary) -> void:
 			if _name_label != null and is_instance_valid(_name_label):
 				_name_label.add_theme_color_override("font_color", _name_tag_color())
 			_refresh_visibility()
+	var skin_changed := false
+	if info.has("skin_id"):
+		var updated_skin := _sanitize_skin_id(int(info.get("skin_id", 0)))
+		if updated_skin != skin_id:
+			skin_id = updated_skin
+			skin_changed = true
 	if not info.has("class"):
+		if skin_changed:
+			_rebuild_visual()
 		return
 	var updated_class := clampi(int(info.get("class", -1)), -1, 2)
 	if not bool(info.get("class_known", updated_class >= 0)):
 		updated_class = -1
 	if updated_class == hero_class:
 		class_known = hero_class >= 0
+		# Same class, new skin: one rebuild is enough and it removes the old
+		# Model holder before adding the new one, so the mesh count never grows.
+		if skin_changed:
+			_rebuild_visual()
 		return
 	var previous_class := hero_class
 	hero_class = updated_class
@@ -212,6 +230,36 @@ func apply_identity(info: Dictionary) -> void:
 	_update_health_bar()
 
 
+## Skin from a bot_states / bot_roster snapshot. Only a real catalogue id is
+## applied; an unknown one falls back to the plain class body. A change rebuilds
+## the body exactly once (the old Model holder and its weapons are removed from
+## the tree before the new one is built).
+func apply_skin(value: int) -> void:
+	var updated := _sanitize_skin_id(value)
+	if updated == skin_id:
+		return
+	skin_id = updated
+	if _model_root == null and _placeholder_body == null:
+		# setup() has not built the body yet: it will read skin_id itself.
+		return
+	_rebuild_visual()
+	if game != null and bool(game.get("network_play")) and peer_id < 900000:
+		print("[NET] peer=%d skin=%d model=%s" % [
+			peer_id, skin_id, model_path if not model_path.is_empty() else "<placeholder>",
+		])
+
+
+## A guest only renders skins the shipped catalogue knows; anything else is the
+## neutral class body. The server already bounds the value, this is the second
+## half of the same contract (and covers a stale host on an older build).
+func _sanitize_skin_id(value: int) -> int:
+	if value <= 0:
+		return 0
+	if SkinCatalog.get_item(value).is_empty():
+		return 0
+	return value
+
+
 func _class_max_hp() -> float:
 	if not class_known or hero_class < 0 or hero_class >= CLASS_MAX_HP.size():
 		return 1000.0
@@ -222,17 +270,15 @@ func _class_max_hp() -> float:
 ## current class. The old nodes are removed immediately so they cannot be
 ## collected into the bush-fade list of the new model.
 func _rebuild_visual() -> void:
-	if _model_root != null and is_instance_valid(_model_root):
-		var model_parent := _model_root.get_parent()
-		if model_parent != null:
-			model_parent.remove_child(_model_root)
-		_model_root.queue_free()
+	# Remove every body holder by name, not only the tracked one: a skin change
+	# during host migration must never leave a second "Model" (and its weapons)
+	# next to the new body. remove_child is immediate; queue_free alone would
+	# keep the old meshes in the tree for the rest of the frame.
+	for child in get_children():
+		if String(child.name) == "Model" or String(child.name) == "PlaceholderBody":
+			remove_child(child)
+			child.queue_free()
 	_model_root = null
-	if _placeholder_body != null and is_instance_valid(_placeholder_body):
-		var placeholder_parent := _placeholder_body.get_parent()
-		if placeholder_parent != null:
-			placeholder_parent.remove_child(_placeholder_body)
-		_placeholder_body.queue_free()
 	_placeholder_body = null
 	_animation_player = null
 	model_path = ""
@@ -323,6 +369,10 @@ func apply_state(position: Vector3, rotation_y: float) -> void:
 
 
 func apply_bot_state(info: Dictionary) -> void:
+	# Skin first: a dead bot still has to respawn with the right body, and a
+	# migration can change the id while it lies dead.
+	if info.has("skin_id"):
+		apply_skin(int(info.get("skin_id", 0)))
 	var synced_max := maxf(float(info.get("max_hp", 0.0)), 0.0)
 	if synced_max > 0.0:
 		max_health = synced_max
@@ -524,7 +574,12 @@ func _build_visual() -> void:
 func _configure_gear(model: Node) -> void:
 	# The rig ships every weapon mesh visible. Remote heroes must show only
 	# the class default, otherwise the archer runs with daggers + crossbow.
+	# A bot in a skin shows the skin's own gear instead (the skeleton warrior
+	# keeps its blade + shield, the rogue its crossbow).
 	var selected: Array = HeroUnit.GEAR_DEFAULT.get(hero_class, [])
+	var skin := SkinCatalog.get_item(skin_id) if skin_id > 0 else {}
+	if not skin.is_empty():
+		selected = skin.get("default_gear", selected)
 	for child in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh := child as MeshInstance3D
 		var mesh_name := String(mesh.name)
@@ -538,12 +593,17 @@ func _load_model() -> Node3D:
 		# until the roster packet names the real class.
 		model_path = ""
 		return null
-	var folder: String = MODEL_DIRS[hero_class]
-	# Exported builds remap .tscn to .scn + .tscn.remap, so scan-free explicit
-	# path first and only fall back to a directory listing if it is missing.
-	var scene_path := folder + "/character.tscn"
-	if not ResourceLoader.exists(scene_path):
-		scene_path = _find_model_scene(folder)
+	var scene_path := ""
+	var skin := SkinCatalog.get_item(skin_id) if skin_id > 0 else {}
+	if not skin.is_empty():
+		scene_path = String(skin.get("model", ""))
+	if scene_path.is_empty():
+		var folder: String = MODEL_DIRS[hero_class]
+		# Exported builds remap .tscn to .scn + .tscn.remap, so scan-free
+		# explicit path first and only fall back to a directory listing.
+		scene_path = folder + "/character.tscn"
+		if not ResourceLoader.exists(scene_path):
+			scene_path = _find_model_scene(folder)
 	if scene_path.is_empty():
 		return null
 	var packed := load(scene_path) as PackedScene
@@ -577,16 +637,29 @@ func _fit_model(holder: Node3D) -> void:
 	if bounds.size.y <= 0.01:
 		return
 	var factor := 2.15 / bounds.size.y
+	var floor_y := bounds.position.y
+	var skin := SkinCatalog.get_item(skin_id) if skin_id > 0 else {}
+	var skin_scale := float(skin.get("fit_scale", 0.0)) if not skin.is_empty() else 0.0
+	if skin_scale > 0.0:
+		# Same rule as HeroUnit._fit_model: a KayKit skin keeps the catalogue
+		# scale instead of being stretched to 2.15 m, and the feet are measured
+		# on body meshes only so a staff tip cannot lift the whole rig.
+		factor = skin_scale
+		var body := _model_aabb(holder, false)
+		if body.size.y > 0.01:
+			floor_y = body.position.y
 	holder.scale = Vector3.ONE * factor
-	holder.position.y = -bounds.position.y * factor
+	holder.position.y = -floor_y * factor
 
 
-func _model_aabb(root: Node3D) -> AABB:
+func _model_aabb(root: Node3D, include_gear := true) -> AABB:
 	var result := AABB()
 	var first := true
 	for child in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := child as MeshInstance3D
 		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		if not include_gear and _is_bone_attachment_mesh(mesh_instance):
 			continue
 		var box := mesh_instance.mesh.get_aabb()
 		box.position += mesh_instance.global_position - root.global_position
@@ -596,6 +669,17 @@ func _model_aabb(root: Node3D) -> AABB:
 		else:
 			result = result.merge(box)
 	return result
+
+
+## Weapon/armour meshes parented to a BoneAttachment3D (hands, head) follow the
+## skeleton and must not inflate the body floor measurement (mirrors hero.gd).
+func _is_bone_attachment_mesh(node: Node) -> bool:
+	var parent := node.get_parent()
+	while parent != null:
+		if parent is BoneAttachment3D:
+			return true
+		parent = parent.get_parent()
+	return false
 
 
 func _play_idle(holder: Node3D) -> void:
