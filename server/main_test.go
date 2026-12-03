@@ -367,10 +367,23 @@ func TestGameStaticFilesAreServedFromTheGameServer(t *testing.T) {
 
 func TestSkinPrices(t *testing.T) {
 	// Skins are stored in the weapons array as 100 + skin id.
-	for _, skinID := range []int{101, 102} {
+	for _, skinID := range []int{101, 102, 103, 104, 106, 107} {
 		if weaponPrices[skinID] != 5000 {
 			t.Fatalf("skin %d price = %d, want 5000", skinID, weaponPrices[skinID])
 		}
+	}
+	// The cheap KayKit minion skin is the only 1500 skin.
+	if weaponPrices[105] != 1500 {
+		t.Fatalf("skin 105 price = %d, want 1500", weaponPrices[105])
+	}
+	// Weapons 1..17 are retired: the shop sells skins only.
+	for _, weaponID := range []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17} {
+		if price, ok := weaponPrices[weaponID]; ok {
+			t.Fatalf("weapon %d must not be for sale, got price %d", weaponID, price)
+		}
+	}
+	if len(weaponPrices) != 7 {
+		t.Fatalf("only skins 101..107 may be sold, got %v", weaponPrices)
 	}
 }
 
