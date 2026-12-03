@@ -1,0 +1,295 @@
+{
+  "attacks_sent": 1,
+  "death_seen": 0,
+  "destroyed_events": 0,
+  "echoes": [
+    [
+      66,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      201,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      300,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      366,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      433,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      566,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      700,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      799,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      934,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1066,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1166,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1300,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1433,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1533,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1634,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1766,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1866,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2000,
+      true,
+      919.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2066,
+      true,
+      119.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2099,
+      true,
+      119.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2200,
+      true,
+      119.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2335,
+      true,
+      119.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2433,
+      true,
+      119.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2469,
+      true,
+      16.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2567,
+      true,
+      16.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ]
+  ],
+  "fail_reasons": [],
+  "full_after_death": 0,
+  "is_host": true,
+  "live_msec": 2600,
+  "local_peer_id": 1,
+  "max_echo_hp": 1000.0,
+  "refill_after_damage": 0,
+  "respawn_after_death": 0,
+  "role": "host",
+  "tag": "after_hostreset-host",
+  "transitions": [
+    {
+      "alive": false,
+      "at_msec": 1,
+      "hp": 0.0,
+      "max_hp": 0.0,
+      "node": "none",
+      "phase": "idle",
+      "spawn_id": 0,
+      "visible": false
+    },
+    {
+      "alive": true,
+      "at_msec": 100,
+      "hp": 1000.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    },
+    {
+      "alive": true,
+      "at_msec": 466,
+      "hp": 919.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    },
+    {
+      "alive": true,
+      "at_msec": 2166,
+      "hp": 119.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    },
+    {
+      "alive": true,
+      "at_msec": 2533,
+      "hp": 16.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    }
+  ],
+  "warp": true
+}

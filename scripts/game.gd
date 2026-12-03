@@ -6650,6 +6650,14 @@ func _drop_local_bots_for_demotion() -> void:
 
 # We inherited the shell simulation: drop the guest copy and wait for the next
 # fixed 2/4/6/8 boundary instead of restarting a 5 s cycle.
+#
+# The old code set `shell_last_boundary = boundary_index - 1` while the 45 s
+# shell window was still open, so the late-load branch in _update_match spawned
+# a shell on the very next frame. After a host change that produced a second
+# full-HP shell 1-2 s after the previous one was killed (or reset a damaged
+# live one to full HP), i.e. "the shell died and is full again, kill it twice".
+# The server resets the spawn id on every host change, so the new spawn was
+# always accepted. A new host now waits for the next boundary, as documented.
 func _reset_shell_for_new_host() -> void:
 	if shell != null and is_instance_valid(shell):
 		shell.queue_free()
@@ -6661,8 +6669,7 @@ func _reset_shell_for_new_host() -> void:
 	if not sudden_death:
 		var elapsed := maxf(0.0, float(MATCH_LENGTH) - match_time)
 		var boundary_index := floori(elapsed / float(SHELL_SPAWN_INTERVAL))
-		var since_boundary := elapsed - float(boundary_index) * float(SHELL_SPAWN_INTERVAL)
-		shell_last_boundary = boundary_index - 1 if boundary_index > 0 and since_boundary < SHELL_WINDOW else boundary_index
+		shell_last_boundary = boundary_index
 		var next_boundary := ceilf(maxf(elapsed, 0.001) / float(SHELL_SPAWN_INTERVAL)) * float(SHELL_SPAWN_INTERVAL)
 		wait_for_shell = maxf(0.0, next_boundary - elapsed)
 	else:

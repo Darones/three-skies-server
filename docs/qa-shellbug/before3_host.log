@@ -1,0 +1,2292 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6572
+[MCPRegistry] runtime port 6572 registered for c:/mygames3d/three-skies-wt-shellbug
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8102/ws
+[NET] Подключено
+[NET] room=7185216826506861 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185216826506861 host=true team=0 players=6 bots=normal
+[NET] match_begin room=7185216826506861 start_at=1796304244230 now=1796304243730
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=3 class=2 name=ShellGuest2 model=res://art/generated/fairy/character.tscn
+[NET] peer=2 class=1 name=ShellGuest1 model=res://art/generated/mage/character.tscn
+[BOT] skin plan n=1 bots=3 plan={ -3: 7 }
+[BOT] skin id=-3 class=1 skin=7
+[NET] tx rate=9/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=1 moved=0.00m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+SHELL_RESET live role=host peer=1 host=true players=6
+SHELL_RESET warp match_time=480 (elapsed 120 s)
+SHELL_RESET state t=1ms role=host host=true spawn=0 alive=false hp=0/0 phase=idle visible=false node=none
+[SCORE] server=0:0 local=0:0
+SHELL_RESET echo t=66ms role=host host=true spawn=1 alive=true hp=1000/1000 phase=active
+SHELL_RESET state t=133ms role=host host=true spawn=1 alive=true hp=1000/1000 phase=active visible=true node=Shell
+SHELL_RESET echo t=200ms role=host host=true spawn=1 alive=true hp=1000/1000 phase=active
+SHELL_RESET echo t=333ms role=host host=true spawn=1 alive=true hp=1000/1000 phase=active
+SHELL_RESET echo t=400ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET damage t=400ms role=host source=-6 amount=119
+SHELL_RESET echo t=466ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET state t=500ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active visible=true node=Shell
+SHELL_RESET echo t=566ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=699ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=800ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=900ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=1033ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=1166ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=1266ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=1400ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=1499ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=1633ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=1733ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=1866ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=2002ms role=host host=true spawn=1 alive=true hp=881/1000 phase=active
+SHELL_RESET echo t=2003ms role=host host=true spawn=1 alive=true hp=824/1000 phase=active
+SHELL_RESET damage t=2004ms role=host source=-5 amount=57
+SHELL_RESET state t=2005ms role=host host=true spawn=1 alive=true hp=824/1000 phase=active visible=true node=Shell
+[BOT] id=-3 ai=on host=1 moved=2.98m
+[BOT] id=-5 ai=on host=1 moved=3.30m
+[BOT] id=-6 ai=on host=1 moved=3.50m
+SHELL_RESET attack n=1 amount=800 spawn=1
+SHELL_RESET echo t=2066ms role=host host=true spawn=1 alive=true hp=24/1000 phase=active
+SHELL_RESET damage t=2067ms role=host source=1 amount=800
+SHELL_RESET echo t=2100ms role=host host=true spawn=1 alive=true hp=24/1000 phase=active
+SHELL_RESET state t=2101ms role=host host=true spawn=1 alive=true hp=24/1000 phase=active visible=true node=Shell
+SHELL_RESET echo t=2233ms role=host host=true spawn=1 alive=true hp=24/1000 phase=active
+SHELL_RESET echo t=2366ms role=host host=true spawn=1 alive=true hp=24/1000 phase=active
+SHELL_RESET echo t=2501ms role=host host=true spawn=1 alive=true hp=24/1000 phase=active
+SHELL_RESET echo t=2634ms role=host host=true spawn=1 alive=true hp=24/1000 phase=active
+[NET] denied reason=cooldown x1
+SHELL_RESET echo t=2733ms role=host host=true spawn=1 alive=true hp=24/1000 phase=active
+SHELL_RESET echo t=2834ms role=host host=true spawn=1 alive=true hp=24/1000 phase=active
+SHELL_RESET echo t=2966ms role=host host=true spawn=1 alive=true hp=24/1000 phase=active
+SHELL_RESET echo t=3100ms role=host host=true spawn=1 alive=true hp=24/1000 phase=active
+SHELL_RESET echo t=3101ms role=host host=true spawn=1 alive=false hp=0/1000 phase=active
+SHELL_RESET damage t=3101ms role=host source=-3 amount=47
+SHELL_RESET destroyed_event t=3102ms role=host host=true team=0 source=-3 spawn=1 n=1
+SHELL_RESET state t=3167ms role=host host=true spawn=1 alive=false hp=0/0 phase=idle visible=false node=none
+SHELL_RESET death t=3167ms role=host host=true spawn=1 hp=0/0
+SHELL_RESET echo t=3235ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=3367ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=3467ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=3600ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=3733ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[NET] denied reason=cooldown x1
+SHELL_RESET echo t=3866ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=4000ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[BOT] id=-3 ai=on host=1 moved=3.77m
+[BOT] id=-5 ai=on host=1 moved=0.97m
+[BOT] id=-6 ai=on host=1 moved=1.39m
+SHELL_RESET echo t=4101ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=4233ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=4366ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=4466ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=4600ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=4733ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[NET] tx rate=37/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+SHELL_RESET echo t=4833ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=4967ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[NET] denied reason=cooldown x1
+SHELL_RESET echo t=5067ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=5200ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=5333ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=5434ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=5566ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=5700ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=5800ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=5933ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=6066ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[BOT] id=-3 ai=on host=1 moved=7.87m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=3.54m
+SHELL_RESET echo t=6200ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[NET] denied reason=cooldown x1
+SHELL_RESET echo t=6300ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=6433ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=6567ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[DEATH] player=-3 anim=Death_A t=48.866
+SHELL_RESET echo t=6699ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=6834ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=6966ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=7099ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=7199ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=7333ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=7434ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[NET] denied reason=cooldown x1
+SHELL_RESET echo t=7533ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=7667ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=7766ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=7899ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=8034ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[BOT] id=-3 ai=on host=1 moved=2.01m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=1.12m
+SHELL_RESET echo t=8167ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=8266ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=8399ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=8533ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=8634ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=8766ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=8900ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=9033ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=9133ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[NET] denied reason=cooldown x1
+SHELL_RESET echo t=9266ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=9366ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=9499ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=9633ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[DEATH] player=1 anim=Death_A t=51.967
+SHELL_RESET echo t=9734ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[NET] tx rate=39/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+SHELL_RESET echo t=9866ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=9999ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=10099ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.02m
+[BOT] id=-6 ai=on host=1 moved=2.43m
+SHELL_RESET echo t=10234ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=10332ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=10466ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=10599ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=10732ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=10833ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=10933ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=11066ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=11166ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=11299ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=11433ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=11566ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=11699ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=11833ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=11933ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=12066ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=1.69m
+[BOT] id=-6 ai=on host=1 moved=2.33m
+SHELL_RESET echo t=12199ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=12299ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=12434ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=12566ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=12699ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=12799ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=12933ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=13066ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=13199ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=13299ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=13399ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=13533ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=13633ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=13766ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=13866ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=13999ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=14099ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.77m
+SHELL_RESET echo t=14233ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=14366ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=14466ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=14566ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=14699ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[NET] tx rate=23/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+SHELL_RESET echo t=14833ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=14966ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=15066ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=15199ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=15333ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=15433ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=15566ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=15699ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=15832ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=15932ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=16032ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=16166ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+SHELL_RESET echo t=16265ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=16399ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=16499ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=16632ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=16766ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=16866ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=16965ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=17099ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=17232ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=17365ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=17499ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=17632ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=17765ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=17865ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=17999ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=18099ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=18199ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+SHELL_RESET echo t=18332ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=18432ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=18566ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=18666ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=18766ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=18899ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=18999ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=19132ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=19266ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=19399ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=19499ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=19632ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=19765ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[NET] tx rate=23/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+SHELL_RESET echo t=19899ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=20032ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=20166ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=20299ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[BOT] id=-3 ai=on host=1 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+SHELL_RESET echo t=20432ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=20565ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=20666ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=20799ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=20932ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=21065ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=21166ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=21299ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=21399ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=21532ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=21633ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=21766ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=21899ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=21999ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=22133ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=22266ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[BOT] id=-3 ai=on host=1 moved=27.24m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+SHELL_RESET echo t=22399ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=22499ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=22633ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=22733ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=22866ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=22999ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=23133ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=23233ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=23366ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=23466ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=23600ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=23733ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=23833ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=23933ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=24066ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=24199ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=24333ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[BOT] id=-3 ai=on host=1 moved=10.28m
+[BOT] id=-5 ai=on host=1 moved=0.00m
+[BOT] id=-6 ai=on host=1 moved=0.00m
+SHELL_RESET echo t=24433ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=24533ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=24666ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=24799ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+[NET] tx rate=23/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+SHELL_RESET echo t=24933ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=25066ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET echo t=25199ms role=host host=true spawn=1 alive=false hp=0/1000 phase=idle
+SHELL_RESET_JSON_BEGIN
+{
+  "attacks_sent": 1,
+  "death_seen": 1,
+  "destroyed_events": 1,
+  "echoes": [
+    [
+      66,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      200,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      114.5
+    ],
+    [
+      333,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      114.3
+    ],
+    [
+      400,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      114.3
+    ],
+    [
+      466,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      114.2
+    ],
+    [
+      566,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      114.1
+    ],
+    [
+      699,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      114.0
+    ],
+    [
+      800,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      113.9
+    ],
+    [
+      900,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      113.8
+    ],
+    [
+      1033,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      113.6
+    ],
+    [
+      1166,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      113.5
+    ],
+    [
+      1266,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      113.4
+    ],
+    [
+      1400,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      113.3
+    ],
+    [
+      1499,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      113.2
+    ],
+    [
+      1633,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      113.0
+    ],
+    [
+      1733,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      112.9
+    ],
+    [
+      1866,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      112.8
+    ],
+    [
+      2002,
+      true,
+      881.0,
+      1000.0,
+      1,
+      "active",
+      112.7
+    ],
+    [
+      2003,
+      true,
+      824.0,
+      1000.0,
+      1,
+      "active",
+      112.7
+    ],
+    [
+      2066,
+      true,
+      24.0,
+      1000.0,
+      1,
+      "active",
+      112.7
+    ],
+    [
+      2100,
+      true,
+      24.0,
+      1000.0,
+      1,
+      "active",
+      112.6
+    ],
+    [
+      2233,
+      true,
+      24.0,
+      1000.0,
+      1,
+      "active",
+      112.4
+    ],
+    [
+      2366,
+      true,
+      24.0,
+      1000.0,
+      1,
+      "active",
+      112.3
+    ],
+    [
+      2501,
+      true,
+      24.0,
+      1000.0,
+      1,
+      "active",
+      112.2
+    ],
+    [
+      2634,
+      true,
+      24.0,
+      1000.0,
+      1,
+      "active",
+      112.0
+    ],
+    [
+      2733,
+      true,
+      24.0,
+      1000.0,
+      1,
+      "active",
+      111.9
+    ],
+    [
+      2834,
+      true,
+      24.0,
+      1000.0,
+      1,
+      "active",
+      111.8
+    ],
+    [
+      2966,
+      true,
+      24.0,
+      1000.0,
+      1,
+      "active",
+      111.7
+    ],
+    [
+      3100,
+      true,
+      24.0,
+      1000.0,
+      1,
+      "active",
+      111.6
+    ],
+    [
+      3101,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "active",
+      111.6
+    ],
+    [
+      3235,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      111.4
+    ],
+    [
+      3367,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      111.3
+    ],
+    [
+      3467,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      111.2
+    ],
+    [
+      3600,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      111.1
+    ],
+    [
+      3733,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      110.9
+    ],
+    [
+      3866,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      110.8
+    ],
+    [
+      4000,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      110.7
+    ],
+    [
+      4101,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      110.6
+    ],
+    [
+      4233,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      110.4
+    ],
+    [
+      4366,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      110.3
+    ],
+    [
+      4466,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      110.2
+    ],
+    [
+      4600,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      110.1
+    ],
+    [
+      4733,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      109.9
+    ],
+    [
+      4833,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      109.8
+    ],
+    [
+      4967,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      109.7
+    ],
+    [
+      5067,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      109.6
+    ],
+    [
+      5200,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      109.5
+    ],
+    [
+      5333,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      109.3
+    ],
+    [
+      5434,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      109.2
+    ],
+    [
+      5566,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      109.1
+    ],
+    [
+      5700,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      109.0
+    ],
+    [
+      5800,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      108.9
+    ],
+    [
+      5933,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      108.7
+    ],
+    [
+      6066,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      108.6
+    ],
+    [
+      6200,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      108.5
+    ],
+    [
+      6300,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      108.4
+    ],
+    [
+      6433,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      108.2
+    ],
+    [
+      6567,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      108.1
+    ],
+    [
+      6699,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      108.0
+    ],
+    [
+      6834,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      107.8
+    ],
+    [
+      6966,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      107.7
+    ],
+    [
+      7099,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      107.6
+    ],
+    [
+      7199,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      107.5
+    ],
+    [
+      7333,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      107.3
+    ],
+    [
+      7434,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      107.2
+    ],
+    [
+      7533,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      107.1
+    ],
+    [
+      7667,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      107.0
+    ],
+    [
+      7766,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      106.9
+    ],
+    [
+      7899,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      106.8
+    ],
+    [
+      8034,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      106.6
+    ],
+    [
+      8167,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      106.5
+    ],
+    [
+      8266,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      106.4
+    ],
+    [
+      8399,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      106.3
+    ],
+    [
+      8533,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      106.1
+    ],
+    [
+      8634,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      106.0
+    ],
+    [
+      8766,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      105.9
+    ],
+    [
+      8900,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      105.8
+    ],
+    [
+      9033,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      105.6
+    ],
+    [
+      9133,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      105.5
+    ],
+    [
+      9266,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      105.4
+    ],
+    [
+      9366,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      105.3
+    ],
+    [
+      9499,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      105.2
+    ],
+    [
+      9633,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      105.0
+    ],
+    [
+      9734,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      104.9
+    ],
+    [
+      9866,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      104.8
+    ],
+    [
+      9999,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      104.7
+    ],
+    [
+      10099,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      104.6
+    ],
+    [
+      10234,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      104.4
+    ],
+    [
+      10332,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      104.3
+    ],
+    [
+      10466,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      104.2
+    ],
+    [
+      10599,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      104.1
+    ],
+    [
+      10732,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      103.9
+    ],
+    [
+      10833,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      103.8
+    ],
+    [
+      10933,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      103.7
+    ],
+    [
+      11066,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      103.6
+    ],
+    [
+      11166,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      103.5
+    ],
+    [
+      11299,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      103.4
+    ],
+    [
+      11433,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      103.2
+    ],
+    [
+      11566,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      103.1
+    ],
+    [
+      11699,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      103.0
+    ],
+    [
+      11833,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      102.8
+    ],
+    [
+      11933,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      102.7
+    ],
+    [
+      12066,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      102.6
+    ],
+    [
+      12199,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      102.5
+    ],
+    [
+      12299,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      102.4
+    ],
+    [
+      12434,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      102.2
+    ],
+    [
+      12566,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      102.1
+    ],
+    [
+      12699,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      102.0
+    ],
+    [
+      12799,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      101.9
+    ],
+    [
+      12933,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      101.7
+    ],
+    [
+      13066,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      101.6
+    ],
+    [
+      13199,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      101.5
+    ],
+    [
+      13299,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      101.4
+    ],
+    [
+      13399,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      101.3
+    ],
+    [
+      13533,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      101.1
+    ],
+    [
+      13633,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      101.0
+    ],
+    [
+      13766,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      100.9
+    ],
+    [
+      13866,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      100.8
+    ],
+    [
+      13999,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      100.7
+    ],
+    [
+      14099,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      100.6
+    ],
+    [
+      14233,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      100.4
+    ],
+    [
+      14366,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      100.3
+    ],
+    [
+      14466,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      100.2
+    ],
+    [
+      14566,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      100.1
+    ],
+    [
+      14699,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      100.0
+    ],
+    [
+      14833,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      99.8
+    ],
+    [
+      14966,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      99.7
+    ],
+    [
+      15066,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      99.6
+    ],
+    [
+      15199,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      99.5
+    ],
+    [
+      15333,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      99.3
+    ],
+    [
+      15433,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      99.2
+    ],
+    [
+      15566,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      99.1
+    ],
+    [
+      15699,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      99.0
+    ],
+    [
+      15832,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      98.8
+    ],
+    [
+      15932,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      98.7
+    ],
+    [
+      16032,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      98.6
+    ],
+    [
+      16166,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      98.5
+    ],
+    [
+      16265,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      98.4
+    ],
+    [
+      16399,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      98.3
+    ],
+    [
+      16499,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      98.2
+    ],
+    [
+      16632,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      98.0
+    ],
+    [
+      16766,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      97.9
+    ],
+    [
+      16866,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      97.8
+    ],
+    [
+      16965,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      97.7
+    ],
+    [
+      17099,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      97.6
+    ],
+    [
+      17232,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      97.4
+    ],
+    [
+      17365,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      97.3
+    ],
+    [
+      17499,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      97.2
+    ],
+    [
+      17632,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      97.0
+    ],
+    [
+      17765,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      96.9
+    ],
+    [
+      17865,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      96.8
+    ],
+    [
+      17999,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      96.7
+    ],
+    [
+      18099,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      96.6
+    ],
+    [
+      18199,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      96.5
+    ],
+    [
+      18332,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      96.3
+    ],
+    [
+      18432,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      96.2
+    ],
+    [
+      18566,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      96.1
+    ],
+    [
+      18666,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      96.0
+    ],
+    [
+      18766,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      95.9
+    ],
+    [
+      18899,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      95.8
+    ],
+    [
+      18999,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      95.7
+    ],
+    [
+      19132,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      95.5
+    ],
+    [
+      19266,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      95.4
+    ],
+    [
+      19399,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      95.3
+    ],
+    [
+      19499,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      95.2
+    ],
+    [
+      19632,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      95.0
+    ],
+    [
+      19765,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      94.9
+    ],
+    [
+      19899,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      94.8
+    ],
+    [
+      20032,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      94.6
+    ],
+    [
+      20166,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      94.5
+    ],
+    [
+      20299,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      94.4
+    ],
+    [
+      20432,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      94.2
+    ],
+    [
+      20565,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      94.1
+    ],
+    [
+      20666,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      94.0
+    ],
+    [
+      20799,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      93.9
+    ],
+    [
+      20932,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      93.7
+    ],
+    [
+      21065,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      93.6
+    ],
+    [
+      21166,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      93.5
+    ],
+    [
+      21299,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      93.4
+    ],
+    [
+      21399,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      93.3
+    ],
+    [
+      21532,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      93.1
+    ],
+    [
+      21633,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      93.0
+    ],
+    [
+      21766,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      92.9
+    ],
+    [
+      21899,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      92.8
+    ],
+    [
+      21999,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      92.7
+    ],
+    [
+      22133,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      92.5
+    ],
+    [
+      22266,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      92.4
+    ],
+    [
+      22399,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      92.3
+    ],
+    [
+      22499,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      92.2
+    ],
+    [
+      22633,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      92.0
+    ],
+    [
+      22733,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      91.9
+    ],
+    [
+      22866,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      91.8
+    ],
+    [
+      22999,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      91.7
+    ],
+    [
+      23133,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      91.5
+    ],
+    [
+      23233,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      91.4
+    ],
+    [
+      23366,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      91.3
+    ],
+    [
+      23466,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      91.2
+    ],
+    [
+      23600,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      91.1
+    ],
+    [
+      23733,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      90.9
+    ],
+    [
+      23833,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      90.8
+    ],
+    [
+      23933,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      90.7
+    ],
+    [
+      24066,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      90.6
+    ],
+    [
+      24199,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      90.5
+    ],
+    [
+      24333,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      90.3
+    ],
+    [
+      24433,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      90.2
+    ],
+    [
+      24533,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      90.1
+    ],
+    [
+      24666,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      90.0
+    ],
+    [
+      24799,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      89.9
+    ],
+    [
+      24933,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      89.7
+    ],
+    [
+      25066,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      89.6
+    ],
+    [
+      25199,
+      false,
+      0.0,
+      1000.0,
+      1,
+      "idle",
+      89.5
+    ]
+  ],
+  "fail_reasons": [],
+  "full_after_death": 0,
+  "is_host": true,
+  "live_msec": 25233,
+  "local_peer_id": 1,
+  "max_echo_hp": 1000.0,
+  "respawn_after_death": 0,
+  "role": "host",
+  "tag": "before3-host",
+  "transitions": [
+    {
+      "alive": false,
+      "at_msec": 1,
+      "hp": 0.0,
+      "max_hp": 0.0,
+      "node": "none",
+      "phase": "idle",
+      "spawn_id": 0,
+      "visible": false
+    },
+    {
+      "alive": true,
+      "at_msec": 133,
+      "hp": 1000.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    },
+    {
+      "alive": true,
+      "at_msec": 500,
+      "hp": 881.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    },
+    {
+      "alive": true,
+      "at_msec": 2005,
+      "hp": 824.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    },
+    {
+      "alive": true,
+      "at_msec": 2101,
+      "hp": 24.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    },
+    {
+      "alive": false,
+      "at_msec": 3167,
+      "hp": 0.0,
+      "max_hp": 0.0,
+      "node": "none",
+      "phase": "idle",
+      "spawn_id": 1,
+      "visible": false
+    }
+  ],
+  "warp": true
+}
+SHELL_RESET_JSON_END
+SHELL_RESET_RESULT=PASS role=host deaths=1 events=1 resurrect_full=0 respawn=0 attack_n=1
+SHELL_RESET_SAVED C:\myGames3D\three-skies-wt-shellbug\docs\qa-shellbug\before3_host.json

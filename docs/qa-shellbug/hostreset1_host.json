@@ -1,0 +1,248 @@
+{
+  "attacks_sent": 1,
+  "death_seen": 0,
+  "destroyed_events": 0,
+  "echoes": [
+    [
+      99,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      233,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      333,
+      true,
+      1000.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      399,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      467,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      566,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      699,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      799,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      932,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1032,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1133,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1266,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1399,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1532,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1665,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1799,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      1932,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2033,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2165,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2265,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2400,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ],
+    [
+      2532,
+      true,
+      898.0,
+      1000.0,
+      1,
+      "active",
+      120.0
+    ]
+  ],
+  "fail_reasons": [],
+  "full_after_death": 0,
+  "is_host": true,
+  "live_msec": 2601,
+  "local_peer_id": 1,
+  "max_echo_hp": 1000.0,
+  "refill_after_damage": 0,
+  "respawn_after_death": 0,
+  "role": "host",
+  "tag": "hostreset1-host",
+  "transitions": [
+    {
+      "alive": false,
+      "at_msec": 1,
+      "hp": 0.0,
+      "max_hp": 0.0,
+      "node": "none",
+      "phase": "idle",
+      "spawn_id": 0,
+      "visible": false
+    },
+    {
+      "alive": true,
+      "at_msec": 100,
+      "hp": 1000.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    },
+    {
+      "alive": true,
+      "at_msec": 501,
+      "hp": 898.0,
+      "max_hp": 1000.0,
+      "node": "Shell",
+      "phase": "active",
+      "spawn_id": 1,
+      "visible": true
+    }
+  ],
+  "warp": true
+}
