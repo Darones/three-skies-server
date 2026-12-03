@@ -1,0 +1,768 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.260 - Forward+ - Using Device #0: AMD - Radeon RX 570 Series
+
+[UiFonts] fallback chain 2 font(s) -> regular 2, bold 2
+[DeviceProfile] mobile_ui=false web_phone=false web_android=false web_ios=false touchscreen=false
+[DeviceProfile] quality=high scale=1.00 web=false mobile=false msaa=0 screen_aa=1 pos_shadow=2048 max_fps=0
+[Platform] id=standalone adapter=Standalone
+[NET] REST URL: https://three-skies-server.relaxdev.ru
+[NET] WebSocket URL: wss://three-skies-server.relaxdev.ru/ws
+[REWARD] restored pending rewards: 1
+[PlatformBridge] platform=none provider=bridge_none ready=true player=173
+[MCPRuntimeServer] port: scanning 6570-6585 (default)
+[MCPRuntimeServer] listening on 127.0.0.1:6576
+[MCPRegistry] runtime port 6576 registered for c:/mygames3d/three-skies-wt-coins
+[Ads] game started reported (platform=none)
+[NET] Подключение к ws://127.0.0.1:8095/ws
+[NET] Подключено
+[NET] room=7185108082205953 team=0 host=1
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] match_start room=7185108082205953 host=false team=0 players=6 bots=normal
+[NET] match_begin room=7185108082205953 start_at=1796277058086 now=1796277057586
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[NET] peer=1 class=0 name=CoinHost model=res://art/generated/warrior/character.tscn
+[NET] peer=-3 class=1 name=БОТ 2683 model=res://art/generated/mage/character.tscn
+[NET] peer=2 class=1 name=CoinGuestA model=res://art/generated/mage/character.tscn
+[NET] peer=-5 class=0 name=БОТ 3105 model=res://art/generated/warrior/character.tscn
+[NET] peer=-6 class=2 name=БОТ 3316 model=res://art/generated/fairy/character.tscn
+[NET] tx rate=0/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.00m
+[BOT] id=-5 ai=on host=0 moved=0.00m
+[BOT] id=-6 ai=on host=0 moved=0.00m
+COIN_REPL live role=guestB peer=3 host=false coin_sync=true players=6
+[SCORE] server=0:0 local=0:0
+[COIN] state rx n=0 picks=0 src=1 state=live remote=true
+[COIN] sync first snapshot src=1 n=0
+[COIN] state rx n=0 picks=0 src=1 state=live remote=true
+[COIN] state rx n=0 picks=0 src=1 state=live remote=true
+[COIN] view spawn id=1 x=38.87 z=5.18
+[BOT] id=-3 ai=on host=0 moved=2.07m
+[BOT] id=-5 ai=on host=0 moved=7.89m
+[BOT] id=-6 ai=on host=0 moved=4.58m
+[COIN] view spawn id=2 x=41.99 z=-2.99
+[COIN] view remove id=2
+[COIN] view spawn id=3 x=42.59 z=0.05
+[COIN] view remove id=3
+[BOT] id=-3 ai=on host=0 moved=4.70m
+[BOT] id=-5 ai=on host=0 moved=2.59m
+[BOT] id=-6 ai=on host=0 moved=6.12m
+[COIN] view remove id=1
+[COIN] view spawn id=4 x=42.35 z=-2.93
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[COIN] view spawn id=5 x=42.19 z=-1.90
+[BOT] id=-3 ai=on host=0 moved=1.42m
+[BOT] id=-5 ai=on host=0 moved=6.63m
+[BOT] id=-6 ai=on host=0 moved=5.32m
+[COIN] view spawn id=6 x=32.86 z=3.08
+[COIN] view remove id=4
+[COIN] view remove id=5
+[COIN] view spawn id=7 x=33.75 z=-4.40
+[DEATH] player=-3 anim=Death_A t=45.749
+[BOT] id=-3 ai=on host=0 moved=2.50m dead=1
+[BOT] id=-5 ai=on host=0 moved=5.88m
+[BOT] id=-6 ai=on host=0 moved=2.14m
+[COIN] view remove id=6
+[COIN] pickup id=6 by=3 value=1 credited=1 total=6
+[COIN] view spawn id=9 x=36.91 z=-5.18
+[COIN] view remove id=7
+[COIN] view remove id=9
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=1.25m
+[BOT] id=-6 ai=on host=0 moved=5.30m
+[COIN] view spawn id=10 x=41.78 z=2.85
+[COIN] view remove id=10
+[COIN] view spawn id=11 x=36.22 z=5.25
+[COIN] view remove id=11
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=1.72m
+[BOT] id=-6 ai=on host=0 moved=4.83m
+[COIN] view spawn id=12 x=40.94 z=3.56
+[COIN] pickup id=12 by=3 value=1 credited=1 total=12
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=13.12m
+[BOT] id=-6 ai=on host=0 moved=9.02m
+[COIN] view spawn id=14 x=38.94 z=-4.72
+[COIN] view remove id=12
+[COIN] view remove id=14
+[COIN] pickup id=13 by=3 value=1 credited=1 total=13
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+[COIN] view spawn id=15 x=31.30 z=-2.39
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=2.74m
+[BOT] id=-6 ai=on host=0 moved=9.14m
+[COIN] view spawn id=16 x=40.46 z=4.58
+[COIN] view remove id=15
+[COIN] view spawn id=17 x=41.87 z=-1.24
+[COIN] view remove id=17
+[BOT] id=-3 ai=on host=0 moved=0.00m dead=1
+[BOT] id=-5 ai=on host=0 moved=0.02m
+[BOT] id=-6 ai=on host=0 moved=3.09m
+[COIN] view spawn id=18 x=35.19 z=5.29
+[COIN] view remove id=16
+[COIN] view spawn id=19 x=32.50 z=3.11
+[NET] tx rate=10/s buffered=0 dropped_backlog=0 dropped_hidden=0 deduped=0
+NET_COIN_JSON_BEGIN
+{
+  "checksum_end": 970.28,
+  "checksum_start": 0.0,
+  "coin_sync": true,
+  "count_drops": 14,
+  "count_rises": 16,
+  "end_count": 2,
+  "fail_reasons": [],
+  "guest_collect_at": 8.0,
+  "guest_picks_received": 17,
+  "host_pickup_total": 0,
+  "is_host": false,
+  "local_peer_id": 3,
+  "local_picked": 3,
+  "max_count": 3,
+  "move_at_seconds": 3.0,
+  "role": "guestB",
+  "run_seconds": 20.0,
+  "rx_by_type": {
+    "bot_states": 243,
+    "coin_state": 87,
+    "damage": 21,
+    "death": 1,
+    "gold": 3,
+    "heal": 1,
+    "lobby_state": 1,
+    "match_begin": 1,
+    "match_loading": 3,
+    "match_start": 1,
+    "room_joined": 1,
+    "shell_state": 162,
+    "state": 397,
+    "stats": 2,
+    "sync": 19,
+    "welcome": 1
+  },
+  "samples": [
+    {
+      "cs": 0.0,
+      "drop": 0,
+      "n": 0,
+      "picked": 0,
+      "rise": 0,
+      "t": 0
+    },
+    {
+      "cs": 0.0,
+      "drop": 0,
+      "n": 0,
+      "picked": 0,
+      "rise": 0,
+      "t": 267
+    },
+    {
+      "cs": 0.0,
+      "drop": 0,
+      "n": 0,
+      "picked": 0,
+      "rise": 0,
+      "t": 533
+    },
+    {
+      "cs": 0.0,
+      "drop": 0,
+      "n": 0,
+      "picked": 0,
+      "rise": 0,
+      "t": 800
+    },
+    {
+      "cs": 0.0,
+      "drop": 0,
+      "n": 0,
+      "picked": 0,
+      "rise": 0,
+      "t": 1067
+    },
+    {
+      "cs": 559.94,
+      "drop": 0,
+      "n": 1,
+      "picked": 0,
+      "rise": 1,
+      "t": 1333
+    },
+    {
+      "cs": 559.94,
+      "drop": 0,
+      "n": 1,
+      "picked": 0,
+      "rise": 1,
+      "t": 1600
+    },
+    {
+      "cs": 559.94,
+      "drop": 0,
+      "n": 1,
+      "picked": 0,
+      "rise": 1,
+      "t": 1867
+    },
+    {
+      "cs": 559.94,
+      "drop": 0,
+      "n": 1,
+      "picked": 0,
+      "rise": 1,
+      "t": 2133
+    },
+    {
+      "cs": 1098.11,
+      "drop": 0,
+      "n": 2,
+      "picked": 0,
+      "rise": 2,
+      "t": 2400
+    },
+    {
+      "cs": 1098.11,
+      "drop": 0,
+      "n": 2,
+      "picked": 0,
+      "rise": 2,
+      "t": 2667
+    },
+    {
+      "cs": 1098.11,
+      "drop": 0,
+      "n": 2,
+      "picked": 0,
+      "rise": 2,
+      "t": 2933
+    },
+    {
+      "cs": 559.94,
+      "drop": 1,
+      "n": 1,
+      "picked": 0,
+      "rise": 2,
+      "t": 3200
+    },
+    {
+      "cs": 1129.76,
+      "drop": 1,
+      "n": 2,
+      "picked": 0,
+      "rise": 3,
+      "t": 3467
+    },
+    {
+      "cs": 559.94,
+      "drop": 2,
+      "n": 1,
+      "picked": 0,
+      "rise": 3,
+      "t": 3733
+    },
+    {
+      "cs": 559.94,
+      "drop": 2,
+      "n": 1,
+      "picked": 0,
+      "rise": 3,
+      "t": 4000
+    },
+    {
+      "cs": 0.0,
+      "drop": 3,
+      "n": 0,
+      "picked": 0,
+      "rise": 3,
+      "t": 4267
+    },
+    {
+      "cs": 543.45,
+      "drop": 3,
+      "n": 1,
+      "picked": 0,
+      "rise": 4,
+      "t": 4534
+    },
+    {
+      "cs": 543.45,
+      "drop": 3,
+      "n": 1,
+      "picked": 0,
+      "rise": 4,
+      "t": 4800
+    },
+    {
+      "cs": 543.45,
+      "drop": 3,
+      "n": 1,
+      "picked": 0,
+      "rise": 4,
+      "t": 5067
+    },
+    {
+      "cs": 543.45,
+      "drop": 3,
+      "n": 1,
+      "picked": 0,
+      "rise": 4,
+      "t": 5333
+    },
+    {
+      "cs": 1092.77,
+      "drop": 3,
+      "n": 2,
+      "picked": 0,
+      "rise": 5,
+      "t": 5600
+    },
+    {
+      "cs": 1092.77,
+      "drop": 3,
+      "n": 2,
+      "picked": 0,
+      "rise": 5,
+      "t": 5867
+    },
+    {
+      "cs": 1092.77,
+      "drop": 3,
+      "n": 2,
+      "picked": 0,
+      "rise": 5,
+      "t": 6133
+    },
+    {
+      "cs": 1092.77,
+      "drop": 3,
+      "n": 2,
+      "picked": 0,
+      "rise": 5,
+      "t": 6400
+    },
+    {
+      "cs": 1556.04,
+      "drop": 3,
+      "n": 3,
+      "picked": 0,
+      "rise": 6,
+      "t": 6667
+    },
+    {
+      "cs": 1520.71,
+      "drop": 3,
+      "n": 3,
+      "picked": 0,
+      "rise": 6,
+      "t": 6933
+    },
+    {
+      "cs": 463.27,
+      "drop": 5,
+      "n": 1,
+      "picked": 0,
+      "rise": 6,
+      "t": 7200
+    },
+    {
+      "cs": 880.32,
+      "drop": 5,
+      "n": 2,
+      "picked": 0,
+      "rise": 7,
+      "t": 7468
+    },
+    {
+      "cs": 880.32,
+      "drop": 5,
+      "n": 2,
+      "picked": 0,
+      "rise": 7,
+      "t": 7736
+    },
+    {
+      "cs": 880.32,
+      "drop": 5,
+      "n": 2,
+      "picked": 0,
+      "rise": 7,
+      "t": 8000
+    },
+    {
+      "cs": 880.32,
+      "drop": 5,
+      "n": 2,
+      "picked": 0,
+      "rise": 7,
+      "t": 8267
+    },
+    {
+      "cs": 899.39,
+      "drop": 5,
+      "n": 2,
+      "picked": 0,
+      "rise": 7,
+      "t": 8533
+    },
+    {
+      "cs": 417.05,
+      "drop": 6,
+      "n": 1,
+      "picked": 1,
+      "rise": 7,
+      "t": 8800
+    },
+    {
+      "cs": 417.05,
+      "drop": 6,
+      "n": 1,
+      "picked": 1,
+      "rise": 7,
+      "t": 9067
+    },
+    {
+      "cs": 417.05,
+      "drop": 6,
+      "n": 1,
+      "picked": 1,
+      "rise": 7,
+      "t": 9333
+    },
+    {
+      "cs": 865.5,
+      "drop": 6,
+      "n": 2,
+      "picked": 1,
+      "rise": 8,
+      "t": 9600
+    },
+    {
+      "cs": 453.24,
+      "drop": 7,
+      "n": 1,
+      "picked": 1,
+      "rise": 8,
+      "t": 9867
+    },
+    {
+      "cs": 0.0,
+      "drop": 8,
+      "n": 0,
+      "picked": 1,
+      "rise": 8,
+      "t": 10133
+    },
+    {
+      "cs": 0.0,
+      "drop": 8,
+      "n": 0,
+      "picked": 1,
+      "rise": 8,
+      "t": 10400
+    },
+    {
+      "cs": 580.74,
+      "drop": 8,
+      "n": 1,
+      "picked": 1,
+      "rise": 9,
+      "t": 10667
+    },
+    {
+      "cs": 580.74,
+      "drop": 8,
+      "n": 1,
+      "picked": 1,
+      "rise": 9,
+      "t": 10933
+    },
+    {
+      "cs": 575.85,
+      "drop": 8,
+      "n": 1,
+      "picked": 1,
+      "rise": 9,
+      "t": 11200
+    },
+    {
+      "cs": 0.0,
+      "drop": 9,
+      "n": 0,
+      "picked": 1,
+      "rise": 9,
+      "t": 11467
+    },
+    {
+      "cs": 525.05,
+      "drop": 9,
+      "n": 1,
+      "picked": 1,
+      "rise": 10,
+      "t": 11733
+    },
+    {
+      "cs": 523.28,
+      "drop": 9,
+      "n": 1,
+      "picked": 1,
+      "rise": 10,
+      "t": 12000
+    },
+    {
+      "cs": 0.0,
+      "drop": 10,
+      "n": 0,
+      "picked": 1,
+      "rise": 10,
+      "t": 12267
+    },
+    {
+      "cs": 0.0,
+      "drop": 10,
+      "n": 0,
+      "picked": 1,
+      "rise": 10,
+      "t": 12533
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 1,
+      "rise": 11,
+      "t": 12800
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 1,
+      "rise": 11,
+      "t": 13067
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 1,
+      "rise": 11,
+      "t": 13333
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 1,
+      "rise": 11,
+      "t": 13599
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 2,
+      "rise": 11,
+      "t": 13867
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 2,
+      "rise": 11,
+      "t": 14133
+    },
+    {
+      "cs": 575.03,
+      "drop": 10,
+      "n": 1,
+      "picked": 2,
+      "rise": 11,
+      "t": 14400
+    },
+    {
+      "cs": 1058.98,
+      "drop": 10,
+      "n": 2,
+      "picked": 2,
+      "rise": 12,
+      "t": 14668
+    },
+    {
+      "cs": 0.0,
+      "drop": 12,
+      "n": 0,
+      "picked": 3,
+      "rise": 12,
+      "t": 14933
+    },
+    {
+      "cs": 0.0,
+      "drop": 12,
+      "n": 0,
+      "picked": 3,
+      "rise": 12,
+      "t": 15200
+    },
+    {
+      "cs": 0.0,
+      "drop": 12,
+      "n": 0,
+      "picked": 3,
+      "rise": 12,
+      "t": 15467
+    },
+    {
+      "cs": 0.0,
+      "drop": 12,
+      "n": 0,
+      "picked": 3,
+      "rise": 12,
+      "t": 15733
+    },
+    {
+      "cs": 399.91,
+      "drop": 12,
+      "n": 1,
+      "picked": 3,
+      "rise": 13,
+      "t": 16000
+    },
+    {
+      "cs": 399.91,
+      "drop": 12,
+      "n": 1,
+      "picked": 3,
+      "rise": 13,
+      "t": 16266
+    },
+    {
+      "cs": 399.91,
+      "drop": 12,
+      "n": 1,
+      "picked": 3,
+      "rise": 13,
+      "t": 16533
+    },
+    {
+      "cs": 977.59,
+      "drop": 12,
+      "n": 2,
+      "picked": 3,
+      "rise": 14,
+      "t": 16800
+    },
+    {
+      "cs": 576.54,
+      "drop": 13,
+      "n": 1,
+      "picked": 3,
+      "rise": 14,
+      "t": 17068
+    },
+    {
+      "cs": 576.54,
+      "drop": 13,
+      "n": 1,
+      "picked": 3,
+      "rise": 14,
+      "t": 17333
+    },
+    {
+      "cs": 576.54,
+      "drop": 13,
+      "n": 1,
+      "picked": 3,
+      "rise": 14,
+      "t": 17600
+    },
+    {
+      "cs": 1126.7,
+      "drop": 13,
+      "n": 2,
+      "picked": 3,
+      "rise": 15,
+      "t": 17867
+    },
+    {
+      "cs": 1110.47,
+      "drop": 13,
+      "n": 2,
+      "picked": 3,
+      "rise": 15,
+      "t": 18133
+    },
+    {
+      "cs": 576.54,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 18400
+    },
+    {
+      "cs": 576.54,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 18666
+    },
+    {
+      "cs": 511.59,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 18933
+    },
+    {
+      "cs": 511.59,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 19200
+    },
+    {
+      "cs": 511.59,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 19466
+    },
+    {
+      "cs": 511.59,
+      "drop": 14,
+      "n": 1,
+      "picked": 3,
+      "rise": 15,
+      "t": 19733
+    },
+    {
+      "cs": 970.28,
+      "drop": 14,
+      "n": 2,
+      "picked": 3,
+      "rise": 16,
+      "t": 20000
+    }
+  ],
+  "tag": "final-guestB",
+  "tx_by_type": {
+    "client_ready": 1,
+    "coin_pickup": 3,
+    "join": 1,
+    "state": 201,
+    "stats": 1
+  },
+  "ws_url": "ws://127.0.0.1:8095/ws"
+}
+NET_COIN_JSON_END
+NET_COIN_RESULT=PASS role=guestB host=false sync=true end_count=2 drops=14 picked=3 pick_total=0 picks_rx=17 checksum=970.28
+NET_COIN_SAVED C:\myGames3D\three-skies-wt-coins\docs\qa-coins\final_guestB.json
