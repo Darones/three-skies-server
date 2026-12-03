@@ -1686,6 +1686,7 @@ func _shop_items_for(hero_index: int) -> Array:
 			"icon": load(String(skin["icon"])) as Texture2D,
 			"card": String(skin.get("card", "")),
 			"tier": String(skin.get("tier", "")),
+			"label": String(skin.get("label", "")),
 			"rarity": String(skin.get("rarity", "Скин")),
 			"description": String(skin.get("description", "")),
 		})
@@ -1841,6 +1842,19 @@ func _make_shop_card(item: Dictionary) -> Control:
 	preview_stack.add_child(preview)
 
 	if is_skin:
+		# Light/Dark skin tag («Скин Тьмы · Воин») above the name · Скин · price
+		# line. The imported KayKit skins have no painted card yet, so the tag
+		# is what tells them apart from the base look at a glance.
+		var skin_label_text := String(item.get("label", ""))
+		if not skin_label_text.is_empty():
+			var skin_tier := String(item.get("tier", ""))
+			var skin_tag_color := Color(1.0, 0.82, 0.44) if skin_tier == "Свет" else Color(0.78, 0.55, 1.0)
+			var skin_tag := _make_label(skin_label_text, 11 if mobile else 12, skin_tag_color)
+			skin_tag.name = "ShopSkinLabel"
+			skin_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			skin_tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			skin_tag.clip_text = true
+			content.add_child(skin_tag)
 		# Skin caption: «Варвар · Скин · 5000» in one row when the real font
 		# metrics fit, otherwise the name on its own line (ellipsis when even
 		# that is too wide) and «Скин · 5000» under it. Both variants live in
@@ -3918,11 +3932,14 @@ func _build_player_menu() -> void:
 		var skin_id_int := int(skin_id)
 		var skin_art_path := String(skin_item.get("card", skin_item.get("icon", "")))
 		var skin_tier := String(skin_item.get("tier", ""))
+		var skin_meta := String(skin_item.get("label", ""))
+		if skin_meta.is_empty():
+			skin_meta = skin_tier if not skin_tier.is_empty() else "Скин"
 		var skin_entry := _make_inventory_card(
 			"SkinCard%d" % skin_id_int,
 			load(skin_art_path) as Texture2D,
 			String(skin_item.get("short_name", skin_item["name"])),
-			skin_tier if not skin_tier.is_empty() else "Скин",
+			skin_meta,
 			RARITY_COLORS.get("Скин", GOLD)
 		)
 		var skin_card: PanelContainer = skin_entry["card"]
@@ -4803,8 +4820,13 @@ func _refresh_preview_caption(skin_id: int) -> void:
 		return
 	var tier := String(skin.get("tier", ""))
 	preview_name_label.text = String(skin.get("short_name", skin["name"]))
-	preview_rarity_label.text = "%s · %s" % [_hero_display_name(), ("Легендарный скин" if not tier.is_empty() else "Скин")]
-	preview_rarity_label.add_theme_color_override("font_color", RARITY_COLORS.get("Скин", GOLD))
+	var skin_label := String(skin.get("label", ""))
+	if not skin_label.is_empty():
+		preview_rarity_label.text = skin_label
+	else:
+		preview_rarity_label.text = "%s · %s" % [_hero_display_name(), ("Легендарный скин" if not tier.is_empty() else "Скин")]
+	preview_rarity_label.add_theme_color_override("font_color",
+		Color(0.78, 0.55, 1.0) if tier == "Тьма" else RARITY_COLORS.get("Скин", GOLD))
 
 
 ## Frames the fixed reference body (bug 11): the camera only depends on the

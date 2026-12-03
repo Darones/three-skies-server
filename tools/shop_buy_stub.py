@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(HERE, "shop_buy_requests.jsonl")
-PRICES = {14: 800, 15: 800, 16: 500, 17: 1500}
+PRICES = {14: 800, 15: 800, 16: 500, 17: 1500, 103: 5000, 104: 5000, 105: 1500, 106: 5000, 107: 5000}
 STATE_LOCK = threading.RLock()
 STATE = {"shards": 5000, "owned": set()}
 

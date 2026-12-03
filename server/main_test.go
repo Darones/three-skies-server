@@ -367,10 +367,59 @@ func TestGameStaticFilesAreServedFromTheGameServer(t *testing.T) {
 
 func TestSkinPrices(t *testing.T) {
 	// Skins are stored in the weapons array as 100 + skin id.
-	for _, skinID := range []int{101, 102} {
+	for _, skinID := range []int{101, 102, 103, 104, 106, 107} {
 		if weaponPrices[skinID] != 5000 {
 			t.Fatalf("skin %d price = %d, want 5000", skinID, weaponPrices[skinID])
 		}
+	}
+	// The cheap KayKit minion skin is the only 1500 skin.
+	if weaponPrices[105] != 1500 {
+		t.Fatalf("skin 105 price = %d, want 1500", weaponPrices[105])
+	}
+}
+
+// TestSkinPurchaseIdsAreKnown guards the client/server contract: SkinCatalog
+// maps skin N to unlock id 100+N, and every id 103..107 the catalogue now ships
+// must be a known, purchasable item.
+func TestSkinPurchaseIdsAreKnown(t *testing.T) {
+	for id := 103; id <= 107; id++ {
+		if _, ok := weaponPrices[id]; !ok {
+			t.Fatalf("skin unlock id %d is missing from weaponPrices", id)
+		}
+		if !validWeaponPurchase(id, weaponPrices[id]) {
+			t.Fatalf("validWeaponPurchase rejected skin id %d at its listed price", id)
+		}
+		if validWeaponPurchase(id, weaponPrices[id]+1) {
+			t.Fatalf("validWeaponPurchase accepted skin id %d at a wrong price", id)
+		}
+	}
+	if validWeaponPurchase(108, 5000) {
+		t.Fatal("validWeaponPurchase accepted an unknown skin id")
+	}
+}
+
+// TestSkinPurchaseIsIdempotent documents the double-charge guard in
+// handleBuyWeapon: an owned id is detected by containsWing and answered with a
+// success that keeps the balance, so a retried request never charges twice.
+func TestSkinPurchaseIsIdempotent(t *testing.T) {
+	owned := "101,102"
+	for _, id := range []int{103, 104, 105, 106, 107} {
+		if containsWing(owned, id) {
+			t.Fatalf("skin %d reported owned before purchase", id)
+		}
+		owned = appendWing(owned, id)
+		if !containsWing(owned, id) {
+			t.Fatalf("skin %d not detected as owned after purchase", id)
+		}
+		if containsWing(owned, 108) {
+			t.Fatal("an unpurchased id must not report owned")
+		}
+	}
+	// A repeated append keeps working and the ownership check stays true: the
+	// purchase handler returns the unchanged balance for it.
+	owned = appendWing(owned, 104)
+	if !containsWing(owned, 104) {
+		t.Fatal("owned skin lost after a retried append")
 	}
 }
 

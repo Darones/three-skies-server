@@ -47,35 +47,38 @@ func _ready() -> void:
 	MetaProgression.matches_played = 128
 	MetaProgression.novice = false
 	MetaProgression.char_levels = {"warrior": 7, "mage": 5, "fairy": 4}
-	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102, 103, 104])
+	MetaProgression.unlocked_weapons.assign([1, 2, 3, 4, 5, 6, 7, 8, 9, 101, 102, 103, 104, 105, 106, 107])
 	MetaProgression.equipped_weapons = {"warrior": 4, "mage": 3, "fairy": 2}
 	# Fairy wears the hunter skin so the lobby avatar must show its card; the
 	# gold ЛЕГЕНДА caption was removed and must not come back.
-	MetaProgression.equipped_skins = {"warrior": 1, "mage": 3, "fairy": 2}
+	MetaProgression.equipped_skins = {"warrior": 1, "mage": 7, "fairy": 2}
 
-	# Mage skins 3/4 are deleted: only skins 1/2 may exist. Legacy 103/104
-	# unlocks in the profile must be ignored instead of reviving or crashing.
-	_check(SkinCatalog.ORDER == [1, 2], "skin catalogue has only ids 1 and 2")
-	_check(SkinCatalog.get_item(3).is_empty() and SkinCatalog.get_item(4).is_empty(),
-		"mage skins 3/4 are removed from the catalogue")
-	_check(SkinCatalog.items_for_class(1).is_empty(), "mage has no skin offers")
+	# KayKit catalogue (feat/dark-skins): 7 skins, ids 3..7 were added.
+	_check(SkinCatalog.ORDER == [1, 2, 3, 4, 5, 6, 7], "skin catalogue has ids 1..7")
+	_check(String(SkinCatalog.get_item(3).get("model", "")).ends_with("ranger/character.tscn"),
+		"skin 3 is the light Ranger")
+	_check(String(SkinCatalog.get_item(7).get("model", "")).ends_with("skeleton_mage/character.tscn"),
+		"skin 7 is the skeleton mage")
 	var warrior_skins := SkinCatalog.items_for_class(0)
+	var mage_skins := SkinCatalog.items_for_class(1)
 	var fairy_skins := SkinCatalog.items_for_class(2)
-	_check(warrior_skins.size() == 1 and int(warrior_skins[0]["id"]) == 1,
-		"warrior keeps skin 1")
-	_check(fairy_skins.size() == 1 and int(fairy_skins[0]["id"]) == 2,
-		"fairy keeps skin 2")
-	_check(MetaProgression.get_equipped_skin("mage") == 0,
-		"legacy mage skin 3 falls back to the standard skin")
-	_check(not MetaProgression.is_skin_unlocked(3) and not MetaProgression.is_skin_unlocked(4),
-		"legacy unlocks 103/104 do not unlock skins 3/4")
-	_check(not MetaProgression.set_equipped_skin("mage", 3),
-		"removed skin 3 cannot be equipped")
-	_check(not MetaProgression.buy_skin(3, 5000) and not MetaProgression.buy_skin(4, 5000),
-		"removed skins 3/4 cannot be bought")
-	MetaProgression.equipped_skins["mage"] = 0
-	MetaProgression.unlocked_weapons.erase(103)
-	MetaProgression.unlocked_weapons.erase(104)
+	_check(warrior_skins.size() == 3, "warrior has three skins (1, 4, 5)")
+	_check(mage_skins.size() == 1 and int(mage_skins[0]["id"]) == 7,
+		"mage has the dark skin 7")
+	_check(fairy_skins.size() == 3, "fairy has three skins (2, 3, 6)")
+	_check(MetaProgression.get_equipped_skin("mage") == 7, "mage wears the dark skin")
+	for skin_id in SkinCatalog.ORDER:
+		var skin_item := SkinCatalog.get_item(int(skin_id))
+		_check(not String(skin_item.get("label", "")).is_empty(),
+			"skin %d has a card label" % int(skin_id))
+	_check(int(SkinCatalog.get_item(5)["price"]) == 1500, "minion skin costs 1500")
+	for skin_id in [3, 4, 5, 6, 7]:
+		if skin_id == 5:
+			continue
+		_check(int(SkinCatalog.get_item(skin_id)["price"]) == 5000,
+			"skin %d costs 5000" % skin_id)
+	_check(MetaProgression.is_skin_unlocked(7), "dark mage skin is owned in the probe profile")
+	MetaProgression.equipped_skins["mage"] = 7
 
 	lobby = (load("res://scenes/Lobby.tscn") as PackedScene).instantiate() as Control
 	add_child(lobby)
@@ -124,13 +127,14 @@ func _check_mage_inventory() -> void:
 	for i in 20:
 		await get_tree().process_frame
 	var cards := lobby.get("skin_inventory_cards") as Dictionary
-	_check(cards != null and not cards.has(3) and not cards.has(4),
-		"mage inventory has no skin cards 3/4")
+	_check(cards != null and cards.has(7), "mage inventory has the dark skin card 7")
 	_check(cards != null and cards.has(1) and cards.has(2),
 		"skins 1/2 still exist in the inventory")
 	if cards != null:
+		var skin7 := cards.get(7) as Control
 		var skin1 := cards.get(1) as Control
 		var skin2 := cards.get(2) as Control
+		_check(skin7 != null and skin7.visible, "mage dark skin 7 is visible")
 		_check(skin1 != null and not skin1.visible, "warrior skin 1 is hidden for the mage")
 		_check(skin2 != null and not skin2.visible, "fairy skin 2 is hidden for the mage")
 	var default_card := lobby.get("default_skin_card") as Control
@@ -210,11 +214,15 @@ func _report_cards(hero_index: int) -> void:
 		index += 1
 	_check(index == 3, "three cards per row on tab %d" % hero_index)
 	if hero_index == 1:
-		_check(lobby.find_child("ShopCard_skin3", true, false) == null
-			and lobby.find_child("ShopCard_skin4", true, false) == null,
-			"mage tab has no skin cards 3/4")
-		_check(not _has_forbidden_skin_text(row),
-			"mage tab names no removed skins")
+		var tab_items: Array = lobby.call("_shop_items_for", 1)
+		var has_dark_mage := false
+		for tab_item in tab_items:
+			if String(tab_item["type"]) == "skin" and int(tab_item["id"]) == 7:
+				has_dark_mage = true
+		_check(has_dark_mage, "mage tab lists the dark skin 7")
+		var skin_label := lobby.find_child("ShopSkinLabel", true, false) as Label
+		_check(skin_label == null or not skin_label.text.contains("Скин"),
+			"skin label is only drawn on skin cards")
 
 
 func _all_labels(node: Node) -> Array[Label]:

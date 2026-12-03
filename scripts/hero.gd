@@ -259,6 +259,9 @@ const GEAR_NAMES := [
 	"1H_Wand", "2H_Staff", "Spellbook", "Spellbook_open",
 	"1H_Crossbow", "2H_Crossbow", "Knife", "Knife_Offhand", "Throwable",
 	"1H_Axe", "1H_Axe_Offhand", "2H_Axe", "Barbarian_Round_Shield", "Mug",
+	# KayKit Ranger: the bow is its own gear-slot name, so the skin can show it
+	# like a built-in weapon and a shop item can hide it.
+	"Bow",
 ]
 const GEAR_DEFAULT := {
 	Cls.WARRIOR: ["1H_Sword", "Spike_Shield"],
@@ -1353,12 +1356,25 @@ func _fit_model(holder: Node3D) -> void:
 		return
 	var target := 2.15
 	var factor := target / aabb.size.y
+	var floor_y := aabb.position.y
+	var skin := SkinCatalog.get_item(_equipped_skin_id())
+	var skin_scale := float(skin.get("fit_scale", 0.0)) if not skin.is_empty() else 0.0
+	if skin_scale > 0.0:
+		# KayKit skins: match the base warrior's in-game size instead of pulling
+		# the AABB to the 2.15 m target. The AABB includes the held weapon, so
+		# the plain fit left the skeletons 10-25% taller than the other heroes.
+		# Feet sit on the floor using the body meshes only, so a staff tip or a
+		# low weapon never lifts the whole rig.
+		factor = skin_scale
+		var body := _node_aabb(holder, false)
+		if body.size.y > 0.01:
+			floor_y = body.position.y
 	holder.scale = Vector3.ONE * factor
-	holder.position.y = -aabb.position.y * factor
+	holder.position.y = -floor_y * factor
 	model_fit_scale = factor
 
 
-func _node_aabb(node: Node) -> AABB:
+func _node_aabb(node: Node, include_gear := true) -> AABB:
 	var result := AABB()
 	var first := true
 	var stack: Array[Node] = [node]
@@ -1368,6 +1384,8 @@ func _node_aabb(node: Node) -> AABB:
 			stack.append(c)
 		if n is MeshInstance3D and n.mesh != null:
 			var mi := n as MeshInstance3D
+			if not include_gear and _is_bone_attachment_mesh(mi):
+				continue
 			var box := mi.mesh.get_aabb()
 			box.position += mi.global_position - global_position
 			if first:
@@ -1376,6 +1394,17 @@ func _node_aabb(node: Node) -> AABB:
 			else:
 				result = result.merge(box)
 	return result
+
+
+## True for weapon/armour meshes parented to a BoneAttachment3D (hands, head):
+## they follow the skeleton and must not inflate the body floor measurement.
+func _is_bone_attachment_mesh(node: Node) -> bool:
+	var parent := node.get_parent()
+	while parent != null:
+		if parent is BoneAttachment3D:
+			return true
+		parent = parent.get_parent()
+	return false
 
 
 func _find_animation_player(node: Node) -> AnimationPlayer:
@@ -1410,8 +1439,10 @@ func _apply_gear_selection() -> void:
 		# External weapons replace the built-in gear entirely; the model is
 		# attached to the hand bone and follows the same animation.
 		_setup_external_weapon(weapon_id)
-	elif hero_class == Cls.MAGE and weapon_id == 0:
+	elif hero_class == Cls.MAGE and weapon_id == 0 and not _skin_has_native_weapon():
 		# Standard mage: the wooden staff instead of the rig's crystal twig.
+		# A skin that ships its own weapon (skeleton mage's bone staff) keeps
+		# its rig mesh instead.
 		_setup_external_weapon(MAGE_STANDARD_STAFF_ID)
 		if weapon_instance != null and is_instance_valid(weapon_instance):
 			weapon_attachment = weapon_instance
@@ -1490,8 +1521,16 @@ func _equipped_skin_id() -> int:
 	return MetaProgression.get_equipped_skin(character_key)
 
 
+## A skin whose scene already ships its weapon mesh (KayKit skeletons, Ranger)
+## must keep that mesh: the mage "standard staff replaces the rig wand" rule is
+## only for skins that have no weapon of their own.
+func _skin_has_native_weapon() -> bool:
+	var skin := SkinCatalog.get_item(_equipped_skin_id())
+	return not skin.is_empty() and bool(skin.get("native_weapon", false))
+
+
 func _selected_gear(weapon_id: int) -> Array:
-	if hero_class == Cls.MAGE and weapon_id == 0:
+	if hero_class == Cls.MAGE and weapon_id == 0 and not _skin_has_native_weapon():
 		# The standard staff is an external wooden model (MAGE_STANDARD_STAFF_ID,
 		# attached in `_apply_gear_selection`), so the rig meshes stay hidden.
 		return []

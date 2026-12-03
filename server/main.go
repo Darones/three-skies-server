@@ -96,6 +96,19 @@ var weaponPrices = map[int]int{
 	17:  1500,
 	101: 5000,
 	102: 5000,
+	103: 5000,
+	104: 5000,
+	105: 1500,
+	106: 5000,
+	107: 5000,
+}
+
+// validWeaponPurchase reports whether weaponID is a known purchasable item and
+// the client cost matches the server-side price. Skins share this path as
+// 100 + skin id (101..107), so the check is identical for both catalogues.
+func validWeaponPurchase(weaponID, cost int) bool {
+	price, known := weaponPrices[weaponID]
+	return known && cost == price
 }
 
 var startedAt = time.Now()
@@ -2248,7 +2261,7 @@ func (service *api) handleBuyWeapon(w http.ResponseWriter, r *http.Request) {
 	}
 
 	price, knownWeapon := weaponPrices[request.WeaponID]
-	if request.PlayerID <= 0 || !knownWeapon || request.Cost != price {
+	if request.PlayerID <= 0 || !knownWeapon || !validWeaponPurchase(request.WeaponID, request.Cost) {
 		writeJSON(w, http.StatusBadRequest, buyWeaponResponse{Error: "Invalid purchase"})
 		return
 	}
