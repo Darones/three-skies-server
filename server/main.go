@@ -81,14 +81,14 @@ var wingPrices = map[int]int{
 
 // weaponPrices is the server-side shop: an id missing here can never be bought.
 // Weapons are no longer sold at all (owner's request), so only skin unlock ids
-// stay: 101..107 (the KayKit minion 105 is the cheap one). Their catalogue ids
-// 1..17 remain valid owned items, but /buy_weapon rejects them.
+// stay: 101..104 and 106..107. Skin 105 (the KayKit minion) is the free default
+// darkness skin, so it must never be for sale. Their catalogue ids 1..17 remain
+// valid owned items, but /buy_weapon rejects them.
 var weaponPrices = map[int]int{
 	101: 5000,
 	102: 5000,
 	103: 5000,
 	104: 5000,
-	105: 1500,
 	106: 5000,
 	107: 5000,
 }

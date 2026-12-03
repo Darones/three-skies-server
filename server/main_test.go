@@ -372,9 +372,16 @@ func TestSkinPrices(t *testing.T) {
 			t.Fatalf("skin %d price = %d, want 5000", skinID, weaponPrices[skinID])
 		}
 	}
-	// The cheap KayKit minion skin is the only 1500 skin.
-	if weaponPrices[105] != 1500 {
-		t.Fatalf("skin 105 price = %d, want 1500", weaponPrices[105])
+	// The KayKit minion skin 105 is the free default darkness skin: it must
+	// never be for sale, at any price.
+	if price, ok := weaponPrices[105]; ok {
+		t.Fatalf("skin 105 must not be for sale, got price %d", price)
+	}
+	if _, ok := validWeaponPurchase(105, 1500); ok {
+		t.Fatal("purchase of skin 105 must be rejected")
+	}
+	if _, ok := validWeaponPurchase(105, 0); ok {
+		t.Fatal("purchase of skin 105 must be rejected even at cost 0")
 	}
 	// Weapons 1..17 are retired: the shop sells skins only.
 	for _, weaponID := range []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17} {
@@ -382,8 +389,8 @@ func TestSkinPrices(t *testing.T) {
 			t.Fatalf("weapon %d must not be for sale, got price %d", weaponID, price)
 		}
 	}
-	if len(weaponPrices) != 7 {
-		t.Fatalf("only skins 101..107 may be sold, got %v", weaponPrices)
+	if len(weaponPrices) != 6 {
+		t.Fatalf("only skins 101..104 and 106..107 may be sold, got %v", weaponPrices)
 	}
 }
 
