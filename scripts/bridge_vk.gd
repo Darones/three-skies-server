@@ -13,7 +13,8 @@ extends PlatformBridgeBase
 ## deliberate hand-off to code that already ships and is tested:
 ##   ads       -> Platform (vk_adapter: Check/ShowNativeAds, busy guard, timeouts)
 ##   purchases -> Platform (VKWebAppShowOrderBox; the server grants the shards)
-##   vibration -> Haptics (player setting + web/mobile backends)
+##   vibration -> navigator.vibrate (browser motor; VK's taptic calls have no
+##                duration). Haptics owns the player setting and the NONE path.
 ## A provider never blocks: every bridge call answers through a callback and
 ## every public method returns at once.
 
@@ -201,9 +202,13 @@ func consume_purchase(_purchase_id: String) -> void:
 
 
 func vibrate(ms: int = 30) -> void:
-	var haptics := autoload_node("Haptics")
-	if haptics != null and haptics.has_method("vibrate"):
-		haptics.call("vibrate", ms)
+	# The device motor is driven here, not by Haptics: this call arrives FROM
+	# Haptics.vibrate (Haptics -> PlatformBridge -> provider), so handing it
+	# back would be an endless loop that overflows the WASM stack.
+	var bridge: Variant = _web_bridge()
+	if bridge != null:
+		var script := "if(navigator.vibrate) navigator.vibrate(%d);" % clampi(ms, 10, 1000)
+		bridge.call("eval", script, true)
 		return
 	if OS.has_feature("mobile"):
 		Input.vibrate_handheld(clampi(ms, 10, 1000))

@@ -19,7 +19,8 @@ extends "res://scripts/platform_bridge_base.gd"
 ##   ads       -> Platform (ok_adapter: Check/ShowNativeAds through the shell)
 ##   purchases -> Platform (VKWebAppShowOrderBox; the server grants shards on
 ##                /ok/pay and the client never adds currency)
-##   vibration -> Haptics (player setting, web/mobile backends)
+##   vibration -> navigator.vibrate (browser motor; the shell has no OK taptic
+##                call). Haptics owns the player setting and the NONE path.
 ##   cloud     -> local mirror files: the OK page exposes no app storage and the
 ##                server has no keyed cloud endpoint, so `user://cloud_ok_*.json`
 ##                is the honest answer. The server profile (`/profile`,
@@ -143,9 +144,13 @@ func consume_purchase(_purchase_id: String) -> void:
 
 
 func vibrate(ms: int = 30) -> void:
-	var haptics := autoload_node("Haptics")
-	if haptics != null and haptics.has_method("vibrate"):
-		haptics.call("vibrate", ms)
+	# The device motor is driven here, not by Haptics: this call arrives FROM
+	# Haptics.vibrate (Haptics -> PlatformBridge -> provider), so handing it
+	# back would be an endless loop that overflows the WASM stack.
+	var bridge: Variant = _web_bridge()
+	if bridge != null:
+		var script := "if(navigator.vibrate) navigator.vibrate(%d);" % clampi(ms, 10, 1000)
+		bridge.call("eval", script, true)
 		return
 	if OS.has_feature("mobile"):
 		Input.vibrate_handheld(clampi(ms, 10, 1000))

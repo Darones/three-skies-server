@@ -9,6 +9,11 @@ const MIN_DURATION_MS := 10
 const MAX_DURATION_MS := 1000
 
 var enabled := DEFAULT_ENABLED
+## Re-entrancy guard: `vibrate` reaches the store SDK through PlatformBridge,
+## and a provider must never call back into Haptics (that is an endless loop
+## that overflows the WASM stack). A nested entry is dropped instead of
+## trusting every current and future provider to keep the one-way flow.
+var _vibrating := false
 
 
 func _ready() -> void:
@@ -45,20 +50,21 @@ func save_settings() -> void:
 
 
 func vibrate(duration_ms: int) -> void:
-	if not enabled:
+	if not enabled or _vibrating:
 		return
+	_vibrating = true
 	var duration := clampi(duration_ms, MIN_DURATION_MS, MAX_DURATION_MS)
 	# A wired store provider owns the device motor through its own SDK call.
 	# Until then (and on NONE) the local path below stays in charge, so nothing
 	# that vibrates today goes silent.
 	if _bridge_vibration_active():
 		PlatformBridge.vibrate(duration)
-		return
-	if OS.has_feature("web"):
+	elif OS.has_feature("web"):
 		var code := "if(navigator.vibrate) navigator.vibrate(" + str(duration) + ");"
 		JavaScriptBridge.eval(code)
 	elif OS.has_feature("mobile"):
 		Input.vibrate_handheld(duration)
+	_vibrating = false
 
 
 ## Stage 1 runs BridgeNone on every platform: it has no motor, so the direct
