@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://art/generated/skeleton_minion/rig.glb" id="1_rig"]
+[ext_resource type="AnimationLibrary" path="res://art/generated/kaykit_anim/kaykit_shared.res" id="2_anim"]
+[ext_resource type="ArrayMesh" path="res://art/generated/kaykit_weapons/axe.res" id="3_axe"]
+[ext_resource type="ArrayMesh" path="res://art/generated/kaykit_weapons/shield_small_a.res" id="4_shield"]
+
+[node name="Character" type="Node3D"]
+
+[node name="Visual" parent="." instance=ExtResource("1_rig")]
+rotation = Vector3(0.0, 3.141592653589793, 0.0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": ExtResource("2_anim")
+}
+
+[node name="handslot_r" type="BoneAttachment3D" parent="Visual/Rig_Medium/Skeleton3D"]
+bone_name = "handslot.r"
+
+[node name="1H_Sword" type="MeshInstance3D" parent="Visual/Rig_Medium/Skeleton3D/handslot_r"]
+mesh = ExtResource("3_axe")
+
+[node name="handslot_l" type="BoneAttachment3D" parent="Visual/Rig_Medium/Skeleton3D"]
+bone_name = "handslot.l"
+
+[node name="Spike_Shield" type="MeshInstance3D" parent="Visual/Rig_Medium/Skeleton3D/handslot_l"]
+mesh = ExtResource("4_shield")

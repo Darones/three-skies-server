@@ -1,0 +1,864 @@
+[
+	{
+		"animation_count": 76,
+		"animation_player": true,
+		"bones": [
+			{
+				"index": 1,
+				"name": "hips"
+			},
+			{
+				"index": 3,
+				"name": "chest"
+			},
+			{
+				"index": 14,
+				"name": "head"
+			},
+			{
+				"index": 7,
+				"name": "hand.r"
+			},
+			{
+				"index": 8,
+				"name": "handslot.r"
+			},
+			{
+				"index": 17,
+				"name": "foot.l"
+			},
+			{
+				"index": 21,
+				"name": "foot.r"
+			}
+		],
+		"clips": [
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.023,
+				"moved_bones": 5,
+				"name": "Idle",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.544,
+				"moved_bones": 7,
+				"name": "Walking_A",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.800000011920929,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.594,
+				"moved_bones": 7,
+				"name": "Running_A",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.496,
+				"moved_bones": 7,
+				"name": "1H_Melee_Attack_Chop",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.10000002384186,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.422,
+				"moved_bones": 7,
+				"name": "2H_Melee_Attack_Slice",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.800000011920929,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 1.609,
+				"moved_bones": 7,
+				"name": "Death_A",
+				"track_count": 29
+			}
+		],
+		"gear": "Skeleton_Blade on handslot.r, Shield_Large_A on handslot.l",
+		"gear_check": {
+			"ok": true,
+			"weapons": [
+				{
+					"aabb_size": [
+						0.45,
+						0.58,
+						1.52
+					],
+					"gap_to_left_hand": 0.84,
+					"gap_to_right_hand": 0.0,
+					"gear_slot": true,
+					"global_center": [
+						0.56,
+						0.63,
+						-0.52
+					],
+					"node": "1H_Sword"
+				},
+				{
+					"aabb_size": [
+						0.65,
+						0.89,
+						1.2
+					],
+					"gap_to_left_hand": 0.0,
+					"gap_to_right_hand": 0.69,
+					"gear_slot": true,
+					"global_center": [
+						-0.52,
+						0.63,
+						0.02
+					],
+					"node": "Spike_Shield"
+				}
+			]
+		},
+		"hero_bindings": {
+			"class": "WARRIOR",
+			"missing": [],
+			"ok": true,
+			"resolved": {
+				"1h_ranged_shoot": "1H_Ranged_Shoot",
+				"aim": "Spellcast_Shoot",
+				"attack": "1H_Melee_Attack_Chop",
+				"cast": "Spellcast_Long",
+				"death": "Death_A",
+				"idle": "Idle",
+				"run": "Running_A",
+				"spellcast_shoot": "Spellcast_Shoot",
+				"walk": "Walking_A"
+			}
+		},
+		"hero_scene": {
+			"animate_player": true,
+			"attack_clip": "1H_Melee_Attack_Chop",
+			"attack_hand_delta": 0.419,
+			"current_anim_after_attack": "idle",
+			"fit_scale": 0.83,
+			"gear_nodes": [
+				"1H_Sword",
+				"Spike_Shield"
+			],
+			"idle_playing": "idle",
+			"ok": true,
+			"skeleton_found": true,
+			"weapon_attachment": "1H_Sword"
+		},
+		"id": "skeleton_warrior",
+		"scene": "res://art/generated/skeleton_warrior/character.tscn",
+		"screenshot": "res://docs/qa-darkskins/skeleton_warrior.png",
+		"screenshot_size": [
+			1280,
+			720
+		],
+		"skeleton": true,
+		"skeleton_bones": 23,
+		"title": "Skeleton Warrior (KayKit, dark)"
+	},
+	{
+		"animation_count": 76,
+		"animation_player": true,
+		"bones": [
+			{
+				"index": 1,
+				"name": "hips"
+			},
+			{
+				"index": 11,
+				"name": "chest"
+			},
+			{
+				"index": 12,
+				"name": "head"
+			},
+			{
+				"index": 21,
+				"name": "hand.r"
+			},
+			{
+				"index": 22,
+				"name": "handslot.r"
+			},
+			{
+				"index": 8,
+				"name": "foot.l"
+			},
+			{
+				"index": 4,
+				"name": "foot.r"
+			}
+		],
+		"clips": [
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.024,
+				"moved_bones": 5,
+				"name": "Idle",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.543,
+				"moved_bones": 7,
+				"name": "Walking_A",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.800000011920929,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.594,
+				"moved_bones": 7,
+				"name": "Running_A",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.496,
+				"moved_bones": 7,
+				"name": "1H_Melee_Attack_Chop",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.800000011920929,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 1.61,
+				"moved_bones": 7,
+				"name": "Death_A",
+				"track_count": 29
+			}
+		],
+		"gear": "Skeleton_Axe on handslot.r, Shield_Small_A on handslot.l",
+		"gear_check": {
+			"ok": true,
+			"weapons": [
+				{
+					"aabb_size": [
+						0.48,
+						1.0,
+						1.29
+					],
+					"gap_to_left_hand": 0.82,
+					"gap_to_right_hand": 0.0,
+					"gear_slot": true,
+					"global_center": [
+						0.55,
+						0.63,
+						-0.48
+					],
+					"node": "1H_Sword"
+				},
+				{
+					"aabb_size": [
+						0.37,
+						0.84,
+						0.85
+					],
+					"gap_to_left_hand": 0.0,
+					"gap_to_right_hand": 0.85,
+					"gear_slot": true,
+					"global_center": [
+						-0.54,
+						0.63,
+						0.03
+					],
+					"node": "Spike_Shield"
+				}
+			]
+		},
+		"hero_bindings": {
+			"class": "WARRIOR",
+			"missing": [],
+			"ok": true,
+			"resolved": {
+				"1h_ranged_shoot": "1H_Ranged_Shoot",
+				"aim": "Spellcast_Shoot",
+				"attack": "1H_Melee_Attack_Chop",
+				"cast": "Spellcast_Long",
+				"death": "Death_A",
+				"idle": "Idle",
+				"run": "Running_A",
+				"spellcast_shoot": "Spellcast_Shoot",
+				"walk": "Walking_A"
+			}
+		},
+		"hero_scene": {
+			"animate_player": true,
+			"attack_clip": "1H_Melee_Attack_Chop",
+			"attack_hand_delta": 0.497,
+			"current_anim_after_attack": "idle",
+			"fit_scale": 0.993,
+			"gear_nodes": [
+				"1H_Sword",
+				"Spike_Shield"
+			],
+			"idle_playing": "idle",
+			"ok": true,
+			"skeleton_found": true,
+			"weapon_attachment": "1H_Sword"
+		},
+		"id": "skeleton_minion",
+		"scene": "res://art/generated/skeleton_minion/character.tscn",
+		"screenshot": "res://docs/qa-darkskins/skeleton_minion.png",
+		"screenshot_size": [
+			1280,
+			720
+		],
+		"skeleton": true,
+		"skeleton_bones": 23,
+		"title": "Skeleton Minion (KayKit, dark)"
+	},
+	{
+		"animation_count": 76,
+		"animation_player": true,
+		"bones": [
+			{
+				"index": 1,
+				"name": "hips"
+			},
+			{
+				"index": 7,
+				"name": "chest"
+			},
+			{
+				"index": 13,
+				"name": "head"
+			},
+			{
+				"index": 17,
+				"name": "hand.r"
+			},
+			{
+				"index": 18,
+				"name": "handslot.r"
+			},
+			{
+				"index": 21,
+				"name": "foot.l"
+			},
+			{
+				"index": 4,
+				"name": "foot.r"
+			}
+		],
+		"clips": [
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.024,
+				"moved_bones": 5,
+				"name": "Idle",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.544,
+				"moved_bones": 7,
+				"name": "Walking_A",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.800000011920929,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.594,
+				"moved_bones": 7,
+				"name": "Running_A",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.714,
+				"moved_bones": 7,
+				"name": "1H_Ranged_Aiming",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.71,
+				"moved_bones": 7,
+				"name": "1H_Ranged_Shoot",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.800000011920929,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 1.608,
+				"moved_bones": 7,
+				"name": "Death_A",
+				"track_count": 29
+			}
+		],
+		"gear": "Skeleton_Crossbow on handslot.r",
+		"gear_check": {
+			"ok": true,
+			"weapons": [
+				{
+					"aabb_size": [
+						1.48,
+						1.12,
+						0.73
+					],
+					"gap_to_left_hand": 0.7,
+					"gap_to_right_hand": 0.0,
+					"gear_slot": true,
+					"global_center": [
+						0.93,
+						0.63,
+						-0.12
+					],
+					"node": "1H_Crossbow"
+				}
+			]
+		},
+		"hero_bindings": {
+			"class": "FAIRY",
+			"missing": [],
+			"ok": true,
+			"resolved": {
+				"1h_ranged_shoot": "1H_Ranged_Shoot",
+				"aim": "1H_Ranged_Aiming",
+				"attack": "1H_Melee_Attack_Chop",
+				"cast": "1H_Ranged_Aiming",
+				"death": "Death_A",
+				"idle": "Idle",
+				"run": "Running_A",
+				"spellcast_shoot": "Spellcast_Shoot",
+				"walk": "Walking_A"
+			}
+		},
+		"hero_scene": {
+			"animate_player": true,
+			"attack_clip": "1H_Melee_Attack_Chop",
+			"attack_hand_delta": 0.464,
+			"current_anim_after_attack": "idle",
+			"fit_scale": 0.932,
+			"gear_nodes": [
+				"1H_Crossbow"
+			],
+			"idle_playing": "idle",
+			"ok": true,
+			"skeleton_found": true,
+			"weapon_attachment": "1H_Crossbow"
+		},
+		"id": "skeleton_rogue",
+		"scene": "res://art/generated/skeleton_rogue/character.tscn",
+		"screenshot": "res://docs/qa-darkskins/skeleton_rogue.png",
+		"screenshot_size": [
+			1280,
+			720
+		],
+		"skeleton": true,
+		"skeleton_bones": 23,
+		"title": "Skeleton Rogue (KayKit, dark)"
+	},
+	{
+		"animation_count": 76,
+		"animation_player": true,
+		"bones": [
+			{
+				"index": 1,
+				"name": "hips"
+			},
+			{
+				"index": 7,
+				"name": "chest"
+			},
+			{
+				"index": 8,
+				"name": "head"
+			},
+			{
+				"index": 17,
+				"name": "hand.r"
+			},
+			{
+				"index": 18,
+				"name": "handslot.r"
+			},
+			{
+				"index": 21,
+				"name": "foot.l"
+			},
+			{
+				"index": 4,
+				"name": "foot.r"
+			}
+		],
+		"clips": [
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.023,
+				"moved_bones": 5,
+				"name": "Idle",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.666666686534882,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.16,
+				"moved_bones": 5,
+				"name": "Spellcasting",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.543,
+				"moved_bones": 7,
+				"name": "Walking_A",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.800000011920929,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.593,
+				"moved_bones": 7,
+				"name": "Running_A",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.495,
+				"moved_bones": 7,
+				"name": "1H_Melee_Attack_Chop",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.933333337306976,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.527,
+				"moved_bones": 7,
+				"name": "Spellcast_Shoot",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 2.09999990463257,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.965,
+				"moved_bones": 6,
+				"name": "Spellcast_Raise",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.800000011920929,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 1.611,
+				"moved_bones": 7,
+				"name": "Death_A",
+				"track_count": 29
+			}
+		],
+		"gear": "Skeleton_Staff on handslot.r",
+		"gear_check": {
+			"ok": true,
+			"weapons": [
+				{
+					"aabb_size": [
+						0.84,
+						2.11,
+						0.72
+					],
+					"gap_to_left_hand": 0.56,
+					"gap_to_right_hand": 0.0,
+					"gear_slot": true,
+					"global_center": [
+						0.47,
+						0.84,
+						0.05
+					],
+					"node": "1H_Wand"
+				}
+			]
+		},
+		"hero_bindings": {
+			"class": "MAGE",
+			"missing": [],
+			"ok": true,
+			"resolved": {
+				"1h_ranged_shoot": "1H_Ranged_Shoot",
+				"aim": "Spellcast_Shoot",
+				"attack": "1H_Melee_Attack_Chop",
+				"cast": "Spellcast_Long",
+				"death": "Death_A",
+				"idle": "Idle",
+				"run": "Running_A",
+				"spellcast_shoot": "Spellcast_Shoot",
+				"walk": "Walking_A"
+			}
+		},
+		"hero_scene": {
+			"animate_player": true,
+			"attack_clip": "1H_Melee_Attack_Chop",
+			"attack_hand_delta": 0.409,
+			"current_anim_after_attack": "idle",
+			"fit_scale": 0.817,
+			"gear_nodes": [
+				"1H_Wand"
+			],
+			"idle_playing": "idle",
+			"ok": true,
+			"skeleton_found": true,
+			"weapon_attachment": "staff_wizard_model"
+		},
+		"id": "skeleton_mage",
+		"scene": "res://art/generated/skeleton_mage/character.tscn",
+		"screenshot": "res://docs/qa-darkskins/skeleton_mage.png",
+		"screenshot_size": [
+			1280,
+			720
+		],
+		"skeleton": true,
+		"skeleton_bones": 23,
+		"title": "Skeleton Mage (KayKit, dark)"
+	},
+	{
+		"animation_count": 76,
+		"animation_player": true,
+		"bones": [
+			{
+				"index": 1,
+				"name": "hips"
+			},
+			{
+				"index": 11,
+				"name": "chest"
+			},
+			{
+				"index": 12,
+				"name": "head"
+			},
+			{
+				"index": 16,
+				"name": "hand.r"
+			},
+			{
+				"index": 17,
+				"name": "handslot.r"
+			},
+			{
+				"index": 4,
+				"name": "foot.l"
+			},
+			{
+				"index": 8,
+				"name": "foot.r"
+			}
+		],
+		"clips": [
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.024,
+				"moved_bones": 5,
+				"name": "Idle",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.543,
+				"moved_bones": 7,
+				"name": "Walking_A",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.800000011920929,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.593,
+				"moved_bones": 7,
+				"name": "Running_A",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.495,
+				"moved_bones": 7,
+				"name": "1H_Melee_Attack_Chop",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.60000002384186,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.352,
+				"moved_bones": 7,
+				"name": "1H_Ranged_Aiming",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.35,
+				"moved_bones": 7,
+				"name": "1H_Ranged_Shoot",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.60000002384186,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.352,
+				"moved_bones": 7,
+				"name": "2H_Ranged_Aiming",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 1.06666672229767,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 0.35,
+				"moved_bones": 7,
+				"name": "2H_Ranged_Shoot",
+				"track_count": 29
+			},
+			{
+				"bind_ok": true,
+				"duration": 0.800000011920929,
+				"exists": true,
+				"first_track": "Visual/Rig_Medium/Skeleton3D:root",
+				"max_bone_delta": 1.611,
+				"moved_bones": 7,
+				"name": "Death_A",
+				"track_count": 29
+			}
+		],
+		"gear": "bow_withString on handslot.l (2H_Ranged clips, string hand = handslot.r)",
+		"gear_check": {
+			"ok": true,
+			"weapons": [
+				{
+					"aabb_size": [
+						1.95,
+						0.97,
+						0.68
+					],
+					"gap_to_left_hand": 0.0,
+					"gap_to_right_hand": 0.02,
+					"gear_slot": true,
+					"global_center": [
+						-0.51,
+						0.27,
+						0.02
+					],
+					"node": "Bow"
+				}
+			]
+		},
+		"hero_bindings": {
+			"class": "FAIRY",
+			"missing": [],
+			"ok": true,
+			"resolved": {
+				"1h_ranged_shoot": "1H_Ranged_Shoot",
+				"aim": "1H_Ranged_Aiming",
+				"attack": "1H_Melee_Attack_Chop",
+				"cast": "1H_Ranged_Aiming",
+				"death": "Death_A",
+				"idle": "Idle",
+				"run": "Running_A",
+				"spellcast_shoot": "Spellcast_Shoot",
+				"walk": "Walking_A"
+			}
+		},
+		"hero_scene": {
+			"animate_player": true,
+			"attack_clip": "1H_Melee_Attack_Chop",
+			"attack_hand_delta": 0.468,
+			"current_anim_after_attack": "idle",
+			"fit_scale": 0.945,
+			"gear_nodes": [],
+			"idle_playing": "idle",
+			"ok": true,
+			"skeleton_found": true,
+			"weapon_attachment": ""
+		},
+		"id": "ranger",
+		"scene": "res://art/generated/ranger/character.tscn",
+		"screenshot": "res://docs/qa-darkskins/ranger.png",
+		"screenshot_size": [
+			1280,
+			720
+		],
+		"skeleton": true,
+		"skeleton_bones": 23,
+		"title": "Ranger (KayKit, light)"
+	}
+]
