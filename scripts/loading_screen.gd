@@ -21,6 +21,9 @@ const SEARCH_SECONDS := 15.0
 # Клиент ждёт сервер; сервер стартует комнату через 30 секунд после
 # последнего вошедшего игрока, поэтому обратный отсчёт тоже 30.
 const NETWORK_WAIT_SECONDS := 30.0
+## A join rejected by the server never produces lobby_state or match_start.
+## Without this budget the screen sat on "Подключаемся к серверу…" forever.
+const NETWORK_JOIN_TIMEOUT_MSEC := 25000
 const SLOTS_PER_TEAM := 3
 const SIMULATED_TARGET := 4
 ## Roster cards (lobby language): a dark plate with a 1 px team border, a small
@@ -92,6 +95,10 @@ var match_scene: PackedScene
 var load_failed := false
 var network_flow := false
 var network_player_slots: Dictionary = {}
+## Search request age and whether the server confirmed it with lobby_state /
+## match_start. Used only by the join timeout above.
+var network_flow_started_msec := 0
+var network_join_confirmed := false
 var back_button: Button
 ## Host-only "Начать бой (N/6)" button of an open test room.
 var start_button: Button
@@ -516,6 +523,8 @@ func _start_network_flow() -> void:
 	no_network = false
 	fill_with_bots = true
 	wait_seconds_left = NETWORK_WAIT_SECONDS
+	network_flow_started_msec = Time.get_ticks_msec()
+	network_join_confirmed = false
 	# The countdown starts only when the server sends the lobby state, so it
 	# is always the real time until the match starts.
 	wait_countdown_active = false
@@ -622,6 +631,7 @@ func _update_private_room_indicator() -> void:
 
 
 func _on_lobby_state(players: Array, starts_in_ms: int) -> void:
+	network_join_confirmed = true
 	if transition_started or battle_loading:
 		return
 	_fill_lobby_slots(players)
@@ -724,6 +734,7 @@ func _fill_lobby_slots(players: Array) -> void:
 
 
 func _on_network_match_started(room_id: int, _host_id: int, players: Array) -> void:
+	network_join_confirmed = true
 	if transition_started or battle_loading:
 		return
 	network_player_slots.clear()
@@ -913,6 +924,10 @@ func _on_network_failed(reason: String) -> void:
 		return
 	transition_started = true
 	wait_countdown_active = false
+	# A rejected/ignored join left the socket OPEN with no room. The next Play
+	# reused that socket, sent no join and waited on "Подключаемся…" forever.
+	# Close it here so the back button really returns to a clean lobby.
+	NetworkManager.disconnect_from_server(false)
 	# The player stays on the error screen; do not keep the hidden arena and
 	# viewport alive behind it.
 	_cancel_battle_warmup()
@@ -1000,6 +1015,15 @@ func _process(delta: float) -> void:
 		# Tutorial loading: only WarmupFlow drives this screen — no search,
 		# no countdown, no bot slots.
 		_poll_match_scene_load()
+		return
+	if (
+		network_flow
+		and not network_join_confirmed
+		and Time.get_ticks_msec() - network_flow_started_msec > NETWORK_JOIN_TIMEOUT_MSEC
+	):
+		# The join was rejected or silently lost: no lobby_state/match_start is
+		# coming, so waiting longer can only leave the player on this screen.
+		_on_network_failed('Сервер не ответил на запрос поиска')
 		return
 	if network_flow and wait_countdown_active:
 		wait_seconds_left = maxf(0.0, wait_seconds_left - delta)

@@ -98,6 +98,95 @@ func guestMessagesOfType(t *testing.T, client *wsClient, messageType string) int
 	return count
 }
 
+// A plain join (no resume flag) must never take a kept slot: that is what a
+// client sends after leaving the battle and pressing Play again. Before the fix
+// the ghost matched on player_id alone and the player was pulled into the old
+// live match instead of the matchmaking queue.
+func TestPlainJoinDoesNotResumeKeptSlot(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	hub.grace = time.Minute
+	host := newTestClient(1, 0, 4.5, 6.5)
+	guest := newTestClient(2, 1, 0, 3)
+	room := newTestRoom(host, guest)
+	host.playerID = 101
+	host.joined = true
+	guest.playerID = 102
+	guest.joined = true
+	hub.rooms[room.id] = room
+	hub.clients[host.id] = host
+	hub.clients[guest.id] = guest
+
+	hub.removeClient(host)
+
+	late := newTestClient(3, 0, 0, 0)
+	late.playerID = 101
+	hub.clients[late.id] = late
+	if hub.resumeDisconnectedPlayer(late, wsIncoming{PlayerID: 101, RoomID: room.id}) {
+		t.Fatal("a plain join without resume was put back into the old live match")
+	}
+	hub.mu.Lock()
+	defer hub.mu.Unlock()
+	if room.ghosts[101] != host {
+		t.Fatal("a plain join must not touch the kept slot by itself")
+	}
+	if late.roomID != 0 {
+		t.Fatalf("a plain join seated the client in room %d", late.roomID)
+	}
+}
+
+// End to end: after a player leaves a live battle, a new join without resume
+// opens a new room instead of returning him to the old one, and the old match
+// continues with a bot in the freed slot. Before the fix this join got
+// match_start of the old room and the client hung on the battle loading card.
+func TestWebSocketPlainJoinAfterLeaveStartsNewMatch(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	hub.grace = 5 * time.Second
+	server := httptest.NewServer(http.HandlerFunc(hub.handleWebSocket))
+	defer server.Close()
+
+	host := dialTestClient(t, server.URL)
+	guest := dialTestClient(t, server.URL)
+	_ = readUntilType(t, host, "welcome")
+	_ = readUntilType(t, guest, "welcome")
+	hostJoined, _ := joinPair(t, host, guest, 101, 102)
+	hub.startRoom(hostJoined.RoomID)
+	_ = readUntilType(t, host, "match_start")
+	_ = readUntilType(t, guest, "match_start")
+	readySockets(t, host, guest)
+
+	// The host leaves the battle: the socket closes, the slot is kept.
+	_ = host.Close()
+	waitForGrace(t, 3*time.Second, "host grace slot", func() bool {
+		hub.mu.Lock()
+		defer hub.mu.Unlock()
+		room := hub.rooms[hostJoined.RoomID]
+		return room != nil && room.ghosts[101] != nil
+	})
+
+	rejoin := dialTestClient(t, server.URL)
+	_ = readUntilType(t, rejoin, "welcome")
+	writeJoin(t, rejoin, map[string]any{
+		"type": "join", "name": "Host", "class": 0, "class_name": "warrior", "player_id": 101,
+	})
+	joined := readUntilType(t, rejoin, "room_joined")
+	if joined.RoomID == hostJoined.RoomID {
+		t.Fatalf("plain join was sent back to the old live room %d", hostJoined.RoomID)
+	}
+
+	hub.mu.Lock()
+	defer hub.mu.Unlock()
+	oldRoom := hub.rooms[hostJoined.RoomID]
+	if oldRoom == nil {
+		t.Fatal("old room disappeared while a guest was still playing")
+	}
+	if oldRoom.ghosts[101] != nil {
+		t.Fatal("kept slot was not released for the new join")
+	}
+	if oldRoom.bots[hostJoined.Slot] == nil {
+		t.Fatalf("slot %d was not given a bot after the leave", hostJoined.Slot)
+	}
+}
+
 // Coming back within the window restores the same slot with the same state, and
 // the returning socket comes back as a guest when the host role already moved.
 func TestGraceResumeRestoresState(t *testing.T) {

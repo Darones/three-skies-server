@@ -301,15 +301,26 @@ func match_live() -> bool:
 
 
 func connect_to_server(hero_class: int = 0, team: int = 0, player_name := "", player_id := 0) -> Error:
-	if state == State.CONNECTED:
-		return OK
-	if state == State.CONNECTING:
-		return ERR_BUSY
-
+	# Identity is read by _send_join() when the socket opens, so it has to be
+	# stored even if an earlier handshake is still in flight.
 	_pending_class = clampi(hero_class, 0, 2)
 	_pending_team = clampi(team, 0, 1)
 	_pending_name = String(player_name).strip_edges()
 	_pending_player_id = int(player_id)
+	if state == State.CONNECTING:
+		# A handshake is already running. Starting a second socket would only
+		# compete with it; the screen gets connection_succeeded or
+		# connection_failed from the attempt that is already in flight.
+		return OK
+	if state == State.CONNECTED:
+		# The socket is open, but this call owns no join: the previous join was
+		# rejected (already_in_match / invalid_session) and never cleared the
+		# state. Returning OK here left the loading screen on "Подключаемся…"
+		# forever, because no lobby_state or match_start was coming. Close the
+		# stale socket and connect honestly from scratch.
+		print("[NET] connect while CONNECTED, restarting socket")
+		disconnect_from_server(false)
+
 	local_peer_id = 0
 	server_protocol = 0
 	coin_sync = false
@@ -1297,6 +1308,8 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 	match String(message.get("type", "")):
 		"welcome":
 			_handle_welcome(message)
+		"error":
+			_handle_server_error(message)
 		"player_joined":
 			_upsert_remote(message, true)
 		"state":
@@ -1472,6 +1485,43 @@ func _handle_welcome(message: Dictionary) -> void:
 		for entry in players:
 			if entry is Dictionary:
 				_upsert_remote(entry, true)
+
+
+## The server rejected the join (or the start request). Without this branch the
+## client kept a CONNECTED socket with no room: the next Play re-used it, never
+## sent a join and waited on "Подключаемся к серверу…" forever, while the
+## battle loading card sat on "Игроки готовы 0/6" until its timeout.
+func _handle_server_error(message: Dictionary) -> void:
+	var code := String(message.get("error", ""))
+	var reason := ""
+	match code:
+		"already_in_match":
+			var other_room := int(message.get("room_id", 0))
+			reason = "Аккаунт уже в другом матче"
+			if other_room > 0:
+				reason += " (комната %d)" % other_room
+			reason += ". Закройте другую вкладку и начните поиск снова."
+		"invalid_session":
+			reason = "Сессия недействительна. Перезайдите в игру и повторите поиск."
+		"account_banned":
+			reason = String(message.get("reason", "")).strip_edges()
+			if reason.is_empty():
+				reason = "Аккаунт заблокирован."
+		_:
+			# not_room_host and future informational codes are not fatal: the
+			# socket and the match stay as they are.
+			print("[NET] server error=%s (ignored)" % code)
+			return
+	print("[NET] server error=%s room=%d" % [code, int(message.get("room_id", 0))])
+	# Reset first so a rejection can never leave a CONNECTED socket behind, then
+	# report: the loading screen/lobby shows the reason and the back button.
+	var was_resuming := _resume_pending or has_resume_slot()
+	disconnect_from_server(false)
+	if was_resuming:
+		# The game scene is waiting for a resume answer; without this it would
+		# stay in the frozen match and never show the result.
+		match_resume_failed.emit(code)
+	connection_failed.emit(reason)
 
 
 func _handle_state(message: Dictionary) -> void:
@@ -1751,7 +1801,11 @@ func _handle_room_joined(message: Dictionary) -> void:
 
 
 func _handle_match_start(message: Dictionary) -> void:
-	var resuming := _resume_pending
+	# The server marks a re-entry into a match the player already had with
+	# resumed=true. Treat it as a resume even if the local pending flag was lost
+	# (a fresh join after leaving the battle must never look like a new match
+	# into the old room — the server no longer sends it, this is the client guard).
+	var resuming := _resume_pending or bool(message.get("resumed", false))
 	if resuming:
 		var wanted_room := int(_resume_info.get("room_id", 0))
 		var incoming_room := int(message.get("room_id", 0))
