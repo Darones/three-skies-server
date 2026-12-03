@@ -6421,9 +6421,13 @@ func _refresh_avatar() -> void:	# The lobby avatar shows the same 2D skin card t
 	var skin := SkinCatalog.get_item(MetaProgression.get_equipped_skin(character_key))
 	var source: Texture2D = null
 	if not skin.is_empty():
-		var card_path := String(skin.get("card", ""))
-		if not card_path.is_empty():
-			source = load(card_path) as Texture2D
+		var face_path := String(skin.get("face", ""))
+		if not face_path.is_empty():
+			source = load(face_path) as Texture2D
+		if source == null:
+			var card_path := String(skin.get("card", ""))
+			if not card_path.is_empty():
+				source = load(card_path) as Texture2D
 		if source == null:
 			var icon_path := String(skin.get("icon", ""))
 			if not icon_path.is_empty():
