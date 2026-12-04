@@ -53,7 +53,7 @@ const GOLD_COIN_MAX_COUNT := 30
 const GOLD_COIN_PULL_RADIUS := 4.0
 const TUTORIAL_COIN_PULL_RADIUS := 2.8
 const GOLD_COIN_PULL_SPEED := 7.5
-const GOLD_COIN_SPAWN_BASE_RADIUS := 5.0
+const GOLD_COIN_SPAWN_BASE_RADIUS := 6.4
 const GOLD_COIN_SPAWN_EXTRA_RADIUS := 1.2
 # Host-authoritative coins: the host broadcasts the full list 5 times a second
 # (30 coins ≈ 1 KB, i.e. a few KB/s) and keeps the last pickups for 2 s so a

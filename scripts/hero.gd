@@ -2649,12 +2649,27 @@ func _ai_dir(delta: float) -> Vector3:
 	# the shop itself.
 	var obstacle_centers: Array[Vector3] = [Vector3(37.0, 0.0, 0.0), Vector3(-40.0, 0.0, 0.0)]
 	for obstacle_center in obstacle_centers:
-		if ai_goal.distance_to(obstacle_center) < 6.0:
-			continue
 		var away_obstacle: Vector3 = global_position - obstacle_center
 		away_obstacle.y = 0.0
 		var obstacle_dist: float = away_obstacle.length()
-		if obstacle_dist > 0.01 and obstacle_dist < 5.2:
+		if obstacle_dist < 0.01:
+			continue
+		var goal_from_center: Vector3 = ai_goal - obstacle_center
+		goal_from_center.y = 0.0
+		# A coin on the far side of the fountain used to disable the repulsion
+		# below, so the bot walked straight at the wall and stuck there. Inside
+		# the steering ring, slide along the tangent toward the goal instead:
+		# the bot circles the fountain and still picks the coin up.
+		if obstacle_dist < 5.2 and goal_from_center.dot(-away_obstacle) > 0.0:
+			var tangent := Vector3(-away_obstacle.z, 0.0, away_obstacle.x).normalized()
+			if tangent.dot(goal_from_center) < 0.0:
+				tangent = -tangent
+			dir = tangent + away_obstacle.normalized() * 0.25
+			continue
+		# Skip the radial repulsion when the goal is the obstacle itself (shop).
+		if ai_goal.distance_to(obstacle_center) < 6.0:
+			continue
+		if obstacle_dist < 5.2:
 			dir += away_obstacle.normalized() * (1.0 - obstacle_dist / 5.2) * 0.9
 	dir += sep * 0.35
 	if stun_timer > 0.0:
