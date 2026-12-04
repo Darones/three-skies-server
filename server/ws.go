@@ -3306,7 +3306,7 @@ func (h *wsHub) relayBlessing(client *wsClient, message wsIncoming) {
 	duration := math.Min(message.Duration, goldenBlessingDuration)
 	h.mu.Lock()
 	room := h.rooms[client.roomID]
-	if room == nil || room.state != "live" || !client.alive {
+	if room == nil || room.state != "live" {
 		h.mu.Unlock()
 		return
 	}
@@ -3314,8 +3314,10 @@ func (h *wsHub) relayBlessing(client *wsClient, message wsIncoming) {
 	team := client.team
 	switch {
 	case sourceID == 0 || sourceID == client.id:
-		// The sender casts its own fairy ultimate.
-		if client.class != 2 {
+		// The sender casts its own fairy ultimate. Liveness is the caster's:
+		// for a bot cast `client` is only the host, and a dead host must still
+		// be able to bless through a living bot (checked below).
+		if client.class != 2 || !client.alive {
 			h.mu.Unlock()
 			return
 		}

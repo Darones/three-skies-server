@@ -382,9 +382,15 @@ func TestSkinPrices(t *testing.T) {
 		}
 	}
 	// Pack weapons 200..208 cost 1000, pack shields 300..308 cost 500.
-	for id := 200; id <= 208; id++ {
+	for _, id := range []int{200, 201, 202, 204, 205, 206, 208} {
 		if weaponPrices[id] != 1000 {
 			t.Fatalf("weapon %d price = %d, want 1000", id, weaponPrices[id])
+		}
+	}
+	// 203 (ranger bow) and 207 (skeleton staff) are baked into their skins: not sold.
+	for _, id := range []int{203, 207} {
+		if price, ok := weaponPrices[id]; ok {
+			t.Fatalf("weapon %d must not be for sale, got price %d", id, price)
 		}
 	}
 	for id := 300; id <= 308; id++ {
@@ -398,8 +404,8 @@ func TestSkinPrices(t *testing.T) {
 			t.Fatalf("weapon %d must not be for sale, got price %d", weaponID, price)
 		}
 	}
-	if len(weaponPrices) != 22 {
-		t.Fatalf("shop must hold 4 skins, 9 pack weapons and 9 pack shields, got %v", weaponPrices)
+	if len(weaponPrices) != 20 {
+		t.Fatalf("shop must hold 4 skins, 7 pack weapons and 9 pack shields, got %v", weaponPrices)
 	}
 }
 

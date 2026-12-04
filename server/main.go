@@ -93,12 +93,10 @@ var weaponPrices = map[int]int{
 	200: 1000, // sword_2handed
 	201: 1000, // axe_2handed
 	202: 1000, // crossbow_2handed
-	203: 1000, // bow
 	204: 1000, // staff
 	// Skeletons weapons
 	205: 1000, // Skeleton_Blade
 	206: 1000, // Skeleton_Axe
-	207: 1000, // Skeleton_Staff
 	208: 1000, // Skeleton_Crossbow
 	// Adventurers shields
 	300: 500, // shield_round
