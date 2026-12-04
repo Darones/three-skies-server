@@ -11,6 +11,9 @@ const MAX_SHARDS := 10000
 const SHARD_STEP := 100
 const GRANT_POLL_TIMEOUT := 90.0
 const GRANT_POLL_STEP := 3.0
+## A platform payment window that never answers used to leave «Оплатить»
+## disabled forever: this is the local way back to a pressable button.
+const BRIDGE_PAY_TIMEOUT := 30.0
 
 ## Автолоад моста площадки и его stage-1 провайдер. Пока провайдер локальный,
 ## покупка идёт прежним путём Platform.purchase, поэтому VK/OK не меняются.
@@ -73,6 +76,10 @@ func _ready() -> void:
 
 func refresh() -> void:
 	# Called when the shop/top-up panel is opened, after VK/OK authentication.
+	if not _pending_product.is_empty():
+		# The panel was reopened while an old bridge purchase was still
+		# pending: do not carry its disabled «Оплатить» into the new visit.
+		_reset_bridge_pending()
 	_prefetch_products()
 	_update_availability()
 	_update_display()
@@ -195,6 +202,8 @@ func _update_availability() -> void:
 	amount_row.visible = available
 	price_label.visible = available
 	pay_button.visible = available
+	# Never reopen the panel onto a stuck «Оплата...» button.
+	pay_button.disabled = false
 	status_label.visible = false
 
 
@@ -287,6 +296,30 @@ func _pay_via_bridge() -> void:
 	_set_status("Открываем окно оплаты...", PALE)
 	print("[Topup] bridge buy product=%s shards=%d" % [product_id, shards])
 	bridge.call("buy", product_id, "")
+	_watch_bridge_timeout(product_id)
+
+
+## The platform window can stay silent (closed tab, lost callback): after
+## BRIDGE_PAY_TIMEOUT the button comes back so the player can retry. A real
+## purchase_finished clears _pending_product first, so this becomes a no-op.
+func _watch_bridge_timeout(product_id: String) -> void:
+	await get_tree().create_timer(BRIDGE_PAY_TIMEOUT).timeout
+	if not is_inside_tree():
+		return
+	if _pending_product != product_id:
+		return
+	_reset_bridge_pending()
+	print("[Topup] bridge timeout product=%s" % product_id)
+	_set_status("Окно оплаты не ответило. Попробуйте ещё раз.", Color(1.0, 0.8, 0.4))
+
+
+func _reset_bridge_pending() -> void:
+	_pending_product = ""
+	_pending_shards = 0
+	_pending_before_shards = 0
+	if pay_button != null:
+		pay_button.disabled = false
+	_update_display()
 
 
 func _on_purchase_finished(success: bool, product_id: String, reason: String) -> void:

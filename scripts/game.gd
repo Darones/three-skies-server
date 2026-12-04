@@ -78,6 +78,7 @@ const CRYSTAL_MODEL_Y := -0.5
 const CRYSTAL_EMISSION_COLOR := Color(0.16, 0.68, 1.0)
 const BOT_NAME_PREFIX := "БОТ"
 const SkinCatalog = preload("res://scripts/skin_catalog.gd")
+const WeaponCatalog = preload("res://scripts/weapon_catalog.gd")
 # Showcase bot skins: premium rigs per battle side and class (SkinCatalog ids).
 # The host gives 1-2 bots per match one of these so a bot-filled lobby is not six
 # copies of the same three base rigs. A skin is only assigned when its side
@@ -251,6 +252,12 @@ var first_clash_warm_ms := 0
 # warm from spawning anything once the fight is live (2026-11-29).
 var _combat_warm_running := false
 var _combat_warm_done := false
+# Latched by _run_match_start_warms (the background half of start_match) once
+# the combat-world warm, the first-clash VFX warm and the Huntress crit warm
+# are finished. start_match draws the 5·4·3·2·1 countdown in parallel with
+# those warms and only flips state to "live" after start_ms AND this flag, so
+# the first live frame is never also a warm frame (2026-12-04).
+var _start_warms_done := false
 # RemotePlayer body warm (one puppet per skin a match can show). It also runs
 # from game._ready for network clients, BEFORE the roster builds those puppets,
 # so a guest's first RemotePlayers reuse linked programs instead of linking
@@ -309,6 +316,10 @@ var tutorial_controller: Node = null
 ## True while game.gd's own tutorial model warm draws. The progressive scheduler
 ## stays out of that window so the tutorial never runs two warm viewports at once.
 var _tutorial_asset_warm_running := false
+## Rig scenes already drawn once in the REAL tutorial world (see
+## _warm_rig_scenes). The pre-spawn warm and the welcome-card warm ask for the
+## same bodies; a second draw would only spend frames, the programs are linked.
+var _tutorial_rig_warmed: Dictionary = {}
 ## Tutorial first-cast warm (see _warm_tutorial_first_cast): the lesson skips the
 ## match-only combat/ clash warms, so the first skill, hit, projectile and number
 ## are linked here instead. `_done` latches it for the scene.
@@ -1305,10 +1316,11 @@ func _finish_first_clash_warm(warm_viewport: SubViewport, started: int) -> void:
 
 
 func _warm_tutorial_assets() -> void:
-	# Runs deferred while the welcome card is on screen. Huntress first (the
-	# duel target), then the Warrior skill ring, then Mage and the ally
-	# Huntress. No HeroUnit, no heroes/tutorial_bots entry: only the real rigs
-	# are rendered once off-screen, so the first spawn does not compile them.
+	# Runs deferred while the welcome card is on screen. The lesson's own bodies
+	# come first now (the player's side skin + the three Dark defaults the bots
+	# wear), then the duel Huntress, the Warrior skill ring, the Mage and the
+	# ally Huntress. No HeroUnit, no heroes/tutorial_bots entry: only the real
+	# rigs are rendered once off-screen, so the first spawn does not compile them.
 	#
 	# Light rigs plus the three Dark skins every tutorial bot wears, on purpose:
 	# the heavy _warm_combat_world/_warm_first_clash_vfx passes are match-only.
@@ -1319,26 +1331,26 @@ func _warm_tutorial_assets() -> void:
 		return
 	# One hidden viewport at a time: the first-cast warm owns the first seconds
 	# of the run to the center, this model warm finishes the rest of the recess.
-	var cast_gate := Time.get_ticks_msec() + 8000
+	# The wait is short on purpose: _warm_tutorial_rigs warmed the bodies that
+	# are on screen first before the spawn, so this pass is the remainder.
+	var cast_gate := Time.get_ticks_msec() + 2500
 	while _tutorial_cast_warm_running and Time.get_ticks_msec() < cast_gate:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return
+	# Never draw next to the duel / a live fight.
+	if _tutorial_warm_aborted():
+		return
 	_tutorial_asset_warm_running = true
 	var started := Time.get_ticks_msec()
-	await _warm_class_models([HeroUnit.Cls.FAIRY])
-	if player != null and is_instance_valid(player):
-		player.call("_set_crit_buff_ring", true)
-		player.call("_set_crit_buff_ring", false)
-	await _warm_class_models([HeroUnit.Cls.MAGE, HeroUnit.Cls.FAIRY])
-	# Every bot the lesson spawns (duel target, allies, waves) wears a Dark skin
-	# from SkinCatalog: the class warm above draws the Light rigs only, so the
-	# first bot spawn linked the skeleton body and its gear mid-lesson.
-	await _warm_skin_models([
-		SkinCatalog.default_skin_for_class(HeroUnit.Cls.WARRIOR),
-		SkinCatalog.default_skin_for_class(HeroUnit.Cls.MAGE),
-		SkinCatalog.default_skin_for_class(HeroUnit.Cls.FAIRY),
-	])
+	var warm_team := int(player.team) if player != null and is_instance_valid(player) else 0
+	await _warm_skin_models(_tutorial_skin_ids(warm_team))
+	await _warm_class_models([HeroUnit.Cls.FAIRY, HeroUnit.Cls.WARRIOR])
+	if not _tutorial_warm_aborted():
+		if player != null and is_instance_valid(player):
+			player.call("_set_crit_buff_ring", true)
+			player.call("_set_crit_buff_ring", false)
+		await _warm_class_models([HeroUnit.Cls.MAGE])
 	_tutorial_asset_warm_running = false
 	print("[Tutorial] warmup done ms=%d" % (Time.get_ticks_msec() - started))
 
@@ -1805,10 +1817,70 @@ func _warm_skin_models(skin_ids: Array) -> void:
 	await _warm_rig_scenes(scenes)
 
 
+## Skin ids the lesson's first bodies wear: the player's own Warrior side skin
+## (a Light skin or 0 = the base human body; on the Dark side the bought
+## Skeleton-Warrior or the free minion) and the three free Dark defaults every
+## tutorial bot spawns with (5 minion, 6 rogue, 7 skeleton mage).
+func _tutorial_skin_ids(team: int) -> Array:
+	var ids: Array = []
+	var worn := _tutorial_player_skin_id(team)
+	if worn > 0:
+		ids.append(worn)
+	for skin_id in [
+		SkinCatalog.default_skin_for_class(HeroUnit.Cls.WARRIOR),
+		SkinCatalog.default_skin_for_class(HeroUnit.Cls.FAIRY),
+		SkinCatalog.default_skin_for_class(HeroUnit.Cls.MAGE),
+	]:
+		if not ids.has(int(skin_id)):
+			ids.append(int(skin_id))
+	return ids
+
+
+## The player's own Warrior body in this lesson: its side skin id, 0 = the base
+## human class body. The same slot HeroUnit asks for, so the warm draws exactly
+## what the first spawn will wear.
+func _tutorial_player_skin_id(team: int) -> int:
+	var key := WeaponCatalog.class_key(HeroUnit.Cls.WARRIOR)
+	if key.is_empty():
+		return 0
+	var equipped := MetaProgression.get_equipped_skin(key, SkinCatalog.team_side(team))
+	return SkinCatalog.effective_skin_id(equipped, team, HeroUnit.Cls.WARRIOR)
+
+
+## Real-world warm of the ONE body the lesson shows first, called from start_match
+## BEFORE the player exists. The loading-screen WarmupFlow drew its rigs in its
+## own World3D, so the arena's fog/base-light variants were still cold and the
+## first Barbarian spawn linked them mid-lesson. Deliberately one model: the
+## lesson must still open at once. The skeleton defaults and the class rigs of
+## stage 2/3 follow in _warm_tutorial_assets while the player walks to the center.
+func _warm_tutorial_rigs(team: int) -> void:
+	if not tutorial_mode or not is_inside_tree():
+		return
+	var worn := _tutorial_player_skin_id(team)
+	_tutorial_asset_warm_running = true
+	if worn > 0:
+		await _warm_skin_models([worn])
+	else:
+		await _warm_class_models([HeroUnit.Cls.WARRIOR])
+	_tutorial_asset_warm_running = false
+
+
 ## Draws each rig scene once at y = -100 through a hidden viewport. Shared by the
 ## class and the Dark-skin tutorial warms.
 func _warm_rig_scenes(scenes: Array) -> void:
 	if scenes.is_empty():
+		return
+	# One draw per body is enough: the pre-spawn pass and the welcome-card pass
+	# ask for overlapping lists.
+	var fresh: Array = []
+	for packed in scenes:
+		if packed == null:
+			continue
+		var key := _rig_scene_key(packed)
+		if _tutorial_rig_warmed.has(key) or fresh.has(packed):
+			continue
+		fresh.append(packed)
+	if fresh.is_empty():
 		return
 	var warm_viewport := SubViewport.new()
 	warm_viewport.name = "TutorialClassWarmup"
@@ -1824,7 +1896,7 @@ func _warm_rig_scenes(scenes: Array) -> void:
 	warm_viewport.add_child(warm_camera)
 	warm_camera.look_at(Vector3(0.0, -100.0, 0.0), Vector3.UP)
 	warm_camera.current = true
-	for packed in scenes:
+	for packed in fresh:
 		var model := (packed as PackedScene).instantiate() as Node3D
 		if model == null:
 			continue
@@ -1853,11 +1925,21 @@ func _warm_rig_scenes(scenes: Array) -> void:
 				anim.seek(0.05, true)
 		for _frame in 2:
 			await get_tree().process_frame
+		_tutorial_rig_warmed[_rig_scene_key(packed)] = true
 		model.queue_free()
 		await get_tree().process_frame
 	if is_instance_valid(warm_viewport):
 		warm_viewport.queue_free()
 	await get_tree().process_frame
+
+
+## Stable key of a rig scene: its resource path, or the instance id for a
+## PackedScene built in memory (a probe).
+func _rig_scene_key(packed: Variant) -> String:
+	var packed_scene := packed as PackedScene
+	if packed_scene != null and not packed_scene.resource_path.is_empty():
+		return String(packed_scene.resource_path)
+	return str(packed.get_instance_id()) if packed is Object else str(packed)
 
 
 func _apply_mobile_quality() -> void:
@@ -3745,6 +3827,19 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 		get_tree().set_meta("selected_class", HeroUnit.Cls.WARRIOR)
 	match_started = true
 	state = "starting"
+	# Shared start instant, computed FIRST, before any spawn or warm. Every
+	# client was given the same wall-clock instant by match_begin. A solo match
+	# gets the same 5 s locally. The tutorial and a takeover keep start_ms == 0:
+	# no countdown, straight to live. This has to be known before the warms so
+	# the countdown can be drawn while they run (they used to be awaited first
+	# and ate the whole window: left was already 0 and the digits never showed).
+	var start_ms := 0
+	if tutorial_mode:
+		start_ms = 0
+	elif network_play and network_start_local_ms > 0:
+		start_ms = network_start_local_ms
+	elif not network_play:
+		start_ms = Time.get_ticks_msec() + 5000
 	Stats.track("match_start", {
 		"class": ["warrior", "mage", "fairy"][clampi(player_class, 0, 2)],
 		"network": network_play,
@@ -3804,6 +3899,13 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 		var local_slot := _network_local_slot()
 		if local_slot >= 0:
 			player_slot = local_slot
+	if tutorial_mode:
+		# Warm the bodies the lesson shows first in the REAL tutorial world
+		# BEFORE they exist: the loading-screen WarmupFlow drew its rigs in its
+		# own World3D, so the arena fog/base-light variants still linked on the
+		# first Barbarian/skeleton spawn (visible freezes in the lesson).
+		# Same pattern as _warm_rig_scenes: own_world_3d = false, y = -100.
+		await _warm_tutorial_rigs(player_team)
 	player = _spawn_hero(player_class, player_team, true, player_spot, "normal", 0, player_slot)
 	if network_play and not network_takeover.is_empty():
 		_apply_network_takeover_state(player)
@@ -3825,66 +3927,52 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 				if DeviceProfile.mobile_ui:
 					await get_tree().process_frame
 	# Heroes are already spawned (so nothing waits on this for the player to
-	# exist), but the match is not live yet: the class-select panel still
-	# covers the screen while the real-world clash warm finishes. This keeps
-	# the first hit from compiling its pipeline mid-fight.
+	# exist). Everything that used to be awaited right here — the tail of the
+	# clash warm, the heavy combat-world warm, the first-clash VFX warm and the
+	# Huntress crit warm — now runs in the BACKGROUND (see
+	# _run_match_start_warms), in parallel with the countdown below. Awaiting
+	# them inline is what broke the countdown: on web they took ~5-7 s, the
+	# server's 5.5 s window (matchBeginDelay) had already passed by the time the
+	# loop started, left was 0 and 5·4·3·2·1 was never drawn — the player saw
+	# the warm's flying bars and then "В БОЙ!".
 	#
-	# It does NOT wait for that warm any more. The warm runs one asset per frame
-	# on its own, everything it touches is drawn at y = -100, and waiting for it
-	# kept the match out of "live" for up to 10 s: the panel was gone, the scene
-	# looked frozen and the match_start cue could not start.
-	# It does not block the match for 10 s any more: the warm finishes behind the
-	# class-select panel in ~1.2 s and the panel is up for far longer than that
-	# for a real player (a class has to be tapped). This wait only matters when
-	# something starts the match the same instant the scene opens; there it keeps
-	# the first fight from compiling its pipelines, so the first 5 s after "live"
-	# stay clean.
-	var clash_warm_deadline := Time.get_ticks_msec() + 400
-	while _clash_warm_running and not _clash_warm_done and Time.get_ticks_msec() < clash_warm_deadline:
-		await get_tree().process_frame
-	if not tutorial_mode and not _combat_warm_done:
-		# Warm the freshly spawned hero models, both spawn clusters, the
-		# fountain, the shell, the shard, the blessing and every hit VFX in the
-		# REAL match world while the class-select panel still covers the screen.
-		# This is the set that used to compile on the first live frame / first
-		# shell spawn / first fountain visit.
-		#
-		# Kept for every match (it is what fixed the first-fight hitches); only
-		# a second start_match in the same scene is skipped, and _warm_combat_world
-		# itself aborts as soon as state becomes "live" or in the tutorial.
-		await _warm_combat_world()
-		await _warm_first_clash_vfx()
-	if player_class == HeroUnit.Cls.FAIRY:
-		# The Huntress crit channel tints the equipped bow and spawns additive
-		# sparks. Those pipelines would compile on the player's first skill
-		# press (20-60 ms on Forward+, 300-400 ms on Compatibility), so draw
-		# them once now, while the class-select panel is still up.
-		var crit_warmer: Node = player
-		if crit_warmer != null and is_instance_valid(crit_warmer) and crit_warmer.has_method("warm_crit_cast_visuals"):
-			await crit_warmer.call("warm_crit_cast_visuals")
-	# Shared start: every client was given the same wall-clock instant by
-	# match_begin, and the last 5 s of that wait are a visible 5·4·3·2·1
-	# countdown. Everything above may finish early; the first live frame may
-	# not happen before that instant, so nobody starts moving earlier. A solo
-	# match gets the same countdown locally. The tutorial and a takeover keep
-	# start_ms == 0: no countdown, straight to live.
-	var start_ms := 0
-	if tutorial_mode:
-		start_ms = 0
-	elif network_play and network_start_local_ms > 0:
-		start_ms = network_start_local_ms
-	elif not network_play:
-		start_ms = Time.get_ticks_msec() + 5000
+	# state stays "starting" until BOTH start_ms has passed AND _start_warms_done
+	# is set, so the warms abort on "live" exactly as before and the first live
+	# frame never shares a frame with a warm compile.
+	var crit_warmer: Node = player if player_class == HeroUnit.Cls.FAIRY else null
+	_run_match_start_warms(crit_warmer)
+	# Pre-fight countdown: the same digits at the same instant for every player,
+	# drawn while the warms run behind them. A solo match gets the same
+	# countdown locally. The tutorial and a takeover keep start_ms == 0: no
+	# countdown, straight to live (but still after the warms, as before).
 	if start_ms > 0:
 		if hud != null:
 			hud.hide_class_select()
-		while Time.get_ticks_msec() < start_ms:
-			var left := int(ceil((start_ms - Time.get_ticks_msec()) / 1000.0))
+		var hold_cap_ms := 0
+		var now_ms := Time.get_ticks_msec()
+		while now_ms < start_ms or not _start_warms_done:
+			if now_ms >= start_ms:
+				# A slow warm holds the last digit ("1") instead of showing a
+				# "0". The cap is a safety net only: a warm coroutine that died
+				# on a script error must never leave the match stuck in
+				# "starting" forever (going live aborts the rest of the warm).
+				if hold_cap_ms == 0:
+					hold_cap_ms = now_ms + 12000
+				elif now_ms >= hold_cap_ms:
+					push_warning("[MatchStart] start warms did not finish, going live")
+					break
+			var left := int(ceil((start_ms - now_ms) / 1000.0))
 			if hud != null:
-				hud.show_countdown(clampi(left, 0, 5))
+				hud.show_countdown(clampi(left, 1, 5))
 			await get_tree().process_frame
+			now_ms = Time.get_ticks_msec()
 		if hud != null:
 			hud.show_fight()
+	else:
+		# No countdown (tutorial, takeover): the first live frame still waits for
+		# the warms, exactly as the inline awaits used to.
+		while not _start_warms_done:
+			await get_tree().process_frame
 	state = "live"
 	if network_play:
 		_setup_network_play()
@@ -3931,11 +4019,45 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 			call_deferred("_warm_tutorial_first_cast")
 			# Warm during the welcome card, not before it: the card is already
 			# on screen and the player still has to run to the arena center
-			# before the duel starts.
-			if not battle_prewarmed:
-				call_deferred("_warm_tutorial_assets")
+			# before the duel starts. Also after a successful loading-screen
+			# prewarm: that flow drew its rigs in its own World3D, so the
+			# lesson's real-world variants were still cold.
+			call_deferred("_warm_tutorial_assets")
 		else:
 			announce("Бой за осколки!", Color(1.0, 0.86, 0.55), 2.6)
+
+
+## Background half of start_match: the warms that used to be awaited inline
+## between the spawns and the countdown. It is called without await from
+## start_match, so it runs in parallel with the visible 5·4·3·2·1 countdown and
+## latches _start_warms_done when the last warm returns. start_match only flips
+## state to "live" after start_ms AND that flag.
+##
+## Order is unchanged from the inline version: give the _ready clash warm a
+## 400 ms head start (both passes show the same pooled props, never in the same
+## frame), then the heavy combat-world warm, then the cheap clash VFX warm, then
+## the Huntress crit visuals. Each of those aborts itself as soon as state
+## becomes "live" (_warm_aborted / _warm_remote_bodies gate), which is why
+## start_match holds "starting" until this returns.
+func _run_match_start_warms(crit_warmer: Node) -> void:
+	_start_warms_done = false
+	var clash_warm_deadline := Time.get_ticks_msec() + 400
+	while _clash_warm_running and not _clash_warm_done and Time.get_ticks_msec() < clash_warm_deadline:
+		await get_tree().process_frame
+	if not tutorial_mode and not _combat_warm_done:
+		# Warm the freshly spawned hero models, both spawn clusters, the
+		# fountain, the shell, the shard, the blessing and every hit VFX in the
+		# REAL match world. This is the set that used to compile on the first
+		# live frame / first shell spawn / first fountain visit.
+		await _warm_combat_world()
+		await _warm_first_clash_vfx()
+	if crit_warmer != null and is_instance_valid(crit_warmer) and crit_warmer.has_method("warm_crit_cast_visuals"):
+		# The Huntress crit channel tints the equipped bow and spawns additive
+		# sparks. Those pipelines would compile on the player's first skill
+		# press (20-60 ms on Forward+, 300-400 ms on Compatibility), so draw
+		# them once now, before the countdown ends.
+		await crit_warmer.call("warm_crit_cast_visuals")
+	_start_warms_done = true
 
 
 ## Deterministic showcase-skin plan for the match. Computed once from the frozen

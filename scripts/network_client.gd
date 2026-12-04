@@ -51,6 +51,12 @@ var http_request_busy := false
 var http_request_started_msec := 0
 var current_http_request: Dictionary = {}
 var http_request_queue: Array[Dictionary] = []
+# Generation of the request currently in flight. The completion signal is
+# re-bound to each request with its number, so an answer that arrives after
+# cancel_request() is recognised as stale instead of being applied to whatever
+# request happens to be in flight by then.
+var _http_generation := 0
+var _http_completion_callable := Callable()
 var _vk_auth_waiting := false
 var _vk_auth_result: Dictionary = {}
 var _ok_auth_waiting := false
@@ -72,7 +78,8 @@ func _ready() -> void:
 	http_request.name = "NetworkHTTPRequest"
 	http_request.timeout = 10.0
 	add_child(http_request)
-	http_request.request_completed.connect(_on_http_request_completed)
+	# request_completed is connected per request in _start_next_http_request,
+	# bound to that request's generation (see _on_http_request_completed).
 	# AppFocus объявлен после NetworkClient: подписка отложена.
 	call_deferred("_bind_app_focus")
 
@@ -100,10 +107,14 @@ func _recover_stuck_http_request() -> void:
 		return
 	var stuck := current_http_request
 	print("[NET] REST request stuck after background, recovering: ", String(stuck.get("path", "")))
+	# Drop the in-flight request before cancelling: the generation bump makes a
+	# late completion for it stale, and current_http_request stays empty until
+	# _start_next_http_request() picks a new one.
+	current_http_request = {}
+	http_request_busy = false
+	_http_generation += 1
 	if http_request != null:
 		http_request.cancel_request()
-	http_request_busy = false
-	current_http_request = {}
 	_emit_http_failure(stuck)
 	_start_next_http_request()
 
@@ -394,6 +405,15 @@ func _start_next_http_request() -> void:
 	current_http_request = http_request_queue.pop_front()
 	http_request_busy = true
 	http_request_started_msec = Time.get_ticks_msec()
+	_http_generation += 1
+	var generation := _http_generation
+	# One HTTPRequest node serves the whole queue: move the completion handler
+	# to this request's generation so a cancelled request's answer can never
+	# be read as the answer of the next one.
+	if _http_completion_callable.is_valid() and http_request.request_completed.is_connected(_http_completion_callable):
+		http_request.request_completed.disconnect(_http_completion_callable)
+	_http_completion_callable = _on_http_request_completed.bind(generation)
+	http_request.request_completed.connect(_http_completion_callable)
 	var headers := PackedStringArray(["Content-Type: application/json"])
 	if not session_token.is_empty():
 		headers.append("X-Session-Token: " + session_token)
@@ -409,7 +429,12 @@ func _start_next_http_request() -> void:
 		_start_next_http_request()
 
 
-func _on_http_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+func _on_http_request_completed(generation: int, result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	# A late answer for a cancelled/abandoned request: its generation is behind,
+	# and current_http_request may already belong to another request (or be
+	# empty). Dropping it keeps the next request's bookkeeping intact.
+	if generation != _http_generation or current_http_request.is_empty():
+		return
 	var request := current_http_request
 	http_request_busy = false
 	current_http_request = {}

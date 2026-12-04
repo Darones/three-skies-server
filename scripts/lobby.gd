@@ -198,6 +198,7 @@ var info_overlay: ColorRect
 var info_panel: PanelContainer
 var info_title_label: Label
 var info_message_label: Label
+var info_message_scroll: ScrollContainer
 var info_ok_button: Button
 var shard_amount_label: Label
 var play_button: Button
@@ -326,8 +327,10 @@ var inventory_scroll: ScrollContainer
 var _daily_quests_saved_scroll := 0
 var moderation_ban_overlay: ColorRect
 var moderation_ban_reason_label: Label
+var moderation_ban_reason_scroll: ScrollContainer
 var moderation_warning_overlay: ColorRect
 var moderation_warning_reason_label: Label
+var moderation_warning_reason_scroll: ScrollContainer
 var moderation_warning_ok_button: Button
 
 
@@ -449,6 +452,13 @@ func _ready() -> void:
 			var saved_player_id := _load_player_id()
 			if saved_player_id > 0:
 				MetaProgression.load_profile(saved_player_id)
+			elif _is_pikabu_platform():
+				# Pikabu identity is signed by the page and applied by
+				# MetaProgression through the bridge event. Registering a guest
+				# here only creates "Игрок NNNN" that the platform profile then
+				# has to replace (after an account reset this is exactly the
+				# wrong nickname the player sees). Wait for the bridge.
+				_show_pikabu_auth_waiting()
 			elif not MetaProgression.player_nickname.is_empty():
 				MetaProgression.register_player(MetaProgression.player_nickname)
 			else:
@@ -2215,10 +2225,20 @@ func _close_topup_panel() -> void:
 		topup_panel.visible = false
 
 
-func _open_shard_shop() -> void:
+func _open_shard_shop(from_inventory: bool = false) -> void:
+	# The inventory is a full-screen modal on z=30; a shop opened from the
+	# lobby strip behind it would land at z=20, invisible but eating clicks.
+	# The inventory's own «locked item» buttons pass from_inventory=true.
+	if not from_inventory and _inventory_is_open():
+		return
 	shard_shop_overlay.visible = true
 	_close_topup_panel()
 	_refresh_shop()
+
+
+## True while the inventory modal covers the lobby (see _build_player_menu).
+func _inventory_is_open() -> bool:
+	return player_menu_overlay != null and player_menu_overlay.visible
 
 
 func _close_shard_shop() -> void:
@@ -2265,7 +2285,14 @@ func _build_info_popup() -> void:
 	info_message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	info_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info_message_label.custom_minimum_size = Vector2(490, 0)
-	content.add_child(info_message_label)
+	# The card is centred on the phone canvas: a long message scrolls inside a
+	# capped box instead of pushing the frame over the top and bottom edges.
+	info_message_scroll = ScrollContainer.new()
+	info_message_scroll.name = "InfoMessageScroll"
+	info_message_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	info_message_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info_message_scroll.add_child(info_message_label)
+	content.add_child(info_message_scroll)
 	info_ok_button = _make_action_button("Хорошо", true)
 	info_ok_button.focus_mode = Control.FOCUS_ALL
 	info_ok_button.custom_minimum_size = Vector2(210, 46)
@@ -2273,6 +2300,40 @@ func _build_info_popup() -> void:
 	info_ok_button.add_theme_font_size_override("font_size", _fs(17))
 	info_ok_button.pressed.connect(_hide_info_popup)
 	content.add_child(info_ok_button)
+
+
+## Sizes the scroll that holds a popup message. The box follows the wrapped
+## text up to ~40% of the screen, then scrolls: a long server reason can never
+## grow the centred card past the phone canvas.
+func _fit_popup_scroll(scroll: ScrollContainer, label: Label) -> void:
+	if scroll == null or label == null:
+		return
+	if not is_instance_valid(scroll) or not is_instance_valid(label):
+		return
+	var text := label.text.strip_edges()
+	if not scroll.is_inside_tree() or text.is_empty():
+		scroll.custom_minimum_size.y = 0.0
+		return
+	var view := get_viewport_rect().size
+	var width := label.custom_minimum_size.x
+	if width <= 0.0:
+		width = maxf(240.0, view.x * 0.5)
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var text_size := font.get_multiline_string_size(
+		label.text,
+		HORIZONTAL_ALIGNMENT_CENTER,
+		width,
+		font_size,
+		-1,
+		TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	)
+	# The reason box takes at most ~30% of the screen (max 216 px): with the
+	# title, hint and button of the card that keeps every popup inside the
+	# 540 px phone canvas while the full reason stays readable by scrolling.
+	var cap := clampf(view.y * 0.30, 96.0, 216.0)
+	scroll.custom_minimum_size.y = minf(text_size.y + 4.0, cap)
+	scroll.scroll_vertical = 0
 
 
 func _hide_info_popup() -> void:
@@ -2285,6 +2346,7 @@ func _show_info(message: String, title: String = "Небесные осколк�
 		return
 	info_title_label.text = title
 	info_message_label.text = message
+	_fit_popup_scroll(info_message_scroll, info_message_label)
 	info_overlay.visible = true
 	info_ok_button.grab_focus()
 
@@ -2333,7 +2395,14 @@ func _build_moderation_ui() -> void:
 	moderation_warning_reason_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	moderation_warning_reason_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	moderation_warning_reason_label.custom_minimum_size = Vector2(300 if DeviceProfile.mobile_ui else 450, 0)
-	warning_content.add_child(moderation_warning_reason_label)
+	# Reason text is server-owned and unbounded: keep it inside a capped,
+	# scrollable box so the card never outgrows the 540px phone canvas.
+	moderation_warning_reason_scroll = ScrollContainer.new()
+	moderation_warning_reason_scroll.name = "WarningReasonScroll"
+	moderation_warning_reason_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	moderation_warning_reason_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	moderation_warning_reason_scroll.add_child(moderation_warning_reason_label)
+	warning_content.add_child(moderation_warning_reason_scroll)
 	var warning_hint := _make_label("Игра остаётся доступной. Правила — в разделе «Правила».", 14, Color(0.62, 0.7, 0.82))
 	warning_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	warning_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2388,7 +2457,12 @@ func _build_moderation_ui() -> void:
 	moderation_ban_reason_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	moderation_ban_reason_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	moderation_ban_reason_label.custom_minimum_size = Vector2(300 if DeviceProfile.mobile_ui else 490, 0)
-	ban_content.add_child(moderation_ban_reason_label)
+	moderation_ban_reason_scroll = ScrollContainer.new()
+	moderation_ban_reason_scroll.name = "BanReasonScroll"
+	moderation_ban_reason_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	moderation_ban_reason_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	moderation_ban_reason_scroll.add_child(moderation_ban_reason_label)
+	ban_content.add_child(moderation_ban_reason_scroll)
 	var ban_hint := _make_label("Если ограничение кажется ошибкой, напишите в поддержку.", 14, Color(0.62, 0.7, 0.82))
 	ban_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ban_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2437,6 +2511,7 @@ func _show_moderation_ban(reason: String) -> void:
 		moderation_ban_reason_label.text = "Аккаунт ограничен модератором сервера."
 	else:
 		moderation_ban_reason_label.text = "Причина: " + clean
+	_fit_popup_scroll(moderation_ban_reason_scroll, moderation_ban_reason_label)
 	moderation_ban_overlay.visible = true
 	if _welcome_is_active():
 		welcome_overlay.hide_overlay()
@@ -2486,6 +2561,7 @@ func _show_moderation_warning(reason: String, at: int) -> void:
 		moderation_warning_reason_label.text = "Модератор сделал замечание по правилам игры."
 	else:
 		moderation_warning_reason_label.text = "Есть замечание модератора по правилам игры."
+	_fit_popup_scroll(moderation_warning_reason_scroll, moderation_warning_reason_label)
 	moderation_warning_overlay.visible = true
 	if moderation_warning_ok_button != null:
 		moderation_warning_ok_button.grab_focus()
@@ -2525,6 +2601,22 @@ func _is_ok_platform() -> bool:
 
 func _is_platform_auth() -> bool:
 	return _is_vk_platform() or _is_ok_platform()
+
+
+## Pikabu has no sign-in screen of its own: the page wrapper signs the identity
+## and the bridge forwards it, so the lobby waits instead of registering a guest.
+func _is_pikabu_platform() -> bool:
+	if PlatformBridge == null:
+		return false
+	return PlatformBridge.platform == PlatformBridge.Platform.PIKABU
+
+
+## True while the platform sign-in card covers the lobby (VK/OK waiting, or the
+## Pikabu bridge wait). The welcome card must not stack over it.
+func _platform_auth_card_visible() -> bool:
+	if vk_auth_overlay == null or not vk_auth_overlay.visible:
+		return false
+	return _is_platform_auth() or _is_pikabu_platform()
 
 
 func _build_welcome_overlay() -> void:
@@ -2606,6 +2698,29 @@ func _show_vk_auth_waiting() -> void:
 	vk_auth_retry_button.visible = false
 
 
+## After an account reset (or a signed-out wrapper) Pikabu reports no signed
+## identity. The lobby waits for the bridge's profile instead of registering a
+## guest; the button re-opens the platform sign-in through the wrapper.
+func _show_pikabu_auth_waiting() -> void:
+	if vk_auth_overlay == null:
+		return
+	vk_auth_overlay.visible = true
+	vk_auth_status_label.text = "Проверяем вход через Пикабу…"
+	vk_auth_status_label.add_theme_color_override("font_color", PALE)
+	vk_auth_retry_button.visible = true
+	vk_auth_retry_button.text = "Войти"
+
+
+func _show_pikabu_auth_failed() -> void:
+	if vk_auth_overlay == null:
+		return
+	vk_auth_overlay.visible = true
+	vk_auth_status_label.text = "Пикабу не подтвердил вход. Нажми «Войти» или перезапусти игру на Пикабу."
+	vk_auth_status_label.add_theme_color_override("font_color", Color(1.0, 0.62, 0.55))
+	vk_auth_retry_button.visible = true
+	vk_auth_retry_button.text = "Войти"
+
+
 func _start_vk_auth() -> void:
 	if not _is_platform_auth() or vk_auth_in_progress:
 		return
@@ -2649,6 +2764,13 @@ func _run_vk_auth_watchdog(attempt: int) -> void:
 
 
 func _on_vk_auth_retry_pressed() -> void:
+	if _is_pikabu_platform():
+		# Pikabu has no VK/OK adapter: the wrapper owns the sign-in dialog and
+		# its identity poll reports the account back to MetaProgression.
+		_show_pikabu_auth_waiting()
+		if PlatformBridge != null:
+			PlatformBridge.open_auth()
+		return
 	if vk_auth_in_progress:
 		return
 	# Drop whatever the previous attempt is still waiting for, so the new one
@@ -2953,6 +3075,11 @@ func _on_profile_updated() -> void:
 	# them into the standalone local player-id slot.
 	if not _is_platform_auth() and MetaProgression.player_id > 0 and not MetaProgression.player_nickname.is_empty():
 		_save_player_id(MetaProgression.player_id)
+	# The signed Pikabu profile landed: the bridge wait card has done its job.
+	if _is_pikabu_platform() and vk_auth_overlay != null and vk_auth_overlay.visible:
+		vk_auth_overlay.visible = false
+	if nickname_line_edit != null and _is_pikabu_platform():
+		nickname_line_edit.text = MetaProgression.player_nickname
 	_refresh_wing_shop()
 	_refresh_weapon_shop()
 	_refresh_player_profile()
@@ -2965,6 +3092,11 @@ func _on_profile_updated() -> void:
 func _on_profile_failed() -> void:
 	if _account_is_banned():
 		# The ban card owns the screen; the Welcome error card must not stack over it.
+		return
+	if _is_pikabu_platform() and vk_auth_overlay != null and vk_auth_overlay.visible:
+		# The bridge wait card is already covering the lobby: report the failure
+		# on it instead of leaving "Проверяем вход" up forever.
+		_show_pikabu_auth_failed()
 		return
 	if not _welcome_is_active() or not _welcome_is_candidate_pending():
 		return
@@ -3025,8 +3157,9 @@ func _refresh_welcome_overlay() -> void:
 	if _should_welcome_player():
 		welcome_overlay.show_welcome()
 		return
-	if _is_platform_auth() and vk_auth_overlay != null and vk_auth_overlay.visible:
-		# The VK/OK waiting card already covers the lobby during auth.
+	if _platform_auth_card_visible():
+		# The VK/OK waiting card (or the Pikabu bridge wait) already covers the
+		# lobby during auth.
 		welcome_overlay.hide_overlay()
 		return
 	welcome_overlay.show_loading()
@@ -3072,6 +3205,8 @@ func _on_welcome_retry_pressed() -> void:
 func _retry_profile_load() -> void:
 	if MetaProgression.player_id > 0:
 		MetaProgression.load_profile(MetaProgression.player_id)
+		return
+	if _hold_for_pikabu_identity():
 		return
 	if MetaProgression.player_nickname.is_empty():
 		MetaProgression.player_nickname = _generate_guest_nickname()
@@ -3777,7 +3912,10 @@ func _build_player_menu() -> void:
 	player_menu_overlay.name = "PlayerMenuOverlay"
 	player_menu_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	player_menu_overlay.color = Color(0.005, 0.008, 0.018, 0.86)
-	player_menu_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A full-screen modal: it must eat clicks, otherwise the lobby strip
+	# (МАГАЗИН/ПРАВИЛА/шестерёнка) stays clickable through the inventory and
+	# opens a panel under it (shop z=20 < inventory z=30).
+	player_menu_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	player_menu_overlay.visible = false
 	player_menu_overlay.z_index = 30
 	add_child(player_menu_overlay)
@@ -3888,6 +4026,17 @@ func _build_player_menu() -> void:
 	menu_level_label = _make_label("Уровень 1", 19, PALE)
 	menu_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	profile_content.add_child(menu_level_label)
+	# «Сменить ник» was lost when the nick moved to the lobby header, which
+	# left _open_nickname_popup() unreachable. The inventory is the player's
+	# control panel, so the button lives here and is visible on every platform:
+	# a VK/OK account can rename through the server as well (the platform nick
+	# is only the first one).
+	var nickname_button := _make_action_button("Сменить ник", false)
+	nickname_button.name = "NicknameChangeButton"
+	nickname_button.custom_minimum_size = Vector2(0, 38)
+	nickname_button.add_theme_font_size_override("font_size", _fs(14))
+	nickname_button.pressed.connect(_open_nickname_popup)
+	profile_content.add_child(nickname_button)
 	_build_daily_quests_button(profile_content)
 	menu_xp_bar = ProgressBar.new()
 	menu_xp_bar.name = "PlayerMenuExperienceBar"
@@ -5359,7 +5508,7 @@ func _on_default_skin_pressed() -> void:
 
 func _on_inventory_skin_pressed(skin_id: int) -> void:
 	if not MetaProgression.is_skin_unlocked(skin_id):
-		_open_shard_shop()
+		_open_shard_shop(true)
 		return
 	var skin := SkinCatalog.get_item(skin_id)
 	if skin.is_empty():
@@ -5389,7 +5538,7 @@ func _on_inventory_skin_pressed(skin_id: int) -> void:
 
 func _on_inventory_weapon_pressed(weapon_id: int) -> void:
 	if not weapon_id in MetaProgression.unlocked_weapons:
-		_open_shard_shop()
+		_open_shard_shop(true)
 		return
 	# Only items the hero on the stand can wear are on screen; a stale click
 	# (the stand changed under the pointer) must not equip an invisible item.
@@ -5408,7 +5557,7 @@ func _on_inventory_weapon_pressed(weapon_id: int) -> void:
 
 func _on_inventory_wing_pressed(wing_id: int) -> void:
 	if not wing_id in MetaProgression.unlocked_wings:
-		_open_shard_shop()
+		_open_shard_shop(true)
 		return
 	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
 	var is_equipped: bool = MetaProgression.get_equipped_wing(character_key) == wing_id
@@ -5716,6 +5865,8 @@ func _open_player_menu() -> void:
 func _retry_registration() -> void:
 	if MetaProgression.player_id > 0:
 		return
+	if _hold_for_pikabu_identity():
+		return
 	if MetaProgression.player_nickname.is_empty():
 		MetaProgression.player_nickname = _generate_guest_nickname()
 	MetaProgression.register_player(MetaProgression.player_nickname)
@@ -5913,8 +6064,36 @@ func _save_player_id(player_id: int) -> void:
 	MetaProgression.persist_local()
 
 
+## True when a guest registration must be postponed: on Pikabu the signed bridge
+## is the identity source, so the lobby shows its wait card instead of creating
+## "Игрок NNNN" that the platform profile would have to replace.
+func _hold_for_pikabu_identity() -> bool:
+	if not _is_pikabu_platform() or MetaProgression.player_id > 0:
+		return false
+	_show_pikabu_auth_waiting()
+	return true
+
+
+## True when a Pikabu platform profile is already the current identity: a guest
+## registration that answers later must not move the saved id/nickname back to
+## the guest row (the "Игрок NNNN" regression after an account reset).
+func _pikabu_platform_owns_profile(registered_player_id: int) -> bool:
+	if not _is_pikabu_platform():
+		return false
+	return (
+		MetaProgression.player_id > 0
+		and MetaProgression.player_id != registered_player_id
+		and not MetaProgression.session_token.is_empty()
+	)
+
+
 func _on_registration_completed(success: bool, registered_player_id: int) -> void:
 	if success and registered_player_id > 0:
+		if _pikabu_platform_owns_profile(registered_player_id):
+			# The signed Pikabu account landed while a guest registration was
+			# still in flight. That guest row must not overwrite the platform
+			# id/nickname that the server profile just applied.
+			return
 		if not pending_nickname.is_empty():
 			MetaProgression.player_nickname = pending_nickname
 			pending_nickname = ""
@@ -5927,7 +6106,7 @@ func _on_registration_completed(success: bool, registered_player_id: int) -> voi
 		return
 	if nickname_popup_status_label == null:
 		return
-	if pending_nickname.is_empty() and MetaProgression.player_nickname.begins_with("Игрок ") and guest_attempts < 3:
+	if pending_nickname.is_empty() and MetaProgression.player_nickname.begins_with("Игрок ") and guest_attempts < 3 and not _is_pikabu_platform():
 		guest_attempts += 1
 		MetaProgression.player_nickname = _generate_guest_nickname()
 		MetaProgression.register_player(MetaProgression.player_nickname)
@@ -6656,6 +6835,8 @@ func _build_rules_panel() -> void:
 
 
 func _open_rules() -> void:
+	if _inventory_is_open():
+		return
 	if rules_panel != null:
 		rules_panel.call("open")
 
@@ -6666,6 +6847,8 @@ func _close_rules() -> void:
 
 
 func _open_settings() -> void:
+	if _inventory_is_open():
+		return
 	settings_panel.visible = true
 
 

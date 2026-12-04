@@ -276,7 +276,13 @@ func _fit_panel() -> void:
 	var chrome := header_node.get_combined_minimum_size().y + close_node.get_combined_minimum_size().y
 	if status_label != null and status_label.visible:
 		chrome += status_label.get_combined_minimum_size().y
-	var gap := float(root_node.get_theme_constant("separation")) * 2.0
+	# Only visible children get a separation gap, so the frame is measured the
+	# same way whether the status row is hidden or shown.
+	var visible_rows := 0
+	for child in root_node.get_children():
+		if child is Control and (child as Control).visible:
+			visible_rows += 1
+	var gap := float(root_node.get_theme_constant("separation")) * float(maxi(visible_rows - 1, 0))
 	var needed := layout_node.get_combined_minimum_size().y + chrome + gap
 	if panel_style != null:
 		needed += panel_style.get_minimum_size().y
@@ -928,6 +934,12 @@ func _set_status(text: String) -> void:
 	status_label.text = text
 	# An empty status row only steals height from the scroll area.
 	status_label.visible = not text.strip_edges().is_empty()
+	# The status row lives outside the scroll, so showing it makes the frame
+	# taller: measure the panel again or "Назад" and the lower border end up
+	# past the phone canvas. Deferred too, because the container may not have
+	# re-laid out its children yet.
+	_fit_panel()
+	call_deferred("_fit_panel")
 
 
 func _open_support() -> void:

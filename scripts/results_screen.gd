@@ -397,6 +397,11 @@ func _build_header() -> void:
 	subtitle.anchor_top = 0.112 if mobile else 0.145
 	subtitle.anchor_right = 0.92
 	subtitle.anchor_bottom = 0.17 if mobile else 0.188
+	# The end reason is server text of any length: keep the line inside its
+	# band with an ellipsis instead of letting it run across the rule.
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_OFF
+	subtitle.clip_text = true
+	subtitle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	add_child(subtitle)
 
 	var placement_text := "МАТЧ НЕ ЗАСЧИТАН" if match_aborted else ("ВЫ ЛУЧШИЙ ИГРОК МАТЧА!" if player_is_mvp else "ВАШЕ МЕСТО: %d" % player_place)

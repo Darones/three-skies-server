@@ -29,6 +29,9 @@ extends "res://scripts/platform_bridge_base.gd"
 ## The SDK script loads asynchronously and the player id changes from the guest
 ## id to the account id on `userAuthorized`, so identity is re-read on a timer.
 const POLL_INTERVAL := 2.0
+## 60 ticks of 2 s: the poll must not outlive the handshake by much. A signed-in
+## identity stops it earlier (see _poll_identity).
+const POLL_MAX_TICKS := 60
 
 ## One callback (`window.__tsPkbCb`) carries answers for every request, tagged
 ## with the request id, so a late promise is never mistaken for the next one.
@@ -420,6 +423,10 @@ func _start_identity_poll() -> void:
 
 
 func _poll_identity(tree: SceneTree) -> void:
+	# Bounded: the guest->account switch lands soon after the SDK handshake, so
+	# the loop stops on the first authorised identity and, failing that, after a
+	# fixed budget instead of ticking for the whole app lifetime.
+	var ticks := 0
 	while _polling:
 		await tree.create_timer(POLL_INTERVAL).timeout
 		if not _polling:
@@ -429,6 +436,13 @@ func _poll_identity(tree: SceneTree) -> void:
 		# id after `userAuthorized`). The autoload mirrors that signal into its own
 		# fields and drops a repeated identity, so the game sees one event.
 		refresh_player()
+		ticks += 1
+		if not player_id.is_empty() and authorized:
+			_polling = false
+			return
+		if ticks >= POLL_MAX_TICKS:
+			_polling = false
+			return
 
 
 # --- results ----------------------------------------------------------------

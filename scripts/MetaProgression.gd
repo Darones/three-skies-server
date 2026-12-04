@@ -94,6 +94,10 @@ var _pikabu_bridge_id := ""
 var _pikabu_auth_in_flight := false
 var _pikabu_auth_seq := 0
 var _pikabu_auth_retried := false
+## One re-login prompt per identity: after an account reset the wrapper answers
+## an unsigned identity, and the platform's own sign-in dialog is the only way
+## back to a real profile.
+var _pikabu_relogin_requested := false
 var stats_all := {
 	"matches": 0, "wins": 0, "kills": 0, "deaths": 0,
 	"damage": 0, "shells": 0, "crystals": 0, "xp": 0, "shards": 0,
@@ -250,11 +254,18 @@ func _on_bridge_player_ready(bridge_id: String, bridge_name: String, bridge_auth
 	# placeholder is gone even if the signed request is slow or unavailable.
 	_adopt_bridge_nickname(bridge_name, "pikabu player")
 	if clean_id.is_empty():
+		# A reset account can lose its id entirely. Do not settle on the local
+		# guest: ask the wrapper for a signed-in identity instead.
+		if not profile_loaded:
+			_request_pikabu_relogin()
 		return
 	if _pikabu_auth_in_flight:
 		return
 	if clean_id == _pikabu_bridge_id and profile_loaded:
 		return
+	if clean_id != _pikabu_bridge_id:
+		# A new identity may legitimately need its own sign-in prompt.
+		_pikabu_relogin_requested = false
 	_pikabu_bridge_id = clean_id
 	_pikabu_auth_retried = false
 	_start_pikabu_auth(clean_id)
@@ -319,11 +330,28 @@ func _on_pikabu_signed(seq: int, bridge_id: String, token: String) -> void:
 	_pikabu_auth_in_flight = false
 	var jwt := token.strip_edges()
 	if jwt.is_empty():
-		# A guest without a signed identity: the local id and the guest
-		# registration stay exactly as they were, only the nickname was adopted.
+		# A guest without a signed identity: the local id and the nickname stay
+		# as they were (nothing is written here), but the lobby must not stop on
+		# that guest forever. A reset/logged-out Pikabu account gets the
+		# platform's sign-in dialog once; the identity poll then reports the
+		# account and the signed session replaces the guest state.
 		print("[Meta] pikabu identity is unsigned; keeping local player_id=%d" % player_id)
+		_request_pikabu_relogin()
 		return
 	_authenticate_pikabu(bridge_id, jwt)
+
+
+## Opens the platform's own sign-in once per identity. The wrapper may not expose
+## `openAuth` at all: then this is a no-op and the poll picks up the account when
+## the page signs the player in.
+func _request_pikabu_relogin() -> void:
+	if _pikabu_relogin_requested:
+		return
+	if PlatformBridge == null or PlatformBridge.platform != PlatformBridge.Platform.PIKABU:
+		return
+	_pikabu_relogin_requested = true
+	print("[Meta] pikabu auth unsigned -> asking the wrapper to sign in")
+	PlatformBridge.open_auth()
 
 
 func _authenticate_pikabu(bridge_id: String, jwt: String) -> void:

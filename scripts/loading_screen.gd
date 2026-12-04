@@ -24,6 +24,10 @@ const NETWORK_WAIT_SECONDS := 30.0
 ## A join rejected by the server never produces lobby_state or match_start.
 ## Without this budget the screen sat on "Подключаемся к серверу…" forever.
 const NETWORK_JOIN_TIMEOUT_MSEC := 25000
+## Threaded Main.tscn load. On web a request can stay THREAD_LOAD_IN_PROGRESS
+## forever (cold cache, aborted fetch), so every wait loop needs its own
+## deadline instead of awaiting process_frame indefinitely.
+const MATCH_LOAD_TIMEOUT_MSEC := 30000
 const SLOTS_PER_TEAM := 3
 const SIMULATED_TARGET := 4
 ## Roster cards (lobby language): a dark plate with a 1 px team border, a small
@@ -811,10 +815,19 @@ func _prepare_battle_loading() -> void:
 	if not is_inside_tree() or transition_started:
 		return
 	_start_match_scene_loading()
+	var load_deadline := Time.get_ticks_msec() + MATCH_LOAD_TIMEOUT_MSEC
 	while not load_failed and match_scene == null:
 		_poll_match_scene_load()
-		if match_scene == null and not load_failed:
-			await get_tree().process_frame
+		if load_failed or match_scene != null:
+			break
+		if transition_started:
+			break
+		if Time.get_ticks_msec() > load_deadline:
+			# The threaded load never resolved: fail instead of awaiting forever.
+			push_warning('Match scene load timed out')
+			load_failed = true
+			break
+		await get_tree().process_frame
 	if not is_inside_tree() or transition_started:
 		return
 	if load_failed:
@@ -1292,10 +1305,20 @@ func _transition_when_ready() -> void:
 	if not is_inside_tree():
 		return
 	_start_match_scene_loading()
+	var load_deadline := Time.get_ticks_msec() + MATCH_LOAD_TIMEOUT_MSEC
 	while not load_failed and match_scene == null:
 		_poll_match_scene_load()
-		if match_scene == null and not load_failed:
-			await get_tree().process_frame
+		if load_failed or match_scene != null:
+			break
+		if not is_inside_tree():
+			# Freed by a scene change from another path: stop waiting.
+			return
+		if Time.get_ticks_msec() > load_deadline:
+			# Give up on the threaded load and fall through to the direct load
+			# below, same as a failed threaded request.
+			push_warning('Match scene load timed out')
+			break
+		await get_tree().process_frame
 	if match_scene != null:
 		var result := get_tree().change_scene_to_packed(match_scene)
 		if result != OK:

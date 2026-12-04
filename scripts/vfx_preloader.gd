@@ -131,6 +131,10 @@ func _run() -> void:
 		for node in instance.find_children("*", "GeometryInstance3D", true, false):
 			var material := node.get("material_override") as StandardMaterial3D
 			if material != null:
+				# Duplicate before writing: the material belongs to the cached
+				# scene and every warm instance (and the real VFX later) shares it.
+				material = material.duplicate() as StandardMaterial3D
+				node.set("material_override", material)
 				material.emission_enabled = true
 				material.emission = Color.WHITE
 				material.emission_energy_multiplier = 1.6

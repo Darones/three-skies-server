@@ -44,6 +44,10 @@ const MAIN_SCENE_PATH := "res://scenes/Main.tscn"
 const GAME_SCRIPT_PATH := "res://scripts/game.gd"
 const VFX_PRELOADER := preload("res://scripts/vfx_preloader.gd")
 const BATTLE_AUDIO := preload("res://scripts/audio_preloader.gd")
+## Upper bound for one threaded resource read. The whole flow is already paced
+## in seconds; a request that never leaves THREAD_LOAD_IN_PROGRESS must not keep
+## the loading screen waiting forever.
+const THREADED_LOAD_TIMEOUT_MS := 20000
 
 const TWO_PASS_POLICY_AUTO := "auto"
 const TWO_PASS_POLICY_ON := "on"
@@ -660,7 +664,13 @@ func _warm_characters() -> void:
 				model.queue_free()
 				await _render_frames(1)
 				report["heroes_warmed"] = int(report["heroes_warmed"]) + 1
-				_warm_step_mark(group_id)
+				# This draw happened in the flow's OWN World3D (_setup_viewport
+				# sets own_world_3d), so it links the shared materials but not
+				# the real arena's fog/base-light/shadow variants. Marking the
+				# real id here made WarmScheduler treat the body as warm and skip
+				# its real-world draw, which is exactly the tutorial's cold spawn.
+				# The own prefix keeps the real `hero:` step pending.
+				_warm_step_mark("ownworld:" + group_id)
 		_emit(34.0 + 20.0 * float(index + 1) / float(total))
 		await _pace()
 	await _render_frames(1)
@@ -694,7 +704,9 @@ func _warm_props() -> void:
 				prop.queue_free()
 				await _render_frames(1)
 				report["props_warmed"] = int(report["props_warmed"]) + 1
-				_warm_step_mark(group_id)
+				# Own World3D, see _warm_characters: the real `prop:` step must
+				# stay for the real-world (tutorial/lobby) draw.
+				_warm_step_mark("ownworld:" + group_id)
 		elif packed is Mesh:
 			# Baked skin weapon mesh (.res): wrap it so the material and its
 			# texture are uploaded, not just referenced.
@@ -706,7 +718,7 @@ func _warm_props() -> void:
 			blade.queue_free()
 			await _render_frames(1)
 			report["props_warmed"] = int(report["props_warmed"]) + 1
-			_warm_step_mark(group_id)
+			_warm_step_mark("ownworld:" + group_id)
 		_emit(54.0 + 10.0 * float(index + 1) / float(total))
 		await _pace()
 
@@ -1096,12 +1108,19 @@ func _load_threaded(path: String) -> Resource:
 	var error := ResourceLoader.load_threaded_request(path)
 	if error != OK:
 		return load(path)
+	# A threaded request can stay THREAD_LOAD_IN_PROGRESS forever (a worker that
+	# never reports back, the tab suspended mid-load): give up on a deadline so
+	# the flow reports the failure instead of awaiting frames without end.
+	var deadline := Time.get_ticks_msec() + THREADED_LOAD_TIMEOUT_MS
 	while true:
 		if not is_inside_tree():
 			return null
 		var progress: Array = []
 		var status := ResourceLoader.load_threaded_get_status(path, progress)
 		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			if Time.get_ticks_msec() > deadline:
+				push_warning("[WarmupFlow] %s не загрузился за %d мс" % [path, THREADED_LOAD_TIMEOUT_MS])
+				return null
 			await get_tree().process_frame
 			continue
 		if status == ResourceLoader.THREAD_LOAD_LOADED:

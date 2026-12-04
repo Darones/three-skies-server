@@ -632,6 +632,9 @@ func _layout_tutorial_card(modal: bool) -> void:
 		# "Пропустить обучение?" and the victory screen keep their buttons and
 		# block the field: these are real choices, not stage notifications.
 		tutorial_overlay.color = Color(0.015, 0.02, 0.04, 0.55)
+		# The overlay itself must eat input, not only the card: otherwise the
+		# joystick and ability buttons stay live under a modal question.
+		tutorial_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 		tutorial_card_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 		tutorial_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tutorial_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -652,6 +655,7 @@ func _layout_tutorial_card(modal: bool) -> void:
 	# never over the avatar card or the left thumb joystick. Currently unused
 	# by the tutorial (stage cards were removed); kept for older probes.
 	tutorial_overlay.color = Color(0.015, 0.02, 0.04, 0.0)
+	tutorial_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tutorial_card_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tutorial_card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tutorial_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -711,6 +715,9 @@ func _tutorial_card_height(width: float) -> float:
 
 func hide_tutorial_card() -> void:
 	tutorial_overlay.visible = false
+	# Leave the field unblocked for the next notice card (modal layout sets
+	# STOP again when a question or the victory screen is shown).
+	tutorial_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tutorial_primary_action = Callable()
 	tutorial_secondary_action = Callable()
 
@@ -891,6 +898,15 @@ func _build_carrier_panel(root: Control) -> void:
 	carrier_panel.anchor_right = 0.67
 	carrier_panel.anchor_top = 0.085
 	carrier_panel.anchor_bottom = 0.17
+	if _mobile_ui():
+		# On the phone canvas the "СЧЁТ"/"ПАУЗА" tiles occupy y 20..84, so the
+		# carrier line starts below them (and below the announcement band).
+		# Pixel offsets keep it tied to the fixed-size tiles; the slow HUD tick
+		# shifts it further down when the player card moves.
+		carrier_panel.anchor_top = 0.0
+		carrier_panel.anchor_bottom = 0.0
+		carrier_panel.offset_top = 160.0
+		carrier_panel.offset_bottom = 206.0
 	carrier_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	carrier_panel.visible = false
 	root.add_child(carrier_panel)
@@ -1539,6 +1555,15 @@ func _update_scoreboard_layout() -> void:
 			if not is_equal_approx(announce_label.offset_top, announce_top):
 				announce_label.offset_top = announce_top
 				announce_label.offset_bottom = announce_top + 60.0
+			# The carrier line and the "ОГЛУШЕНИЕ" badge share the top-centre
+			# column with the announcement: stack them under it (160 and 210 on
+			# the 540px canvas) and follow the band when the card moves down.
+			if carrier_panel != null and is_instance_valid(carrier_panel):
+				carrier_panel.offset_top = announce_top + 64.0
+				carrier_panel.offset_bottom = announce_top + 110.0
+			if stun_badge != null and is_instance_valid(stun_badge):
+				stun_badge.offset_top = announce_top + 114.0
+				stun_badge.offset_bottom = announce_top + 170.0
 
 
 func _refresh_scoreboard() -> void:
@@ -3150,8 +3175,10 @@ func _build_stun_badge(root: Control) -> void:
 	stun_badge.anchor_bottom = 0.0
 	stun_badge.offset_left = -155.0
 	stun_badge.offset_right = 155.0
-	stun_badge.offset_top = 96.0
-	stun_badge.offset_bottom = 152.0
+	# The announcement owns y 96..156 on the phone canvas, so the badge starts
+	# one row lower there; the slow HUD tick re-anchors it to the announcement.
+	stun_badge.offset_top = 210.0 if _mobile_ui() else 96.0
+	stun_badge.offset_bottom = stun_badge.offset_top + 56.0
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.34, 0.05, 0.04, 0.93)
 	style.border_color = Color(1.0, 0.78, 0.25)

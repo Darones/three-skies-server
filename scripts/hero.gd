@@ -1013,6 +1013,12 @@ func spawn_vfx(
 			continue
 		var mat := child.get("material_override") as StandardMaterial3D
 		if mat != null:
+			# The material comes from the shared VFX scene: duplicate it once per
+			# instance before tinting, or every hero recolours the same resource.
+			if not bool(child.get_meta("vfx_own_material", false)):
+				mat = mat.duplicate() as StandardMaterial3D
+				child.set("material_override", mat)
+				child.set_meta("vfx_own_material", true)
 			mat.emission_enabled = true
 			mat.emission = primary_tint
 			mat.emission_energy_multiplier = effect_emission
