@@ -45,11 +45,17 @@ const BATTLE_AUDIO := preload('res://scripts/audio_preloader.gd')
 ## that the match scene holds its own references and the extra ones only cost
 ## RAM. The keeper drops them on its own, so a cancelled match cannot leak.
 const BATTLE_ASSET_KEEP_SECONDS := 8.0
-## Time the battle card spends on the scheduler's remaining warm steps after
-## this client said "ready". The server's match_begin ends it earlier, so this
-## is a ceiling, never an added wait.
-const WARM_REMAINDER_BUDGET_USEC := 8000000
+## The battle card holds this long after Main.tscn is loaded and spends the time
+## on what the first fight frame used to link: the remaining warm queue (dark
+## skins, weapon/shield meshes, props, VFX) and one RemotePlayer puppet per
+## roster body. client_ready is sent when the hold ends, so the server's
+## match_begin can no longer cut the warm to ~1 s (the card used to close before
+## the remainder ran). The server's own ready window is 10 s, so 7.5 s still
+## arrives in time; match_begin / a takeover still ends the hold at once.
+const BATTLE_CARD_WARM_MIN_SECONDS := 5.0
+const BATTLE_CARD_WARM_MAX_SECONDS := 7.5
 const SkinCatalog = preload('res://scripts/skin_catalog.gd')
+const RemoteWarmBodies := preload('res://scripts/remote_warm_bodies.gd')
 ## The tutorial loading card draws the Welcome key art: the three heroes on the
 ## podium start at ~42% of that 1376x768 image. With KEEP_ASPECT_COVERED on both
 ## supported canvases the band lands at ~0.41 of the screen, so the logo has to
@@ -801,7 +807,8 @@ func _legacy_network_transition(players: Array) -> void:
 
 
 ## Finishes the warmup and the Main.tscn load behind the battle loading card,
-## then announces readiness. The card stays until match_begin.
+## warms the rest of the match there, and only then announces readiness. The
+## card stays until match_begin.
 func _prepare_battle_loading() -> void:
 	if battle_prepare_running:
 		return
@@ -833,34 +840,92 @@ func _prepare_battle_loading() -> void:
 	if load_failed:
 		_on_network_failed('Не удалось загрузить бой')
 		return
+	if battle_begin_received and not battle_ready_sent:
+		# The server already timed out on this client while the scene loaded.
+		# Do not spend another 5-7 s warming: announce readiness now and let
+		# match_takeover / the resent match_begin open the fight.
+		_send_battle_ready()
+		return
+	# Warm on the card and only then announce readiness. Order matters: ready
+	# first made the server answer match_begin at once, the card closed after
+	# ~1 s and none of the remaining work below ever ran.
+	await _warm_battle_card(BATTLE_CARD_WARM_MIN_SECONDS, BATTLE_CARD_WARM_MAX_SECONDS)
+	if not is_inside_tree() or transition_started:
+		return
 	_send_battle_ready()
-	# Ready is sent, so the server no longer waits on this client's warmup: the
-	# card now stands until match_begin. That wait is free time — spend it on the
-	# scheduler's remaining steps (the dark skins and the weapon/shield meshes
-	# that make the first clash hitch). _on_match_began stops it at once.
-	await _finish_warm_remainder()
+	# Either match_begin already arrived during the hold (server timeout, or the
+	# room was ready early) or it comes now. Nothing is left to do: the card
+	# stands on its last value until the match opens.
 
 
-## Continues the lobby/tutorial WarmScheduler queue on the battle loading card.
-## Polls `is_remaining()` instead of awaiting the autoload (a coroutine called
-## through Object.call is not reliably awaitable), the same contract WarmupFlow
-## uses. Returns immediately when there is nothing left or no progress was made.
-func _finish_warm_remainder() -> void:
+## Holds the battle card for min_sec..max_sec and spends the hold on the work
+## that would otherwise land in the first fight frames:
+##   * the WarmScheduler's remaining queue (the dark skins 5/6/7, their
+##     weapon/shield meshes, props and VFX the search screen did not reach);
+##   * one RemotePlayer puppet per RemoteWarmBodies.BODIES entry, drawn in a
+##     hidden warm world (body, fallback gear, name tag, HP bar, shadow pass).
+## The scheduler advances one unit per frame on its own, so it runs under the
+## puppet loop. min_sec is the floor the player sees; max_sec and match_begin
+## cut the hold short, and a takeover mid-warm is honoured at the next frame.
+func _warm_battle_card(min_sec := 5.0, max_sec := 7.5) -> void:
+	var started := Time.get_ticks_msec()
+	var min_ms := int(min_sec * 1000.0)
+	var max_ms := int(max_sec * 1000.0)
+	_card_warm_progress(90.0, 'Прогрев боя…')
 	var scheduler := get_node_or_null('/root/WarmScheduler')
-	if scheduler == null or not scheduler.has_method('begin_remaining'):
-		return
-	var deadline := Time.get_ticks_usec() + WARM_REMAINDER_BUDGET_USEC
-	if not bool(scheduler.call('begin_remaining', self, deadline)):
-		return
-	while bool(scheduler.call('is_remaining')):
-		if not is_inside_tree():
+	var scheduler_running := false
+	if scheduler != null and scheduler.has_method('begin_remaining'):
+		# Poll `is_remaining()` instead of awaiting the autoload: a coroutine
+		# called through Object.call is not reliably awaitable (same contract
+		# WarmupFlow uses). Its deadline is the card ceiling.
+		scheduler_running = bool(scheduler.call(
+			'begin_remaining',
+			self,
+			(started + max_ms) * 1000,
+			Callable(self, '_on_card_warm_step')
+		))
+	if not battle_begin_received and not transition_started:
+		# The puppets are the brief's core: skins 5/6/7 plus their gear. Their
+		# budget is what is left of the ceiling; the scheduler keeps running
+		# meanwhile because it owns its one-unit-per-frame loop.
+		var budget := maxi(1000, max_ms - (Time.get_ticks_msec() - started))
+		await RemoteWarmBodies.warm_bodies(self, budget)
+		_card_warm_progress(97.5, 'Прогрев кукол')
+	# Floor: the card must not blink through on a fast machine. Break as soon as
+	# the floor is reached with nothing left for the scheduler to do, and always
+	# at the ceiling.
+	while is_inside_tree() and not transition_started and not battle_begin_received:
+		var elapsed := Time.get_ticks_msec() - started
+		if elapsed >= max_ms:
 			break
-		if transition_started:
-			# The match opened (or the flow failed) before the deadline: stop the
-			# hidden draw now instead of leaving it running behind another screen.
-			scheduler.call('leave_scene', self)
-			break
+		if elapsed >= min_ms:
+			if not scheduler_running or scheduler == null or not bool(scheduler.call('is_remaining')):
+				break
 		await get_tree().process_frame
+	if scheduler_running and scheduler != null and bool(scheduler.call('is_remaining')):
+		# The hold ended before the queue did (ceiling, match_begin or a
+		# takeover): stop the hidden draw now instead of leaving it running
+		# behind the match.
+		scheduler.call('leave_scene', self)
+	_card_warm_progress(100.0, 'Прогрев боя 100%')
+
+
+## Scheduler step callback for the card: the bar used to jump 90 -> 100 with no
+## sign of work, so a long dark-skin step looked like a frozen screen.
+func _on_card_warm_step(done: int, total: int) -> void:
+	var ratio := float(done) / float(maxi(1, total))
+	var value := 90.0 + 10.0 * ratio
+	_card_warm_progress(value, 'Прогрев боя %d%%' % int(round(value)))
+
+
+## Writes the card bar. `value` is the bar percent (90..100 on this card); it is
+## never allowed to move backwards, so the scheduler's step ratio and the puppet
+## stage cannot make the bar twitch.
+func _card_warm_progress(value: float, hint: String) -> void:
+	if progress_bar != null and is_instance_valid(progress_bar):
+		progress_bar.value = maxf(progress_bar.value, clampf(value, 0.0, 100.0))
+	if connection_hint != null and is_instance_valid(connection_hint) and not battle_ready_sent:
+		connection_hint.text = hint
 
 
 func _send_battle_ready() -> void:

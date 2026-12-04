@@ -487,8 +487,12 @@ func _run() -> void:
 		_set_stage(STAGE_REMAINDER)
 		# A real slot for the remainder: 2.5 s only ever covered one or two
 		# steps, so the dark skins and the weapon/shield meshes were still cold
-		# at the first clash. The hard budget (28 s) keeps the ceiling.
-		var soft_deadline := Time.get_ticks_usec() + 8000000
+		# at the first clash. The battle loading card now owns the long part of
+		# this queue (5-7 s, with the RemotePlayer puppets), so the search screen
+		# only takes the cheap steps and leaves the rest cold on purpose: the
+		# card has time to draw it behind a real progress bar instead of
+		# stretching the search screen.
+		var soft_deadline := Time.get_ticks_usec() + 2500000
 		var hard_deadline := (_started_ms + int(_budget_seconds() * 1000.0) - 2500) * 1000
 		var deadline_usec := mini(soft_deadline, hard_deadline)
 		if deadline_usec > Time.get_ticks_usec():
