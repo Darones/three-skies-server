@@ -329,6 +329,12 @@ var network_id := 0
 ## the plain class rig. Player heroes never read it (they use MetaProgression),
 ## so a bot skin can never leak into the local player's outfit.
 var bot_skin_id := 0
+## Lobby showcase override. The wardrobe previews a side's slot without
+## equipping it, so the stand must draw an explicit body: -1 keeps the normal
+## MetaProgression lookup (last equipped skin), 0 is the base class body and a
+## skin id is that skin on its own side. Set before setup(); battle heroes never
+## read it (they are player/`game != null`).
+var preview_skin_id := -1
 var afk_active := false
 var afk_idle_time := 0.0
 var afk_label: Label3D = null
@@ -1615,6 +1621,10 @@ func _equipped_skin_id() -> int:
 		# enforce the side rule again so a stale/edited snapshot can never put a
 		# Light skin on a Dark bot (or the reverse).
 		return SkinCatalog.effective_skin_id(bot_skin_id, team, hero_class)
+	if preview_skin_id >= 0 and not is_player and game == null:
+		# Lobby wardrobe stand: the chosen side's slot, even when that slot is
+		# empty (0) or the other side's skin is still "last equipped".
+		return preview_skin_id
 	if not (is_player or preview_mode or game == null):
 		return 0
 	var character_key := WeaponCatalog.class_key(hero_class)
@@ -3313,6 +3323,10 @@ func _attack_target() -> Node3D:
 		var enemy := candidate as HeroUnit
 		if enemy == null:
 			continue
+		# Fog of war: an enemy the local team cannot see (behind a well, out of
+		# sight) must not be auto-attacked. Bots keep the old behaviour.
+		if is_player and not enemy.is_visible_to_player(self):
+			continue
 		if _blocked_attack_node(enemy):
 			# A shielded or just-refused target: skip it and hit somebody else
 			# instead of firing an intent the server will deny.
@@ -3332,6 +3346,10 @@ func _attack_target() -> Node3D:
 	if game.has_method("network_attack_target"):
 		# Vector3.ZERO facing = no cone filter, same as the local loop above.
 		var network_target: Node3D = game.call("network_attack_target", global_position, team, attack_range, Vector3.ZERO, Callable(self, "_blocked_attack_node"))
+		# Same fog rule for remote enemies: the server-side list has no fog
+		# filter, and both HeroUnit and RemotePlayer expose the flag.
+		if network_target != null and is_player and bool(network_target.get("occluded_from_player")):
+			network_target = null
 		if network_target != null:
 			return network_target
 	var shell_target: SkyShell = game.shell
@@ -4406,6 +4424,11 @@ func use_ability(index: int, manual := true) -> bool:
 		_play_ability_sfx(index)
 	if is_player and manual and game != null and bool(game.get("network_play")):
 		NetworkManager.send_attack(ability_type)
+	elif not is_player and network_id < 0 and game != null and bool(game.get("network_play")) and bool(game.get("network_host")):
+		# The host simulates the bots; a guest needs a packet to replay the
+		# cast (heal / golden_blessing / crit_buff / crit_shot). Negative
+		# source id: the bot's network id. Guests never send for enemy bots.
+		NetworkManager.send_attack(ability_type, 0, network_id)
 	if is_player and manual:
 		_log_cast(ability_type, _node_network_id(cast_target), "none", index)
 	if bool(game.get("tutorial_mode")) and is_player:
@@ -4754,6 +4777,29 @@ static func skill_line(hero_class: int, index: int) -> String:
 
 func get_blessing_damage_multiplier() -> float:
 	return 1.1 if blessing_timer > 0.0 else 1.0
+
+
+## Remaining Golden Blessing seconds (0 = no buff). The value travels in the
+## network state/bot snapshots so an ally's rune can be repaired from it.
+func blessing_remaining() -> float:
+	return maxf(blessing_timer, 0.0)
+
+
+## Network repair path: the server repeats the team's remaining buff on every
+## state/bot snapshot. Idempotent: it only extends the timer and creates the
+## rune when it is missing, so a lost `blessing` packet or a late join still
+## shows the buff instead of stacking a second rune.
+func apply_blessing_until(remaining: float) -> void:
+	if remaining <= 0.0:
+		return
+	apply_blessing(remaining)
+
+
+## Remaining crit-buff/crit-channel seconds ("Жажда крови" 3 s, "100% Крит"
+## aim channel). Relayed in state/bot snapshots so a puppet can draw the same
+## ground ring its owner sees.
+func crit_buff_remaining() -> float:
+	return maxf(crit_buff_timer, crit_cast_timer)
 
 
 func apply_blessing(duration: float, source_team: int = -1) -> void:

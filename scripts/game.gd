@@ -6259,6 +6259,10 @@ func _setup_network_play() -> void:
 		NetworkManager.remote_player_joined.connect(_on_remote_player_joined)
 	if not NetworkManager.remote_player_state.is_connected(_on_remote_player_state):
 		NetworkManager.remote_player_state.connect(_on_remote_player_state)
+	if not NetworkManager.remote_buff_updated.is_connected(_on_remote_buff_updated):
+		NetworkManager.remote_buff_updated.connect(_on_remote_buff_updated)
+	if not NetworkManager.remote_crit_updated.is_connected(_on_remote_crit_updated):
+		NetworkManager.remote_crit_updated.connect(_on_remote_crit_updated)
 	if not NetworkManager.remote_player_left.is_connected(_on_remote_player_left):
 		NetworkManager.remote_player_left.connect(_on_remote_player_left)
 	if not NetworkManager.remote_attack_received.is_connected(_on_remote_attack_received):
@@ -6362,7 +6366,7 @@ func _on_remote_player_joined(player_id: int, info: Dictionary) -> void:
 	remote_players[player_id] = remote
 
 
-func _on_remote_player_state(player_id: int, position: Vector3, rotation_y: float) -> void:
+func _on_remote_player_state(player_id: int, position: Vector3, rotation_y: float, animation := "") -> void:
 	if debug_hb:
 		debug_phase = "remote_state:%d" % player_id
 	if not network_play or player_id <= 0:
@@ -6390,7 +6394,28 @@ func _on_remote_player_state(player_id: int, position: Vector3, rotation_y: floa
 			"rotation": rotation_y,
 		})
 	else:
-		remote.apply_state(position, rotation_y)
+		remote.apply_state(position, rotation_y, animation)
+
+
+## Remaining Golden Blessing from the server's state packet: repairs a lost
+## `blessing` packet and covers a client that joined after the cast. Repeating
+## it every 12 Hz is safe (the puppet only extends its timer/rune).
+func _on_remote_buff_updated(player_id: int, remaining: float) -> void:
+	if not network_play or remaining <= 0.0:
+		return
+	var remote = remote_players.get(player_id)
+	if remote != null and is_instance_valid(remote) and remote.has_method("apply_blessing_until"):
+		remote.call("apply_blessing_until", remaining)
+
+
+## Remaining crit buff/channel from the state packet: keeps the puppet's ground
+## ring visible while the owner has it (warrior Жажда крови, huntress 100% Крит).
+func _on_remote_crit_updated(player_id: int, remaining: float) -> void:
+	if not network_play or remaining <= 0.0:
+		return
+	var remote = remote_players.get(player_id)
+	if remote != null and is_instance_valid(remote) and remote.has_method("apply_crit_buff_until"):
+		remote.call("apply_crit_buff_until", remaining)
 
 
 func _on_remote_player_left(player_id: int) -> void:
@@ -6689,12 +6714,20 @@ func _on_bot_state_updated(bot_id: int, info: Dictionary) -> void:
 		debug_phase = "bot_state:%d" % bot_id
 	if not network_play:
 		return
+	var buff := maxf(float(info.get("buff", 0.0)), 0.0)
+	var crit := maxf(float(info.get("crit", info.get("crit_buff", 0.0))), 0.0)
 	if network_host:
 		if NetworkManager.server_protocol < 2:
 			return
 		var bot = network_bots.get(bot_id)
 		if bot == null or not is_instance_valid(bot):
 			return
+		# Repair path for the host too: a lost `blessing` packet used to leave
+		# the host's own bots unbuffed. apply_blessing_until only extends.
+		if buff > 0.0 and bot.has_method("apply_blessing_until"):
+			bot.call("apply_blessing_until", buff)
+		if crit > 0.0 and bot.has_method("apply_crit_buff_until"):
+			bot.call("apply_crit_buff_until", crit)
 		var max_hp := maxf(float(info.get("max_hp", bot.max_health)), 1.0)
 		var hp := clampf(float(info.get("hp", bot.health)), 0.0, max_hp)
 		var alive := bool(info.get("alive", true))
@@ -6725,6 +6758,12 @@ func _on_bot_state_updated(bot_id: int, info: Dictionary) -> void:
 		remote = remote_players.get(bot_id)
 	if remote != null and is_instance_valid(remote):
 		remote.apply_bot_state(info)
+		# Bot buffs travel in the snapshot: the puppet shows the rune even when
+		# the one-shot `blessing` packet was lost or the client joined later.
+		if buff > 0.0 and remote.has_method("apply_blessing_until"):
+			remote.call("apply_blessing_until", buff)
+		if crit > 0.0 and remote.has_method("apply_crit_buff_until"):
+			remote.call("apply_crit_buff_until", crit)
 
 
 func _on_shell_state_received(state: Dictionary) -> void:

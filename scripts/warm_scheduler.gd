@@ -349,7 +349,9 @@ func _ensure_manifest() -> void:
 	var hero_scenes: Array = []
 	for path in flow_consts.get("BASE_CHARACTER_SCENES", []):
 		hero_scenes.append(String(path))
-	for skin_id in SKIN_CATALOG.ORDER:
+	# WARDROBE_ORDER, not ORDER: the three free Dark defaults (5/6/7) are half
+	# of every roster and ORDER only lists the four sold skins.
+	for skin_id in SKIN_CATALOG.WARDROBE_ORDER:
 		var item: Dictionary = SKIN_CATALOG.get_item(int(skin_id))
 		var model := String(item.get("model", ""))
 		if not model.is_empty() and not hero_scenes.has(model):
@@ -642,6 +644,15 @@ func _poll_scene_load() -> void:
 			return
 		if instance != null:
 			instance.queue_free()
+	elif packed is Mesh:
+		# Baked skin weapon/shield (.res from kaykit_weapons) and the quiver:
+		# not a scene at all. Wrap it like WarmupFlow._warm_props does, so the
+		# material and its texture are uploaded instead of the step failing.
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.name = "WarmSceneMesh"
+		mesh_instance.mesh = packed as Mesh
+		_prepare_scene_instance(mesh_instance)
+		return
 	_mark_failed(String(_active.get("id", "")), "load")
 	_clear_active_only()
 

@@ -66,16 +66,15 @@ const BASE_CHARACTER_SCENES := [
 const CLASS_KEYS := ["warrior", "mage", "fairy"]
 const SKIN_CATALOG := preload("res://scripts/skin_catalog.gd")
 
-## External weapons, the legendary bow and the arena props game.gd adds at
-## runtime (shop stall, crystals) — the exact assets the first frame needs.
+## The arena props game.gd adds at runtime (shop stall, crystals, the decorated
+## well, the resource piles) — the exact assets the first frame needs.
+##
+## The retired low_poly_rpg_items models, LegendaryBow.tscn and arrow.res are
+## gone: nothing in scripts/ or a shipped scene loads them (only tools/* probes
+## and weapon_tuner.gd do), so they were pure warmup time. Every weapon/shield
+## the catalogue sells is a baked KayKit Mesh (WeaponCatalog.MESHES) and stays
+## at the bottom of the list as a `.res`.
 const PROP_SCENES := [
-	"res://addons/low_poly_rpg_items/models/battle_axe_model.glb",
-	"res://addons/low_poly_rpg_items/models/short_bow_model.glb",
-	"res://addons/low_poly_rpg_items/models/staff_wizard_model.glb",
-	"res://addons/low_poly_rpg_items/models/longsword_model.glb",
-	"res://addons/low_poly_rpg_items/models/round_shield_model.glb",
-	"res://addons/low_poly_rpg_items/models/helmet_nasal_model.glb",
-	"res://scenes/LegendaryBow.tscn",
 	"res://art/generated/shell/3d_1793744338028.glb",
 	"res://assets/shop_stall/3d_4f92fe433b084100af7a1d7f_1790958942025.glb",
 	"res://assets/models/detail-crystal.glb",
@@ -88,17 +87,30 @@ const PROP_SCENES := [
 	"res://assets/kaykit_arena/resource/Wood_Log_Stack.gltf",
 	"res://assets/kaykit_arena/resource/Textiles_A.gltf",
 	"res://assets/kaykit_arena/restaurant/pot_A.gltf",
-	# KayKit skin weapons (feat/dark-skins). The character scenes draw their own
-	# copy at spawn; baking them here keeps the mesh + texture in the loader
+	# KayKit skin weapons: every mesh WeaponCatalog sells (weapons 200..208,
+	# shields 300..308) plus the rogue quiver. The character scenes draw their
+	# own copy at spawn; baking them here keeps the mesh + texture in the loader
 	# cache so the first skeleton/ranger spawn in a match does not read them
 	# from the pack. A Mesh (not a PackedScene) is drawn as a MeshInstance3D.
-	"res://art/generated/kaykit_weapons/blade.res",
-	"res://art/generated/kaykit_weapons/shield_large_a.res",
-	"res://art/generated/kaykit_weapons/axe.res",
-	"res://art/generated/kaykit_weapons/shield_small_a.res",
-	"res://art/generated/kaykit_weapons/crossbow.res",
-	"res://art/generated/kaykit_weapons/staff.res",
+	"res://art/generated/kaykit_weapons/sword_2h.res",
+	"res://art/generated/kaykit_weapons/axe_2h.res",
+	"res://art/generated/kaykit_weapons/crossbow_2h.res",
 	"res://art/generated/kaykit_weapons/bow_string.res",
+	"res://art/generated/kaykit_weapons/staff_light.res",
+	"res://art/generated/kaykit_weapons/blade.res",
+	"res://art/generated/kaykit_weapons/axe.res",
+	"res://art/generated/kaykit_weapons/staff.res",
+	"res://art/generated/kaykit_weapons/crossbow.res",
+	"res://art/generated/kaykit_weapons/shield_round.res",
+	"res://art/generated/kaykit_weapons/shield_spikes.res",
+	"res://art/generated/kaykit_weapons/shield_square.res",
+	"res://art/generated/kaykit_weapons/shield_badge.res",
+	"res://art/generated/kaykit_weapons/shield_round_barbarian.res",
+	"res://art/generated/kaykit_weapons/shield_large_a.res",
+	"res://art/generated/kaykit_weapons/shield_large_b.res",
+	"res://art/generated/kaykit_weapons/shield_small_a.res",
+	"res://art/generated/kaykit_weapons/shield_small_b.res",
+	"res://art/generated/kaykit_weapons/quiver.res",
 ]
 
 const SPATIAL_SHADERS := [
@@ -469,7 +481,10 @@ func _run() -> void:
 	var scheduler := _warm_scheduler()
 	if scheduler != null and bool(scheduler.call("has_progress")) and not _over_budget():
 		_set_stage(STAGE_REMAINDER)
-		var soft_deadline := Time.get_ticks_usec() + 2500000
+		# A real slot for the remainder: 2.5 s only ever covered one or two
+		# steps, so the dark skins and the weapon/shield meshes were still cold
+		# at the first clash. The hard budget (28 s) keeps the ceiling.
+		var soft_deadline := Time.get_ticks_usec() + 8000000
 		var hard_deadline := (_started_ms + int(_budget_seconds() * 1000.0) - 2500) * 1000
 		var deadline_usec := mini(soft_deadline, hard_deadline)
 		if deadline_usec > Time.get_ticks_usec():
@@ -595,13 +610,15 @@ func _setup_viewport(pass_two := false) -> void:
 		_viewport.add_child(ground)
 
 
-## Base rigs plus the local equipped skin and every other cosmetic skin
-## (remote players bring them; two models total).
+## Base rigs plus every cosmetic skin — the four sold ones and the three free
+## Dark defaults (minion / skeleton rogue / skeleton mage), which are half of
+## every room's roster and were previously left out (ORDER is the shop list
+## only). Remote players bring any of them, so all seven are warmed.
 func _hero_scene_paths() -> Array[String]:
 	var paths: Array[String] = []
 	for path in BASE_CHARACTER_SCENES:
 		paths.append(String(path))
-	for skin_id in SKIN_CATALOG.ORDER:
+	for skin_id in SKIN_CATALOG.WARDROBE_ORDER:
 		var item: Dictionary = SKIN_CATALOG.get_item(int(skin_id))
 		var model := String(item.get("model", ""))
 		if not model.is_empty() and not paths.has(model):

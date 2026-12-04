@@ -9,7 +9,7 @@ signal connection_failed(reason: String)
 signal disconnected
 signal welcome_received(player_id: int)
 signal remote_player_joined(player_id: int, info: Dictionary)
-signal remote_player_state(player_id: int, position: Vector3, rotation: float)
+signal remote_player_state(player_id: int, position: Vector3, rotation: float, animation: String)
 signal remote_player_left(player_id: int)
 signal remote_attack_received(player_id: int, attack_type: String, target_id: int)
 signal remote_damage_received(source_id: int, target_id: int, amount: float, skill: String, crit: bool, stun: float)
@@ -17,6 +17,12 @@ signal remote_death_received(player_id: int, source_id: int)
 signal remote_respawn_received(player_id: int, position: Vector3, rotation: float)
 signal remote_heal_received(source_id: int, target_id: int, amount: float)
 signal remote_blessing_received(source_id: int, team: int, duration: float)
+# Remaining Golden Blessing seconds of a remote player's team, repeated by the
+# server in its state packet. Repairs a lost blessing packet / late join.
+signal remote_buff_updated(player_id: int, remaining: float)
+# Remaining crit-buff/channel seconds of a remote player, repeated in the state
+# packet so the puppet shows the ground ring.
+signal remote_crit_updated(player_id: int, remaining: float)
 signal remote_stats_updated(player_id: int, max_hp: float, hp: float, attack_damage: float)
 signal bot_state_updated(bot_id: int, info: Dictionary)
 signal bot_roster_received(bots: Array)
@@ -755,23 +761,37 @@ func send_match_event(event: String, team: int) -> void:
 	})
 
 
-func send_attack(attack_type: String, target_id: int = 0) -> void:
+func send_attack(attack_type: String, target_id: int = 0, source_id: int = 0) -> void:
 	if state != State.CONNECTED:
 		return
-	if _attack_send_blocked(target_id, attack_type):
+	# A negative source is a host-owned bot cast event, not the local player's
+	# intent: the player's cooldown/range denials do not apply to it.
+	if source_id >= 0 and _attack_send_blocked(target_id, attack_type):
 		return
 	var payload := {
 		"type": "attack",
 		"attack_type": attack_type,
 		"target_id": target_id,
 	}
-	if local_hero != null and is_instance_valid(local_hero):
-		var position := local_hero.global_position
+	# A negative source id is a bot the host simulates: guests need that cast
+	# event to play the ability, and the pose must be the bot's, never the
+	# host player's. The server validates that the host owns that bot.
+	var source_node: Node3D = null
+	if source_id < 0:
+		payload["source_id"] = source_id
+		for bot in local_bots:
+			if bot != null and is_instance_valid(bot) and int(bot.get("network_id")) == source_id:
+				source_node = bot
+				break
+	else:
+		source_node = local_hero
+	if source_node != null and is_instance_valid(source_node):
+		var position := source_node.global_position
 		payload["x"] = position.x
 		payload["y"] = position.y
 		payload["z"] = position.z
-		var visual: Variant = local_hero.get("visual")
-		payload["rotation"] = (visual as Node3D).global_rotation.y if visual is Node3D else local_hero.global_rotation.y
+		var visual: Variant = source_node.get("visual")
+		payload["rotation"] = (visual as Node3D).global_rotation.y if visual is Node3D else source_node.global_rotation.y
 	_send_json(payload)
 
 
@@ -1205,6 +1225,10 @@ func _send_local_state() -> void:
 		"z": position.z,
 		"rotation": rotation_y,
 		"regen": regen_multiplier,
+		# The owner is the only one who knows the real locomotion clip. Without
+		# it every guest guessed run/walk from the 12 Hz position delta.
+		"animation": String(local_hero.get("current_anim")),
+		"crit_buff": float(local_hero.call("crit_buff_remaining")) if local_hero.has_method("crit_buff_remaining") else 0.0,
 	}, true)
 
 
@@ -1234,6 +1258,7 @@ func _send_bot_states() -> void:
 			"attack_damage": maxf(float(bot.get("attack_damage")), 0.0),
 			"alive": not bool(bot.get("dead")),
 			"animation": String(bot.get("current_anim")),
+			"crit_buff": float(bot.call("crit_buff_remaining")) if bot.has_method("crit_buff_remaining") else 0.0,
 			# Cosmetic showcase skin assigned by this host; the server bounds it
 			# and relays it to every guest and to a later host after migration.
 			"skin_id": int(bot.get("bot_skin_id")),
@@ -1564,6 +1589,7 @@ func _handle_state(message: Dictionary) -> void:
 		float(message.get("z", 0.0))
 	)
 	var rotation_y := float(message.get("rotation", 0.0))
+	var animation := String(message.get("animation", ""))
 	var tick := int(message.get("tick", 0))
 	var is_new := not remote_players.has(player_id)
 	var info: Dictionary
@@ -1591,6 +1617,7 @@ func _handle_state(message: Dictionary) -> void:
 		info["position"] = position
 		info["rotation"] = rotation_y
 		info["has_state"] = true
+	info["animation"] = animation
 	var was_alive := bool(info.get("alive", true))
 	if _tick_is_fresh(int(info.get("hp_tick", 0)), tick) and (message.has("max_hp") or message.has("hp") or message.has("alive")):
 		var synced_max := maxf(float(message.get("max_hp", info.get("max_hp", 0.0))), 0.0)
@@ -1628,7 +1655,15 @@ func _handle_state(message: Dictionary) -> void:
 		# identity to the existing RemotePlayer instead of leaving a
 		# "Игрок N"/warrior body in the world.
 		remote_player_joined.emit(player_id, info)
-	remote_player_state.emit(player_id, position, rotation_y)
+	remote_player_state.emit(player_id, position, rotation_y, animation)
+	# The buff is a separate, optional field: an old server omits it and the
+	# local blessing packet keeps working exactly as before.
+	var buff := maxf(float(message.get("buff", 0.0)), 0.0)
+	if buff > 0.0:
+		remote_buff_updated.emit(player_id, buff)
+	var crit := maxf(float(message.get("crit_buff", 0.0)), 0.0)
+	if crit > 0.0:
+		remote_crit_updated.emit(player_id, crit)
 
 
 # True when a revisioned message is at least as new as the HP the client has
@@ -1729,7 +1764,8 @@ func _upsert_remote(message: Dictionary, emit_join: bool) -> void:
 		info["position"] = position
 		info["rotation"] = rotation_y
 		info["has_state"] = true
-		remote_player_state.emit(player_id, position, rotation_y)
+		info["animation"] = String(message.get("animation", ""))
+		remote_player_state.emit(player_id, position, rotation_y, String(message.get("animation", "")))
 
 
 func _make_remote_info(message: Dictionary, authoritative := true) -> Dictionary:
@@ -2196,6 +2232,8 @@ func _apply_bot_snapshot(entry: Dictionary) -> void:
 		entry["max_hp"] = float(info.get("max_hp", 0.0))
 		entry["hp"] = float(info.get("hp", 0.0))
 	info["animation"] = String(entry.get("animation", ""))
+	info["buff"] = maxf(float(entry.get("buff", 0.0)), 0.0)
+	info["crit"] = maxf(float(entry.get("crit_buff", 0.0)), 0.0)
 	var is_new := not remote_players.has(bot_id)
 	remote_players[bot_id] = info
 	if is_new:

@@ -85,7 +85,7 @@ func _connect_signals() -> void:
 	nm.match_score_updated.connect(func(score_0: int, score_1: int, sudden: bool): score_events.append([score_0, score_1, sudden]))
 
 
-func _on_state(player_id: int, position: Vector3, rotation_y: float) -> void:
+func _on_state(player_id: int, position: Vector3, rotation_y: float, _animation := "") -> void:
 	if player_id == ENEMY_ID and remote != null:
 		remote.apply_state(position, rotation_y)
 

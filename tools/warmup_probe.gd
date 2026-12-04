@@ -271,7 +271,11 @@ func _run_warmup() -> void:
 	_check(settled <= 100.0,
 		"в первые 2 с прогрев не даёт пика-фриза (%.1f мс; всего %.1f)"
 		% [settled, first2s])
-	_check(int(report.get("frames_rendered", 0)) <= 130,
+	# The ceiling follows the warmed set: every fighter (3 class bodies + 7 skins)
+	# is drawn twice and every prop/weapon mesh (31) once per load, so a wider
+	# coverage legitimately costs frames. What the check guards is that the
+	# viewport stays UPDATE_DISABLED between steps, not an exact count.
+	_check(int(report.get("frames_rendered", 0)) <= 180,
 		"скрытый viewport рисует только нужные кадры (%d)" % int(report.get("frames_rendered", 0)))
 	print("WARMUP_STAGE_TIMES=%s" % str(report.get("stage_times", {})))
 

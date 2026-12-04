@@ -334,11 +334,17 @@ type wsRoom struct {
 	score        [2]int
 	suddenDeath  bool
 	lastDelivery [2]time.Time
-	shell        *wsShellState
-	shellDiedAt  time.Time
-	shellSpawnID int64
-	lastShellHit map[int64]time.Time
-	crystal      *wsCrystalState
+	// blessingUntil is the team's active Golden Blessing deadline (index =
+	// team). The ability itself stays client-simulated, but a single relayed
+	// `blessing` packet was the only source of the buff: a lost packet or a
+	// client that joined later never got it. The 12 Hz state and bot_states
+	// repeat the remaining seconds from here, so the rune is repaired.
+	blessingUntil [2]time.Time
+	shell         *wsShellState
+	shellDiedAt   time.Time
+	shellSpawnID  int64
+	lastShellHit  map[int64]time.Time
+	crystal       *wsCrystalState
 	// ready is the client_ready set of the loading phase, keyed by the socket
 	// id. A room starts when every connected human is in it (or loadingTimeout
 	// fires). loadingTimer is that timeout.
@@ -371,7 +377,11 @@ type wsBot struct {
 	// server can put it in its own bot_states/bot_roster snapshots (a guest and
 	// a new host after migration read it from here). It is never persisted and
 	// never changes gameplay; 0 = the plain class body.
-	skinID         int
+	skinID int
+	// critUntil mirrors the short crit buff/channel the host's bot has
+	// (warrior "Жажда крови", huntress "100% Крит"), so guests can draw the
+	// puppet's ground ring. Cosmetic only.
+	critUntil      time.Time
 	hasState       bool
 	lastDamaged    time.Time
 	lastRegen      time.Time
@@ -520,29 +530,37 @@ type wsIncoming struct {
 	Room string `json:"room"`
 	// Open marks a private room as open: joins without a code fill its free
 	// slots first. Accepted only together with Room.
-	Open         bool            `json:"open"`
-	X            float64         `json:"x"`
-	Y            float64         `json:"y"`
-	Z            float64         `json:"z"`
-	Rotation     float64         `json:"rotation"`
-	TargetID     int64           `json:"target_id"`
-	SourceID     int64           `json:"source_id"`
-	AttackType   string          `json:"attack_type"`
-	Skill        string          `json:"skill"`
-	Amount       float64         `json:"amount"`
-	Crit         bool            `json:"crit"`
-	MaxHP        float64         `json:"max_hp"`
-	HP           float64         `json:"hp"`
-	AttackDamage float64         `json:"attack_damage"`
-	WinningTeam  int             `json:"winning_team"`
-	Event        string          `json:"event"`
-	Token        string          `json:"token"`
-	ItemID       string          `json:"item_id"`
-	Stun         float64         `json:"stun"`
-	Regen        float64         `json:"regen"`
-	Duration     float64         `json:"duration"`
-	Bots         []wsBotSnapshot `json:"bots"`
-	Shell        *wsShellState   `json:"shell"`
+	Open         bool    `json:"open"`
+	X            float64 `json:"x"`
+	Y            float64 `json:"y"`
+	Z            float64 `json:"z"`
+	Rotation     float64 `json:"rotation"`
+	TargetID     int64   `json:"target_id"`
+	SourceID     int64   `json:"source_id"`
+	AttackType   string  `json:"attack_type"`
+	Skill        string  `json:"skill"`
+	Amount       float64 `json:"amount"`
+	Crit         bool    `json:"crit"`
+	MaxHP        float64 `json:"max_hp"`
+	HP           float64 `json:"hp"`
+	AttackDamage float64 `json:"attack_damage"`
+	WinningTeam  int     `json:"winning_team"`
+	Event        string  `json:"event"`
+	Token        string  `json:"token"`
+	ItemID       string  `json:"item_id"`
+	Stun         float64 `json:"stun"`
+	Regen        float64 `json:"regen"`
+	Duration     float64 `json:"duration"`
+	// CritBuff is the remaining crit-buff / crit-channel seconds (warrior
+	// "Жажда крови", huntress "100% Крит"), relayed with state/bot_states so a
+	// puppet shows the same ground ring. Bounded server-side.
+	CritBuff float64 `json:"crit_buff"`
+	// Animation is the sender's own current clip (state packets only). The
+	// server never interprets it; it is relayed so human allies show their
+	// real run/walk instead of guessing locomotion from the position delta.
+	Animation string          `json:"animation"`
+	Bots      []wsBotSnapshot `json:"bots"`
+	Shell     *wsShellState   `json:"shell"`
 	// Coins is the host's authoritative fountain coin list. Picks carries the
 	// most recent pickup events so a lost snapshot still credits a guest.
 	Coins []wsCoinState `json:"coins"`
@@ -563,7 +581,13 @@ type wsBotSnapshot struct {
 	AttackDamage float64 `json:"attack_damage,omitempty"`
 	Alive        bool    `json:"alive"`
 	Animation    string  `json:"animation,omitempty"`
-	Tick         int64   `json:"tick,omitempty"`
+	// Buff is the remaining Golden Blessing seconds of this bot's team (0 =
+	// none), repeated by the server so a lost `blessing` packet or a late join
+	// still draws the buff rune on the puppet.
+	Buff float64 `json:"buff,omitempty"`
+	// CritBuff is the remaining crit-buff/channel seconds of the bot (0 = none).
+	CritBuff float64 `json:"crit_buff,omitempty"`
+	Tick     int64   `json:"tick,omitempty"`
 	// SkinID is a cosmetic catalogue id (scripts/skin_catalog.gd). The host
 	// assigns at most two showcase bots per match; every other value becomes 0
 	// in relayBotStates, so a client can never receive an unknown skin.
@@ -742,6 +766,14 @@ type wsOutgoing struct {
 	// The client applies HP/alive only when the revision is newer, which stops
 	// a stale snapshot from undoing a confirmed hit or resurrecting a corpse.
 	Tick int64 `json:"tick,omitempty"`
+	// Animation is the sender's current clip (state only). Buff is the
+	// remaining Golden Blessing seconds of the sender's team, repeated on every
+	// state so the rune survives a lost `blessing` packet and a late join.
+	Animation string  `json:"animation,omitempty"`
+	Buff      float64 `json:"buff,omitempty"`
+	// CritBuff carries the sender's remaining crit-buff/channel seconds on
+	// state. `Crit` above is the bool crit flag of a damage/attack packet.
+	CritBuff float64 `json:"crit_buff,omitempty"`
 	// Cosmetics relayed with state/player_takeover so a client that missed the
 	// roster still draws the right body and bought gear. Same meaning as on
 	// wsMatchPlayer; omitempty keeps every legacy packet byte-identical.
@@ -3141,6 +3173,9 @@ func (h *wsHub) updateState(client *wsClient, message wsIncoming) {
 		DarkSkinID: client.darkSkinID,
 		WeaponID:   client.weaponID,
 		ShieldID:   client.shieldID,
+		Animation:  truncateText(message.Animation, 24),
+		Buff:       blessingRemainingLocked(room, client.team),
+		CritBuff:   critBuffSeconds(message.CritBuff),
 	})
 	if syncDue {
 		client.sendJSON(syncMessage)
@@ -3177,12 +3212,26 @@ func (h *wsHub) relayAttack(client *wsClient, message wsIncoming) {
 		h.mu.Unlock()
 		return
 	}
+	sourceID := client.id
+	if message.SourceID < 0 {
+		// The host relays a cast/animation event of one of its bots; guests
+		// only know that bot by its negative id. A guest may not speak for a
+		// bot, and the bot has to exist in this room.
+		if room.hostID != client.id || findRoomBotLocked(room, message.SourceID) == nil {
+			h.mu.Unlock()
+			return
+		}
+		sourceID = message.SourceID
+	} else if message.SourceID > 0 && message.SourceID != client.id {
+		h.mu.Unlock()
+		return
+	}
 	targets := roomClientsLocked(room, client.id)
 	h.mu.Unlock()
 	h.sendToClients(targets, wsOutgoing{
 		Type:       "attack",
-		ID:         client.id,
-		SourceID:   client.id,
+		ID:         sourceID,
+		SourceID:   sourceID,
 		TargetID:   message.TargetID,
 		AttackType: attackType,
 		X:          message.X,
@@ -3192,13 +3241,64 @@ func (h *wsHub) relayAttack(client *wsClient, message wsIncoming) {
 	})
 }
 
+// blessingRemainingLocked reports the team's remaining Golden Blessing in
+// seconds (0 when the team has none). It must be called under h.mu: the
+// deadline lives in the room and is refreshed by relayBlessing.
+func blessingRemainingLocked(room *wsRoom, team int) float64 {
+	if room == nil || team < 0 || team > 1 {
+		return 0
+	}
+	until := room.blessingUntil[team]
+	if until.IsZero() {
+		return 0
+	}
+	remaining := time.Until(until).Seconds()
+	if remaining <= 0 {
+		return 0
+	}
+	return math.Min(remaining, goldenBlessingDuration)
+}
+
+// critBuffMaxSeconds caps a mirrored crit buff/channel. The longest real one
+// is the 3 s warrior buff; the cap only stops a forged value from keeping the
+// puppet's ring forever. Purely cosmetic.
+const critBuffMaxSeconds = 5.0
+
+func critBuffSeconds(seconds float64) float64 {
+	if !finite(seconds) || seconds <= 0 {
+		return 0
+	}
+	return math.Min(seconds, critBuffMaxSeconds)
+}
+
+func critBuffUntil(seconds float64) time.Time {
+	capped := critBuffSeconds(seconds)
+	if capped <= 0 {
+		return time.Time{}
+	}
+	return time.Now().Add(time.Duration(capped * float64(time.Second)))
+}
+
+func critBuffRemaining(until time.Time) float64 {
+	if until.IsZero() {
+		return 0
+	}
+	remaining := time.Until(until).Seconds()
+	if remaining <= 0 {
+		return 0
+	}
+	return math.Min(remaining, critBuffMaxSeconds)
+}
+
 // relayBlessing mirrors the fairy's client-simulated Golden Blessing. The
 // ability itself stays client-side (it only changes the outgoing damage
 // multiplier, no HP), but every other client needs the cast to bless its own
 // player/bots and RemotePlayer puppets. The server validates that the caster is
 // really a living fairy (the sender itself, or a bot owned by the host), takes
 // the team from that caster and caps the duration, so a forged packet cannot
-// buff the enemy team or last longer than the real ultimate.
+// buff the enemy team or last longer than the real ultimate. The deadline is
+// kept in the room: state/bot_states repeat the remaining seconds, which
+// repairs a lost packet and covers a client that joined mid-buff.
 func (h *wsHub) relayBlessing(client *wsClient, message wsIncoming) {
 	if !finite(message.Duration) || message.Duration <= 0 {
 		return
@@ -3234,6 +3334,11 @@ func (h *wsHub) relayBlessing(client *wsClient, message wsIncoming) {
 		h.mu.Unlock()
 		return
 	}
+	deadline := time.Now().Add(time.Duration(duration * float64(time.Second)))
+	if deadline.After(room.blessingUntil[team]) {
+		room.blessingUntil[team] = deadline
+	}
+	buff := blessingRemainingLocked(room, team)
 	roomID := room.id
 	targets := roomClientsLocked(room, client.id)
 	h.mu.Unlock()
@@ -3244,6 +3349,7 @@ func (h *wsHub) relayBlessing(client *wsClient, message wsIncoming) {
 		SourceID: sourceID,
 		Team:     team,
 		Duration: duration,
+		Buff:     buff,
 	})
 }
 
@@ -3595,6 +3701,7 @@ func (h *wsHub) relayBotStates(client *wsClient, message wsIncoming) {
 		bot.z = state.Z
 		bot.rotation = state.Rotation
 		bot.animation = truncateText(state.Animation, 24)
+		bot.critUntil = critBuffUntil(state.CritBuff)
 		// Cosmetic only: the host owns the choice, the server just bounds it to
 		// the ids the shipped client catalogue knows (1..7). Anything else is
 		// the plain body. No gameplay field depends on it.
@@ -4938,6 +5045,8 @@ func botSnapshotsLocked(room *wsRoom) []wsBotSnapshot {
 			AttackDamage: bot.attackDamage,
 			Alive:        bot.alive,
 			Animation:    bot.animation,
+			Buff:         blessingRemainingLocked(room, bot.team),
+			CritBuff:     critBuffRemaining(bot.critUntil),
 			Tick:         bot.hpTick,
 			SkinID:       bot.skinID,
 		})

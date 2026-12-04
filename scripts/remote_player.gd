@@ -127,6 +127,10 @@ var _placeholder_body: MeshInstance3D = null
 var blessing_timer := 0.0
 var _blessing_ring: Node3D = null
 var _blessing_rune: MeshInstance3D = null
+# Crit buff/channel ("Жажда крови", "100% Крит") mirrored from state/bot
+# snapshots; the puppet draws the same ground ring the owner sees. Cosmetic.
+var crit_buff_timer := 0.0
+var _crit_buff_ring: MeshInstance3D = null
 
 
 func setup(player_id: int, info: Dictionary) -> void:
@@ -436,7 +440,7 @@ func apply_stats(stats_max_hp: float, stats_hp: float, stats_attack_damage: floa
 	_update_health_bar()
 
 
-func apply_state(position: Vector3, rotation_y: float) -> void:
+func apply_state(position: Vector3, rotation_y: float, animation := "") -> void:
 	var previous := target_position
 	var moved := previous.distance_to(position) if _has_target else 0.0
 	target_position = position
@@ -445,11 +449,24 @@ func apply_state(position: Vector3, rotation_y: float) -> void:
 		global_position = position
 		rotation.y = rotation_y
 		_has_target = true
-	# Human players do not send current_anim over the wire; infer locomotion
-	# from the position delta so they do not slide on other clients.
 	var now := Time.get_ticks_msec()
 	if now >= _attack_lock_msec:
-		if moved > 0.02:
+		var wanted := String(animation).to_lower()
+		if wanted == "idle" or wanted == "walk" or wanted == "run":
+			# Humans now send their own locomotion clip in the state packet, and
+			# it wins over the delta guess: two 12 Hz samples made a running ally
+			# read as "walk" (or "idle" on a late packet) whenever the sample
+			# spacing stretched.
+			_last_state_msec = now
+			if wanted != _move_anim:
+				_move_anim = wanted
+				if game != null and bool(game.get("shell_audit")):
+					print("[RANIM] id=%d moved=%.2f anim=%s" % [peer_id, moved, wanted])
+				_play_bot_animation(wanted)
+		elif moved > 0.02:
+			# Old server (no animation field) or a cast/attack clip, which is not
+			# a locomotion state: keep the delta fallback so the puppet does not
+			# slide in place between swings.
 			_last_state_msec = now
 			var desired := "run" if moved > 0.22 else "walk"
 			if desired != _move_anim:
@@ -506,6 +523,7 @@ func apply_bot_state(info: Dictionary) -> void:
 	if animation != _last_bot_animation:
 		_last_bot_animation = animation
 		_play_bot_animation(animation)
+	apply_crit_buff_until(float(info.get("crit", 0.0)))
 
 
 func _resolve_remote_anim(wanted: String) -> String:
@@ -575,6 +593,7 @@ func _play_bot_animation(anim_name: String) -> void:
 func _process(delta: float) -> void:
 	_update_gear_transforms()
 	_update_blessing(delta)
+	_update_crit_buff(delta)
 	if bush_reveal_timer > 0.0:
 		bush_reveal_timer = maxf(0.0, bush_reveal_timer - delta)
 		if bush_reveal_timer <= 0.0:
@@ -951,6 +970,9 @@ func _set_body_visible(shown: bool) -> void:
 	# hide it explicitly or a concealed ally would glow through the leaves.
 	if _blessing_ring != null and is_instance_valid(_blessing_ring):
 		_blessing_ring.visible = shown
+	# Same rule for the crit buff ring.
+	if _crit_buff_ring != null and is_instance_valid(_crit_buff_ring):
+		_crit_buff_ring.visible = shown
 
 
 func _has_ally_within_view() -> bool:
@@ -1229,6 +1251,49 @@ func apply_blessing(duration: float, source_team: int = -1) -> void:
 
 func get_blessing_damage_multiplier() -> float:
 	return 1.1 if blessing_timer > 0.0 else 1.0
+
+
+## Remaining Golden Blessing seconds (0 = no buff), mirrored from the server's
+## team deadline in state/bot snapshots.
+func blessing_remaining() -> float:
+	return maxf(blessing_timer, 0.0)
+
+
+## Network repair path for a human ally's puppet: same rules as apply_blessing,
+## idempotent, so repeating it at 12 Hz neither stacks the rune nor the timer.
+func apply_blessing_until(remaining: float) -> void:
+	if remaining <= 0.0:
+		return
+	apply_blessing(remaining)
+
+
+## Crit buff/channel ring on the puppet ("Жажда крови", "100% Крит"). The
+## owner reports the remaining seconds in state/bot snapshots; repeating it
+## only extends the same ring.
+func apply_crit_buff_until(remaining: float) -> void:
+	if dead or remaining <= 0.0:
+		return
+	crit_buff_timer = maxf(crit_buff_timer, minf(remaining, 5.0))
+	if _crit_buff_ring != null and is_instance_valid(_crit_buff_ring):
+		_crit_buff_ring.visible = true
+		return
+	var ring_color := Color(1.0, 0.28, 0.2) if hero_class == HeroUnit.Cls.WARRIOR else Color(0.72, 1.0, 0.35)
+	_crit_buff_ring = FxUtils.soft_ground_glow(1.9, Color(ring_color.r, ring_color.g, ring_color.b, 0.9), 0.0, 0.5)
+	_crit_buff_ring.name = "RemoteCriticalBuffRing"
+	# The puppet's origin sits at hero height (same offset as the blessing).
+	_crit_buff_ring.position = Vector3(0.0, -0.70, 0.0)
+	_crit_buff_ring.visible = not occluded_from_player and not _bush_visual_hidden
+	add_child(_crit_buff_ring)
+
+
+func _update_crit_buff(delta: float) -> void:
+	if crit_buff_timer <= 0.0:
+		return
+	crit_buff_timer = maxf(0.0, crit_buff_timer - delta)
+	if crit_buff_timer == 0.0 and _crit_buff_ring != null:
+		if is_instance_valid(_crit_buff_ring):
+			_crit_buff_ring.queue_free()
+		_crit_buff_ring = null
 
 
 func _update_blessing(delta: float) -> void:

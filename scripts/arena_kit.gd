@@ -10,7 +10,7 @@ const BUSH_SCENE: PackedScene = preload("res://assets/kaykit_arena/forest/Bush_4
 # вместе, чтобы спрятаться можно было ровно там, где стоит куст.
 const BUSH_SCALE := 1.5
 const BUSH_TARGET_HEIGHT := 2.3 * BUSH_SCALE
-const BUSH_SHELTER_RADIUS := 3.9 * BUSH_SCALE
+const BUSH_SHELTER_RADIUS := 2.0 * BUSH_SCALE
 const BUSH_CLUSTER_SPREAD := BUSH_SCALE
 const BUSH_PAIR_HALF_SPACING := 1.5
 const NAVIGATION_SOURCE_GROUP := "navigation_mesh_source_group"

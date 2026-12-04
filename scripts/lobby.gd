@@ -236,6 +236,9 @@ var preview_root: Node3D
 var preview_camera: Camera3D
 var preview_hero: HeroUnit
 var preview_class := -1
+## Side of the showcase stand. The wardrobe previews one battle side at a time:
+## a click on another hero/side only moves the stand, a second click equips.
+var preview_side := SkinCatalog.SIDE_LIGHT
 var preview_weapon_signature := ""
 var preview_skin_signature := ""
 var preview_render_generation := 0
@@ -1861,20 +1864,18 @@ func _refresh_shop() -> void:
 	var page_count := _shop_page_count()
 	shop_page = clampi(shop_page, 0, page_count - 1)
 	var start := shop_page * columns
-	var shown := 0
 	shop_last_card_size = _shop_card_metrics()
 	if items.is_empty():
+		# The row itself is ALIGNMENT_CENTER, so a lone card must shrink and let
+		# the box centre it. An EXPAND_FILL card (or trailing spacers) eats the
+		# free space on the right and pushes everything to the left edge.
 		var empty_card := PanelContainer.new()
-		empty_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		empty_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		empty_card.add_theme_stylebox_override("panel", _panel_style(Color(0.3, 0.36, 0.48, 0.6), Color(0.055, 0.07, 0.105, 0.9)))
 		var empty_label := _make_label("Для этого героя товаров пока нет", 16, Color(0.6, 0.66, 0.76))
 		empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		empty_card.add_child(empty_label)
 		shop_cards_row.add_child(empty_card)
-		for i in range(columns - 1):
-			var spacer := Control.new()
-			spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			shop_cards_row.add_child(spacer)
 	else:
 		for i in range(start, mini(items.size(), start + columns)):
 			var shop_card := _make_shop_card(items[i])
@@ -1883,11 +1884,9 @@ func _refresh_shop() -> void:
 				shop_card.set_meta("weapon_icon_key",
 					_weapon_icon_key(int(items[i]["id"]), shop_class))
 			shop_cards_row.add_child(shop_card)
-			shown += 1
-		for i in range(columns - shown):
-			var spacer := Control.new()
-			spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			shop_cards_row.add_child(spacer)
+		# No trailing SIZE_EXPAND_FILL spacers: the HBox is ALIGNMENT_CENTER and
+		# centres the group by itself. Spacers would take all free space on the
+		# right, which is exactly what pinned a short page to the left.
 	if shop_page_label != null:
 		shop_page_label.text = "%d / %d" % [shop_page + 1, page_count]
 
@@ -2761,9 +2760,14 @@ func _refresh_weapon_shop() -> void:
 	# Показываем только оружие текущего героя: воину мечи/топоры, фее луки,
 	# магу посохи. У каждого класса три предмета разной редкости.
 	var shop_weapons: Array[int] = WeaponCatalog.item_ids_for_class(selected_class)
+	var preview_skin := _preview_skin_id()
 	var inventory_weapons: Array[int] = []
 	for weapon_id in WeaponCatalog.all_item_ids_for_class(selected_class):
-		if int(weapon_id) in MetaProgression.unlocked_weapons:
+		# Only what the hero on the stand can actually wear: the Minion's
+		# wardrobe must not offer the Barbarian's shield (and the reverse).
+		if not (int(weapon_id) in MetaProgression.unlocked_weapons):
+			continue
+		if WeaponCatalog.fits_skin(int(weapon_id), preview_skin):
 			inventory_weapons.append(int(weapon_id))
 	for weapon_id in weapon_cards.keys():
 		var shop_card := weapon_cards[weapon_id] as Control
@@ -2772,7 +2776,8 @@ func _refresh_weapon_shop() -> void:
 	for weapon_id in weapon_inventory_cards.keys():
 		var inventory_card := weapon_inventory_cards[weapon_id] as Control
 		if inventory_card != null:
-			# The inventory is a wardrobe, not a second shop: only owned items.
+			# The inventory is a wardrobe, not a second shop: only owned items
+			# that fit the skin currently on the stand.
 			inventory_card.visible = int(weapon_id) in inventory_weapons
 	for weapon_id in weapon_buttons.keys():
 		var button := weapon_buttons[weapon_id] as Button
@@ -2801,7 +2806,15 @@ func _refresh_weapon_shop() -> void:
 			button.visible = owned and not equipped
 			button.disabled = false
 		_apply_inventory_card_state(weapon_inventory_cards.get(weapon_id) as PanelContainer, equipped, owned)
-	var default_active := equipped_weapon == 0 and equipped_shield == 0
+	# A worn item that does not fit the skin on the stand is hidden and ignored:
+	# the body then shows the skin's own gear, so the «Стандарт» row is active.
+	var weapon_on_stand := 0
+	if equipped_weapon != 0 and WeaponCatalog.fits_skin(equipped_weapon, preview_skin):
+		weapon_on_stand = equipped_weapon
+	var shield_on_stand := 0
+	if equipped_shield != 0 and WeaponCatalog.fits_skin(equipped_shield, preview_skin):
+		shield_on_stand = equipped_shield
+	var default_active := weapon_on_stand == 0 and shield_on_stand == 0
 	if default_weapon_icon != null:
 		default_weapon_icon.texture = _weapon_card_icon(0)
 		if default_weapon_card != null:
@@ -2826,9 +2839,9 @@ func _refresh_weapon_shop() -> void:
 		if skin_card != null:
 			skin_card.visible = int(skin_id) in allowed_skins
 	# Two slots per class: a skin card is "Надето" when its own side's slot
-	# resolves to it. Slot 0 means that side's default body, so the Light
-	# "Стандарт" card is active when the Light slot is empty and the free Dark
-	# default card is active when the Dark slot is empty.
+	# resolves to it AND that side is the one on the stand. A worn skin of the
+	# other side stays one click away as «Выбрать»: the first click moves the
+	# showcase, never the equipment.
 	var equipped_light := MetaProgression.get_equipped_skin(hero_key, SkinCatalog.SIDE_LIGHT)
 	var equipped_dark := MetaProgression.get_equipped_skin(hero_key, SkinCatalog.SIDE_DARK)
 	for skin_id in skin_inventory_statuses.keys():
@@ -2841,18 +2854,24 @@ func _refresh_weapon_shop() -> void:
 			1 if skin_side == SkinCatalog.SIDE_DARK else 0,
 			selected_class
 		)
-		var skin_active := skin_owned and worn_on_side == int(skin_id)
+		var side_on_stand := skin_side == preview_side
+		var skin_active := skin_owned and side_on_stand and worn_on_side == int(skin_id)
+		# The card of the skin currently on the stand keeps the gold frame even
+		# when the click only selected it: that is what «Выбрать» just did.
+		var on_stand := skin_owned and int(skin_id) == preview_skin
 		skin_status.text = "Надето"
 		var skin_ribbon := skin_status.get_parent() as Control
 		if skin_ribbon != null:
 			skin_ribbon.visible = skin_active
 		var skin_button := skin_inventory_buttons.get(skin_id) as Button
 		if skin_button != null:
-			skin_button.text = "Надеть"
+			skin_button.text = "Надеть" if side_on_stand else "Выбрать"
 			skin_button.visible = skin_owned and not skin_active
 			skin_button.disabled = false
-		_apply_inventory_card_state(skin_inventory_cards.get(skin_id) as PanelContainer, skin_active, skin_owned)
-	var default_skin_active := equipped_light == 0
+		_apply_inventory_card_state(skin_inventory_cards.get(skin_id) as PanelContainer, on_stand, skin_owned)
+	# «Стандарт» is the Light slot's base body, so it follows the Light side.
+	var light_on_stand := preview_side == SkinCatalog.SIDE_LIGHT
+	var default_skin_active := light_on_stand and preview_skin == 0
 	if default_skin_icon != null:
 		default_skin_icon.texture = load("res://assets/ui/heroes/%s" % ["warrior_face.webp", "mage_face.webp", "archer_face.webp"][selected_class]) as Texture2D
 	if default_skin_status != null:
@@ -2861,7 +2880,7 @@ func _refresh_weapon_shop() -> void:
 		if default_skin_ribbon != null:
 			default_skin_ribbon.visible = default_skin_active
 	if default_skin_button != null:
-		default_skin_button.text = "Надеть"
+		default_skin_button.text = "Надеть" if light_on_stand else "Выбрать"
 		default_skin_button.visible = not default_skin_active
 		default_skin_button.disabled = false
 	_apply_inventory_card_state(default_skin_card, default_skin_active, true)
@@ -3112,7 +3131,9 @@ func _make_inventory_card(
 ) -> Dictionary:
 	var mobile := DeviceProfile.mobile_ui
 	var art_size := Vector2(48, 64) if mobile else Vector2(72, 86)
-	var action_size := Vector2(72, 30) if mobile else Vector2(96, 32)
+	# «Выбрать» is two letters wider than «Надеть»; on a phone the 72 px pill
+	# clipped it, so the wardrobe action gets its own mobile width.
+	var action_size := Vector2(88, 30) if mobile else Vector2(96, 32)
 	var card := PanelContainer.new()
 	card.name = node_name
 	# Fixed row height: the thumb plus the 6+6 px card margins. Every card in the
@@ -4297,13 +4318,45 @@ func _build_hero_preview_stage() -> void:
 	preview_camera.current = true
 
 
+## 0 = Light, 1 = Dark. `HeroUnit.setup` and `SkinCatalog.effective_skin_id`
+## both take the team number, while the wardrobe stores the side string.
+func _preview_team() -> int:
+	return 1 if preview_side == SkinCatalog.SIDE_DARK else 0
+
+
+## The body the stand shows: the chosen side's slot of the selected class,
+## resolved through the same side rule the battle uses. 0 = that side's base rig.
+func _preview_skin_id() -> int:
+	var character_key := WeaponCatalog.class_key(selected_class)
+	if character_key.is_empty():
+		return 0
+	return SkinCatalog.effective_skin_id(
+		MetaProgression.get_equipped_skin(character_key, preview_side),
+		_preview_team(),
+		selected_class
+	)
+
+
+## Follow the class change: the stand starts on the side of the skin the player
+## equipped last for that hero (0 / Light skins -> Light).
+func _sync_preview_side() -> void:
+	var character_key := WeaponCatalog.class_key(selected_class)
+	if character_key.is_empty():
+		preview_side = SkinCatalog.SIDE_LIGHT
+		return
+	preview_side = SkinCatalog.side_of(MetaProgression.get_equipped_skin(character_key))
+
+
 func _refresh_hero_preview() -> void:
 	if preview_root == null:
 		return
 	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
-	var skin_id := MetaProgression.get_equipped_skin(character_key)
-	var signature := "%d:%d:%d" % [selected_class, MetaProgression.get_equipped_weapon(character_key), skin_id]
-	var skin_signature := "%d:%d" % [selected_class, skin_id]
+	var skin_id := _preview_skin_id()
+	var signature := "%d:%d:%d:%d" % [
+		selected_class, _preview_team(),
+		MetaProgression.get_equipped_weapon(character_key), skin_id,
+	]
+	var skin_signature := "%d:%d:%d" % [selected_class, _preview_team(), skin_id]
 	_refresh_preview_caption(skin_id)
 	if preview_hero != null and is_instance_valid(preview_hero) and preview_class == selected_class and preview_skin_signature == skin_signature:
 		# Same model/skin, only the weapon changed. Re-applying the gear is much
@@ -4325,7 +4378,9 @@ func _refresh_hero_preview() -> void:
 		preview_hero.queue_free()
 	preview_hero = HeroUnit.new()
 	preview_root.add_child(preview_hero)
-	preview_hero.setup(null, selected_class, 0, false)
+	# The body is read inside setup(), so the side's skin must be set first.
+	preview_hero.preview_skin_id = skin_id
+	preview_hero.setup(null, selected_class, _preview_team(), false)
 	preview_hero.set_physics_process(false)
 	preview_hero.set_preview_mode(true)
 	# Feet rest on the riser (top at y = +0.025).
@@ -4970,29 +5025,31 @@ func _rotate_about(base: Transform3D, pivot: Vector3, turn: Basis) -> Transform3
 	return Transform3D(turn * base.basis, pivot + turn * (base.origin - pivot))
 
 
-## Bottom caption: equipped skin (or the base look) plus its rarity, with the
-## hero class so the panel still says who is on the stand.
+## Bottom caption: the skin on the stand (or the base look) plus its rarity and
+## side, with the hero class so the panel still says who is on the stand.
 func _refresh_preview_caption(skin_id: int) -> void:
 	if preview_name_label == null or preview_rarity_label == null:
 		return
+	var side_label := "Тьма" if preview_side == SkinCatalog.SIDE_DARK else "Свет"
 	var skin := SkinCatalog.get_item(skin_id)
 	if skin.is_empty():
 		preview_name_label.text = "Стандартный вид"
-		# The lobby has no battle side yet, so the showcase keeps the Light
-		# human default and names the Dark default for THIS class.
+		# Only the Light slot can be empty (a Dark slot always resolves to that
+		# class's free skeleton), so this caption names the Light base body and
+		# keeps the free Dark default of THIS class one click away.
 		var dark_default := SkinCatalog.get_item(
 			SkinCatalog.default_skin_for_class(selected_class))
 		var dark_name := String(dark_default.get("short_name", "Скелет"))
-		preview_rarity_label.text = "%s · Базовый · За Тьму: %s" % [_hero_display_name(), dark_name]
+		preview_rarity_label.text = "%s · Базовый · Свет · Тьма: %s" % [_hero_display_name(), dark_name]
 		preview_rarity_label.add_theme_color_override("font_color", Color(0.62, 0.68, 0.78))
 		return
 	var tier := String(skin.get("tier", ""))
 	preview_name_label.text = String(skin.get("short_name", skin["name"]))
 	var skin_label := String(skin.get("label", ""))
 	if not skin_label.is_empty():
-		preview_rarity_label.text = skin_label
+		preview_rarity_label.text = "%s · %s" % [skin_label, side_label]
 	else:
-		preview_rarity_label.text = "%s · %s" % [_hero_display_name(), ("Легендарный скин" if not tier.is_empty() else "Скин")]
+		preview_rarity_label.text = "%s · %s · %s" % [_hero_display_name(), side_label, ("Легендарный скин" if not tier.is_empty() else "Скин")]
 	preview_rarity_label.add_theme_color_override("font_color",
 		Color(0.78, 0.55, 1.0) if tier == "Тьма" else RARITY_COLORS.get("Скин", GOLD))
 
@@ -5227,8 +5284,14 @@ func _on_default_weapon_pressed() -> void:
 
 
 func _on_default_skin_pressed() -> void:
-	# The «Стандарт» card is the Light slot's default body; the Dark default
-	# is its own free wardrobe card.
+	# The «Стандарт» card is the Light slot's default body. A click while the
+	# stand shows the Dark side only moves the showcase to Light; the next click
+	# equips the base body.
+	if preview_side != SkinCatalog.SIDE_LIGHT:
+		preview_side = SkinCatalog.SIDE_LIGHT
+		_save_selection()
+		_refresh_selection()
+		return
 	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
 	MetaProgression.set_equipped_skin(character_key, 0, SkinCatalog.SIDE_LIGHT)
 	_refresh_hero_cards()
@@ -5244,12 +5307,23 @@ func _on_inventory_skin_pressed(skin_id: int) -> void:
 	var skin := SkinCatalog.get_item(skin_id)
 	if skin.is_empty():
 		return
-	var character_key := WeaponCatalog.class_key(int(skin["class"]))
+	var skin_class := int(skin["class"])
+	var skin_side := SkinCatalog.side_of(skin_id)
+	var character_key := WeaponCatalog.class_key(skin_class)
 	if character_key.is_empty():
+		return
+	# The wardrobe is a showcase first: a click on another hero or another side
+	# only moves the stand there. A click on the hero already on the stand (and
+	# not yet wearing this skin) equips it.
+	if skin_class != selected_class or skin_side != preview_side:
+		selected_class = skin_class
+		preview_side = skin_side
+		_save_selection()
+		_refresh_selection()
 		return
 	# Each skin owns its side's slot: a Light card equips Light, a Dark card
 	# equips Dark, so a class can wear both at once.
-	MetaProgression.set_equipped_skin(character_key, skin_id, SkinCatalog.side_of(skin_id))
+	MetaProgression.set_equipped_skin(character_key, skin_id, skin_side)
 	_refresh_hero_cards()
 	_refresh_avatar()
 	_refresh_weapon_shop()
@@ -5259,6 +5333,10 @@ func _on_inventory_skin_pressed(skin_id: int) -> void:
 func _on_inventory_weapon_pressed(weapon_id: int) -> void:
 	if not weapon_id in MetaProgression.unlocked_weapons:
 		_open_shard_shop()
+		return
+	# Only items the hero on the stand can wear are on screen; a stale click
+	# (the stand changed under the pointer) must not equip an invisible item.
+	if not WeaponCatalog.fits_skin(weapon_id, _preview_skin_id()):
 		return
 	var weapon_character := _weapon_character_key(weapon_id)
 	if weapon_character.is_empty():
@@ -5559,7 +5637,13 @@ func _set_nickname_status(message: String, color: Color) -> void:
 
 
 func _open_player_menu() -> void:
+	# Open on the look the player actually wears (last equipped skin of the
+	# selected hero); the wardrobe can then browse either side from there.
+	_sync_preview_side()
 	_refresh_player_menu()
+	# The wardrobe action labels depend on the side on the stand («Надеть» vs
+	# «Выбрать»), so they must be rebuilt for the synced side as well.
+	_refresh_weapon_shop()
 	player_menu_overlay.visible = true
 	# The preview only renders on change; make sure it draws once after the
 	# overlay actually becomes visible.
@@ -6177,6 +6261,7 @@ func _refresh_stats() -> void:
 
 func _cycle_selected_hero(direction: int) -> void:
 	selected_class = wrapi(selected_class + direction, 0, HERO_NAMES.size())
+	_sync_preview_side()
 	_save_selection()
 	_refresh_selection()
 
@@ -6748,6 +6833,7 @@ func _show_level_up_banner(character_level: int) -> void:
 
 func _on_side_card_pressed(slot: int) -> void:
 	selected_class = slot_classes[slot]
+	_sync_preview_side()
 	_save_selection()
 	_refresh_selection()
 

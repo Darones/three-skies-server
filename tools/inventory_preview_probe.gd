@@ -49,6 +49,7 @@ var audit_ids: Array = []
 var audit_skin := 0
 
 const WeaponCatalog = preload("res://scripts/weapon_catalog.gd")
+const SkinCatalog = preload("res://scripts/skin_catalog.gd")
 const AUDIT_DIR := "res://ui_shots/weapon_audit"
 
 
@@ -173,6 +174,8 @@ func _ready() -> void:
 	await _frames(8)
 	# The warrior skin card: 3:4 art, no crop.
 	await _shot("qa_shop_skin_card_%s" % tag)
+
+	await _check_wardrobe_sides()
 
 	print("INVENTORY_PREVIEW_FAILURES=%d" % failures)
 	print("INVENTORY_PREVIEW_DIR=", ProjectSettings.globalize_path(OUT_DIR))
@@ -938,9 +941,21 @@ func _node_mesh_aabb(node: Node) -> AABB:
 
 func _set_audit_weapon(cls: int, weapon_id: int) -> void:
 	var key: String = String(WeaponCatalog.CLASS_KEYS[cls])
-	MetaProgression.equipped_skins[key] = audit_skin
+	# Catalogue items are authored for specific skins, and the wardrobe now
+	# previews (and filters) by the skin on the stand: a barbarian axe on the
+	# base warrior body would not render at all. Put a fitting skin on the stand
+	# first, then equip the item.
+	var skin := int(audit_skin)
+	if int(weapon_id) > 0:
+		var skins: Array = WeaponCatalog.get_item(int(weapon_id)).get("skins", [])
+		if not skins.is_empty() and not int(skin) in skins:
+			skin = int(skins[0])
+	var side := SkinCatalog.side_of(skin)
+	MetaProgression.equipped_skins[key] = skin if side == SkinCatalog.SIDE_LIGHT else 0
+	MetaProgression.equipped_dark_skins[key] = skin if side == SkinCatalog.SIDE_DARK else 0
 	MetaProgression.equipped_weapons[key] = weapon_id
 	lobby.set("selected_class", cls)
+	lobby.set("preview_side", side)
 	lobby.call("_refresh_selection")
 	lobby.call("_refresh_weapon_shop")
 	lobby.call("_refresh_hero_preview")
@@ -1343,6 +1358,70 @@ func _check_cards() -> void:
 		for i in 10:
 			await get_tree().process_frame
 		_check(hover_card.scale.x < 1.01, "mouse exit drops the card back")
+
+
+## New wardrobe model (04.12.2026): the stand previews one battle side at a
+## time. The first click on a skin only moves the showcase to that hero/side and
+## never equips; the second click (button «Надеть») equips. Weapons and shields
+## follow the skin on the stand.
+func _check_wardrobe_sides() -> void:
+	lobby.call("_close_shard_shop")
+	await _frames(6)
+	MetaProgression.unlocked_weapons.append(304)
+	MetaProgression.unlocked_weapons.append(305)
+	MetaProgression.equipped_skins["warrior"] = 0
+	MetaProgression.equipped_dark_skins["warrior"] = 0
+	MetaProgression.equipped_weapons["warrior"] = 0
+	lobby.set("selected_class", 0)
+	lobby.call("_open_player_menu")
+	await _frames(20)
+	_check(String(lobby.get("preview_side")) == SkinCatalog.SIDE_LIGHT,
+		"the stand opens on the light side of the base warrior")
+	_check(int(lobby.call("_preview_skin_id")) == 0, "the light base body is on the stand")
+	var skin_buttons := lobby.get("skin_inventory_buttons") as Dictionary
+	var minion_button := skin_buttons.get(5) as Button
+	_check(minion_button != null and minion_button.text == "Выбрать",
+		"a skin of the other side offers «Выбрать» (got '%s')"
+			% ("" if minion_button == null else minion_button.text))
+	# First click: only the stand moves to the Minion, nothing is equipped.
+	lobby.call("_on_inventory_skin_pressed", 5)
+	await _frames(24)
+	_check(String(lobby.get("preview_side")) == SkinCatalog.SIDE_DARK,
+		"clicking the Minion card moves the showcase to the Dark side")
+	_check(int(lobby.call("_preview_skin_id")) == 5, "the Minion body is on the stand")
+	_check(MetaProgression.get_equipped_skin("warrior", SkinCatalog.SIDE_DARK) == 0,
+		"the first click does not equip the skin")
+	_check(_preview_name_text() == "Миньон",
+		"the showcase caption follows the selection (got '%s')" % _preview_name_text())
+	_check(_preview_rarity_text().contains("Тьма"),
+		"the caption names the Dark side (got '%s')" % _preview_rarity_text())
+	# Weapons and shields follow the skin: the Barbarian's shield leaves the
+	# Minion's wardrobe, the skeleton shields stay.
+	var weapon_cards := lobby.get("weapon_inventory_cards") as Dictionary
+	var barbarian_shield := weapon_cards.get(304) as Control
+	var skeleton_shield := weapon_cards.get(305) as Control
+	_check(barbarian_shield != null and not barbarian_shield.visible,
+		"the Barbarian shield is hidden on the Minion")
+	_check(skeleton_shield != null and skeleton_shield.visible,
+		"the skeleton shield is offered on the Minion")
+	var minion_selected := skin_buttons.get(5) as Button
+	_check(minion_selected != null and minion_selected.text == "Надеть",
+		"the skin on the stand offers «Надеть»")
+	# Second click: now it equips the Dark slot.
+	lobby.call("_on_inventory_skin_pressed", 5)
+	await _frames(24)
+	_check(MetaProgression.get_equipped_skin("warrior", SkinCatalog.SIDE_DARK) == 5,
+		"the second click equips the Minion")
+	await _shot("qa_inventory_dark_side_%s" % tag)
+	# «Стандарт» first moves the stand back to Light, then equips the base body.
+	lobby.call("_on_default_skin_pressed")
+	await _frames(16)
+	_check(String(lobby.get("preview_side")) == SkinCatalog.SIDE_LIGHT,
+		"«Стандарт» switches the showcase back to the Light side")
+	_check(int(lobby.call("_preview_skin_id")) == 0, "the base warrior is back on the stand")
+	# Leave the saved loadout exactly as the probe found it (light Barbarian).
+	MetaProgression.set_equipped_skin("warrior", 0, SkinCatalog.SIDE_DARK)
+	MetaProgression.set_equipped_skin("warrior", 1, SkinCatalog.SIDE_LIGHT)
 
 
 func _check_shop_cards() -> void:

@@ -41,6 +41,10 @@ const BATTLE_AUDIO := preload('res://scripts/audio_preloader.gd')
 ## that the match scene holds its own references and the extra ones only cost
 ## RAM. The keeper drops them on its own, so a cancelled match cannot leak.
 const BATTLE_ASSET_KEEP_SECONDS := 8.0
+## Time the battle card spends on the scheduler's remaining warm steps after
+## this client said "ready". The server's match_begin ends it earlier, so this
+## is a ceiling, never an added wait.
+const WARM_REMAINDER_BUDGET_USEC := 8000000
 const SkinCatalog = preload('res://scripts/skin_catalog.gd')
 ## The tutorial loading card draws the Welcome key art: the three heroes on the
 ## podium start at ~42% of that 1376x768 image. With KEEP_ASPECT_COVERED on both
@@ -817,6 +821,33 @@ func _prepare_battle_loading() -> void:
 		_on_network_failed('Не удалось загрузить бой')
 		return
 	_send_battle_ready()
+	# Ready is sent, so the server no longer waits on this client's warmup: the
+	# card now stands until match_begin. That wait is free time — spend it on the
+	# scheduler's remaining steps (the dark skins and the weapon/shield meshes
+	# that make the first clash hitch). _on_match_began stops it at once.
+	await _finish_warm_remainder()
+
+
+## Continues the lobby/tutorial WarmScheduler queue on the battle loading card.
+## Polls `is_remaining()` instead of awaiting the autoload (a coroutine called
+## through Object.call is not reliably awaitable), the same contract WarmupFlow
+## uses. Returns immediately when there is nothing left or no progress was made.
+func _finish_warm_remainder() -> void:
+	var scheduler := get_node_or_null('/root/WarmScheduler')
+	if scheduler == null or not scheduler.has_method('begin_remaining'):
+		return
+	var deadline := Time.get_ticks_usec() + WARM_REMAINDER_BUDGET_USEC
+	if not bool(scheduler.call('begin_remaining', self, deadline)):
+		return
+	while bool(scheduler.call('is_remaining')):
+		if not is_inside_tree():
+			break
+		if transition_started:
+			# The match opened (or the flow failed) before the deadline: stop the
+			# hidden draw now instead of leaving it running behind another screen.
+			scheduler.call('leave_scene', self)
+			break
+		await get_tree().process_frame
 
 
 func _send_battle_ready() -> void:
@@ -1315,8 +1346,8 @@ func _build_screen() -> void:
 	# the band above them (owner: logo as big as the band allows).
 	title.anchor_left = 0.395
 	title.anchor_right = 0.605
-	title.anchor_top = 0.226 if mobile else 0.29
-	title.anchor_bottom = 0.26 if mobile else 0.33
+	title.anchor_top = 0.125 if mobile else 0.29
+	title.anchor_bottom = 0.159 if mobile else 0.33
 	add_child(title)
 	title_label = title
 	# Private room chip: a small corner line, so the owner never forgets which
@@ -1473,7 +1504,10 @@ func _apply_team_panel_anchors(panel: PanelContainer, team_index: int) -> void:
 	# the screen centre and the VS badge lands exactly in the middle.
 	panel.anchor_left = 0.035 if team_index == 0 else 0.605
 	panel.anchor_right = 0.395 if team_index == 0 else 0.965
-	panel.anchor_top = 0.226 if mobile else 0.29
+	# The phone roster starts higher than the desk one: its cards carry a face
+	# and two text lines, and at 390 px tall the old 0.226 top left ~40 px per
+	# card. The bottom stays at the tip-block line, the only free edge.
+	panel.anchor_top = 0.125 if mobile else 0.29
 	panel.anchor_bottom = 0.648 if mobile else 0.735
 
 
@@ -1585,10 +1619,9 @@ func _apply_slot_visual(team_index: int, slot_index: int) -> void:
 	(slot['spinner'] as Control).visible = searching
 	(slot['class'] as Label).visible = not searching
 	var name_label := slot['name'] as Label
-	var s := _ui_scale()
 	if searching:
 		name_label.text = GHOST_SLOT_TEXT
-		name_label.add_theme_font_size_override('font_size', maxi(14, int(round(15.0 * s))))
+		name_label.add_theme_font_size_override('font_size', _ghost_font())
 		name_label.add_theme_color_override('font_color', Color(0.70, 0.76, 0.88, 0.72))
 	else:
 		var fonts := _roster_fonts()
@@ -1820,7 +1853,7 @@ func _layout_header() -> void:
 		return
 	var pad := float(maxi(6, int(round(12.0 * _ui_scale()))))
 	# Same anchors as _apply_team_panel_anchors() / _build_screen() title.
-	var columns_top := (0.226 if DeviceProfile.mobile_ui else 0.29) * view.y
+	var columns_top := (0.125 if DeviceProfile.mobile_ui else 0.29) * view.y
 	var gap_left := 0.395 * view.x
 	var gap_right := 0.605 * view.x
 	var title_h := _label_line_height(title_label, 22.0)
@@ -1900,24 +1933,32 @@ func _layout_roster() -> void:
 		var inner_h := panel_h - float(panel_pad) * 2.0
 		var card_h := int(floor((inner_h - float(heading_h) - float(gap) * SLOTS_PER_TEAM) / float(SLOTS_PER_TEAM)))
 		card_h = maxi(card_h, 38)
-		var avatar := clampi(
-			card_h - maxi(6, int(round(9.0 * s))),
-			28,
-			maxi(40, int(round(64.0 * s)))
-		)
-		# Cards no longer stretch over the whole column: a plate of ~60% of the
-		# inner width (280 px floor on the wide phone), centred, so the empty
-		# right half under the nickname is gone (owner: "бесполезно длинные").
+		# Phone cards carry a readable face: the old 40 px cap froze the avatar
+		# at the same size on both phones ("пустые мелкие поля").
+		var avatar_margin := maxi(6, int(round(9.0 * s)))
+		var avatar_cap := maxi(40, int(round(64.0 * s)))
+		if DeviceProfile.mobile_ui:
+			avatar_margin = maxi(4, int(round(8.0 * s)))
+			avatar_cap = maxi(48, int(round(96.0 * s)))
+		var avatar := clampi(card_h - avatar_margin, 28, avatar_cap)
+		# The desk plate stays at ~60% of the inner width (280 px floor on the
+		# wide canvas), centred, so the empty right half under the nickname is
+		# gone (owner: "бесполезно длинные"). The phone override below fills it.
 		var panel_w := (panel.anchor_right - panel.anchor_left) * get_viewport_rect().size.x
 		var inner_w := panel_w - float(panel_pad) * 2.0
 		var card_w := inner_w * 0.60
-		if get_viewport_rect().size.x >= 1000.0:
-			card_w = maxf(card_w, minf(280.0, inner_w * 0.70))
-		card_w = clampf(card_w, 120.0, inner_w * 0.70)
-		var ghost_font := maxi(14, int(round(15.0 * s)))
+		if DeviceProfile.mobile_ui:
+			# The phone plate goes back to ~90% of the column: the roster is the
+			# main content of the screen and the 60% plate read as a small field.
+			card_w = clampf(inner_w * 0.90, 120.0, inner_w * 0.94)
+		else:
+			if get_viewport_rect().size.x >= 1000.0:
+				card_w = maxf(card_w, minf(280.0, inner_w * 0.70))
+			card_w = clampf(card_w, 120.0, inner_w * 0.70)
+		var ghost_font := _ghost_font()
 		# The fallback-augmented label is ~1.5x its design height, so the two text
 		# lines are pulled together on the phone to keep the card compact.
-		var text_sep := 0 if not DeviceProfile.mobile_ui else -maxi(4, int(round(8.0 * s)))
+		var text_sep := 0 if not DeviceProfile.mobile_ui else -maxi(5, int(round(10.0 * s)))
 		for slot_index in range(SLOTS_PER_TEAM):
 			var slot: Dictionary = team_slots[team_index][slot_index]
 			var card := slot['panel'] as PanelContainer
@@ -1948,20 +1989,28 @@ func _layout_roster() -> void:
 
 
 
-## Name and class sizes per canvas: 1440x734 keeps the desk sizes, the 960x540
-## phone canvas keeps two lines inside a ~55 px card and never goes below the
-## 14 px floor.
+## Name and class sizes per canvas: 1440x734 keeps the desk sizes, the phones
+## get a readable roster: the nickname and the class line are driven by the
+## viewport scale instead of the old 16/14 px floor on every phone.
 func _roster_fonts() -> Array[int]:
 	var s := _ui_scale()
-	var name_size := int(round(21.0 * s))
-	var sub_size := int(round(14.0 * s))
 	if DeviceProfile.mobile_ui:
-		name_size = maxi(name_size, 16)
-		sub_size = maxi(sub_size, 14)
-	else:
-		name_size = clampi(name_size, 16, 26)
-		sub_size = clampi(sub_size, 14, 18)
+		return [
+			clampi(int(round(40.0 * s)), 21, 26),
+			clampi(int(round(30.0 * s)), 17, 21),
+		]
+	var name_size := clampi(int(round(21.0 * s)), 16, 26)
+	var sub_size := clampi(int(round(14.0 * s)), 14, 18)
 	return [name_size, sub_size]
+
+
+## "Поиск..." placeholder: on the phone it follows the nickname size, on the
+## desk it keeps the old small ghost. Used by both the state change and the
+## resize pass, so the size never falls back after a network update.
+func _ghost_font() -> int:
+	if DeviceProfile.mobile_ui:
+		return int(_roster_fonts()[0])
+	return maxi(14, int(round(15.0 * _ui_scale())))
 
 
 ## Lobby-compatible adaptive scale (lobby.gd::_ui_scale): 1440x734 = 1.0.

@@ -53,8 +53,9 @@ func _init() -> void:
 			failures.append("weapon mesh does not exist: %s" % mesh_path)
 
 	# Every catalogue skin is warmed, so a player's own skin also never links in
-	# the middle of a fight (the brief only needs 4/6, the flow already does all).
-	for skin_id in SKIN_CATALOG.ORDER:
+	# the middle of a fight (the brief only needs 4/6, the flow already does all;
+	# WARDROBE_ORDER, because the free Dark defaults 5/6/7 are the roster's half).
+	for skin_id in SKIN_CATALOG.WARDROBE_ORDER:
 		var model := String((SKIN_CATALOG.get_item(int(skin_id)) as Dictionary).get("model", ""))
 		if not model.is_empty() and not hero_paths.has(model):
 			failures.append("catalogue skin %d model missing from warmup: %s" % [int(skin_id), model])
