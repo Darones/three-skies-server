@@ -11,6 +11,8 @@ extends SceneTree
 
 const SKIN_CATALOG := preload("res://scripts/skin_catalog.gd")
 const WARMUP_FLOW := preload("res://scripts/warmup_flow.gd")
+const WEAPON_CATALOG := preload("res://scripts/weapon_catalog.gd")
+const REMOTE_WARM_BODIES := preload("res://scripts/remote_warm_bodies.gd")
 
 # Meshes the two showcase bots render (see the imported character.tscn files).
 const BOT_WEAPON_MESHES := [
@@ -66,6 +68,37 @@ func _init() -> void:
 		"bot_skins": [4, 6],
 		"weapon_meshes": BOT_WEAPON_MESHES,
 	}
+	# The match scene draws every skin a roster can show as a RemotePlayer puppet
+	# in the real world (scripts/remote_warm_bodies.gd). A skin missing there
+	# links its body/gear on the guest's first fight frame.
+	var bodies: Array = REMOTE_WARM_BODIES.BODIES
+	var worn: Array[int] = []
+	for body in bodies:
+		if not body is Dictionary:
+			continue
+		var skin_id := int(body.get("skin", 0))
+		worn.append(skin_id)
+		if skin_id <= 0:
+			continue
+		var item: Dictionary = SKIN_CATALOG.get_item(skin_id)
+		if item.is_empty():
+			failures.append("remote warm skin %d is not in the catalogue" % skin_id)
+			continue
+		if int(item.get("class", -1)) != int(body.get("cls", -2)):
+			failures.append("remote warm skin %d is on class %d" % [skin_id, int(body.get("cls", -2))])
+		for slot in ["weapon", "shield"]:
+			var gear_id := int(body.get(slot, 0))
+			if gear_id <= 0:
+				continue
+			if WEAPON_CATALOG.get_item(gear_id).is_empty():
+				failures.append("remote warm skin %d has unknown %s %d" % [skin_id, slot, gear_id])
+			elif not WEAPON_CATALOG.fits_skin(gear_id, skin_id):
+				failures.append("remote warm skin %d cannot wear %s %d" % [skin_id, slot, gear_id])
+	for skin_id in SKIN_CATALOG.WARDROBE_ORDER:
+		if not worn.has(int(skin_id)):
+			failures.append("skin %d has no RemotePlayer warm body" % int(skin_id))
+	report["remote_bodies"] = bodies.size()
+	report["remote_skins"] = worn
 	_finish(failures, report)
 
 

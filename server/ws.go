@@ -117,9 +117,10 @@ const (
 	// silent slot is taken by a bot, which the late client can take back.
 	loadingReadyTimeout = 10 * time.Second
 	// matchBeginDelay is the shared countdown between match_begin and the first
-	// live frame. The client waits it out, so every player starts together
-	// instead of at the moment his own scene finished loading.
-	matchBeginDelay = 500 * time.Millisecond
+	// live frame. The client waits it out and shows 5·4·3·2·1 on top of the
+	// last five seconds, so every player starts together and the first cast
+	// (the staggered start cooldowns below) lands after the scene settled.
+	matchBeginDelay = 5500 * time.Millisecond
 
 	// crystalCarrierSilence is how long a carried shard may go without any
 	// application packet from its carrier before the anti-stall watchdog drops

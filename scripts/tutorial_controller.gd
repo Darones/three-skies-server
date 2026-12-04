@@ -169,6 +169,8 @@ func on_coin_collected() -> void:
 	stage = "go_shop"
 	_point_to(_shop_position(), OBJECTIVE_GOLD)
 	game.hud.call("show_tutorial_hint", "Монеты собраны. Иди в магазин")
+	# Calm walk to the stall: draw its model/label from the real spot now.
+	game.call_deferred("_warm_tutorial_view", "shop")
 
 
 func can_buy_item(item_id: String) -> bool:
@@ -366,6 +368,10 @@ func _begin_fountain() -> void:
 	stage = "go_fountain"
 	_point_to(_fountain_position(), OBJECTIVE_GOLD)
 	game.hud.call("show_tutorial_hint", "Сходи к Золотому колодцу и собери %d монет" % COINS_TO_COLLECT)
+	# Calm walk to the well: draw the fountain corner from the real spot, and
+	# finish the first-cast warm if the duel cut it short.
+	game.call_deferred("_warm_tutorial_view", "fountain")
+	game.call_deferred("_warm_tutorial_first_cast")
 
 
 func _start_team_fight_intro() -> void:
@@ -512,6 +518,8 @@ func _start_shell_lesson() -> void:
 	game.player.reset_for_tutorial_stage()
 	game.hud.call("show_tutorial_hint", "Финал · Оболочка: разбей её и забери Осколок")
 	_auto_advance("shell_intro", Callable(self, "_begin_shell_prepare"))
+	# 2.2 s calm beat: link the shell model/label/light before it appears.
+	game.call_deferred("_warm_tutorial_shell")
 	Stats.track("tutorial_stage", {"stage": "shell", "index": 4})
 
 

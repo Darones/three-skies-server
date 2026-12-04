@@ -62,6 +62,7 @@ var _last_frame_usec := 0
 var _first_skin_usec := -1
 var _first_skin_role_msec := -1
 var _max_frame_all_ms := 0.0
+var _max_frame_all_at_usec := 0
 var _max_frame_skin_window_ms := 0.0
 var _frames_skin_window := 0
 
@@ -216,7 +217,11 @@ func _process(_delta: float) -> void:
 	# first build is exactly the hitch this number exists for.
 	if _last_frame_usec > 0:
 		var frame_ms := float(now - _last_frame_usec) / 1000.0
-		_max_frame_all_ms = maxf(_max_frame_all_ms, frame_ms)
+		if frame_ms > _max_frame_all_ms:
+			_max_frame_all_ms = frame_ms
+			# Kept so the report can say WHERE the worst frame was: a negative
+			# value is before "live" (scene build / warm), positive is in the fight.
+			_max_frame_all_at_usec = now
 		if _first_skin_usec >= 0 and now - _first_skin_usec <= int(SKIN_APPEAR_WINDOW_SEC * 1_000_000.0):
 			_max_frame_skin_window_ms = maxf(_max_frame_skin_window_ms, frame_ms)
 			_frames_skin_window += 1
@@ -500,6 +505,9 @@ func _write_json() -> void:
 		"screenshots": screenshots,
 		"first_skin_live_msec": _first_skin_role_msec,
 		"max_frame_all_ms": snappedf(_max_frame_all_ms, 0.1),
+		"max_frame_all_at_live_ms": snappedf(
+			float(_max_frame_all_at_usec - live_usec) / 1000.0 if live_usec > 0 else -1.0, 1.0
+		),
 		"max_frame_skin_window_ms": snappedf(_max_frame_skin_window_ms, 0.1),
 		"frames_skin_window": _frames_skin_window,
 		"failures": fail_reasons,

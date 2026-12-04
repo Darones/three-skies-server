@@ -1,6 +1,13 @@
 extends Node3D
 
 const MATCH_LENGTH := 600.0
+# Start-of-match cooldown stagger. Every hero used to have all three skills
+# ready on the first live frame, so six heroes cast six ultimates in the same
+# second: a VFX/shader spike exactly when the phone is still settling. Each
+# hero instead starts with a deterministic, evenly spaced cooldown: 10 s
+# between heroes, 3 s between his own skills (18 distinct casts, 0..56 s).
+const START_CD_HERO_STEP := 10.0
+const START_CD_SKILL_STEP := 3.0
 # Respawn in normal and network matches is linear in the gold the player (or
 # the bot) earned during the match: 0g -> 15s, 1000g -> 19s, 1500g -> 21s,
 # 2000g+ -> 23s. Only the tutorial keeps the old flat pacing below.
@@ -83,6 +90,13 @@ const BOT_PREMIUM_SKINS := {
 	# archer keep their free class defaults (7 / 6) via the side rule.
 	1: {0: 4},
 }
+## Every body a match can show as a RemotePlayer — list lives in
+## scripts/remote_warm_bodies.gd (see its header for why each entry exists).
+const RemoteWarmBodies := preload("res://scripts/remote_warm_bodies.gd")
+## Stop starting new warm bodies after this. A single web link can take seconds
+## and cannot be interrupted, so this is a "do not keep going forever" guard, not
+## a frame budget. Normal runs finish far below it.
+const WARM_REMOTE_BUDGET_MS := 6000
 const UI_FONT := preload("res://assets/fonts/Philosopher-Regular.ttf")
 # First-clash assets. WarmupFlow draws them in its own World3D (separate
 # environment/fog/shadow state), which was not enough on Compatibility: the
@@ -97,6 +111,9 @@ const FIRST_CLASH_WARM_VFX := [
 	"res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_01.tscn",
 	"res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn",
 ]
+# Tutorial stages that must never share a frame with a warm draw: that is where
+# the lesson casts its first skills, projectiles and the shell.
+const TUTORIAL_COMBAT_STAGES := ["duel", "team_fight", "team_fight_final", "destroy_shell", "shell_prepare", "shell_telegraph"]
 const CLOUD_WALL_SHADER: Shader = preload("res://shaders/cloud_wall.gdshader")
 const FOG_OF_WAR_SHADER_PATH := "res://shaders/fog_of_war.gdshader"
 const FOG_VIEW_RADIUS := 10.0
@@ -212,7 +229,8 @@ var match_started := false
 # Shared start instant of the new loading phase: a local Time.get_ticks_msec()
 # deadline computed in loading_screen.gd from match_begin. The match scene is
 # allowed to build behind the class-select panel, but the first live frame may
-# not happen before it. 0 = start immediately (solo, tutorial, takeover).
+# not happen before it. 0 = no shared instant (tutorial, takeover); a solo
+# match counts down locally instead (see start_match).
 var network_start_local_ms := 0
 # Server state of a late entry: the bot's live HP/position/attacks. Applied to
 # the local hero right after spawn so the fight continues exactly there.
@@ -233,6 +251,16 @@ var first_clash_warm_ms := 0
 # warm from spawning anything once the fight is live (2026-11-29).
 var _combat_warm_running := false
 var _combat_warm_done := false
+# RemotePlayer body warm (one puppet per skin a match can show). It also runs
+# from game._ready for network clients, BEFORE the roster builds those puppets,
+# so a guest's first RemotePlayers reuse linked programs instead of linking
+# them in the frame they appear.
+var _remote_warm_running := false
+var _remote_warm_done := false
+# Roster/state entries that arrived while the skin warm was drawing. Built as
+# soon as the warm ends (see _drain_pending_remote_bodies).
+var _remote_pending: Dictionary = {}
+var _combat_warm_started_ms := 0
 var match_time := MATCH_LENGTH
 var time_up_announced := false
 var match_end_reason := ""
@@ -281,6 +309,17 @@ var tutorial_controller: Node = null
 ## True while game.gd's own tutorial model warm draws. The progressive scheduler
 ## stays out of that window so the tutorial never runs two warm viewports at once.
 var _tutorial_asset_warm_running := false
+## Tutorial first-cast warm (see _warm_tutorial_first_cast): the lesson skips the
+## match-only combat/ clash warms, so the first skill, hit, projectile and number
+## are linked here instead. `_done` latches it for the scene.
+var _tutorial_cast_warm_running := false
+var _tutorial_cast_warm_done := false
+var _tutorial_cast_warm_vp: SubViewport = null
+## Shell and fountain/shop views are warmed right before their lesson stages, in
+## the calm beat the controller leaves between stages.
+var _tutorial_shell_warm_running := false
+var _tutorial_shell_warm_done := false
+var _tutorial_view_warm_running := false
 var tutorial_dummy: HeroUnit = null
 var tutorial_bots: Array[HeroUnit] = []
 var tutorial_arrow: MeshInstance3D = null
@@ -574,6 +613,7 @@ func _warm_combat_world() -> void:
 	if _combat_warm_running or _combat_warm_done:
 		return
 	_combat_warm_running = true
+	_combat_warm_started_ms = Time.get_ticks_msec()
 	# Serialize with _warm_first_clash_world: both show/hide the pooled nodes.
 	var gate := Time.get_ticks_msec() + 1800
 	while _clash_warm_running and not _clash_warm_done and Time.get_ticks_msec() < gate:
@@ -667,6 +707,10 @@ func _finish_combat_warm(warm_viewport: SubViewport) -> void:
 		warm_viewport.queue_free()
 	_combat_warm_running = false
 	_combat_warm_done = true
+	if _combat_warm_started_ms > 0:
+		print("[CombatWarm] real-world combat warm done in %d ms" % (
+			Time.get_ticks_msec() - _combat_warm_started_ms
+		))
 
 
 ## Both base spawn clusters with the real heroes and their weapons.
@@ -825,49 +869,131 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 	if _warm_aborted(camera):
 		return
 
-	# A RemotePlayer of every class: the puppet rig, the default gear and the
-	# 2D name/HP tag that a second human brings into the match.
-	for cls in [0, 1, 2]:
-		if _warm_aborted(camera):
-			return
+	# A RemotePlayer of every skin a match can show: the puppet rig, the gear it
+	# falls back to and the 2D name/HP tag that a second human brings into the
+	# match. It owns its own viewport, so a network client can run it before the
+	# roster is built (see _setup_network_play).
+	await _warm_remote_bodies()
+
+
+## Draws one RemotePlayer puppet per entry of RemoteWarmBodies.BODIES in the real
+## match world: first at y = -100 (body, gear, tag, HP bar), then with the warm
+## camera over a real spawn point, so the directional shadow pass links the
+## depth program for a caster inside the light's shadow range too.
+##
+## The old pass drew only three puppets with `team = class % 2`, so the Dark
+## minion (5) and skeleton rogue (6) were never drawn in the real world: half of
+## every roster linked its body and fallback gear on the first fight frame.
+func _warm_remote_bodies() -> void:
+	if _remote_warm_done:
+		return
+	if _remote_warm_running:
+		# Another caller (start_match) owns the pass: wait for it instead of
+		# drawing a second set of puppets next to it.
+		var gate := Time.get_ticks_msec() + WARM_REMOTE_BUDGET_MS + 4000
+		while _remote_warm_running and not _remote_warm_done and Time.get_ticks_msec() < gate:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+		return
+	if state == "live" or tutorial_mode or not is_inside_tree():
+		return
+	_remote_warm_running = true
+	var started := Time.get_ticks_msec()
+	var deadline := started + WARM_REMOTE_BUDGET_MS
+	var warm_viewport := SubViewport.new()
+	warm_viewport.name = "RemoteWarmViewport"
+	warm_viewport.size = Vector2i(192, 192)
+	warm_viewport.own_world_3d = false
+	warm_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(warm_viewport)
+	var camera := Camera3D.new()
+	camera.fov = 70.0
+	camera.near = 0.1
+	camera.far = 250.0
+	camera.global_position = Vector3(0.0, -94.0, 8.0)
+	warm_viewport.add_child(camera)
+	camera.look_at(Vector3(0.0, -100.0, 0.0), Vector3.UP)
+	camera.current = true
+	var origin := Vector3(0.0, -100.0, 0.0)
+	var drawn := 0
+	var truncated := false
+	for _frame in 2:
+		await get_tree().process_frame
+	for body in RemoteWarmBodies.BODIES:
+		if state == "live" or not _alive_warm(camera):
+			break
+		if Time.get_ticks_msec() > deadline:
+			truncated = true
+			break
+		var cls := int(body.get("cls", 0))
+		var team := clampi(int(body.get("team", 0)), 0, 1)
 		var remote := REMOTE_PLAYER_SCRIPT.new() as Node3D
 		if remote == null:
 			continue
-		var remote_spawn := origin + Vector3(-2.0 + 2.0 * float(cls), 0.0, 0.0)
-		remote.name = "WarmRemotePlayer%d" % cls
+		var spawn := origin + Vector3(-2.0 + 2.0 * float(cls), 0.0, 0.0)
+		remote.name = "WarmRemoteBody%d" % drawn
 		remote.set("game", self)
 		add_child(remote)
-		remote.call("setup", 900000 + cls, {
-			"name": "Warm %d" % cls,
+		remote.call("setup", 900000 + drawn, {
+			"name": "Warm %d" % drawn,
 			"class": cls,
-			"team": cls % 2,
+			"team": team,
+			"skin_id": int(body.get("skin", 0)),
+			"weapon_id": int(body.get("weapon", 0)),
+			"shield_id": int(body.get("shield", 0)),
 			"bot": false,
 			"alive": true,
 			"has_state": true,
-			"position": remote_spawn,
+			"position": spawn,
 			"rotation": 0.0,
 		})
-		remote.global_position = remote_spawn
+		remote.global_position = spawn
 		# The fog rule would hide an enemy warm body's nickname and HP bar (the
 		# body is at y=-100, no ally within 10 m). RemotePlayer._refresh_visibility
 		# exempts warm ids; call it once so the tag is built for this draw.
 		remote.call("_refresh_visibility")
 		for _frame in 3:
 			await get_tree().process_frame
-		# Shadow pass: Godot only links the depth/shadow variants for a caster
-		# inside the DirectionalLight's shadow range. At y=-100 nothing casts, so
-		# the first real hero's shadow still linked two programs mid-fight (~5 s
-		# on the web Compatibility renderer). Put the same warm body on a real
-		# spawn spot for two frames: the class-select panel still covers it.
-		var shadow_spot: Vector3 = network_spot_for(cls % 2, cls)
-		remote.global_position = Vector3(shadow_spot.x, 0.76, shadow_spot.z)
+		# Shadow pass: Godot only links the depth/shadow variant for a caster
+		# inside the light's shadow range and in front of a camera. At y=-100 the
+		# body is out of the light's frustum, so the first real hero's shadow
+		# still linked two programs mid-fight (~5 s on the web Compatibility
+		# renderer). Move the WARM camera (not the puppet) over a real spawn spot
+		# and draw the same body there for two frames: the shadow links through
+		# this hidden viewport and the player never sees a duplicate doll.
+		camera.global_position = Vector3(0.0, 2.6, BASE_POSITION_Z - 7.6)
+		camera.look_at(Vector3(0.0, 1.2, BASE_POSITION_Z - 0.6), Vector3.UP)
+		var spot: Vector3 = network_spot_for(team, cls)
+		remote.global_position = Vector3(spot.x, 0.76, spot.z)
 		remote.call("_refresh_visibility")
 		for _frame in 2:
 			await get_tree().process_frame
 		remote.queue_free()
 		await get_tree().process_frame
-		if _warm_aborted(camera):
-			return
+		camera.global_position = Vector3(0.0, -94.0, 8.0)
+		camera.look_at(origin, Vector3.UP)
+		drawn += 1
+	if is_instance_valid(warm_viewport):
+		warm_viewport.queue_free()
+	_remote_warm_done = true
+	_remote_warm_running = false
+	# Bodies that arrived during the warm are built now, with every program hot.
+	_drain_pending_remote_bodies()
+	print("[RemoteWarm] bodies=%d/%d in %d ms%s" % [
+		drawn, RemoteWarmBodies.BODIES.size(), Time.get_ticks_msec() - started,
+		" (budget hit)" if truncated else "",
+	])
+
+
+## Builds the bodies that were held back while the warm owned the frame.
+func _drain_pending_remote_bodies() -> void:
+	if _remote_pending.is_empty():
+		return
+	var pending := _remote_pending
+	_remote_pending = {}
+	for player_id in pending.keys():
+		_on_remote_player_joined(int(player_id), pending[player_id])
 
 
 func _alive_warm(camera: Camera3D) -> bool:
@@ -1184,12 +1310,20 @@ func _warm_tutorial_assets() -> void:
 	# Huntress. No HeroUnit, no heroes/tutorial_bots entry: only the real rigs
 	# are rendered once off-screen, so the first spawn does not compile them.
 	#
-	# Light only, on purpose: the heavy _warm_combat_world/_warm_first_clash_vfx
-	# passes are match-only. Started from here they ran a second always-updating
-	# viewport of the real world plus their rigs, props and VFX while the lesson
-	# was already live, and the web tutorial dropped to 2 FPS (2026-11-29).
+	# Light rigs plus the three Dark skins every tutorial bot wears, on purpose:
+	# the heavy _warm_combat_world/_warm_first_clash_vfx passes are match-only.
+	# Started from here they ran a second always-updating viewport of the real
+	# world plus their rigs, props and VFX while the lesson was already live, and
+	# the web tutorial dropped to 2 FPS (2026-11-29).
 	if not tutorial_mode:
 		return
+	# One hidden viewport at a time: the first-cast warm owns the first seconds
+	# of the run to the center, this model warm finishes the rest of the recess.
+	var cast_gate := Time.get_ticks_msec() + 8000
+	while _tutorial_cast_warm_running and Time.get_ticks_msec() < cast_gate:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	_tutorial_asset_warm_running = true
 	var started := Time.get_ticks_msec()
 	await _warm_class_models([HeroUnit.Cls.FAIRY])
@@ -1197,8 +1331,414 @@ func _warm_tutorial_assets() -> void:
 		player.call("_set_crit_buff_ring", true)
 		player.call("_set_crit_buff_ring", false)
 	await _warm_class_models([HeroUnit.Cls.MAGE, HeroUnit.Cls.FAIRY])
+	# Every bot the lesson spawns (duel target, allies, waves) wears a Dark skin
+	# from SkinCatalog: the class warm above draws the Light rigs only, so the
+	# first bot spawn linked the skeleton body and its gear mid-lesson.
+	await _warm_skin_models([
+		SkinCatalog.default_skin_for_class(HeroUnit.Cls.WARRIOR),
+		SkinCatalog.default_skin_for_class(HeroUnit.Cls.MAGE),
+		SkinCatalog.default_skin_for_class(HeroUnit.Cls.FAIRY),
+	])
 	_tutorial_asset_warm_running = false
 	print("[Tutorial] warmup done ms=%d" % (Time.get_ticks_msec() - started))
+
+
+## Tutorial first-cast warm. The lesson deliberately skips _warm_combat_world and
+## _warm_first_clash_vfx (match-only: a second always-updating viewport next to a
+## live lesson took the web tutorial to 2 FPS, 2026-11-29). On Compatibility that
+## left the first skill, the first auto attack, the first projectile/root/beam
+## and the first damage number to link their programs inside the duel (0.1-2.3 s
+## each). This pass draws exactly that set in the REAL tutorial world
+## (own_world_3d = false) at y = -100, UPDATE_ONCE, one asset per frame with a
+## short gap, only while the player runs to the arena center, and it stops itself
+## at the first combat stage.
+func _warm_tutorial_first_cast() -> void:
+	if not tutorial_mode or not is_inside_tree():
+		return
+	if _tutorial_cast_warm_running or _tutorial_cast_warm_done:
+		return
+	_tutorial_cast_warm_running = true
+	var started := Time.get_ticks_msec()
+	# The pools are built in _ready; a fast start can get here before that.
+	var pools_deadline := Time.get_ticks_msec() + 1500
+	while not _pools_ready and Time.get_ticks_msec() < pools_deadline:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			_tutorial_cast_warm_running = false
+			return
+	if _tutorial_warm_aborted():
+		_tutorial_cast_warm_running = false
+		return
+	var origin := Vector3(0.0, -100.0, 0.0)
+	var vp := SubViewport.new()
+	vp.name = "TutorialCastWarmup"
+	vp.size = Vector2i(128, 128)
+	vp.own_world_3d = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(vp)
+	_tutorial_cast_warm_vp = vp
+	var warm_camera := Camera3D.new()
+	warm_camera.fov = 70.0
+	warm_camera.near = 0.1
+	warm_camera.far = 60.0
+	vp.add_child(warm_camera)
+	warm_camera.global_position = Vector3(0.0, -94.0, 8.0)
+	warm_camera.look_at(origin, Vector3.UP)
+	warm_camera.current = true
+	await _tutorial_warm_frame()
+
+	# 1. The six hit scenes hero.spawn_vfx() picks from: the warrior's first
+	# skill (hit_02), the fairy bot's bolt impact and every bigger hit.
+	for path in FIRST_CLASH_WARM_VFX:
+		if _tutorial_warm_aborted():
+			break
+		var packed := load(path) as PackedScene
+		if packed == null:
+			continue
+		var effect := packed.instantiate() as Node3D
+		if effect == null:
+			continue
+		add_child(effect)
+		effect.global_position = origin
+		effect.visible = true
+		# A draw alone links the surface shader; the particle process program is
+		# linked by the first simulation step (game.gd _warm_particles).
+		_warm_particles(effect)
+		# The exact state spawn_vfx() sets on a live hit: tinted emission, a lit
+		# OmniLight and the authored `main` clip.
+		for node in effect.find_children("*", "GeometryInstance3D", true, false):
+			var material := node.get("material_override") as StandardMaterial3D
+			if material != null:
+				material.emission_enabled = true
+				material.emission = Color.WHITE
+				material.emission_energy_multiplier = 1.6
+		for node in effect.find_children("*", "Light3D", true, false):
+			var light := node as Light3D
+			light.light_energy = 2.0
+			light.light_color = Color(1.0, 0.8, 0.4)
+		for node in effect.find_children("*", "AnimationPlayer", true, false):
+			var anim := node as AnimationPlayer
+			if anim.has_animation("main"):
+				anim.play("main")
+		await _tutorial_warm_frame()
+		await _tutorial_warm_frame()
+		effect.queue_free()
+		await get_tree().process_frame
+		await get_tree().create_timer(0.13).timeout
+
+	# The duel can start mid-pass: stop here without latching, the fountain beat
+	# calls this again and finishes the set in the next calm window.
+	if _tutorial_warm_aborted():
+		_abort_tutorial_cast_warm()
+		return
+
+	# 2. Pooled skill visuals: bursts, rings, root spikes, shell beams and
+	# projectiles are invisible until the first cast, so nothing else draws them.
+	if _pools_ready:
+		for entry in burst_pool:
+			var burst_node := entry.get("node") as CPUParticles3D
+			if burst_node != null:
+				burst_node.global_position = origin
+				burst_node.visible = true
+				burst_node.emitting = true
+		for entry in ring_pool:
+			var ring_node := entry.get("node") as MeshInstance3D
+			if ring_node != null:
+				ring_node.global_position = origin
+				ring_node.visible = true
+		for entry in root_spike_pool:
+			var spike_node := entry.get("node") as MeshInstance3D
+			if spike_node != null:
+				spike_node.global_position = origin
+				spike_node.visible = true
+		for entry in shell_beam_pool:
+			var beam_node := entry.get("node") as MeshInstance3D
+			if beam_node != null:
+				beam_node.global_position = origin
+				beam_node.visible = true
+		var bolt_drawn := false
+		for entry in projectile_pool:
+			var projectile_node := entry.get("node") as MeshInstance3D
+			if projectile_node == null:
+				continue
+			# The fairy bot fires the box bolt mesh; the warrior a sphere.
+			if not bolt_drawn and projectile_bolt_mesh != null:
+				projectile_node.mesh = projectile_bolt_mesh
+				bolt_drawn = true
+			else:
+				projectile_node.mesh = projectile_mesh
+			projectile_node.global_position = origin + Vector3(0.5, 0.0, 0.0)
+			projectile_node.visible = true
+		await _tutorial_warm_frame()
+		await _tutorial_warm_frame()
+		for entry in burst_pool:
+			var burst_node := entry.get("node") as CPUParticles3D
+			if burst_node != null:
+				burst_node.emitting = false
+				burst_node.visible = false
+		for entry in ring_pool:
+			var ring_node := entry.get("node") as MeshInstance3D
+			if ring_node != null:
+				ring_node.visible = false
+		for entry in root_spike_pool:
+			var spike_node := entry.get("node") as MeshInstance3D
+			if spike_node != null:
+				spike_node.visible = false
+		for entry in shell_beam_pool:
+			var beam_node := entry.get("node") as MeshInstance3D
+			if beam_node != null:
+				beam_node.visible = false
+		for entry in projectile_pool:
+			var projectile_node := entry.get("node") as MeshInstance3D
+			if projectile_node != null:
+				projectile_node.visible = false
+				projectile_node.mesh = projectile_mesh
+
+	# 3. Damage/heal/shell numbers, the stun label and its emissive torus. Same
+	# Label3D configuration damage_number/heal_number use (no_depth_test and
+	# outline_size are part of the pipeline state).
+	if not _tutorial_warm_aborted():
+		var numbers: Array[Label3D] = []
+		for probe in [
+			[DAMAGE_NUMBER_IN_SIZE, "0123456789"],
+			[DAMAGE_NUMBER_IN_CRIT_SIZE, "0123456789"],
+			[DAMAGE_NUMBER_OUT_SIZE, "0123456789"],
+			[DAMAGE_NUMBER_OUT_CRIT_SIZE, "0123456789"],
+			[64, "0123456789"],
+			[76, "0123456789"],
+			[56, "+0123456789"],
+		]:
+			var label := Label3D.new()
+			label.text = String(probe[1])
+			label.font = UI_FONT
+			label.font_size = int(probe[0])
+			label.pixel_size = 0.008
+			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			label.no_depth_test = true
+			label.outline_size = 12
+			label.outline_modulate = Color(0.05, 0.03, 0.08, 0.9)
+			label.modulate = Color(1.0, 0.92, 0.65)
+			add_child(label)
+			label.global_position = origin + Vector3(-3.0 + float(numbers.size()), 0.0, 0.0)
+			numbers.append(label)
+		var stun_label := Label3D.new()
+		stun_label.text = "СТАН"
+		stun_label.font = ThemeDB.fallback_font
+		stun_label.font_size = 44
+		stun_label.pixel_size = 0.0055
+		stun_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		stun_label.no_depth_test = true
+		stun_label.outline_size = 12
+		stun_label.outline_modulate = Color(0.0, 0.0, 0.0, 1.0)
+		stun_label.modulate = Color(1.0, 0.82, 0.25)
+		add_child(stun_label)
+		stun_label.global_position = origin
+		var stun_ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.55
+		torus.outer_radius = 0.72
+		torus.rings = 24
+		torus.ring_segments = 8
+		stun_ring.mesh = torus
+		var ring_material := StandardMaterial3D.new()
+		ring_material.albedo_color = Color(1.0, 0.8, 0.25)
+		ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring_material.emission_enabled = true
+		ring_material.emission = Color(1.0, 0.65, 0.15)
+		ring_material.emission_energy_multiplier = 2.0
+		stun_ring.material_override = ring_material
+		add_child(stun_ring)
+		stun_ring.global_position = origin
+		await _tutorial_warm_frame()
+		await _tutorial_warm_frame()
+		for label in numbers:
+			label.queue_free()
+		stun_label.queue_free()
+		stun_ring.queue_free()
+		await get_tree().process_frame
+
+	# 4. Off-screen gameplay props the lesson shows later: the shard (tutorial
+	# build: mesh only), the blessing rune and the crit-buff ground glow.
+	if not _tutorial_warm_aborted():
+		_prepare_crystal_node()
+		var crystal := crystal_node
+		if crystal != null and is_instance_valid(crystal):
+			var crystal_was_visible := crystal.visible
+			var crystal_parked := crystal.global_position
+			crystal.global_position = origin + Vector3(-1.8, 0.0, 0.0)
+			crystal.visible = true
+			await _tutorial_warm_frame()
+			await _tutorial_warm_frame()
+			crystal.visible = crystal_was_visible
+			crystal.global_position = crystal_parked
+		var rune := FxUtils.blessing_rune(2.8)
+		rune.position = origin + Vector3(0.0, 0.12, 0.0)
+		add_child(rune)
+		var crit_glow := FxUtils.soft_ground_glow(1.9, Color(1.0, 0.72, 0.2, 0.9), 0.0, 0.5)
+		crit_glow.position = origin
+		add_child(crit_glow)
+		await _tutorial_warm_frame()
+		await _tutorial_warm_frame()
+		rune.queue_free()
+		crit_glow.queue_free()
+		await get_tree().process_frame
+
+	# Everything above was drawn in the real world, so the progressive warm must
+	# not repeat it later in the lesson or in the next match search.
+	if _tutorial_warm_aborted():
+		_abort_tutorial_cast_warm()
+		return
+	WarmScheduler.mark_bundle_done([
+		"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn",
+		"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn",
+		"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_01.tscn",
+		"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn",
+		"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_01.tscn",
+		"vfx:res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn",
+		"probe:burst_particles", "probe:soft_ring", "probe:root_spike",
+		"probe:shell_beam", "probe:projectile", "probe:stun_label",
+		"probe:stun_ring", "probe:damage_in", "probe:crit_number",
+		"probe:damage_58", "probe:damage_64", "probe:damage_76",
+		"probe:damage_88", "probe:damage_104", "probe:heal_number",
+		"probe:crystal", "probe:blessing_rune",
+	])
+	if _tutorial_cast_warm_vp != null and is_instance_valid(_tutorial_cast_warm_vp):
+		_tutorial_cast_warm_vp.queue_free()
+	_tutorial_cast_warm_vp = null
+	_tutorial_cast_warm_running = false
+	_tutorial_cast_warm_done = true
+	print("[TutorialWarm] first-cast warm done ms=%d" % (Time.get_ticks_msec() - started))
+
+
+## One UPDATE_ONCE draw of the hidden tutorial viewport. UPDATE_ONCE (not
+## ALWAYS) keeps the warm to a single render per step: an always-updating second
+## viewport shared the main thread with the live lesson (2026-11-29).
+func _tutorial_warm_frame() -> void:
+	if _tutorial_cast_warm_vp != null and is_instance_valid(_tutorial_cast_warm_vp):
+		_tutorial_cast_warm_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await get_tree().process_frame
+
+
+## True once the lesson reached a combat stage, finished or left the tree. Every
+## tutorial warm step checks it after its await: the duel must never share a
+## frame with a warm draw.
+func _tutorial_warm_aborted() -> bool:
+	if not tutorial_mode or not is_inside_tree():
+		return true
+	if tutorial_controller == null or not is_instance_valid(tutorial_controller):
+		return false
+	if bool(tutorial_controller.get("completed")):
+		return true
+	return String(tutorial_controller.get("stage")) in TUTORIAL_COMBAT_STAGES
+
+
+## Drops the tutorial warm viewport without marking the pass done: an aborted
+## first-cast warm may resume in the next calm stage (fountain, shop).
+func _abort_tutorial_cast_warm() -> void:
+	if _tutorial_cast_warm_vp != null and is_instance_valid(_tutorial_cast_warm_vp):
+		_tutorial_cast_warm_vp.queue_free()
+	_tutorial_cast_warm_vp = null
+	_tutorial_cast_warm_running = false
+
+
+## Shell visual warmed in the real tutorial world in the calm beat before the
+## shell lesson: the shell is spawned only at the end of the lesson, so its
+## model, aura torus, health-bar shader, "ОБОЛОЧКА" Label3D and OmniLight used to
+## link their programs in the `destroy_shell` frame.
+func _warm_tutorial_shell() -> void:
+	if not tutorial_mode or not is_inside_tree():
+		return
+	if _tutorial_shell_warm_running or _tutorial_shell_warm_done:
+		return
+	var shell := shell_pool
+	if shell == null or not is_instance_valid(shell) or shell.alive:
+		return
+	if _tutorial_warm_aborted():
+		return
+	_tutorial_shell_warm_running = true
+	var parked := shell.global_position
+	var origin := Vector3(0.0, -100.0, 0.0)
+	shell.global_position = origin
+	shell.visible = true
+	shell.scale = Vector3.ONE
+	if shell.health_fill != null:
+		shell.health_fill.visible = true
+	shell.call("_refresh_health_bar")
+	var vp := SubViewport.new()
+	vp.name = "TutorialShellWarmup"
+	vp.size = Vector2i(160, 160)
+	vp.own_world_3d = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(vp)
+	var cam := Camera3D.new()
+	cam.fov = 70.0
+	cam.near = 0.1
+	cam.far = 80.0
+	vp.add_child(cam)
+	cam.global_position = Vector3(0.0, -92.0, 9.0)
+	cam.look_at(origin + Vector3(0.0, 1.4, 0.0), Vector3.UP)
+	cam.current = true
+	var completed := true
+	for _frame in 3:
+		if _tutorial_warm_aborted():
+			completed = false
+			break
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await get_tree().process_frame
+	if is_instance_valid(vp):
+		vp.queue_free()
+	# Never touch a shell that the lesson already activated while this ran.
+	if not shell.alive:
+		shell.call("deactivate")
+		shell.global_position = parked
+	_tutorial_shell_warm_running = false
+	_tutorial_shell_warm_done = true
+	if completed:
+		WarmScheduler.mark_bundle_done(["probe:shell_label", "probe:shell_light"])
+	print("[TutorialWarm] shell warm done=%s" % str(completed))
+
+
+## Fountain corner or the shop stall drawn from the real camera spot in the calm
+## beat before the lesson asks the player to walk there. The props (and the
+## fountain's OmniLight / the stall model) normally only come into view when the
+## player's camera reaches that corner; the hidden viewport draws them without
+## moving or revealing anything in the live world.
+func _warm_tutorial_view(which: String) -> void:
+	if not tutorial_mode or not is_inside_tree() or _tutorial_view_warm_running:
+		return
+	var target: Node3D = null
+	var offset := Vector3(-7.0, 3.8, 7.0)
+	if which == "shop":
+		target = get_node_or_null("Arena/Decor/ShopStall") as Node3D
+		offset = Vector3(-6.0, 3.4, 6.0)
+	else:
+		target = gold_fountain
+	if target == null or not is_instance_valid(target) or _tutorial_warm_aborted():
+		return
+	_tutorial_view_warm_running = true
+	var vp := SubViewport.new()
+	vp.name = "TutorialViewWarmup"
+	vp.size = Vector2i(128, 128)
+	vp.own_world_3d = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(vp)
+	var cam := Camera3D.new()
+	cam.fov = 70.0
+	cam.near = 0.1
+	cam.far = 120.0
+	vp.add_child(cam)
+	cam.global_position = target.global_position + offset
+	cam.look_at(target.global_position + Vector3(0.0, 1.1, 0.0), Vector3.UP)
+	cam.current = true
+	for _frame in 2:
+		if _tutorial_warm_aborted():
+			break
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await get_tree().process_frame
+	if is_instance_valid(vp):
+		vp.queue_free()
+	_tutorial_view_warm_running = false
+
 
 
 func _enter_tutorial_warm() -> void:
@@ -1212,7 +1752,9 @@ func _enter_tutorial_warm() -> void:
 func _warm_scheduler_calm() -> bool:
 	if not tutorial_mode:
 		return false
-	if _tutorial_asset_warm_running:
+	# Never run two hidden warm viewports at once: the scheduler waits for the
+	# tutorial's own passes (asset models, first cast, shell, fountain/shop).
+	if _tutorial_asset_warm_running or _tutorial_cast_warm_running or _tutorial_shell_warm_running or _tutorial_view_warm_running:
 		return false
 	if shop_open:
 		return false
@@ -1224,26 +1766,13 @@ func _warm_scheduler_calm() -> bool:
 		return true
 	if tutorial_controller != null and is_instance_valid(tutorial_controller):
 		var stage := String(tutorial_controller.get("stage"))
-		if stage in ["duel", "team_fight", "team_fight_final", "destroy_shell", "shell_prepare", "shell_telegraph"]:
+		if stage in TUTORIAL_COMBAT_STAGES:
 			return false
 	return true
 
 
 func _warm_class_models(classes: Array) -> void:
-	var warm_viewport := SubViewport.new()
-	warm_viewport.name = "TutorialClassWarmup"
-	warm_viewport.size = Vector2i(192, 192)
-	warm_viewport.own_world_3d = false
-	warm_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(warm_viewport)
-	var warm_camera := Camera3D.new()
-	warm_camera.fov = 60.0
-	warm_camera.near = 0.1
-	warm_camera.far = 50.0
-	warm_camera.position = Vector3(0.0, -94.0, 8.0)
-	warm_viewport.add_child(warm_camera)
-	warm_camera.look_at(Vector3(0.0, -100.0, 0.0), Vector3.UP)
-	warm_camera.current = true
+	var scenes: Array = []
 	for cls in classes:
 		var folder := ""
 		match int(cls):
@@ -1259,9 +1788,44 @@ func _warm_class_models(classes: Array) -> void:
 		if not ResourceLoader.exists(scene_path):
 			continue
 		var packed := load(scene_path) as PackedScene
-		if packed == null:
-			continue
-		var model := packed.instantiate() as Node3D
+		if packed != null:
+			scenes.append(packed)
+	await _warm_rig_scenes(scenes)
+
+
+## Dark-skin rigs the tutorial bots wear (SkinCatalog 5/6/7): the class warm
+## above draws the Light rigs only, so the first bot spawn linked the skeleton
+## body and its fallback gear inside the lesson.
+func _warm_skin_models(skin_ids: Array) -> void:
+	var scenes: Array = []
+	for skin_id in skin_ids:
+		var packed := SkinCatalog.model_scene(int(skin_id))
+		if packed != null and not scenes.has(packed):
+			scenes.append(packed)
+	await _warm_rig_scenes(scenes)
+
+
+## Draws each rig scene once at y = -100 through a hidden viewport. Shared by the
+## class and the Dark-skin tutorial warms.
+func _warm_rig_scenes(scenes: Array) -> void:
+	if scenes.is_empty():
+		return
+	var warm_viewport := SubViewport.new()
+	warm_viewport.name = "TutorialClassWarmup"
+	warm_viewport.size = Vector2i(192, 192)
+	warm_viewport.own_world_3d = false
+	warm_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(warm_viewport)
+	var warm_camera := Camera3D.new()
+	warm_camera.fov = 60.0
+	warm_camera.near = 0.1
+	warm_camera.far = 50.0
+	warm_camera.position = Vector3(0.0, -94.0, 8.0)
+	warm_viewport.add_child(warm_camera)
+	warm_camera.look_at(Vector3(0.0, -100.0, 0.0), Vector3.UP)
+	warm_camera.current = true
+	for packed in scenes:
+		var model := (packed as PackedScene).instantiate() as Node3D
 		if model == null:
 			continue
 		add_child(model)
@@ -3235,7 +3799,12 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 	var player_spot := own_spots[0]
 	if network_play:
 		player_spot = _network_local_spawn_spot(player_team, own_spots[0])
-	player = _spawn_hero(player_class, player_team, true, player_spot)
+	var player_slot := player_team * 3
+	if network_play:
+		var local_slot := _network_local_slot()
+		if local_slot >= 0:
+			player_slot = local_slot
+	player = _spawn_hero(player_class, player_team, true, player_spot, "normal", 0, player_slot)
 	if network_play and not network_takeover.is_empty():
 		_apply_network_takeover_state(player)
 	if DeviceProfile.mobile_ui:
@@ -3247,12 +3816,12 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 		else:
 			var ai_index := 1
 			for c in ally_classes:
-				_spawn_hero(c, player_team, false, own_spots[mini(ai_index, 2)])
+				_spawn_hero(c, player_team, false, own_spots[mini(ai_index, 2)], "normal", 0, player_team * 3 + ai_index)
 				ai_index += 1
 				if DeviceProfile.mobile_ui:
 					await get_tree().process_frame
 			for i in classes.size():
-				_spawn_hero(classes[i], enemy_team, false, enemy_spots[mini(i, 2)])
+				_spawn_hero(classes[i], enemy_team, false, enemy_spots[mini(i, 2)], "normal", 0, enemy_team * 3 + i)
 				if DeviceProfile.mobile_ui:
 					await get_tree().process_frame
 	# Heroes are already spawned (so nothing waits on this for the player to
@@ -3285,7 +3854,7 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 		# itself aborts as soon as state becomes "live" or in the tutorial.
 		await _warm_combat_world()
 		await _warm_first_clash_vfx()
-	if player_class == HeroUnit.Cls.FAIRY and not tutorial_mode:
+	if player_class == HeroUnit.Cls.FAIRY:
 		# The Huntress crit channel tints the equipped bow and spawns additive
 		# sparks. Those pipelines would compile on the player's first skill
 		# press (20-60 ms on Forward+, 300-400 ms on Compatibility), so draw
@@ -3293,12 +3862,29 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 		var crit_warmer: Node = player
 		if crit_warmer != null and is_instance_valid(crit_warmer) and crit_warmer.has_method("warm_crit_cast_visuals"):
 			await crit_warmer.call("warm_crit_cast_visuals")
-	# Shared network start: every client was given the same wall-clock instant
-	# by match_begin. Everything above may finish early; the first live frame
-	# may not happen before that instant, so nobody starts moving earlier.
-	if network_play and network_start_local_ms > 0:
-		while Time.get_ticks_msec() < network_start_local_ms:
+	# Shared start: every client was given the same wall-clock instant by
+	# match_begin, and the last 5 s of that wait are a visible 5·4·3·2·1
+	# countdown. Everything above may finish early; the first live frame may
+	# not happen before that instant, so nobody starts moving earlier. A solo
+	# match gets the same countdown locally. The tutorial and a takeover keep
+	# start_ms == 0: no countdown, straight to live.
+	var start_ms := 0
+	if tutorial_mode:
+		start_ms = 0
+	elif network_play and network_start_local_ms > 0:
+		start_ms = network_start_local_ms
+	elif not network_play:
+		start_ms = Time.get_ticks_msec() + 5000
+	if start_ms > 0:
+		if hud != null:
+			hud.hide_class_select()
+		while Time.get_ticks_msec() < start_ms:
+			var left := int(ceil((start_ms - Time.get_ticks_msec()) / 1000.0))
+			if hud != null:
+				hud.show_countdown(clampi(left, 0, 5))
 			await get_tree().process_frame
+		if hud != null:
+			hud.show_fight()
 	state = "live"
 	if network_play:
 		_setup_network_play()
@@ -3339,6 +3925,10 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 			# the calm walking stages. It is an autoload, so the queue survives
 			# back to the lobby and into the next battle.
 			call_deferred("_enter_tutorial_warm")
+			# First cast/hit/projectile warm in the real world while the player
+			# runs to the arena center (the match-only combat/clash warms never
+			# run in the lesson). See _warm_tutorial_first_cast.
+			call_deferred("_warm_tutorial_first_cast")
 			# Warm during the welcome card, not before it: the card is already
 			# on screen and the player still has to run to the arena center
 			# before the duel starts.
@@ -3483,7 +4073,8 @@ func _spawn_network_bots() -> void:
 		var pos := _network_bot_spot(entry, next_index, used_slots)
 		var bot_id := int(entry.get("id", 0))
 		var bot := _spawn_hero(
-			bot_class, bot_team, false, pos, bot_difficulty, _bot_skin_for(bot_id, entry)
+			bot_class, bot_team, false, pos, bot_difficulty, _bot_skin_for(bot_id, entry),
+			int(entry.get("slot", -bot_id - 1))
 		)
 		bot.network_id = bot_id
 		bot.set_display_name(network_bot_name(entry))
@@ -3534,7 +4125,14 @@ func _apply_network_takeover_state(hero: HeroUnit) -> void:
 	])
 
 
-func _spawn_hero(cls: int, team: int, is_player: bool, pos: Vector3, difficulty := "normal", skin_id := 0) -> HeroUnit:
+## Deterministic start-of-match cooldown for one ability. Slots are battle
+## slots (team * 3 + index), so the six heroes never share a start value and
+## the first cast of a match is never a synchronized volley.
+func initial_ability_cd(slot: int, skill_index: int) -> float:
+	return float(posmod(slot, 6)) * START_CD_HERO_STEP + float(skill_index) * START_CD_SKILL_STEP
+
+
+func _spawn_hero(cls: int, team: int, is_player: bool, pos: Vector3, difficulty := "normal", skin_id := 0, start_slot := -1) -> HeroUnit:
 	var h := HeroUnit.new()
 	h.name = ("Player" if is_player else "%s_%d_%d" % [HeroUnit.CLASS_DATA[cls]["name"], team, heroes.size()])
 	add_child(h)
@@ -3545,6 +4143,12 @@ func _spawn_hero(cls: int, team: int, is_player: bool, pos: Vector3, difficulty 
 	# the last gate for a snapshot or a hand-made call.
 	h.bot_skin_id = SkinCatalog.effective_skin_id(skin_id, team, cls) if not is_player else 0
 	h.setup(self, cls, team, is_player)
+	if not tutorial_mode and state == "starting" and network_takeover.is_empty():
+		# Staggered start cooldowns (see initial_ability_cd). A takeover, a
+		# tutorial spawn and a mid-match bot replacement keep zero.
+		var key := start_slot if start_slot >= 0 else h.team * 3 + h.hero_class
+		for i in 3:
+			h.ability_cds[i] = initial_ability_cd(key, i)
 	if is_player:
 		var nickname := MetaProgression.player_nickname.strip_edges()
 		if not nickname.is_empty():
@@ -6330,6 +6934,17 @@ func _setup_network_play() -> void:
 	if player != null and is_instance_valid(player):
 		NetworkManager.register_local_player(player)
 		NetworkManager.send_stats(player.max_health, player.health, player.attack_damage)
+	# A guest builds one RemotePlayer per roster entry right below. Its first
+	# draw links the body/gear/tag/shadow programs; on the web Compatibility
+	# renderer that was the 6-puppet freeze in the first seconds of the match.
+	# Draw every skin a roster can show once (hidden) before those bodies exist,
+	# so their first real draw reuses the linked programs. The local hero is
+	# already registered above, so the server handshake is not delayed by it.
+	if state != "live" and not _remote_warm_done:
+		# Web/mobile Compatibility is where a first draw links a program for
+		# seconds; on desktop the pass still runs, inside start_match's warm.
+		if DeviceProfile.mobile_ui or OS.has_feature("web"):
+			await _warm_remote_bodies()
 	var snapshot := NetworkManager.get_remote_snapshot()
 	for player_id in snapshot.keys():
 		_on_remote_player_joined(int(player_id), snapshot[player_id])
@@ -6349,6 +6964,13 @@ func _on_remote_player_joined(player_id: int, info: Dictionary) -> void:
 		print("[NET] remote join without id ignored name='%s'" % String(info.get("name", "")))
 		return
 	if player_id == NetworkManager.local_peer_id:
+		return
+	# While the real-world skin warm is still drawing its puppets, a body built
+	# here would link its programs in the middle of that pass anyway. Hold it for
+	# a moment and build it right after the warm (the newest snapshot wins, so a
+	# held body still appears at its live position). Bounded by the warm itself.
+	if _remote_warm_running and not _remote_warm_done:
+		_remote_pending[player_id] = info
 		return
 	if remote_players.has(player_id):
 		var existing = remote_players[player_id]

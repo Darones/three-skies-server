@@ -109,6 +109,10 @@ var player_panel_team := -1
 var player_name_font_size := -1
 var announce_label: Label
 var center_respawn_label: Label
+# Pre-fight 5·4·3·2·1 overlay. Drawn above the class-select panel so the
+# countdown owns the screen for the last seconds before "live".
+var countdown_label: Label
+var countdown_tween: Tween
 var stun_badge: PanelContainer
 var stun_badge_label: Label
 var ability_buttons: Array[Button] = []
@@ -242,6 +246,7 @@ func _ready() -> void:
 	root.add_child(mini_map)
 	minimap_control = mini_map
 	_build_select(root)
+	_build_countdown(root)
 	_build_end(root)
 	_build_shop(root)
 	_build_pause_menu(root)
@@ -2453,6 +2458,26 @@ func _build_announcement(root: Control) -> void:
 	root.add_child(announce_label)
 
 
+func _build_countdown(root: Control) -> void:
+	countdown_label = _make_label("", 72, Color(1.0, 0.93, 0.72))
+	countdown_label.anchor_left = 0.5
+	countdown_label.anchor_top = 0.5
+	countdown_label.anchor_right = 0.5
+	countdown_label.anchor_bottom = 0.5
+	countdown_label.offset_left = -320.0
+	countdown_label.offset_top = -160.0
+	countdown_label.offset_right = 320.0
+	countdown_label.offset_bottom = -20.0
+	countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	countdown_label.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.95))
+	countdown_label.add_theme_constant_override("outline_size", 8)
+	countdown_label.modulate.a = 0.0
+	countdown_label.visible = false
+	countdown_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(countdown_label)
+
+
 func _build_respawn_label(root: Control) -> void:
 	center_respawn_label = _make_label("Возрождение", 34, Color(1.0, 0.86, 0.55))
 	center_respawn_label.anchor_left = 0.5
@@ -3002,6 +3027,10 @@ func _build_end(root: Control) -> void:
 
 
 func _on_ability_pressed(index: int) -> void:
+	# The countdown is not a battle: a queued tap must not fire the ultimate
+	# on the first live frame (that is exactly the start spike this avoids).
+	if game != null and game.state != "live":
+		return
 	if game != null and game.player != null:
 		Haptics.vibrate(25)
 		game.player.use_ability(index)
@@ -3017,6 +3046,44 @@ func _on_class_pressed(index: int) -> void:
 func hide_class_select() -> void:
 	if select_panel != null:
 		select_panel.visible = false
+
+
+## Pre-fight count: the same digit for every player, one step per second.
+func show_countdown(n: int) -> void:
+	if countdown_label == null:
+		return
+	if countdown_tween != null and countdown_tween.is_valid():
+		countdown_tween.kill()
+	countdown_label.text = str(n)
+	countdown_label.add_theme_color_override("font_color", Color(1.0, 0.93, 0.72))
+	countdown_label.visible = true
+	countdown_label.modulate.a = 1.0
+
+
+## Last beat of the countdown. Fades out on its own so the "В БОЙ!" frame is
+## not hidden by the caller on the very next line.
+func show_fight() -> void:
+	if countdown_label == null:
+		return
+	if countdown_tween != null and countdown_tween.is_valid():
+		countdown_tween.kill()
+	countdown_label.text = "В БОЙ!"
+	countdown_label.add_theme_color_override("font_color", Color(1.0, 0.80, 0.45))
+	countdown_label.visible = true
+	countdown_label.modulate.a = 1.0
+	countdown_tween = create_tween()
+	countdown_tween.tween_interval(0.55)
+	countdown_tween.tween_property(countdown_label, "modulate:a", 0.0, 0.45)
+	countdown_tween.tween_callback(hide_countdown)
+
+
+func hide_countdown() -> void:
+	if countdown_tween != null and countdown_tween.is_valid():
+		countdown_tween.kill()
+	countdown_tween = null
+	if countdown_label != null:
+		countdown_label.visible = false
+		countdown_label.modulate.a = 0.0
 
 
 func show_announcement(text: String, color: Color, duration: float) -> void:
@@ -3191,7 +3258,11 @@ func _process(_delta: float) -> void:
 		for i in 3:
 			var data: Dictionary = HeroUnit.CLASS_DATA[p.hero_class]["abilities"][i]
 			var cd: float = p.ability_cds[i]
-			var cooldown_length := maxf(0.001, float(data["cd"]) * (1.0 - p.cooldown_reduction))
+			var base_cd := maxf(0.001, float(data["cd"]) * (1.0 - p.cooldown_reduction))
+			# The staggered start-of-match cooldown can be longer than the
+			# ability's own cd. Measuring the wipe against the real value keeps
+			# the button moving instead of sitting fully dark for 50 s.
+			var cooldown_length := maxf(base_cd, cd)
 			var progress := 1.0 if cd <= 0.01 else clampf(1.0 - cd / cooldown_length, 0.0, 1.0)
 			# Updating the shader parameter and queueing a redraw every frame for
 			# three buttons cost more than the whole HUD; only change on movement.

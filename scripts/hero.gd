@@ -2226,6 +2226,13 @@ func _physics_process(delta: float) -> void:
 		if respawn_timer <= 0.0:
 			_respawn()
 		return
+	if game != null and String(game.get("state")) == "starting":
+		# Pre-fight countdown: no walking, no chase, no ability cooldown tick.
+		# Freezing here keeps the staggered start cooldowns intact and stops
+		# the bots from leaving the spawn before the "В БОЙ!" frame.
+		velocity = Vector3.ZERO
+		_play_anim("idle")
+		return
 	if tutorial_hold and not is_player:
 		# Tutorial waves wait for the controller's release signal: no chase,
 		# no auto-attack, no walking through the arena before the lesson starts.

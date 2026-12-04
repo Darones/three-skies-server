@@ -894,7 +894,7 @@ func _on_match_began(start_at_ms: int, server_now_ms: int, players: Array) -> vo
 		# this socket and the bot in its slot; match_takeover will open the
 		# match the moment the preparation finishes.
 		return
-	var delay_ms := clampi(start_at_ms - server_now_ms, 0, 5000)
+	var delay_ms := clampi(start_at_ms - server_now_ms, 0, 7000)
 	battle_start_local_ms = Time.get_ticks_msec() + delay_ms
 	print('[LOAD] begin at=%d start_at=%d' % [battle_start_local_ms, start_at_ms])
 	get_tree().set_meta('network_start_local_ms', battle_start_local_ms)

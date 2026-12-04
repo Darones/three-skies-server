@@ -89,8 +89,8 @@ func TestLoadingPhaseWaitsForAllReady(t *testing.T) {
 			hostBegin.StartAtMS, guestABegin.StartAtMS, guestBBegin.StartAtMS)
 	}
 	delay := time.Duration(hostBegin.StartAtMS-hostBegin.ServerNowMS) * time.Millisecond
-	if delay < 400*time.Millisecond || delay > time.Second {
-		t.Fatalf("shared delay is %.0f ms, want about 500 ms", delay.Seconds()*1000)
+	if delay < 5*time.Second || delay > 6500*time.Millisecond {
+		t.Fatalf("shared delay is %.0f ms, want about 5.5 s", delay.Seconds()*1000)
 	}
 	if elapsed := time.Since(sentAt); elapsed > 2*time.Second {
 		t.Fatalf("match_begin came %.2f s after the last ready", elapsed.Seconds())
