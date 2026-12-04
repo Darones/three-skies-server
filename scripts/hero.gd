@@ -62,15 +62,20 @@ const BOT_RETREAT_END_RATIO := 0.4
 # my feet" radius; the wider trip radius below is what sends a bot to the
 # fountain on purpose. Player-only coins (the tutorial lesson) never come out
 # of game.nearest_gold_coin, so the tutorial keeps its coins personal.
+# Both coin radii are chosen only when no Shell is alive: a live Shell
+# outranks gold and sends the bot to the Shell instead.
 const BOT_COIN_SEEK_RADIUS := 14.0
 # The gold fountain is the only coin source and it sits at x = 37, so a 14 m
 # grab radius meant bots never walked there at all: the old fight-first rule
 # always won first. This radius asks for the economy walk from anywhere in the
-# arena without turning every distant enemy into a detour.
+# arena without turning every distant enemy into a detour. It is the last
+# errand before the enemy fight, and still loses to a live Shell.
 const BOT_COIN_TRIP_RADIUS := 50.0
 # Already inside a swing (melee range is 3.5 m): answer it instead of walking
 # away. Farther enemies never outrank a coin or the Shell - auto-attack keeps
 # firing while the bot walks to the coin and only the movement goal changes.
+# This is the only check that sits above a live Shell on purpose: a bot must
+# not walk through an enemy in its face on the way to the Shell.
 const BOT_SELF_DEFENSE_RADIUS := 5.5
 # A living enemy this close still cancels the "two allies dead" regroup, so a
 # retreat never walks through a fight.
@@ -2974,22 +2979,25 @@ func _ai_pick_goal() -> void:
 	if ai_retreating:
 		ai_goal = _base_position()
 		return
-	# The owner's rule: coins at the gold fountain first, then the Shell, then
-	# a fight. Only an enemy already inside swing range interrupts the errand;
-	# auto-attack keeps firing at anything in attack range, so walking past a
-	# distant enemy no longer means dropping the fight entirely.
+	# The owner's rule: a live Shell first (the whole team must go and hit it),
+	# then coins at the gold fountain, then a fight. Only an enemy already
+	# inside swing range interrupts the errand; auto-attack keeps firing at
+	# anything in attack range, so walking past a distant enemy no longer means
+	# dropping the fight entirely.
 	var close_threat: Node3D = _nearest_attackable(global_position, BOT_SELF_DEFENSE_RADIUS, false)
 	if close_threat != null:
 		ai_attack_target = close_threat
 		ai_goal = _combat_goal(close_threat)
 		return
-	var nearby_coin: Node3D = game.nearest_gold_coin(global_position, BOT_COIN_SEEK_RADIUS)
-	if nearby_coin != null:
-		ai_goal = nearby_coin.global_position
-		return
+	# A live Shell outranks gold: the window is short and a bot picking coins at
+	# the fountain is a bot not damaging the Shell.
 	var shell: SkyShell = game.shell
 	if shell != null and is_instance_valid(shell) and shell.alive:
 		ai_goal = _shell_approach_point(shell)
+		return
+	var nearby_coin: Node3D = game.nearest_gold_coin(global_position, BOT_COIN_SEEK_RADIUS)
+	if nearby_coin != null:
+		ai_goal = nearby_coin.global_position
 		return
 	var crystal_node: Node3D = game.crystal_node
 	if game.crystal_state == "ground" and crystal_node != null and is_instance_valid(crystal_node):
@@ -3036,6 +3044,9 @@ func _ai_pick_goal() -> void:
 func _ai_fallback_goal() -> Vector3:
 	if game == null:
 		return Vector3.ZERO
+	var shell: SkyShell = game.shell
+	if shell != null and is_instance_valid(shell) and shell.alive:
+		return _shell_approach_point(shell)
 	var nearby_coin: Node3D = game.nearest_gold_coin(global_position, BOT_COIN_SEEK_RADIUS)
 	if nearby_coin != null:
 		return nearby_coin.global_position
