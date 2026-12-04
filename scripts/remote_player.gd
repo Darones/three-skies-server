@@ -722,19 +722,25 @@ func _configure_gear(model: Node) -> void:
 	var two_handed := weapon_fits and bool(weapon_item.get("two_handed", false))
 	if two_handed:
 		shield_fits = false
+	var shown_weapon := false
+	var shown_shield := false
 	for child in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh := child as MeshInstance3D
 		var mesh_name := String(mesh.name)
 		if not mesh_name in HeroUnit.GEAR_NAMES:
 			continue
 		var shown := mesh_name in selected
-		if weapon_fits and HeroUnit.is_held_weapon_slot(mesh_name):
+		var is_weapon_mesh := HeroUnit.is_held_weapon_slot(mesh_name)
+		var is_shield_mesh := mesh_name.ends_with("_Shield")
+		if weapon_fits and is_weapon_mesh:
 			shown = false
-		if (shield_fits or two_handed) and mesh_name.ends_with("_Shield"):
+		if (shield_fits or two_handed) and is_shield_mesh:
 			shown = false
 		mesh.visible = shown
-	if not weapon_fits and not shield_fits:
-		return
+		if shown and is_weapon_mesh:
+			shown_weapon = true
+		if shown and is_shield_mesh:
+			shown_shield = true
 	var skeleton := HeroUnit.find_skeleton(model)
 	if skeleton == null:
 		return
@@ -746,6 +752,31 @@ func _configure_gear(model: Node) -> void:
 		var shield_entry := HeroUnit.attach_catalogue_gear(self, skeleton, shield_id, false)
 		if not shield_entry.is_empty():
 			_gear_entries.append(shield_entry)
+	# A rig scene exported without its hand meshes left the skeletons and the
+	# Ranger empty-handed on the guest's screen (the host rebuilt them from the
+	# catalogue, the puppet never did). Rebuild the worn skin's own gear exactly
+	# like HeroUnit (hero.gd SKIN_FALLBACK_GEAR): each slot only when neither a
+	# purchase nor the rig itself already fills it, weapon first, then a shield
+	# unless that weapon is two-handed.
+	var fallback: Array = HeroUnit.SKIN_FALLBACK_GEAR.get(worn_skin, [])
+	if fallback.is_empty():
+		return
+	var fallback_weapon := int(fallback[0])
+	var fallback_shield := int(fallback[1]) if fallback.size() > 1 else 0
+	if not weapon_fits and not shown_weapon and fallback_weapon > 0:
+		var fallback_entry := HeroUnit.attach_catalogue_gear(
+			self, skeleton, fallback_weapon, true
+		)
+		if not fallback_entry.is_empty():
+			_gear_entries.append(fallback_entry)
+			if bool(WeaponCatalog.get_item(fallback_weapon).get("two_handed", false)):
+				fallback_shield = 0
+	if not shield_fits and not shown_shield and not two_handed and fallback_shield > 0:
+		var fallback_shield_entry := HeroUnit.attach_catalogue_gear(
+			self, skeleton, fallback_shield, false
+		)
+		if not fallback_shield_entry.is_empty():
+			_gear_entries.append(fallback_shield_entry)
 
 
 ## Per-frame hand-bone follow for the purchased props (same math as HeroUnit).

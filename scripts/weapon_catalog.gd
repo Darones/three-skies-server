@@ -35,7 +35,7 @@ const ITEMS := {
 	202: {
 		"id": 202, "class": 2, "name": "Двуручный арбалет", "kind": "weapon",
 		"owner": "Оружие · Лучник Света", "price": 1000,
-		"rarity": "Оружие", "skins": [0, 2, 3], "two_handed": true,
+		"rarity": "Оружие", "skins": [0, 2], "two_handed": true,
 		"hand": "handslot.r", "mesh": "res://art/generated/kaykit_weapons/crossbow_2h.res",
 		# Right-hand grip copied from the KayKit-authored crossbow node inside
 		# the fairy rig (translation -0.1046/-0.0104/0, yaw +90): the stock is
@@ -48,6 +48,9 @@ const ITEMS := {
 	203: {
 		"id": 203, "class": 2, "name": "Лук Рейнджера", "kind": "weapon",
 		"owner": "Оружие · Рейнджер (Лучник Света)", "price": 1000,
+		# Not sold: this is the Ranger's own bow and the fallback mesh the local
+		# HeroUnit and RemotePlayer attach for skin 3 (hero.gd SKIN_FALLBACK_GEAR).
+		"shop_enabled": false,
 		"rarity": "Оружие", "skins": [3], "two_handed": true,
 		"hand": "handslot.l", "mesh": "res://art/generated/kaykit_weapons/bow_string.res",
 		"rotation": Vector3(0, 0, -90),
@@ -59,6 +62,10 @@ const ITEMS := {
 		"owner": "Оружие · Маг Света", "price": 1000,
 		"rarity": "Оружие", "skins": [0], "two_handed": false,
 		"hand": "handslot.r", "mesh": "res://art/generated/kaykit_weapons/staff_light.res",
+		# Same right-hand grip as the skeleton staff: a bare identity under
+		# `handslot.r` pushed the staff through the mage's hat and body.
+		"position": Vector3(0.08, 0.05, 0.0),
+		"rotation": Vector3(0.0, 0.0, 100.0),
 		"icon": "res://ui/shop/weapons/gear_staff_shop.png",
 		"description": "Посох из пака Adventurers.",
 	},
@@ -83,6 +90,9 @@ const ITEMS := {
 	207: {
 		"id": 207, "class": 1, "name": "Костяной посох", "kind": "weapon",
 		"owner": "Оружие · Маг Тьмы", "price": 1000,
+		# Not sold: it is the same mesh the skeleton mage skin already ships
+		# baked into its body, so a separate purchase duplicated the staff.
+		"shop_enabled": false,
 		"rarity": "Оружие", "skins": [7], "two_handed": false,
 		"hand": "handslot.r", "mesh": "res://art/generated/kaykit_weapons/staff.res",
 		"icon": "res://ui/shop/weapons/gear_skel_staff_shop.png",
@@ -295,6 +305,23 @@ static func item_ids_for_class(hero_class: int) -> Array[int]:
 		if int(item["class"]) != hero_class:
 			continue
 		if not bool(item.get("shop_enabled", true)):
+			continue
+		result.append(item_id)
+	return result
+
+
+## Shop ids for one class filtered by the body the buyer will wear: the Ranger
+## (skin 3) only sees her own bow, never the heavy crossbow, and a light hero
+## never sees skeleton gear. Retired/unsold records stay out via shop_enabled.
+static func item_ids_for_class_and_skin(hero_class: int, skin_id: int) -> Array[int]:
+	var result: Array[int] = []
+	for item_id in ORDER:
+		var item: Dictionary = ITEMS[item_id]
+		if int(item["class"]) != hero_class:
+			continue
+		if not bool(item.get("shop_enabled", true)):
+			continue
+		if not fits_skin(item_id, skin_id):
 			continue
 		result.append(item_id)
 	return result

@@ -432,7 +432,15 @@ func TestSkinPurchaseIsIdempotent(t *testing.T) {
 
 func TestWeaponPricesCatalogue(t *testing.T) {
 	// Ready-made pack gear owns the 200..208 (1000) and 300..308 (500) ranges.
+	// 203 and 207 are the Ranger's bow and the Skeleton-Mage staff: their meshes
+	// ship with the skin, so they are not sold.
 	for id := 200; id <= 208; id++ {
+		if id == 203 || id == 207 {
+			if price, ok := weaponPrices[id]; ok {
+				t.Fatalf("skin-baked gear %d must not be for sale, found price %d", id, price)
+			}
+			continue
+		}
 		if price := weaponPrices[id]; price != 1000 {
 			t.Fatalf("weapon %d price = %d, want 1000", id, price)
 		}
@@ -448,9 +456,9 @@ func TestWeaponPricesCatalogue(t *testing.T) {
 			t.Fatalf("retired weapon %d must not be for sale, found price %d", weaponID, price)
 		}
 	}
-	// 4 skins + 9 weapons + 9 shields.
-	if len(weaponPrices) != 22 {
-		t.Fatalf("want 22 priced items, got %d: %v", len(weaponPrices), weaponPrices)
+	// 4 skins + 7 weapons + 9 shields.
+	if len(weaponPrices) != 20 {
+		t.Fatalf("want 20 priced items, got %d: %v", len(weaponPrices), weaponPrices)
 	}
 }
 
@@ -473,10 +481,16 @@ func TestWeaponPurchaseValidation(t *testing.T) {
 			t.Fatalf("skin %d with a wrong cost must be rejected", skinID)
 		}
 	}
-	// Pack weapons and shields are sold at their listed prices.
-	for _, id := range []int{200, 201, 202, 203, 204, 205, 206, 207, 208} {
+	// Pack weapons and shields are sold at their listed prices. 203/207 are
+	// skin-baked and refused like any other id the server does not price.
+	for _, id := range []int{200, 201, 202, 204, 205, 206, 208} {
 		if price, ok := validWeaponPurchase(id, 1000); !ok || price != 1000 {
 			t.Fatalf("weapon %d for 1000 must be accepted, got price %d ok %v", id, price, ok)
+		}
+	}
+	for _, id := range []int{203, 207} {
+		if _, ok := validWeaponPurchase(id, 1000); ok {
+			t.Fatalf("skin-baked gear %d must be refused", id)
 		}
 	}
 	for _, id := range []int{300, 301, 302, 303, 304, 305, 306, 307, 308} {

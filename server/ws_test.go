@@ -1522,6 +1522,22 @@ func TestRelayBlessingBlessesAlliesOnly(t *testing.T) {
 	if messages := collectMessages(t, ally); findMessage(messages, "blessing") != nil {
 		t.Fatalf("non-fairy host bot broadcast a blessing: %+v", messages)
 	}
+
+	// Liveness belongs to the caster, not to the sender: a dead host must not
+	// veto its living fairy bot (a bot cast is not the host casting).
+	bot.class = 2
+	bot.alive = true
+	fairy.alive = false
+	hub.relayBlessing(fairy, wsIncoming{Duration: 36, SourceID: bot.id})
+	if b := findMessage(collectMessages(t, ally), "blessing"); b == nil {
+		t.Fatalf("dead host vetoed its living bot's blessing")
+	}
+	// A dead bot is still rejected.
+	bot.alive = false
+	hub.relayBlessing(fairy, wsIncoming{Duration: 36, SourceID: bot.id})
+	if messages := collectMessages(t, ally); findMessage(messages, "blessing") != nil {
+		t.Fatalf("dead host bot broadcast a blessing: %+v", messages)
+	}
 }
 
 // TestRosterRelaysPlayerSkin keeps the search/results card contract: the skin

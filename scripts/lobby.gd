@@ -14,6 +14,9 @@ const HERO_NAMES := ["Воин", "Маг", "Охотница"]
 ## Class names for the subtitle under a skin card («Скин Света · Лучник» uses
 ## the class, while HERO_NAMES keeps the base character's own name).
 const HERO_CLASS_NAMES := ["Воин", "Маг", "Лучник"]
+## Header above the 3D showcase: always the class, never the skin. Caps lock so
+## it reads as a category, not as the hero's name.
+const HERO_CLASS_TITLES := ["ВОИН", "МАГ", "СТРЕЛОК"]
 const CLASS_FRAME_COLORS := {
 	0: Color(0.95, 0.78, 0.36),
 	1: Color(0.45, 0.78, 1.0),
@@ -239,6 +242,10 @@ var preview_class := -1
 ## Side of the showcase stand. The wardrobe previews one battle side at a time:
 ## a click on another hero/side only moves the stand, a second click equips.
 var preview_side := SkinCatalog.SIDE_LIGHT
+## Side the lobby showcase (the centre hero card, avatar, profile line) shows.
+## "" keeps the old behaviour: the look the player equipped last. The wardrobe
+## hands its stand's side over when it closes, so the lobby card matches it.
+var lobby_side := ""
 var preview_weapon_signature := ""
 var preview_skin_signature := ""
 var preview_render_generation := 0
@@ -268,6 +275,8 @@ var skin_inventory_statuses: Dictionary = {}
 var skin_inventory_buttons: Dictionary = {}
 var default_skin_card: PanelContainer
 var default_skin_icon: TextureRect
+var default_skin_name: Label
+var default_skin_meta: Label
 var default_skin_status: Label
 var default_skin_button: Button
 var default_weapon_card: PanelContainer
@@ -374,6 +383,7 @@ func _ready() -> void:
 	if MetaProgression.player_nickname.is_empty():
 		MetaProgression.player_nickname = _load_player_nickname()
 	selected_class = _load_selection()
+	lobby_side = _load_selected_side()
 	get_tree().set_meta("selected_class", selected_class)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--class="):
@@ -639,10 +649,22 @@ func _save_selection() -> void:
 	var config := ConfigFile.new()
 	config.load(SAVE_PATH)
 	config.set_value("profile", "selected_class", selected_class)
+	config.set_value("profile", "selected_side", lobby_side)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
 		push_error("Не удалось сохранить выбор героя: %s" % error_string(error))
 	get_tree().set_meta("selected_class", selected_class)
+
+
+## Side the lobby showcase was left on ("" = never chosen, follow last equipped).
+func _load_selected_side() -> String:
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		return ""
+	var side := String(config.get_value("profile", "selected_side", ""))
+	if side != SkinCatalog.SIDE_LIGHT and side != SkinCatalog.SIDE_DARK:
+		return ""
+	return side
 
 
 func _build_background() -> void:
@@ -1688,12 +1710,14 @@ func _build_shard_shop() -> void:
 
 func _shop_items_for(hero_index: int) -> Array:
 	var hero_class := int(SHOP_HERO_TABS[hero_index]["class"])
+	var shop_skin := _shop_skin_id_for_class(hero_class)
 	var items: Array = []
 	# Weapons and shields are back in the shop, so the lobby reads the catalogue
 	# records as-is (name / price / kind / owner / icon). A record without a kind
-	# is a plain weapon; a shield carries "shield" in its kind.
-	for item in WeaponCatalog.items_for_class(hero_class):
-		var weapon_id := int(item["id"])
+	# is a plain weapon; a shield carries "shield" in its kind. Only the gear the
+	# tab's body can actually wear is offered: no crossbow for the Ranger.
+	for weapon_id in WeaponCatalog.item_ids_for_class_and_skin(hero_class, shop_skin):
+		var item := WeaponCatalog.get_item(weapon_id)
 		var card_art := String(item.get("card", ""))
 		var icon: Texture2D = _weapon_card_icon(weapon_id)
 		if icon == null and not card_art.is_empty():
@@ -2757,10 +2781,13 @@ func _weapon_character_key(weapon_id: int) -> String:
 
 
 func _refresh_weapon_shop() -> void:
-	# Показываем только оружие текущего героя: воину мечи/топоры, фее луки,
-	# магу посохи. У каждого класса три предмета разной редкости.
-	var shop_weapons: Array[int] = WeaponCatalog.item_ids_for_class(selected_class)
 	var preview_skin := _preview_skin_id()
+	# Показываем только оружие текущего героя: воину мечи/топоры, фее луки,
+	# магу посохи. У каждого класса три предмета разной редкости. Only gear
+	# authored for the body on the stand is sold: the Ranger gets no crossbow.
+	var shop_weapons: Array[int] = WeaponCatalog.item_ids_for_class_and_skin(
+		selected_class, preview_skin
+	)
 	var inventory_weapons: Array[int] = []
 	for weapon_id in WeaponCatalog.all_item_ids_for_class(selected_class):
 		# Only what the hero on the stand can actually wear: the Minion's
@@ -2874,6 +2901,10 @@ func _refresh_weapon_shop() -> void:
 	var default_skin_active := light_on_stand and preview_skin == 0
 	if default_skin_icon != null:
 		default_skin_icon.texture = load("res://assets/ui/heroes/%s" % ["warrior_face.webp", "mage_face.webp", "archer_face.webp"][selected_class]) as Texture2D
+	if default_skin_name != null:
+		default_skin_name.text = HERO_NAMES[selected_class]
+	if default_skin_meta != null:
+		default_skin_meta.text = "СВЕТ"
 	if default_skin_status != null:
 		default_skin_status.text = "Надето"
 		var default_skin_ribbon := default_skin_status.get_parent() as Control
@@ -3936,7 +3967,7 @@ func _build_player_menu() -> void:
 	_apply_compact_action_style(previous_hero_button, previous_hero_button.custom_minimum_size)
 	previous_hero_button.pressed.connect(_cycle_selected_hero.bind(-1))
 	hero_selector.add_child(previous_hero_button)
-	menu_hero_name_label = _make_label("Воин", 20, PALE)
+	menu_hero_name_label = _make_label("ВОИН", 20, PALE)
 	menu_hero_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hero_selector.add_child(menu_hero_name_label)
 	var next_hero_button := _make_action_button(">", false)
@@ -4032,7 +4063,7 @@ func _build_player_menu() -> void:
 	preview_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.add_child(preview_name_label)
-	preview_rarity_label = _make_label("Воин · Базовый образ", 11, GOLD)
+	preview_rarity_label = _make_label("СВЕТ", 11, GOLD)
 	preview_rarity_label.name = "PreviewSkinRarity"
 	preview_rarity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_rarity_label.clip_text = true
@@ -4100,13 +4131,16 @@ func _build_player_menu() -> void:
 	weapons_inventory_grid = _make_inventory_section(inventory_sections, "ОРУЖИЕ")
 	var skins_grid := skins_inventory_grid
 	var weapons_grid := weapons_inventory_grid
-	# Скины: стандартный вид + классовые скины.
+	# Скины: базовый образ класса + классовые скины. The title is the base
+	# body's name («Маг»), the second line its side, like the showcase caption.
 	var default_skin_entry := _make_inventory_card(
-		"DefaultSkinCard", null, "Стандарт", "Базовый вид", Color(0.62, 0.68, 0.78)
+		"DefaultSkinCard", null, HERO_NAMES[selected_class], "СВЕТ", Color(0.62, 0.68, 0.78)
 	)
 	skins_grid.add_child(default_skin_entry["card"])
 	default_skin_card = default_skin_entry["card"]
 	default_skin_icon = default_skin_entry["image"]
+	default_skin_name = default_skin_entry["name"]
+	default_skin_meta = default_skin_entry["meta"]
 	default_skin_status = default_skin_entry["status"]
 	default_skin_button = default_skin_entry["button"]
 	default_skin_button.pressed.connect(_on_default_skin_pressed)
@@ -4116,17 +4150,17 @@ func _build_player_menu() -> void:
 			continue
 		var skin_id_int := int(skin_id)
 		var skin_art_path := String(skin_item.get("card", skin_item.get("icon", "")))
-		var skin_tier := String(skin_item.get("tier", ""))
-		# The wardrobe groups skins by the selected hero, so the class in
-		# «Скин Тьмы · Воин» was repeating itself; the tier alone fits the row
-		# without an ellipsis.
-		var skin_meta := skin_tier if not skin_tier.is_empty() else "Скин"
+		# Name on the first line, side on the second — the same two lines as the
+		# showcase caption, so a card never reads «Легенда» where the side goes.
+		var skin_dark := String(skin_item.get("side", "")) == SkinCatalog.SIDE_DARK
+		var skin_meta := "ТЬМА" if skin_dark else "СВЕТ"
+		var skin_meta_color: Color = Color(0.78, 0.55, 1.0) if skin_dark else RARITY_COLORS.get("Скин", GOLD)
 		var skin_entry := _make_inventory_card(
 			"SkinCard%d" % skin_id_int,
 			load(skin_art_path) as Texture2D,
-			String(skin_item.get("short_name", skin_item["name"])),
+			String(skin_item["name"]),
 			skin_meta,
-			RARITY_COLORS.get("Скин", GOLD)
+			skin_meta_color
 		)
 		var skin_card: PanelContainer = skin_entry["card"]
 		skins_grid.add_child(skin_card)
@@ -4337,6 +4371,22 @@ func _preview_skin_id() -> int:
 	)
 
 
+## The body the lobby showcase wears: the side the wardrobe was left on when it
+## handed one over, otherwise the look the player equipped last (old behaviour).
+## Battle never calls this: it asks for the slot its team wears.
+func _lobby_skin_id() -> int:
+	var character_key := WeaponCatalog.class_key(selected_class)
+	if character_key.is_empty():
+		return 0
+	if lobby_side.is_empty():
+		return MetaProgression.get_equipped_skin(character_key)
+	return SkinCatalog.effective_skin_id(
+		MetaProgression.get_equipped_skin(character_key, lobby_side),
+		1 if lobby_side == SkinCatalog.SIDE_DARK else 0,
+		selected_class
+	)
+
+
 ## Follow the class change: the stand starts on the side of the skin the player
 ## equipped last for that hero (0 / Light skins -> Light).
 func _sync_preview_side() -> void:
@@ -4345,6 +4395,18 @@ func _sync_preview_side() -> void:
 		preview_side = SkinCatalog.SIDE_LIGHT
 		return
 	preview_side = SkinCatalog.side_of(MetaProgression.get_equipped_skin(character_key))
+
+
+## The body a shop tab sells for. The tab can be a different hero than the one
+## on the stand, so `_preview_skin_id()` would read the wrong class: use the
+## skin equipped for that hero and the side that skin belongs to.
+func _shop_skin_id_for_class(hero_class: int) -> int:
+	var character_key := WeaponCatalog.class_key(hero_class)
+	if character_key.is_empty():
+		return 0
+	var equipped := MetaProgression.get_equipped_skin(character_key)
+	var team := 1 if SkinCatalog.side_of(equipped) == SkinCatalog.SIDE_DARK else 0
+	return SkinCatalog.effective_skin_id(equipped, team, hero_class)
 
 
 func _refresh_hero_preview() -> void:
@@ -5025,33 +5087,28 @@ func _rotate_about(base: Transform3D, pivot: Vector3, turn: Basis) -> Transform3
 	return Transform3D(turn * base.basis, pivot + turn * (base.origin - pivot))
 
 
-## Bottom caption: the skin on the stand (or the base look) plus its rarity and
-## side, with the hero class so the panel still says who is on the stand.
+## Bottom caption, two lines only: the skin on the stand (catalogue name) and
+## the side it fights for. The class is the header above the showcase, so it is
+## never repeated here — and no «Базовый», «Стандартный вид» or «Дефолт тьмы».
+## The side comes from the body actually shown (skin 0 is the Light base rig),
+## so line two can never contradict the model.
 func _refresh_preview_caption(skin_id: int) -> void:
 	if preview_name_label == null or preview_rarity_label == null:
 		return
-	var side_label := "Тьма" if preview_side == SkinCatalog.SIDE_DARK else "Свет"
-	var skin := SkinCatalog.get_item(skin_id)
-	if skin.is_empty():
-		preview_name_label.text = "Стандартный вид"
-		# Only the Light slot can be empty (a Dark slot always resolves to that
-		# class's free skeleton), so this caption names the Light base body and
-		# keeps the free Dark default of THIS class one click away.
-		var dark_default := SkinCatalog.get_item(
-			SkinCatalog.default_skin_for_class(selected_class))
-		var dark_name := String(dark_default.get("short_name", "Скелет"))
-		preview_rarity_label.text = "%s · Базовый · Свет · Тьма: %s" % [_hero_display_name(), dark_name]
-		preview_rarity_label.add_theme_color_override("font_color", Color(0.62, 0.68, 0.78))
-		return
-	var tier := String(skin.get("tier", ""))
-	preview_name_label.text = String(skin.get("short_name", skin["name"]))
-	var skin_label := String(skin.get("label", ""))
-	if not skin_label.is_empty():
-		preview_rarity_label.text = "%s · %s" % [skin_label, side_label]
-	else:
-		preview_rarity_label.text = "%s · %s · %s" % [_hero_display_name(), side_label, ("Легендарный скин" if not tier.is_empty() else "Скин")]
+	var dark := SkinCatalog.side_of(skin_id) == SkinCatalog.SIDE_DARK
+	preview_name_label.text = _skin_display_name(skin_id)
+	preview_rarity_label.text = "ТЬМА" if dark else "СВЕТ"
 	preview_rarity_label.add_theme_color_override("font_color",
-		Color(0.78, 0.55, 1.0) if tier == "Тьма" else RARITY_COLORS.get("Скин", GOLD))
+		Color(0.78, 0.55, 1.0) if dark else GOLD)
+
+
+## The look's name for the caption: the catalogue `name` of the skin, or the
+## class's own base body name (skin 0 / unknown) — «Воин», «Маг», «Охотница».
+func _skin_display_name(skin_id: int) -> String:
+	var skin := SkinCatalog.get_item(skin_id)
+	if not skin.is_empty():
+		return String(skin.get("name", skin.get("short_name", "")))
+	return HERO_NAMES[selected_class]
 
 
 ## Frames the fixed reference body (bug 11): the camera only depends on the
@@ -5638,8 +5695,12 @@ func _set_nickname_status(message: String, color: Color) -> void:
 
 func _open_player_menu() -> void:
 	# Open on the look the player actually wears (last equipped skin of the
-	# selected hero); the wardrobe can then browse either side from there.
-	_sync_preview_side()
+	# selected hero, or the side the lobby was left showing); the wardrobe can
+	# then browse either side from there.
+	if lobby_side.is_empty():
+		_sync_preview_side()
+	else:
+		preview_side = lobby_side
 	_refresh_player_menu()
 	# The wardrobe action labels depend on the side on the stand («Надеть» vs
 	# «Выбрать»), so they must be rebuilt for the synced side as well.
@@ -5705,6 +5766,10 @@ func _close_player_menu() -> void:
 		daily_quests_overlay.call("close_overlay")
 	player_menu_overlay.visible = false
 	_close_nickname_popup()
+	# The wardrobe stand is the choice: the lobby hero card follows it.
+	lobby_side = preview_side
+	_refresh_selection()
+	_save_selection()
 
 
 func _save_player_nickname() -> void:
@@ -6123,14 +6188,16 @@ func _hero_display_name() -> String:
 	return HERO_NAMES[selected_class]
 
 
-## The equipped skin's short name, or "" for the base look. The hero card and
-## the inventory title use it so a Ranger is not labelled «Охотница».
-func _equipped_skin_display_name() -> String:
-	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
-	var skin := SkinCatalog.get_item(MetaProgression.get_equipped_skin(character_key))
+## The equipped skin's catalogue name, or "" for the base look. The hero card
+## uses it so a Ranger is not labelled «Охотница». Pass a skin id to name that
+## exact look (the inventory header follows its stand); with no argument it
+## names the lobby showcase body. Side is never mixed in here.
+func _equipped_skin_display_name(skin_id := -1) -> String:
+	var resolved := _lobby_skin_id() if skin_id < 0 else skin_id
+	var skin := SkinCatalog.get_item(resolved)
 	if skin.is_empty():
 		return ""
-	return String(skin.get("short_name", skin.get("name", "")))
+	return String(skin.get("name", skin.get("short_name", "")))
 
 
 ## Keeps the balance line on the profile column's centre line. The row spans the
@@ -6161,10 +6228,9 @@ func _refresh_player_menu() -> void:
 	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
 	var character_level := int(MetaProgression.char_levels.get(character_key, 1))
 	var character_xp := int(MetaProgression.char_xps.get(character_key, 0))
-	menu_hero_name_label.text = _hero_display_name()
-	var skin_name := _equipped_skin_display_name()
-	if not skin_name.is_empty():
-		menu_hero_name_label.text = skin_name
+	# The header above the showcase is always the class; the skin is named in
+	# the caption under it.
+	menu_hero_name_label.text = HERO_CLASS_TITLES[selected_class]
 	_refresh_hero_preview()
 	menu_level_label.text = "Уровень %d — %s" % [character_level, _hero_display_name()]
 	var max_xp := MetaProgression.get_xp_for_next_level(character_key)
@@ -6262,6 +6328,7 @@ func _refresh_stats() -> void:
 func _cycle_selected_hero(direction: int) -> void:
 	selected_class = wrapi(selected_class + direction, 0, HERO_NAMES.size())
 	_sync_preview_side()
+	lobby_side = preview_side
 	_save_selection()
 	_refresh_selection()
 
@@ -6654,7 +6721,13 @@ func _refresh_hero_cards() -> void:
 	for slot in range(mini(3, slot_classes.size())):
 		var hero_class := int(slot_classes[slot])
 		var character_key: String = keys[hero_class]
-		var skin := SkinCatalog.get_item(MetaProgression.get_equipped_skin(character_key))
+		# The centre card is the lobby showcase: it follows the side the
+		# wardrobe was left on. The side cards keep the last equipped look.
+		var equipped := (
+			_lobby_skin_id() if slot == 1
+			else MetaProgression.get_equipped_skin(character_key)
+		)
+		var skin := SkinCatalog.get_item(equipped)
 		var art := load(HERO_CARD_ART[hero_class]) as Texture2D
 		if not skin.is_empty():
 			var card_path := String(skin.get("card", skin.get("icon", "")))
@@ -6678,8 +6751,7 @@ func _refresh_avatar() -> void:	# The lobby avatar shows the same 2D skin card t
 	# the chosen skin is visible everywhere outside the match.
 	if avatar == null or not is_instance_valid(avatar):
 		return
-	var character_key: String = ["warrior", "mage", "fairy"][selected_class]
-	var skin := SkinCatalog.get_item(MetaProgression.get_equipped_skin(character_key))
+	var skin := SkinCatalog.get_item(_lobby_skin_id())
 	var source: Texture2D = null
 	if not skin.is_empty():
 		var face_path := String(skin.get("face", ""))
@@ -6834,6 +6906,7 @@ func _show_level_up_banner(character_level: int) -> void:
 func _on_side_card_pressed(slot: int) -> void:
 	selected_class = slot_classes[slot]
 	_sync_preview_side()
+	lobby_side = preview_side
 	_save_selection()
 	_refresh_selection()
 

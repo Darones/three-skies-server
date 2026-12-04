@@ -3260,11 +3260,14 @@ func _try_auto_attack(movement_direction: Vector3) -> void:
 	# in-range samples had dot < 0), and the old "not in front, do not shoot"
 	# line meant it never attacked at all. `_face` only rotates the visual, so a
 	# moving hero still runs wherever it steered.
-	_face(target_direction, 1.0)
-	var planar_velocity := Vector3(velocity.x, 0.0, velocity.z)
-	var moving := movement_direction.length_squared() > 0.01 or planar_velocity.length() > 0.65
-	if not moving:
+	# The player never turns here: rotating would hide the facing cone from
+	# `_attack_target` after the first shot (it would always look at the enemy).
+	if not is_player or afk_active:
 		_face(target_direction, 1.0)
+		var planar_velocity := Vector3(velocity.x, 0.0, velocity.z)
+		var moving := movement_direction.length_squared() > 0.01 or planar_velocity.length() > 0.65
+		if not moving:
+			_face(target_direction, 1.0)
 	_break_bush_stealth()
 	attack_cd = attack_interval / attack_speed_multiplier
 	attack_anim_time = attack_animation_duration
@@ -3334,9 +3337,14 @@ func _attack_target() -> Node3D:
 		var distance := global_position.distance_to(enemy.global_position)
 		if distance > attack_range:
 			continue
-		# No facing gate: the hero turns to the target when it fires
-		# (`_try_auto_attack`). Rejecting everything outside the current cone
-		# was the "bot stands next to me and never attacks" bug.
+		# Facing gate for the player only: auto-fire must not shoot a target
+		# behind its back. Bots keep turning to the target in `_try_auto_attack`
+		# (the old cone was the "bot stands next to me and never attacks" bug).
+		if is_player and not afk_active:
+			var to_target := enemy.global_position - global_position
+			to_target.y = 0.0
+			if to_target.length_squared() > 0.001 and _facing_direction().dot(to_target.normalized()) < 0.707:
+				continue
 		if enemy.health < best_health or (is_equal_approx(enemy.health, best_health) and distance < best_distance):
 			best_enemy = enemy
 			best_health = enemy.health
@@ -3344,8 +3352,10 @@ func _attack_target() -> Node3D:
 	if best_enemy != null:
 		return best_enemy
 	if game.has_method("network_attack_target"):
-		# Vector3.ZERO facing = no cone filter, same as the local loop above.
-		var network_target: Node3D = game.call("network_attack_target", global_position, team, attack_range, Vector3.ZERO, Callable(self, "_blocked_attack_node"))
+		# Real facing for the player so the same 90-degree cone applies to
+		# remote enemies; bots keep Vector3.ZERO (no cone, they turn on fire).
+		var cone_facing := _facing_direction() if is_player and not afk_active else Vector3.ZERO
+		var network_target: Node3D = game.call("network_attack_target", global_position, team, attack_range, cone_facing, Callable(self, "_blocked_attack_node"))
 		# Same fog rule for remote enemies: the server-side list has no fog
 		# filter, and both HeroUnit and RemotePlayer expose the flag.
 		if network_target != null and is_player and bool(network_target.get("occluded_from_player")):
@@ -3361,7 +3371,7 @@ func _attack_target() -> Node3D:
 			# to a hero. The old facing gate made a bot that arrived at its
 			# approach point with the Shell behind it stand still forever: the
 			# target never came back, so it never faced it and never swung.
-			if not is_player or _facing_direction().dot(direction_to_shell.normalized()) >= 0.0:
+			if not is_player or _facing_direction().dot(direction_to_shell.normalized()) >= 0.707:
 				return shell_target
 	return null
 
@@ -3396,15 +3406,21 @@ func _update_look(_delta: float) -> void:
 		return
 	if carry_light != null:
 		carry_light.light_energy = 2.0 if carrying else 0.0
-	if visual != null and visual.visible:
-		var horizontal := Vector2(velocity.x, velocity.z).length()
-		if not dead:
-			if horizontal > move_speed * 0.55:
-				_play_anim("run")
-			elif horizontal > 0.4:
-				_play_anim("walk")
-			elif attack_anim_time <= 0.0:
-				_play_anim("idle")
+	if dead:
+		return
+	# Fog hides an enemy body on this client, but the host still reports the
+	# bot's `current_anim` to every guest. Keeping the locomotion choice inside
+	# the `visual.visible` gate froze a hidden bot on "idle", so its guest
+	# puppet stood still while the host bot ran. Pick the clip for every body:
+	# a hidden mesh costs one AnimationPlayer update, an out-of-sync puppet is
+	# a gameplay-visible bug.
+	var horizontal := Vector2(velocity.x, velocity.z).length()
+	if horizontal > move_speed * 0.55:
+		_play_anim("run")
+	elif horizontal > 0.4:
+		_play_anim("walk")
+	elif attack_anim_time <= 0.0:
+		_play_anim("idle")
 
 
 func set_bush_presence(zone: Area3D, inside: bool) -> void:

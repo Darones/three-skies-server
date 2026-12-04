@@ -165,6 +165,9 @@ const SFX_PATHS := {
 	"hit": "res://audio/sfx/sword_hit.mp3",
 	"magic": "res://audio/sfx/magic_burst.mp3",
 	"thunder": "res://audio/sfx/shell_thunder.mp3",
+	# The warrior horror-cry: the same clip the caster plays, so guests hear
+	# "Крик ужаса" instead of the shell thunder that used to stand in for it.
+	"warrior_ult": "res://audio/sfx/warrior_quake_ult.mp3",
 	"coin_pickup": "res://audio/sfx/misc_coin_wallet.mp3",
 	"shop_purchase": "res://assets/audio/Soundza_Game_SFX_Pack/pickups_powerups/coins_1.mp3",
 	"shard_pickup": "res://audio/sfx/misc_shard_pickup.mp3",
@@ -3057,7 +3060,11 @@ func _attack_sfx_volume(hero_class: int) -> float:
 ## assets: these are the caster's class/ability keys (or "magic"/"thunder").
 func _remote_cast_sfx_key(skill: String) -> String:
 	match skill:
-		"fear_ult", "ult_lightning_storm":
+		"fear_ult":
+			# The warrior's horror cry, exactly what the caster hears. It used
+			# to map to "thunder" (the shell sound) on every other client.
+			return "warrior_ult"
+		"ult_lightning_storm":
 			return "thunder"
 		"golden_blessing", "heal", "crit_buff":
 			return "fairy_ult"
@@ -3075,7 +3082,10 @@ func _remote_cast_sfx_key(skill: String) -> String:
 
 func _remote_cast_sfx_volume(skill: String) -> float:
 	match skill:
-		"fear_ult", "ult_lightning_storm", "golden_blessing":
+		"fear_ult":
+			# Match the caster's own -7 dB so the cry is not louder for guests.
+			return -7.0
+		"ult_lightning_storm", "golden_blessing":
 			return -4.0
 		"heal", "crit_buff":
 			return -9.0
@@ -5165,7 +5175,7 @@ func network_attack_target(from_position: Vector3, team: int, max_dist: float, f
 		var distance := offset.length()
 		if distance <= 0.01 or distance > max_dist:
 			continue
-		if facing.length_squared() > 0.01 and facing.normalized().dot(offset.normalized()) < 0.0:
+		if facing.length_squared() > 0.01 and facing.normalized().dot(offset.normalized()) < 0.707:
 			continue
 		if distance < best_distance:
 			best_distance = distance
