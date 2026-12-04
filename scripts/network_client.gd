@@ -429,7 +429,7 @@ func _start_next_http_request() -> void:
 		_start_next_http_request()
 
 
-func _on_http_request_completed(generation: int, result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+func _on_http_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray, generation: int) -> void:
 	# A late answer for a cancelled/abandoned request: its generation is behind,
 	# and current_http_request may already belong to another request (or be
 	# empty). Dropping it keeps the next request's bookkeeping intact.
