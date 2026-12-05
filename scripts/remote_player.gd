@@ -590,6 +590,34 @@ func _play_bot_animation(anim_name: String) -> void:
 		print("[RANIM] id=%d anim=%s clip=%s" % [peer_id, anim_name, target])
 
 
+## One frame per combat clip on a warm puppet. The warm pass only ever draws
+## idle, so attack / shot / run / death were evaluated for the first time in the
+## fight. No sound and no cast VFX: this is a pipeline warm, not a cast.
+func warm_combat_clips() -> void:
+	if _animation_player == null or not is_instance_valid(_animation_player):
+		return
+	var wanted: Array[String] = []
+	match hero_class:
+		HeroUnit.Cls.MAGE:
+			wanted = ["Spellcast_Shoot"]
+		HeroUnit.Cls.FAIRY:
+			wanted = ["1H_Ranged_Shoot"]
+		_:
+			wanted = ["1H_Melee_Attack_Chop"]
+	wanted.append("Running_A")
+	wanted.append("Death_A")
+	for want in wanted:
+		var target := _resolve_remote_anim(want)
+		if target.is_empty():
+			continue
+		var anim := _animation_player.get_animation(target)
+		if anim != null:
+			anim.loop_mode = Animation.LOOP_NONE
+		_animation_player.play(target)
+		await get_tree().process_frame
+	_play_bot_animation("idle")
+
+
 func _process(delta: float) -> void:
 	_update_gear_transforms()
 	_update_blessing(delta)
@@ -998,12 +1026,14 @@ func _set_body_visible(shown: bool) -> void:
 	if _blob_shadow != null and is_instance_valid(_blob_shadow):
 		_blob_shadow.visible = shown
 	# The blessing rune is a sibling of the model, so fog/bush occlusion has to
-	# hide it explicitly or a concealed ally would glow through the leaves.
+	# hide it explicitly or a concealed ally would glow through the leaves. It
+	# also stays hidden while no blessing is active (the node is kept, not
+	# rebuilt, see _update_blessing).
 	if _blessing_ring != null and is_instance_valid(_blessing_ring):
-		_blessing_ring.visible = shown
+		_blessing_ring.visible = shown and blessing_timer > 0.0
 	# Same rule for the crit buff ring.
 	if _crit_buff_ring != null and is_instance_valid(_crit_buff_ring):
-		_crit_buff_ring.visible = shown
+		_crit_buff_ring.visible = shown and crit_buff_timer > 0.0
 
 
 func _has_ally_within_view() -> bool:
@@ -1238,6 +1268,9 @@ func apply_blessing(duration: float, source_team: int = -1) -> void:
 		return
 	blessing_timer = maxf(blessing_timer, duration)
 	if _blessing_ring != null and is_instance_valid(_blessing_ring):
+		# Keep the rune built: freeing and rebuilding it every blessing cycle
+		# recreated the additive material and the omni light (a hitch per buff).
+		_blessing_ring.visible = not occluded_from_player and not _bush_visual_hidden
 		return
 	var root := Node3D.new()
 	root.name = "GoldenBlessingRing"
@@ -1306,7 +1339,7 @@ func apply_crit_buff_until(remaining: float) -> void:
 		return
 	crit_buff_timer = maxf(crit_buff_timer, minf(remaining, 5.0))
 	if _crit_buff_ring != null and is_instance_valid(_crit_buff_ring):
-		_crit_buff_ring.visible = true
+		_crit_buff_ring.visible = not occluded_from_player and not _bush_visual_hidden
 		return
 	var ring_color := Color(1.0, 0.28, 0.2) if hero_class == HeroUnit.Cls.WARRIOR else Color(0.72, 1.0, 0.35)
 	_crit_buff_ring = FxUtils.soft_ground_glow(1.9, Color(ring_color.r, ring_color.g, ring_color.b, 0.9), 0.0, 0.5)
@@ -1322,9 +1355,10 @@ func _update_crit_buff(delta: float) -> void:
 		return
 	crit_buff_timer = maxf(0.0, crit_buff_timer - delta)
 	if crit_buff_timer == 0.0 and _crit_buff_ring != null:
+		# Hide, do not free: the ring is reused by the next crit buff instead of
+		# building the FxUtils ShaderMaterial again.
 		if is_instance_valid(_crit_buff_ring):
-			_crit_buff_ring.queue_free()
-		_crit_buff_ring = null
+			_crit_buff_ring.visible = false
 
 
 func _update_blessing(delta: float) -> void:
@@ -1334,18 +1368,16 @@ func _update_blessing(delta: float) -> void:
 	if _blessing_rune != null and is_instance_valid(_blessing_rune):
 		_blessing_rune.rotation.y += delta * 0.35
 	if blessing_timer == 0.0 and _blessing_ring != null:
+		# Same rule as the crit ring: keep the rune and its light for the next
+		# blessing, hide them until then.
 		if is_instance_valid(_blessing_ring):
-			_blessing_ring.queue_free()
-		_blessing_ring = null
-		_blessing_rune = null
+			_blessing_ring.visible = false
 
 
 func clear_blessing() -> void:
 	blessing_timer = 0.0
 	if _blessing_ring != null and is_instance_valid(_blessing_ring):
-		_blessing_ring.queue_free()
-	_blessing_ring = null
-	_blessing_rune = null
+		_blessing_ring.visible = false
 
 
 func play_attack(attack_type: String, from_damage_echo := false) -> void:

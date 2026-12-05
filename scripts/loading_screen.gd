@@ -433,6 +433,9 @@ func _show_loading_card(heading: String, show_ready: bool) -> void:
 	welcome_card.logo_max_height_ratio = ratio
 	add_child(welcome_card)
 	welcome_card.show_warming()
+	# "ЗАГРУЗКА ОБУЧЕНИЯ" / "ЗАГРУЗКА БОЯ" cards drop the logo too. This has to
+	# come strictly after show_warming(), whose _apply_state() re-enables it.
+	welcome_card.welcome_logo.visible = false
 	# The search-screen bar is the progress line; the card's own block would
 	# duplicate it in the Play button slot.
 	welcome_card.warmup_box.visible = false
@@ -1428,6 +1431,9 @@ func _build_screen() -> void:
 	logo.anchor_bottom = 0.20
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(logo)
+	# The match-search screen carries no game logo (owner's request): the node
+	# stays in the tree for _layout_header() and the probes, it is just hidden.
+	logo.visible = false
 	var mobile := DeviceProfile.mobile_ui
 	var title := _make_label('\u041f\u041e\u0418\u0421\u041a \u041c\u0410\u0422\u0427\u0410', 22 if mobile else 25, Color(1.0, 0.84, 0.53))
 	# Between the two column headings, centred in the free gap: the logo owns

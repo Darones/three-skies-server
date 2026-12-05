@@ -799,8 +799,12 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 		crystal_parked = crystal.global_position
 		crystal.global_position = origin + Vector3(-1.8, 0.0, 0.0)
 		crystal.visible = true
+		# Carry halo: built lazily on the first pickup (its own additive mesh and
+		# pulse), so draw it once here instead of when a player grabs the shard.
+		_update_crystal_carry_glow(true)
 		for _frame in 2:
 			await get_tree().process_frame
+		_update_crystal_carry_glow(false)
 		crystal.visible = crystal_was_visible
 		crystal.global_position = crystal_parked
 		if _warm_aborted(camera):
@@ -845,6 +849,42 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 	if _warm_aborted(camera):
 		return
 
+	# Mage LightningStorm ring (ult): FxUtils' soft-ground ShaderMaterial is built
+	# on the first storm cast. Draw it on a mage fighter, then leave it hidden.
+	var storm_hero: Node3D = null
+	for hero in heroes:
+		if is_live_hero(hero) and int(hero.hero_class) == HeroUnit.Cls.MAGE:
+			storm_hero = hero
+			break
+	if storm_hero != null and storm_hero.has_method("_set_lightning_storm_ring"):
+		storm_hero.call("_set_lightning_storm_ring", true)
+		for _frame in 2:
+			await get_tree().process_frame
+		storm_hero.call("_set_lightning_storm_ring", false)
+	if _warm_aborted(camera):
+		return
+
+	# Huntress crit channel, bots included. The player-only `warm_crit_cast_visuals`
+	# (run later in _run_match_start_warms) never covered a bot's bow, so the
+	# first bot crit still built tinted materials and sparks inside the clash.
+	for hero in heroes:
+		if not is_live_hero(hero) or int(hero.hero_class) != HeroUnit.Cls.FAIRY:
+			continue
+		if not hero.has_method("warm_crit_cast_visuals_non_player"):
+			continue
+		await hero.call("warm_crit_cast_visuals_non_player")
+		if _warm_aborted(camera):
+			return
+
+	# Combat clips on every fighter: WarmupFlow only ever plays the first idle
+	# clip, so attack / shot / run / death were evaluated first in the fight.
+	for hero in heroes:
+		if not is_live_hero(hero) or not hero.has_method("warm_combat_clips"):
+			continue
+		await hero.call("warm_combat_clips")
+		if _warm_aborted(camera):
+			return
+
 	# Damage / heal / crit / shell number sizes. All pool labels, the same
 	# font/outline/billboard flags used in the fight.
 	var number_sizes := [DAMAGE_NUMBER_IN_SIZE, DAMAGE_NUMBER_IN_CRIT_SIZE, 64, 76, DAMAGE_NUMBER_OUT_SIZE, DAMAGE_NUMBER_OUT_CRIT_SIZE, 56]
@@ -870,6 +910,18 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 	# (~5 s measured); they are pool nodes, so nothing else warms them.
 	burst(origin + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.8, 0.4), 10)
 	ring_fx(origin, Color(1.0, 0.8, 0.4), 1.5)
+	# Pooled projectile, both meshes: the fairy bot fires the box "bolt" mesh and
+	# the warrior a sphere. Nothing draws a projectile before the first shot.
+	var bolt_probe: MeshInstance3D = null
+	for entry in projectile_pool:
+		var projectile_node := entry.get("node") as MeshInstance3D
+		if projectile_node == null or projectile_bolt_mesh == null:
+			continue
+		projectile_node.mesh = projectile_bolt_mesh
+		projectile_node.global_position = origin + Vector3(2.4, 0.0, 0.0)
+		projectile_node.visible = true
+		bolt_probe = projectile_node
+		break
 	for _frame in 3:
 		await get_tree().process_frame
 	for entry in burst_pool:
@@ -877,6 +929,9 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 		if burst_node != null:
 			burst_node.emitting = false
 			burst_node.visible = false
+	if bolt_probe != null and is_instance_valid(bolt_probe):
+		bolt_probe.visible = false
+		bolt_probe.mesh = projectile_mesh
 	if _warm_aborted(camera):
 		return
 
@@ -966,6 +1021,10 @@ func _warm_remote_bodies() -> void:
 		remote.call("_refresh_visibility")
 		for _frame in 3:
 			await get_tree().process_frame
+		# Attack / shot / run / death on this rig: the warm only draws idle, so a
+		# puppet's first real attack would evaluate those tracks mid-fight.
+		if Time.get_ticks_msec() <= deadline:
+			await remote.call("warm_combat_clips")
 		# Shadow pass: Godot only links the depth/shadow variant for a caster
 		# inside the light's shadow range and in front of a camera. At y=-100 the
 		# body is out of the light's frustum, so the first real hero's shadow
@@ -6797,7 +6856,11 @@ func _remote_cast_aim(origin: Vector3, rotation_y: float, caster_team: int) -> V
 ## ability slot. scene-based sparks are desktop-only: on a phone the pooled
 ## burst/ring above already reads as the cast and the particle budget is tight.
 func _spawn_remote_ability_scene(index: int, pos: Vector3, class_id: int) -> void:
-	if DeviceProfile.mobile_ui:
+	# scene-based sparks are desktop-high only. On a phone AND in a browser (the
+	# old gate was `mobile_ui` only, so a desktop web client instantiated a full
+	# 5-11 particle scene for every remote cast) the pooled burst/ring that the
+	# caller already spawns reads as the cast, and the particle budget is tight.
+	if DeviceProfile.mobile_ui or DeviceProfile.is_web:
 		return
 	var scene: PackedScene = HeroUnit.VFX_HIT_SCENE
 	match clampi(class_id, 0, 2):

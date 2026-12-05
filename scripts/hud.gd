@@ -2271,7 +2271,18 @@ func _build_abilities(root: Control) -> void:
 	ability_row = row
 	root.add_child(row)
 
-	var slot_offsets := [Vector2(-209.0, -150.0), Vector2(-128.0, -231.0), Vector2(-290.0, -231.0)]
+	# Fallback used only when ui_layout.json has no baked rect for a skill:
+	# 96px slots, 40px from the right edge and 56px above the bottom so the
+	# Android gesture bar never swallows a tap, 104px apart so they do not
+	# overlap.
+	var slot_size := 96.0
+	var slot_right := -40.0
+	var slot_bottom := -56.0
+	var slot_step := 104.0
+	var slot_offsets: Array[Vector2] = []
+	for index in 3:
+		var right_edge := slot_right - float(2 - index) * slot_step
+		slot_offsets.append(Vector2(right_edge - slot_size, slot_bottom - slot_size))
 	for i in 3:
 		var slot: Control
 		if is_mobile:
@@ -2281,9 +2292,9 @@ func _build_abilities(root: Control) -> void:
 			slot.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 			slot.offset_left = slot_offsets[i].x
 			slot.offset_top = slot_offsets[i].y
-			slot.offset_right = slot_offsets[i].x + 88.0
-			slot.offset_bottom = slot_offsets[i].y + 88.0
-			slot.custom_minimum_size = Vector2(88.0, 88.0)
+			slot.offset_right = slot_offsets[i].x + slot_size
+			slot.offset_bottom = slot_offsets[i].y + slot_size
+			slot.custom_minimum_size = Vector2(slot_size, slot_size)
 			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		else:
 			slot = VBoxContainer.new()
@@ -2295,6 +2306,9 @@ func _build_abilities(root: Control) -> void:
 		if is_mobile:
 			button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			button.custom_minimum_size = Vector2.ZERO
+			# Cast on touch-down: a touch that slides off the button still
+			# fires the skill instead of being lost on release.
+			button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		else:
 			button.custom_minimum_size = Vector2(84.0, 84.0)
 		button.clip_contents = true
@@ -2329,7 +2343,7 @@ func _build_abilities(root: Control) -> void:
 		button.add_child(icon_rect)
 		var key_label := _make_label(str(i + 1), 28, Color.WHITE)
 		key_label.text = str(ABILITY_SHORT_LABELS[HeroUnit.Cls.WARRIOR][i]) if is_mobile else str(i + 1)
-		key_label.add_theme_font_size_override("font_size", 24 if is_mobile else 28)
+		key_label.add_theme_font_size_override("font_size", 26 if is_mobile else 28)
 		key_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		key_label.offset_left = -54.0
 		key_label.offset_top = -48.0

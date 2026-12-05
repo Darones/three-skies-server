@@ -421,6 +421,9 @@ var crit_cast_particles: CPUParticles3D = null
 var crit_cast_light: OmniLight3D = null
 var crit_cast_visuals_ready := false
 var crit_cast_visuals_warmed := false
+## One-shot guard for warm_combat_clips(): the attack/shot/run/death tracks are
+## evaluated once during the loading warm instead of on the first real swing.
+var combat_clips_warmed := false
 var blessing_timer := 0.0
 var blessing_ring: Node3D = null
 var blessing_rune: MeshInstance3D = null
@@ -711,8 +714,10 @@ func _build_body() -> void:
 	_build_stun_indicator()
 
 	carry_light = null
-	# Обучение: без третьего omni-света (Task 8, бюджет 2 света).
-	if not DeviceProfile.mobile_ui and not _tutorial_effects_off():
+	# Only the local player ever carries the shard. A bot/mate paid a third omni
+	# light (an energy-0 light still takes a light slot in the render budget)
+	# for a glow it can never show.
+	if is_player and not DeviceProfile.mobile_ui and not _tutorial_effects_off():
 		carry_light = OmniLight3D.new()
 		carry_light.light_color = Color(0.7, 0.9, 1.0)
 		carry_light.light_energy = 0.0
@@ -814,6 +819,18 @@ func _vfx_palette() -> Dictionary:
 			}
 
 
+## True when this build must spend the reduced VFX budget: a phone, a browser
+## (desktop web included) or any quality preset below high. The old gate was
+## `mobile_ui` only, so a desktop browser paid the full effect set (a light and
+## 5-11 particle systems per hit) during a 3v3.
+func _cheap_vfx_budget() -> bool:
+	return (
+		DeviceProfile.mobile_ui
+		or DeviceProfile.is_web
+		or DeviceProfile.effective_quality() != DeviceProfile.QUALITY_HIGH
+	)
+
+
 func _tutorial_effects_off() -> bool:
 	# `game.get()` on a stub may return null; compare to true instead of
 	# bool(null), which is not a valid constructor in GDScript.
@@ -834,7 +851,10 @@ func spawn_attack_impact_vfx(pos: Vector3, effect_type: String = "") -> void:
 		spawn_ability_vfx(0, pos)
 		return
 	var scene := VFX_HIT_SCENE
-	if not DeviceProfile.mobile_ui:
+	# Class-tinted hit scenes are for the local player only: six bots swapping
+	# five scenes is the bulk of the scene count in a 3v3. Bots share hit_01,
+	# whose particles _prepare_vfx already reduces.
+	if is_player and not DeviceProfile.mobile_ui:
 		match hero_class:
 			Cls.MAGE:
 				scene = VFX_GOLDEN_SCENE
@@ -851,9 +871,9 @@ func spawn_ability_vfx(index: int, pos: Vector3) -> void:
 	var effect_scale := 1.15
 	var effect_emission := 1.4
 	var effect_light := 1.5
-	if DeviceProfile.mobile_ui and not is_player:
-		# Bot abilities are numerous and decorative; on a phone use the one
-		# cheap hit scene so the first clash does not compile six variants.
+	if not is_player:
+		# Bot abilities are numerous and decorative: one cheap hit scene for the
+		# whole field instead of six variant compiles at the first clash.
 		spawn_vfx(scene, pos, effect_scale, effect_emission, effect_light, Color(1, 1, 1), Color(1, 0.8, 0.4), Color(1, 0.8, 0.4))
 		return
 	match hero_class:
@@ -905,6 +925,12 @@ func spawn_ability_vfx(index: int, pos: Vector3) -> void:
 
 static var _vfx_pool: Dictionary = {}
 
+## Per-scene pool cap. A 3v3 melee keeps ~12 hit scenes in flight at once, so the
+## old cap of 8 forced a fresh instantiate (scene load, shader link, particle
+## buffers) on every further hit. 20 covers the busiest fight without growing
+## without bound.
+const VFX_POOL_LIMIT := 20
+
 
 func _vfx_key(scene: PackedScene) -> String:
 	var path := scene.resource_path
@@ -922,10 +948,11 @@ func _acquire_vfx(scene: PackedScene) -> Node3D:
 
 
 func _prepare_vfx(effect: Node3D, _scene: PackedScene) -> void:
-	if DeviceProfile.mobile_ui:
-		# Mobile GPUs choke on large particle bursts; halve the count and
-		# simulate at 30 Hz, which is visually indistinguishable in combat.
-		# Low quality cuts them further: this is the main GPU heat source.
+	if _cheap_vfx_budget():
+		# Mobile GPUs and browsers choke on large particle bursts; halve the
+		# count and simulate at 30 Hz, which is visually indistinguishable in
+		# combat. Low quality cuts them further: this is the main GPU heat
+		# source.
 		var low_quality := DeviceProfile.effective_quality() == DeviceProfile.QUALITY_LOW
 		var divisor := 4 if low_quality else 2
 		var particle_fps := 20 if low_quality else 30
@@ -968,11 +995,18 @@ func _release_vfx(effect: Node3D, key: String) -> void:
 			elif node is CPUParticles3D:
 				(node as CPUParticles3D).emitting = false
 	var pool: Array = _vfx_pool.get(key, [])
-	if pool.size() < 8:
+	if pool.size() < VFX_POOL_LIMIT:
 		pool.append(effect)
 		_vfx_pool[key] = pool
 	else:
-		effect.queue_free()
+		# Full: keep the node that was just used (its programs are hot) and drop
+		# the oldest pooled one instead of freeing this one, so the next acquire
+		# still finds a ready scene rather than instantiating a new one.
+		var oldest = pool.pop_front()
+		pool.append(effect)
+		_vfx_pool[key] = pool
+		if oldest != null and oldest != effect and is_instance_valid(oldest):
+			(oldest as Node3D).queue_free()
 
 
 func spawn_vfx(
@@ -3337,14 +3371,9 @@ func _try_auto_attack(movement_direction: Vector3) -> void:
 	if ranged:
 		var color: Color = CLASS_DATA[hero_class]["color"]
 		game.spawn_projectile(global_position + Vector3(0.0, 1.2, 0.0), target, damage, color, self, 0.0, "physical", "", crit_attack)
-		var cast_position := global_position + Vector3(0.0, 0.6, 0.0)
-		if weapon_attachment != null and is_instance_valid(weapon_attachment):
-			cast_position = weapon_attachment.global_position - Vector3(0.0, 0.6, 0.0)
-		cast_position += _facing_direction() * 0.35
-		if hero_class == Cls.FAIRY:
-			spawn_vfx_silent(VFX_HIT_02_SCENE, cast_position, 0.5)
-		elif hero_class == Cls.MAGE:
-			spawn_vfx_silent(VFX_GOLDEN_SCENE, cast_position, 0.6)
+		# No muzzle cast-VFX on auto attacks: every ranged shot used to spawn a
+		# second scene on top of the projectile, roughly doubling the scene count
+		# in a 3v3 melee. The impact scene (game.gd projectile hit) still reads.
 	else:
 		if target is HeroUnit:
 			(target as HeroUnit).take_damage(damage, self, "physical", "auto", crit_attack)
@@ -3445,6 +3474,9 @@ func _update_look(_delta: float) -> void:
 		return
 	if carry_light != null:
 		carry_light.light_energy = 2.0 if carrying else 0.0
+		# An empty omni light is still a light in the budget: hide it entirely
+		# instead of keeping a zero-energy node around.
+		carry_light.visible = carrying
 	if dead:
 		return
 	# Fog hides an enemy body on this client, but the host still reports the
@@ -4732,6 +4764,19 @@ func warm_crit_cast_visuals() -> void:
 	# the Compatibility renderer used by the web build.
 	if crit_cast_visuals_warmed or not is_player:
 		return
+	await _warm_crit_cast_visuals_once()
+
+
+## Same pass for a bot or a mate (RemotePlayer is warmed elsewhere): the host
+## runs their crit channel too, and its tinted weapon materials, sparks and
+## ground ring would otherwise compile on the first bot cast inside the clash.
+func warm_crit_cast_visuals_non_player() -> void:
+	if crit_cast_visuals_warmed or is_player or hero_class != Cls.FAIRY:
+		return
+	await _warm_crit_cast_visuals_once()
+
+
+func _warm_crit_cast_visuals_once() -> void:
 	if weapon_instance == null or not is_instance_valid(weapon_instance):
 		return
 	if not _prepare_crit_cast_visuals():
@@ -4746,6 +4791,33 @@ func warm_crit_cast_visuals() -> void:
 	_set_crit_buff_ring(false)
 	_stop_crit_cast_visuals()
 	crit_cast_visuals_warmed = true
+
+
+## One frame per combat clip on a real rig. WarmupFlow only ever plays the first
+## idle/walk clip, so the attack, shot, run and death tracks were evaluated for
+## the first time in the middle of the fight.
+func warm_combat_clips() -> void:
+	if anim_player == null or combat_clips_warmed:
+		return
+	if not is_instance_valid(anim_player):
+		return
+	combat_clips_warmed = true
+	var attack_key := "attack"
+	match hero_class:
+		Cls.MAGE:
+			attack_key = "spellcast_shoot"
+		Cls.FAIRY:
+			attack_key = "1h_ranged_shoot"
+	for clip in [attack_key, "run", "death"]:
+		var target := _resolve_anim(String(clip))
+		if target.is_empty():
+			continue
+		var anim := anim_player.get_animation(target)
+		if anim != null:
+			anim.loop_mode = Animation.LOOP_NONE
+		anim_player.play(target)
+		await get_tree().process_frame
+	_play_anim("idle", true)
 
 
 func _release_crit_shot() -> void:
