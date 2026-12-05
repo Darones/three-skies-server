@@ -215,7 +215,7 @@ func TestLateReadyTakesOverBot(t *testing.T) {
 	if err := host.WriteJSON(map[string]any{"type": "client_ready"}); err != nil {
 		t.Fatalf("host ready: %v", err)
 	}
-	begin := readUntilTypeWithin(t, host, "match_begin", 15*time.Second)
+	begin := readUntilTypeWithin(t, host, "match_begin", loadingReadyTimeout+10*time.Second)
 	waitRoomState(t, hub, hostJoined.RoomID, "live", time.Second)
 	time.Sleep(5 * time.Second)
 
