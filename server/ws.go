@@ -115,7 +115,10 @@ const (
 	// loadingReadyTimeout is the longest a room waits in the loading phase for
 	// client_ready from every human. After it the match begins anyway and each
 	// silent slot is taken by a bot, which the late client can take back.
-	loadingReadyTimeout = 10 * time.Second
+	// 20 s: the battle loading card now holds 10-12 s of warmup before it sends
+	// client_ready (see BATTLE_CARD_WARM_* in scripts/loading_screen.gd), so the
+	// old 10 s window would fill a slow phone's slot with a bot every time.
+	loadingReadyTimeout = 20 * time.Second
 	// matchBeginDelay is the shared countdown between match_begin and the first
 	// live frame. The client waits it out and shows 5·4·3·2·1 on top of the
 	// last five seconds, so every player starts together and the first cast
