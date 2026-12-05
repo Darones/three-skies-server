@@ -124,6 +124,12 @@ const (
 	// last five seconds, so every player starts together and the first cast
 	// (the staggered start cooldowns below) lands after the scene settled.
 	matchBeginDelay = 5500 * time.Millisecond
+	// lateMatchBeginDelay is the shared countdown for a client that finished
+	// loading after the room went live and takes over the bot in its slot.
+	// match_takeover carries start_at_ms/server_now_ms exactly like match_begin,
+	// so the late player waits it out and sees 5·4·3·2·1 instead of being
+	// dropped into live play with a cold scene (that was the first-seconds lag).
+	lateMatchBeginDelay = 5000 * time.Millisecond
 
 	// crystalCarrierSilence is how long a carried shard may go without any
 	// application packet from its carrier before the anti-stall watchdog drops
@@ -3040,6 +3046,12 @@ func (h *wsHub) takeoverBotLocked(room *wsRoom, client *wsClient) (*wsOutgoing, 
 		DarkSkinID:      client.darkSkinID,
 		WeaponID:        client.weaponID,
 		ShieldID:        client.shieldID,
+		// A takeover is a late start, not a continuation of the local clock:
+		// the client waits (start_at_ms - server_now_ms) milliseconds and
+		// counts down like a normal match_begin. Both values come from the
+		// same `now`, so the window is exact.
+		StartAtMS:   now.Add(lateMatchBeginDelay).UnixMilli(),
+		ServerNowMS: now.UnixMilli(),
 	}
 	return &own, &others, &botRoster, hostChanged
 }
@@ -3841,44 +3853,63 @@ func (h *wsHub) handleAttackIntent(client *wsClient, message wsIncoming) {
 		h.mu.Unlock()
 		return
 	}
+	// casterID is the attacker this intent named: resolved when possible, the
+	// raw client value otherwise. It rides back on attack_denied so the sender
+	// can tell its own refusal from a bot it simulates for somebody else.
+	casterID := message.SourceID
 	var source *wsCombatant
 	switch {
-	case message.SourceID == 0 || message.SourceID == client.id:
+	case casterID == 0 || casterID == client.id:
+		// The caster is this very socket's player. This branch must stay
+		// independent of room.hostID: after a takeover or a host migration the
+		// room host may be another client, and that used to turn the sender's
+		// own legitimate cast into an "invalid_source" denial.
 		source = combatantFromClient(client)
-	case message.SourceID < 0 && room.hostID == client.id:
-		if bot := findRoomBotLocked(room, message.SourceID); bot != nil {
+		casterID = client.id
+	case casterID < 0 && room.hostID == client.id:
+		// The room host casts for one of the bots it simulates.
+		if bot := findRoomBotLocked(room, casterID); bot != nil {
 			source = combatantFromBot(bot)
 		}
+	case casterID > 0 && findRoomPlayerLocked(room, casterID) == nil:
+		// A positive id that names nobody in this room is a stale id of the
+		// sender itself: a reconnect gives the socket a new id while the scene
+		// still names the old one. Credit the sender instead of refusing a real
+		// cast - the hit still uses the sender's own position, stats and
+		// cooldowns, so this cannot be used to cast for another hero.
+		log.Printf("[WS] attack source=%d unknown room=%d client=%d, using sender", casterID, room.id, client.id)
+		source = combatantFromClient(client)
+		casterID = client.id
 	}
 	if source == nil || !source.alive {
 		h.mu.Unlock()
-		denyAttack(client, message.TargetID, skill, "invalid_source")
+		denyAttack(client, casterID, message.TargetID, skill, "invalid_source")
 		return
 	}
 	target := findCombatantLocked(room, message.TargetID)
 	if target == nil || target.id == source.id || target.team == source.team || !target.alive {
 		h.mu.Unlock()
-		denyAttack(client, message.TargetID, skill, "invalid_target")
+		denyAttack(client, casterID, message.TargetID, skill, "invalid_target")
 		return
 	}
 	if underBaseShield(target.team, target.x, target.z) {
 		h.mu.Unlock()
-		denyAttack(client, message.TargetID, skill, "base_shield")
+		denyAttack(client, casterID, message.TargetID, skill, "base_shield")
 		return
 	}
 	if !inAttackRange(source, target, skill) {
 		h.mu.Unlock()
-		denyAttack(client, message.TargetID, skill, "out_of_range")
+		denyAttack(client, casterID, message.TargetID, skill, "out_of_range")
 		return
 	}
 	if !skillAllowedForClass(source.class, skill) {
 		h.mu.Unlock()
-		denyAttack(client, message.TargetID, skill, "invalid_skill")
+		denyAttack(client, casterID, message.TargetID, skill, "invalid_skill")
 		return
 	}
 	if !source.allowAttack(skill, target.id) {
 		h.mu.Unlock()
-		denyAttack(client, message.TargetID, skill, "cooldown")
+		denyAttack(client, casterID, message.TargetID, skill, "cooldown")
 		return
 	}
 	base := calculateDamageFor(source.attackDamage, source.class, skill)
@@ -4959,11 +4990,17 @@ func (h *wsHub) finishMatchLocked(room *wsRoom) []matchResultPlayer {
 	return players
 }
 
-func denyAttack(client *wsClient, targetID int64, skill string, reason string) {
-	log.Printf("attack denied client=%d target=%d skill=%s reason=%s hp=%.0f alive=%v", client.id, targetID, skill, reason, client.hp, client.alive)
+// denyAttack tells the sender why a cast was refused. sourceID names the
+// attacker the intent was about, so a client that simulates bots (or a host
+// whose own hero was refused) can tell its own denial from somebody else's and
+// does not raise "server did not confirm the cast" for every refusal in the
+// room. 0 is the client's own hero and stays omitted (json omitempty).
+func denyAttack(client *wsClient, sourceID int64, targetID int64, skill string, reason string) {
+	log.Printf("attack denied client=%d source=%d target=%d skill=%s reason=%s hp=%.0f alive=%v", client.id, sourceID, targetID, skill, reason, client.hp, client.alive)
 	client.sendJSON(wsOutgoing{
 		Type:     "attack_denied",
 		ID:       client.id,
+		SourceID: sourceID,
 		TargetID: targetID,
 		Skill:    skill,
 		Reason:   reason,

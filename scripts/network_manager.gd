@@ -30,6 +30,11 @@ signal shell_state_received(shell: Dictionary)
 signal shell_damage_received(amount: float, source_id: int)
 signal crystal_state_received(crystal: Dictionary)
 signal attack_denied(target_id: int, skill: String, reason: String)
+# Same refusal, carrying the server's `source_id` (the attacker the server
+# resolved). GDScript forbids default values on signal parameters, and every
+# existing listener (game.gd, the probes) declares three, so the four-argument
+# form lives on its own signal instead of breaking them.
+signal attack_denied_sourced(target_id: int, skill: String, reason: String, source_id: int)
 signal sync_received(hp: float, max_hp: float, alive: bool)
 signal match_time_sync(seconds: float)
 signal match_started(room_id: int, host_id: int, players: Array)
@@ -64,6 +69,10 @@ enum State { DISCONNECTED, CONNECTING, CONNECTED }
 const DEFAULT_WS_URL := "wss://three-skies-server.relaxdev.ru/ws"
 const CONNECT_TIMEOUT := 6.0
 const SEND_INTERVAL := 1.0 / 12.0
+# A hidden host tab keeps the wire quiet for its own hero, but the guests'
+# bots are simulated here: silence froze them for as long as the tab stayed
+# hidden. Bot snapshots keep flowing at ~2.5 Hz instead (12 Hz / 5 ticks).
+const HIDDEN_BOT_INTERVAL := 0.4
 # Reconnect ladder after the tab comes back (or the socket dies in a live
 # match). Five attempts, 1/2/4/8/8 s. The server's grace window is 60 s, so a
 # phone that slept for a few seconds still lands in its own match.
@@ -165,6 +174,9 @@ var _pending_name := ""
 var _pending_player_id := 0
 var _connect_deadline_msec := 0
 var _send_accumulator := 0.0
+# Hidden-tab companion to _send_accumulator: counts whole send ticks while
+# _focus_hidden is set and fires _send_bot_states() every HIDDEN_BOT_INTERVAL.
+var _hidden_bot_accumulator := 0.0
 # HP/alive revisions. Every HP-bearing server message carries a per-entity
 # revision; state packets and damage/heal/death come from different server
 # goroutines, so without this a stale packet could undo a confirmed hit or
@@ -398,6 +410,7 @@ func _open_socket(handshake_timeout := CONNECT_TIMEOUT) -> Error:
 	state = State.CONNECTING
 	_connect_deadline_msec = Time.get_ticks_msec() + int(handshake_timeout * 1000.0)
 	_send_accumulator = 0.0
+	_hidden_bot_accumulator = 0.0
 	connection_state_changed.emit(state)
 	return OK
 
@@ -1200,7 +1213,9 @@ func _send_join() -> void:
 ## bot's snapshot go out in the same frame. Both are "optional" traffic for
 ## _send_json: a hidden tab or a backlog on the wire skips the whole tick
 ## instead of queueing behind a link that cannot drain it. Combat packets are
-## unaffected.
+## unaffected. A hidden tab is the one exception: the host still owns the bots
+## the guests render, so their snapshots keep going out at HIDDEN_BOT_INTERVAL
+## while only the local hero's own state is dropped.
 func _send_periodic_states(delta: float) -> void:
 	_send_accumulator += delta
 	if _send_accumulator < SEND_INTERVAL:
@@ -1211,8 +1226,16 @@ func _send_periodic_states(delta: float) -> void:
 	if _send_accumulator < 0.0:
 		_send_accumulator = 0.0
 	if _focus_hidden:
+		# A frame delta is not a reliable clock while the tab is hidden, so the
+		# lower cadence is counted in whole 12 Hz ticks: five ticks = 0.4 s.
 		_tx_dropped_hidden += 1
+		_hidden_bot_accumulator += SEND_INTERVAL
+		if _hidden_bot_accumulator + 0.0001 < HIDDEN_BOT_INTERVAL:
+			return
+		_hidden_bot_accumulator = 0.0
+		_send_bot_states()
 		return
+	_hidden_bot_accumulator = 0.0
 	_send_local_state()
 	_send_bot_states()
 
@@ -1518,8 +1541,15 @@ func _handle_message(text: String, net_packet_bytes := 0) -> void:
 			var denied_target := int(message.get("target_id", 0))
 			var denied_skill := String(message.get("skill", ""))
 			var denied_reason := String(message.get("reason", "denied"))
-			note_attack_denied(denied_target, denied_skill, denied_reason)
+			# Newer servers name the attacker they refused. Without it an
+			# "invalid_source" refusal was memoised for the whole target and
+			# silenced every bot of the host for three seconds; the memo is
+			# scoped to the refused source when it is known. Old servers omit
+			# the field, hence the 0 fallback.
+			var denied_source := int(message.get("source_id", 0))
+			note_attack_denied(denied_target, denied_skill, denied_reason, denied_source)
 			attack_denied.emit(denied_target, denied_skill, denied_reason)
+			attack_denied_sourced.emit(denied_target, denied_skill, denied_reason, denied_source)
 		"sync":
 			var sync_tick := int(message.get("tick", 0))
 			if _tick_is_fresh(local_hp_tick, sync_tick):

@@ -54,6 +54,19 @@ const SNAP_DISTANCE := 3.5
 const FAR_SNAP_DISTANCE := 12.0
 # Eight 12 Hz samples cover the 125 ms delay plus a whole burst of backlog.
 const SNAP_BUFFER_MAX := 8
+# A bot snapshot repeats the host's clip string. When the host stopped
+# updating the position (a hidden tab used to skip bot_states, a stalled link)
+# the string still said "run" and the loop spun with nowhere to go: the puppet
+# ran on the spot. Position wins over the label after this much stillness.
+const RUN_IN_PLACE_MSEC := 280
+# No snapshot at all for this long: the link stalled. Stop extrapolating on a
+# guessed path and hold the last real sample, with the clip at idle.
+const STALE_SNAPSHOT_SEC := 0.45
+# Same silence measured on the wall clock for the idle timeout in _process
+# (applies to human states and bot snapshots alike). Larger than the host's
+# hidden-tab bot cadence (0.42 s) so a throttled-but-alive host never makes the
+# puppet blink between idle and run.
+const STILL_TIMEOUT_MSEC := 500
 
 var peer_id := 0
 var display_name := ""
@@ -128,6 +141,9 @@ var _last_cast_vfx_msec := 0
 var _last_cast_vfx_type := ""
 var _move_anim := ""
 var _last_state_msec := 0
+# Wall time this puppet last stood still (0 while it moves). A "run" label that
+# outlives RUN_IN_PLACE_MSEC of stillness is a stopped sender, not locomotion.
+var _bot_still_since_msec := 0
 var _attack_lock_msec := 0
 var last_damage_msec := 0
 var last_heal_msec := 0
@@ -558,6 +574,10 @@ func apply_state(position: Vector3, rotation_y: float, animation := "") -> void:
 
 
 func apply_bot_state(info: Dictionary) -> void:
+	var now := Time.get_ticks_msec()
+	# Both packet paths feed the same puppet, so they share one presence stamp:
+	# the staleness checks in _ensure_locomotion_playing and _process read it.
+	_last_state_msec = now
 	# Skin first: a dead bot still has to respawn with the right body, and a
 	# migration can change the id while it lies dead.
 	if info.has("skin_id"):
@@ -590,11 +610,33 @@ func apply_bot_state(info: Dictionary) -> void:
 	if dead:
 		apply_network_respawn(position, rotation_y)
 	health = synced_hp if synced_hp > 0.0 else max_health
+	# Offset from the previous snapshot, measured before the buffer takes this
+	# one. A repeating "run" label with no offset means the sender stopped.
+	var moved := target_position.distance_to(position) if _has_target else 0.0
+	if moved > 0.02:
+		_bot_still_since_msec = 0
+	elif _bot_still_since_msec == 0:
+		_bot_still_since_msec = now
 	_push_snapshot(position, rotation_y)
 	_update_health_bar()
 	var animation := String(info.get("animation", ""))
-	if animation != _last_bot_animation:
+	var run_in_place := animation == "run" and _bot_still_since_msec != 0 \
+		and now - _bot_still_since_msec >= RUN_IN_PLACE_MSEC
+	if run_in_place:
+		# The label says "run" but the body has not moved a millimetre for
+		# RUN_IN_PLACE_MSEC: the clip has nowhere to travel, so stop the loop
+		# instead of letting the puppet sprint on the spot. _last_bot_animation
+		# stays "run" so the label is applied again the moment motion returns.
+		if _move_anim != "idle":
+			_move_anim = "idle"
+			_play_bot_animation("idle")
+	elif animation != _last_bot_animation:
 		_last_bot_animation = animation
+		_play_bot_animation(animation)
+	elif _move_anim == "idle" and (animation == "run" or animation == "walk"):
+		# Motion came back after the idle override above: re-arm the labelled
+		# clip even though the string did not change.
+		_move_anim = animation
 		_play_bot_animation(animation)
 	else:
 		# Repeated identical snapshots still have to re-arm the locomotion when
@@ -694,6 +736,12 @@ func _ensure_locomotion_playing() -> void:
 	if _animation_player.is_playing():
 		return
 	var wanted := _move_anim if not _move_anim.is_empty() else "idle"
+	# A silent sender must not be re-armed onto the clip it last sent: with no
+	# new samples the run/walk loop would restart forever while the body stands
+	# still. Idle is the only honest clip for a link that stopped talking.
+	if wanted != "idle" and _last_state_msec > 0 \
+			and Time.get_ticks_msec() - _last_state_msec > STILL_TIMEOUT_MSEC:
+		wanted = "idle"
 	_play_bot_animation(wanted)
 
 
@@ -744,6 +792,16 @@ func _process(delta: float) -> void:
 	# and run loops must survive an attack / cast / death packet that came with
 	# no follow-up locomotion string.
 	_ensure_locomotion_playing()
+	# A puppet has no local velocity: when the sender goes quiet the label never
+	# changes again and a run/walk loop would spin on the spot forever. Time the
+	# silence here, like the human path's missing-tick timeout, but never cut a
+	# swing that is still playing.
+	if not dead and not death_anim_active and _last_state_msec > 0 \
+			and _move_anim != "" and _move_anim != "idle" \
+			and Time.get_ticks_msec() >= _attack_lock_msec \
+			and Time.get_ticks_msec() - _last_state_msec > STILL_TIMEOUT_MSEC:
+		_move_anim = "idle"
+		_play_bot_animation("idle")
 	if dead or not _has_target:
 		return
 	_update_remote_motion(delta)
@@ -756,6 +814,24 @@ func _process(delta: float) -> void:
 ## be motion is a snap.
 func _update_remote_motion(delta: float) -> void:
 	if _snaps.is_empty():
+		return
+	var newest: Dictionary = _snaps[_snaps.size() - 1]
+	if _clock_t - float(newest["t"]) > STALE_SNAPSHOT_SEC:
+		# The link stalled: no sample for half a second. Do not carry the last
+		# segment any further (a bounded guess still slides the doll along a
+		# path nobody sent); glide back onto the last real sample and put the
+		# clip to idle so the loop cannot run on the spot.
+		if _move_anim != "idle" and Time.get_ticks_msec() >= _attack_lock_msec:
+			_move_anim = "idle"
+			_play_bot_animation("idle")
+		var newest_p: Vector3 = newest["p"]
+		var newest_r: float = newest["r"]
+		if newest_p.distance_to(global_position) > FAR_SNAP_DISTANCE:
+			_snap_to(newest_p, newest_r)
+			return
+		global_position = global_position.move_toward(newest_p, MAX_CATCHUP_SPEED * delta)
+		var stale_turn := wrapf(newest_r - rotation.y, -PI, PI)
+		rotation.y += clampf(stale_turn, -MAX_TURN_RATE * delta, MAX_TURN_RATE * delta)
 		return
 	_render_t = _clock_t - INTERP_DELAY
 	var count := _snaps.size()
@@ -1428,6 +1504,10 @@ func apply_network_respawn(position: Vector3, rotation_y: float) -> void:
 	# A respawn is a real teleport: snap and restart the playout buffer, so the
 	# body does not glide back from the death spot.
 	_snap_to(position, rotation_y)
+	# A teleport is not "standing still": restart the stillness clock with the
+	# buffer, or the first snapshot after respawn would read as run-in-place.
+	_bot_still_since_msec = 0
+	_last_state_msec = Time.get_ticks_msec()
 	visible = true
 	_refresh_visibility()
 	if _model_root != null:

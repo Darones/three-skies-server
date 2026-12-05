@@ -4025,8 +4025,10 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 	state = "starting"
 	# Shared start instant, computed FIRST, before any spawn or warm. Every
 	# client was given the same wall-clock instant by match_begin. A solo match
-	# gets the same 5 s locally. The tutorial and a takeover keep start_ms == 0:
-	# no countdown, straight to live. This has to be known before the warms so
+	# gets the same 5 s locally. A takeover gets the remaining server window (or
+	# a full local one), so a late player also sees the digits; only the
+	# tutorial keeps start_ms == 0, straight to live. This has to be known
+	# before the warms so
 	# the countdown can be drawn while they run (they used to be awaited first
 	# and ate the whole window: left was already 0 and the digits never showed).
 	var start_ms := 0
@@ -4034,6 +4036,15 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 		start_ms = 0
 	elif network_play and network_start_local_ms > 0:
 		start_ms = network_start_local_ms
+		# The scene built after match_begin (arena, decor, audio, pools, HUD,
+		# spawns) can eat 2-5 s of the server's 5.5 s window, so the countdown
+		# started with ~0-1 s left and showed "1" instead of 5 4 3 2 1. When
+		# that much of the window is already gone, run a local catch-up
+		# countdown instead: the hero stands on the spawn under the base shield
+		# in state "starting", so nothing can hurt it and the server's live
+		# start only ever arrives after the digits.
+		if start_ms - Time.get_ticks_msec() < 4000:
+			start_ms = Time.get_ticks_msec() + 5000
 	elif not network_play:
 		start_ms = Time.get_ticks_msec() + 5000
 	Stats.track("match_start", {
@@ -4139,8 +4150,8 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 	_run_match_start_warms(crit_warmer)
 	# Pre-fight countdown: the same digits at the same instant for every player,
 	# drawn while the warms run behind them. A solo match gets the same
-	# countdown locally. The tutorial and a takeover keep start_ms == 0: no
-	# countdown, straight to live (but still after the warms, as before).
+	# countdown locally. Only the tutorial keeps start_ms == 0: no countdown,
+	# straight to live (but still after the warms, as before).
 	if start_ms > 0:
 		if hud != null:
 			hud.hide_class_select()
@@ -7248,7 +7259,15 @@ func _setup_network_play() -> void:
 		NetworkManager.gold_updated.connect(_on_gold_updated)
 	if not NetworkManager.shop_purchase_received.is_connected(_on_shop_purchase_received):
 		NetworkManager.shop_purchase_received.connect(_on_shop_purchase_received)
-	if not NetworkManager.attack_denied.is_connected(_on_attack_denied):
+	if NetworkManager.has_signal("attack_denied_sourced"):
+		# The sourced form carries the server's source_id, so a refusal of
+		# somebody else's cast (a host bot) can stay silent. Only this one is
+		# connected: subscribing to the unsourced signal too would raise the
+		# popup for every foreign intent before the sourced copy is seen.
+		if not NetworkManager.attack_denied_sourced.is_connected(_on_attack_denied):
+			NetworkManager.attack_denied_sourced.connect(_on_attack_denied)
+	elif not NetworkManager.attack_denied.is_connected(_on_attack_denied):
+		# Older NetworkManager: no source_id, every refusal counts as ours.
 		NetworkManager.attack_denied.connect(_on_attack_denied)
 	if not NetworkManager.sync_received.is_connected(_on_network_sync):
 		NetworkManager.sync_received.connect(_on_network_sync)
@@ -8505,7 +8524,7 @@ func _spawn_network_bot_from_info(info: Dictionary) -> HeroUnit:
 	return bot
 
 
-func _on_attack_denied(target_id: int, skill: String, reason: String) -> void:
+func _on_attack_denied(target_id: int, skill: String, reason: String, source_id: int = -1) -> void:
 	# Aggregated below: one line per reason per second, never one per packet.
 	deny_log_counts[reason] = int(deny_log_counts.get(reason, 0)) + 1
 	var player_alive := false
@@ -8529,6 +8548,13 @@ func _on_attack_denied(target_id: int, skill: String, reason: String) -> void:
 	if auto_attack:
 		# Auto attacks are corrected silently; the player did not press
 		# anything, and "Удар не прошёл" on every latency correction was noise.
+		return
+	# Denials also arrive for intents this client does not own (the host casting
+	# for its bots): those are somebody else's refused cast, so they must not
+	# raise a popup on this screen. source_id names the sender; an unknown/
+	# missing id (old server) still counts as ours and keeps the old behaviour.
+	# Foreign denials are already counted into deny_log_counts above.
+	if source_id > 0 and source_id != NetworkManager.local_peer_id:
 		return
 	var now := Time.get_ticks_msec()
 	if now - last_deny_msec < 1200:

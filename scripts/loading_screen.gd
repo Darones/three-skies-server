@@ -1021,9 +1021,20 @@ func _on_match_takeover(payload: Dictionary) -> void:
 			slot = _slot_in_players(payload.get('match_players', []), NetworkManager.local_peer_id)
 	print('[LOAD] takeover slot=%d' % slot)
 	battle_ready_sent = true
-	battle_start_local_ms = 0
+	# A takeover used to open the match with no countdown at all, so the late
+	# player was dropped straight into live play. The server now sends the
+	# shared start instant with the takeover: keep the remaining window (clamped
+	# to 1-7 s so clock skew cannot stretch or erase it), and without it fall
+	# back to a full local countdown.
+	var takeover_start_at := int(payload.get('start_at_ms', 0))
+	var takeover_server_now := int(payload.get('server_now_ms', 0))
+	if takeover_start_at > 0:
+		var takeover_delay := clampi(takeover_start_at - takeover_server_now, 1000, 7000)
+		battle_start_local_ms = Time.get_ticks_msec() + takeover_delay
+	else:
+		battle_start_local_ms = Time.get_ticks_msec() + 5000
 	var players: Variant = payload.get('match_players', [])
-	get_tree().set_meta('network_start_local_ms', 0)
+	get_tree().set_meta('network_start_local_ms', battle_start_local_ms)
 	get_tree().set_meta('network_takeover', payload)
 	get_tree().set_meta('network_match_players', players if players is Array else [])
 	get_tree().set_meta('selected_class', NetworkManager.local_class)
