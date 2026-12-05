@@ -19,7 +19,7 @@ const CRITICAL_DAMAGE_MULTIPLIER := 2.0
 # Auto attacks keep the 5% CRITICAL_CHANCE above.
 const ULTIMATE_CRIT_CHANCE := 0.10
 const HEALTH_BAR_FILL_WIDTH := 1.7
-const GROUND_Y_OFFSET := -0.7
+const GROUND_Y_OFFSET := 0.05
 # --- Blob shadow (cheap fake shadow; real shadow maps are off for FPS). ---
 # One shared material for every hero (player, bots, RemotePlayer puppets):
 # 1 draw per hero, no shadow pass, no new shader variants beyond the single
@@ -160,25 +160,25 @@ const WEAPON_MAGE_GLOW := Color(0.35, 0.78, 1.0)
 const WEAPON_WARRIOR_GLOW := Color(1.0, 0.64, 0.24)
 const WEAPON_FAIRY_GLOW := Color(0.55, 1.0, 0.62)
 const WARRIOR_SWING_SOUNDS := [
-	preload("res://audio/sfx/warrior_attack_sword_01.mp3"),
+	preload("res://audio/sfx/warrior_attack_sword_01.ogg"),
 ]
 const WARRIOR_HIT_SOUNDS := [
-	preload("res://audio/sfx/warrior_hit.mp3"),
+	preload("res://audio/sfx/warrior_hit.ogg"),
 ]
 const MAGE_ATTACK_SOUNDS := [
-	preload("res://audio/sfx/mage_ice_ball.mp3"),
+	preload("res://audio/sfx/mage_ice_ball.ogg"),
 ]
 const MAGE_HIT_SOUNDS := [
-	preload("res://audio/sfx/mage_hit.mp3"),
+	preload("res://audio/sfx/mage_hit.ogg"),
 ]
 const FAIRY_ATTACK_SOUNDS := [
-	preload("res://audio/sfx/fairy_bow_release_01.mp3"),
+	preload("res://audio/sfx/fairy_bow_release_01.ogg"),
 ]
 const FAIRY_HIT_SOUNDS := [
-	preload("res://audio/sfx/fairy_hit.mp3"),
+	preload("res://audio/sfx/fairy_hit.ogg"),
 ]
 const WARRIOR_ULT_SOUND := [
-	preload("res://audio/sfx/warrior_quake_ult.mp3"),
+	preload("res://audio/sfx/warrior_quake_ult.ogg"),
 ]
 const VFX_HIT_SCENE: PackedScene = preload("res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_01.tscn")
 const VFX_HIT_02_SCENE: PackedScene = preload("res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/hit/vfx_hit_02.tscn")
@@ -186,7 +186,7 @@ const VFX_BIG_IMPACT_SCENE: PackedScene = preload("res://assets/hit_fx/BinbunVFX
 const VFX_BIG_IMPACT_02_SCENE: PackedScene = preload("res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/big_impact/vfx_big_impact_02.tscn")
 const VFX_LIGHTNING_SCENE: PackedScene = preload("res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_01.tscn")
 const VFX_GOLDEN_SCENE: PackedScene = preload("res://assets/hit_fx/BinbunVFX_Vol2/StylizedHitFX/effects/impact/vfx_impact_02.tscn")
-const VFX_HIT_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/hits_impacts/deep_punch_impact.mp3")
+const VFX_HIT_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/hits_impacts/deep_punch_impact.ogg")
 const FOOTSTEP_SOUNDS := [
 	preload("res://assets/audio/kenney_rpg/footstep_0.ogg"),
 	preload("res://assets/audio/kenney_rpg/footstep_1.ogg"),
@@ -196,24 +196,24 @@ const FOOTSTEP_SOUNDS := [
 ]
 const ABILITY_SOUNDS := [
 	[
-		preload("res://audio/sfx/warrior_dash_shadow.mp3"),
-		preload("res://audio/sfx/warrior_bloodthirst.mp3"),
+		preload("res://audio/sfx/warrior_dash_shadow.ogg"),
+		preload("res://audio/sfx/warrior_bloodthirst.ogg"),
 		null,
 	],
 	[
-		preload("res://audio/sfx/mage_root_vines_short.mp3"),
-		preload("res://audio/sfx/mage_heal_chime.mp3"),
-		preload("res://audio/sfx/mage_storm_ult.mp3"),
+		preload("res://audio/sfx/mage_root_vines_short.ogg"),
+		preload("res://audio/sfx/mage_heal_chime.ogg"),
+		preload("res://audio/sfx/mage_storm_ult.ogg"),
 	],
 	[
-		preload("res://audio/sfx/fairy_stun_shot.mp3"),
-		preload("res://audio/sfx/fairy_crit_draw_release.mp3"),
-		preload("res://audio/sfx/fairy_blessing.mp3"),
+		preload("res://audio/sfx/fairy_stun_shot.ogg"),
+		preload("res://audio/sfx/fairy_crit_draw_release.ogg"),
+		preload("res://audio/sfx/fairy_blessing.ogg"),
 	],
 ]
-const VFX_BIG_IMPACT_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/explosions/fireball_explosion.mp3")
-const VFX_LIGHTNING_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/magic/spell_2.mp3")
-const VFX_GOLDEN_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/pickups_powerups/synth_power_up_ascending.mp3")
+const VFX_BIG_IMPACT_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/explosions/fireball_explosion.ogg")
+const VFX_LIGHTNING_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/magic/spell_2.ogg")
+const VFX_GOLDEN_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/pickups_powerups/synth_power_up_ascending.ogg")
 const MAGE_STORM_DURATION := 5.0
 const MAGE_STORM_RADIUS := 10.0
 const WARRIOR_ULT_RADIUS := 8.0
@@ -733,8 +733,8 @@ func _build_combat_audio_players() -> void:
 		player.name = "CombatAudio_%s" % channel.capitalize()
 		player.bus = "Master"
 		player.max_polyphony = 4
-		player.max_distance = 80.0
-		player.unit_size = 14.0
+		player.max_distance = 30.0
+		player.unit_size = 2.5
 		player.volume_db = -6.0
 		player.position = Vector3(0.0, 1.0, 0.0)
 		add_child(player)
@@ -972,8 +972,8 @@ func _prepare_vfx(effect: Node3D, _scene: PackedScene) -> void:
 	var audio_player := effect.find_child("AudioStreamPlayer3D", true, false) as AudioStreamPlayer3D
 	if audio_player != null:
 		audio_player.max_polyphony = 1
-		audio_player.max_distance = 80.0
-		audio_player.unit_size = 14.0
+		audio_player.max_distance = 30.0
+		audio_player.unit_size = 2.5
 		audio_player.volume_db = -6.0
 		audio_player.bus = "Master"
 	effect.set_meta("vfx_audio", audio_player)
@@ -2228,7 +2228,13 @@ func _resolve_anim(key: String) -> String:
 
 
 func _play_anim(key: String, restart: bool = false) -> void:
-	if anim_player == null or (current_anim == key and not restart):
+	if anim_player == null:
+		return
+	# The clip identity alone is not enough: a one-shot clip (attack, shot,
+	# death) leaves `current_anim` pointing at itself after it ends, and any
+	# clip whose loop mode was broken stops in frame 0. Both cases must
+	# re-play, otherwise the body freezes until the next state change.
+	if not restart and current_anim == key and anim_player.is_playing():
 		return
 	anim_player.speed_scale = 1.0
 	var target := _resolve_anim(key)
@@ -4812,9 +4818,13 @@ func warm_combat_clips() -> void:
 		var target := _resolve_anim(String(clip))
 		if target.is_empty():
 			continue
-		var anim := anim_player.get_animation(target)
-		if anim != null:
-			anim.loop_mode = Animation.LOOP_NONE
+		# Do NOT touch loop_mode here. `anim_player` plays from the shared
+		# preloaded AnimationLibrary (kaykit_shared.res / kaykit_ranger.res), so
+		# writing LOOP_NONE on `Running_A` once turned the run cycle into a
+		# one-shot for EVERY body on that rig - only the instance that warmed
+		# last still ran, the rest froze in the first frame. The warm only needs
+		# one evaluated frame, so the clip is played exactly as the library
+		# ships it; `_play_anim()` sets the loop mode it needs at play time.
 		anim_player.play(target)
 		await get_tree().process_frame
 	_play_anim("idle", true)

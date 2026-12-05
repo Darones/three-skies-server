@@ -177,34 +177,34 @@ const SHOP_ITEM_TEXTURES := {
 	"cleansing_charm": preload("res://assets/ui/shop/cleansing_charm.webp"),
 }
 const MUSIC_PATH := "res://audio/music/dread/6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3"
-const AMBIENT_PATH := "res://audio/ambient/arena_wind.mp3"
+const AMBIENT_PATH := "res://audio/ambient/arena_wind.ogg"
 const SFX_PATHS := {
-	"fairy_ult": "res://audio/sfx/fairy_blessing_free/sfx_magical_fairy_chime_bell_brig_.mp3",
-	"hit": "res://audio/sfx/sword_hit.mp3",
-	"magic": "res://audio/sfx/magic_burst.mp3",
-	"thunder": "res://audio/sfx/shell_thunder.mp3",
+	"fairy_ult": "res://audio/sfx/fairy_blessing_free/sfx_magical_fairy_chime_bell_brig_.ogg",
+	"hit": "res://audio/sfx/sword_hit.ogg",
+	"magic": "res://audio/sfx/magic_burst.ogg",
+	"thunder": "res://audio/sfx/shell_thunder.ogg",
 	# The warrior horror-cry: the same clip the caster plays, so guests hear
 	# "Крик ужаса" instead of the shell thunder that used to stand in for it.
-	"warrior_ult": "res://audio/sfx/warrior_quake_ult.mp3",
-	"coin_pickup": "res://audio/sfx/misc_coin_wallet.mp3",
-	"shop_purchase": "res://assets/audio/Soundza_Game_SFX_Pack/pickups_powerups/coins_1.mp3",
-	"shard_pickup": "res://audio/sfx/misc_shard_pickup.mp3",
-	"shard_delivery": "res://audio/sfx/misc_shard_delivery.mp3",
-	"death": "res://audio/sfx/death_soft_thud.mp3",
-	"death_scream": "res://audio/sfx/fairy_death_scream.mp3",
-	"respawn": "res://assets/audio/Soundza_Game_SFX_Pack/jingles_stingers/level_up_chime.mp3",
-	"shell_hit": "res://audio/sfx/misc_shell_hit.mp3",
-	"shell_destroyed": "res://audio/sfx/misc_shell_destroyed.mp3",
+	"warrior_ult": "res://audio/sfx/warrior_quake_ult.ogg",
+	"coin_pickup": "res://audio/sfx/misc_coin_wallet.ogg",
+	"shop_purchase": "res://assets/audio/Soundza_Game_SFX_Pack/pickups_powerups/coins_1.ogg",
+	"shard_pickup": "res://audio/sfx/misc_shard_pickup.ogg",
+	"shard_delivery": "res://audio/sfx/misc_shard_delivery.ogg",
+	"death": "res://audio/sfx/death_soft_thud.ogg",
+	"death_scream": "res://audio/sfx/fairy_death_scream.ogg",
+	"respawn": "res://assets/audio/Soundza_Game_SFX_Pack/jingles_stingers/level_up_chime.ogg",
+	"shell_hit": "res://audio/sfx/misc_shell_hit.ogg",
+	"shell_destroyed": "res://audio/sfx/misc_shell_destroyed.ogg",
 	"match_start": "res://audio/sfx/misc_start_kenney_hit_15.ogg",
 	# Replicated combat sounds reuse the class assets HeroUnit already preloads.
 	# They only register them in the game SFX pool so a guest can play the hit
 	# or swing of a hero it does not simulate. No new audio files.
-	"attack_warrior": "res://audio/sfx/warrior_attack_sword_01.mp3",
-	"attack_mage": "res://audio/sfx/mage_ice_ball.mp3",
-	"attack_fairy": "res://audio/sfx/fairy_bow_release_01.mp3",
-	"impact_warrior": "res://audio/sfx/warrior_hit.mp3",
-	"impact_mage": "res://audio/sfx/mage_hit.mp3",
-	"impact_fairy": "res://audio/sfx/fairy_hit.mp3",
+	"attack_warrior": "res://audio/sfx/warrior_attack_sword_01.ogg",
+	"attack_mage": "res://audio/sfx/mage_ice_ball.ogg",
+	"attack_fairy": "res://audio/sfx/fairy_bow_release_01.ogg",
+	"impact_warrior": "res://audio/sfx/warrior_hit.ogg",
+	"impact_mage": "res://audio/sfx/mage_hit.ogg",
+	"impact_fairy": "res://audio/sfx/fairy_hit.ogg",
 }
 
 var camera: Camera3D
@@ -981,6 +981,17 @@ func _warm_remote_bodies() -> void:
 	warm_viewport.add_child(camera)
 	camera.look_at(Vector3(0.0, -100.0, 0.0), Vector3.UP)
 	camera.current = true
+	# Warm-only render layer (1-based index 20, bit 19). A warm puppet goes on
+	# it, so the warm camera below draws and links it while the player's camera
+	# skips it; hiding the body with `visible` instead made the pass draw
+	# nothing and the fight froze again. `camera` here is the warm viewport
+	# camera, so the player's one is read through `self.camera`.
+	var main_camera: Camera3D = self.camera
+	var main_cull_mask := -1
+	if main_camera != null and is_instance_valid(main_camera):
+		main_cull_mask = main_camera.cull_mask
+		main_camera.set_cull_mask_value(20, false)
+	camera.set_cull_mask_value(20, true)
 	var origin := Vector3(0.0, -100.0, 0.0)
 	var drawn := 0
 	var truncated := false
@@ -1015,9 +1026,17 @@ func _warm_remote_bodies() -> void:
 			"rotation": 0.0,
 		})
 		remote.global_position = spawn
+		# Every visual of the puppet (body, held gear, blob shadow) goes on the
+		# warm-only layer before the first draw: the main camera has that bit
+		# cleared for the whole pass, the warm camera has it set. The mask is
+		# exclusive (bit 19 = layer 20, layer 1 dropped): masks are OR-ed, so a
+		# mesh left on layer 1 would still be drawn by the player's camera.
+		for visual in remote.find_children("*", "VisualInstance3D", true, false):
+			(visual as VisualInstance3D).layers = 1 << 19
 		# The fog rule would hide an enemy warm body's nickname and HP bar (the
 		# body is at y=-100, no ally within 10 m). RemotePlayer._refresh_visibility
-		# exempts warm ids; call it once so the tag is built for this draw.
+		# exempts warm ids; call it once so the tag is built for this draw (the 2D
+		# tag itself stays hidden until live).
 		remote.call("_refresh_visibility")
 		for _frame in 3:
 			await get_tree().process_frame
@@ -1044,6 +1063,10 @@ func _warm_remote_bodies() -> void:
 		camera.global_position = Vector3(0.0, -94.0, 8.0)
 		camera.look_at(origin, Vector3.UP)
 		drawn += 1
+	# The pass is over (or was cut short by the budget/live gate): give the
+	# player's camera its cull mask back before the warm viewport goes away.
+	if main_cull_mask >= 0 and main_camera != null and is_instance_valid(main_camera):
+		main_camera.cull_mask = main_cull_mask
 	if is_instance_valid(warm_viewport):
 		warm_viewport.queue_free()
 	_remote_warm_done = true
@@ -2890,6 +2913,8 @@ func _setup_audio() -> void:
 			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			wav.loop_begin = 0
 			wav.loop_end = int(wav.get_length() * float(wav.mix_rate))
+		elif stream is AudioStreamOggVorbis:
+			(stream as AudioStreamOggVorbis).loop = true
 		music.stream = stream
 		music.volume_db = -8.0
 		add_child(music)
@@ -2905,6 +2930,8 @@ func _setup_audio() -> void:
 			wav_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			wav_stream.loop_begin = 0
 			wav_stream.loop_end = int(wav_stream.get_length() * float(wav_stream.mix_rate))
+		elif ambient_stream is AudioStreamOggVorbis:
+			(ambient_stream as AudioStreamOggVorbis).loop = true
 		ambient.stream = ambient_stream
 		ambient.volume_db = -18.0
 		add_child(ambient)
@@ -3719,7 +3746,17 @@ func sfx_qa_log(event: String, source_id := 0, target_id := 0, via := "local") -
 ## is the stable category for the [SFX-QA] log (hit, swing, death, ...), while
 ## `stream_key` selects the class variant.
 func play_net_sfx(stream_key: String, volume_db: float, source_id: int, target_id: int, event_name: String) -> void:
-	play_sfx(stream_key, volume_db)
+	# A replicated sound is a 2D pooled stream, so it would otherwise play at the
+	# same level for a fight 40 m away. Attenuate by the real distance between
+	# the source puppet and the listener's camera: 0 m keeps the full volume,
+	# 26 m is ~-24 dB (the clamp floor), and a missing source keeps it as is.
+	var played_db := volume_db
+	var source_node := _node_for_network_id(source_id)
+	if source_node != null and is_instance_valid(source_node) \
+			and camera != null and is_instance_valid(camera):
+		var distance := source_node.global_position.distance_to(camera.global_position)
+		played_db += linear_to_db(clampf(1.0 - distance / 26.0, 0.06, 1.0))
+	play_sfx(stream_key, played_db)
 	sfx_qa_log(event_name, source_id, target_id, "net")
 
 
@@ -3786,16 +3823,23 @@ func _remote_cast_sfx_key(skill: String) -> String:
 
 
 func _remote_cast_sfx_volume(skill: String) -> float:
+	# Guests stack several replicated casts in one frame (three allies casting,
+	# the storm re-sounding the same name), so every level here sits ~6 dB below
+	# the caster's own mix. The old -4 dB thunder clipped the Master bus.
 	match skill:
 		"fear_ult":
-			# Match the caster's own -7 dB so the cry is not louder for guests.
-			return -7.0
-		"ult_lightning_storm", "golden_blessing":
-			return -4.0
+			# The caster's own cry is -7 dB; this keeps it 6 dB under that.
+			return -13.0
+		"ult_lightning_storm":
+			# Same level as the local storm tick (mage_storm_tick plays -16 dB)
+			# instead of the -4 dB that drowned out every other sound.
+			return -16.0
+		"golden_blessing":
+			return -10.0
 		"heal", "crit_buff":
-			return -9.0
+			return -15.0
 		_:
-			return -7.0
+			return -13.0
 
 
 ## Server slot -> spawn row index. Light team (0) reads slots 0..2 left to
@@ -7263,7 +7307,9 @@ func _on_remote_damage_received(source_id: int, target_id: int, amount: float, s
 	if source_id < 0:
 		var source_bot = remote_players.get(source_id)
 		if source_bot != null and is_instance_valid(source_bot):
-			source_bot.play_attack(skill, false)
+			# Damage echo: a named skill was already sounded by its attack
+			# packet, so only an unheard basic swing may play here.
+			source_bot.play_attack(skill, true)
 	var target_team := -1
 	var target_name := ""
 	var killed := false
@@ -7314,7 +7360,9 @@ func _on_remote_damage_received(source_id: int, target_id: int, amount: float, s
 		var source_remote = remote_players[source_id]
 		if source_remote != null and is_instance_valid(source_remote) and target_team != int(source_remote.team):
 			source_remote.match_damage_dealt += maxf(amount, 0.0)
-			source_remote.play_attack(skill, false)
+			# Damage echo, not the cast: the attack packet already sounded the
+			# skill, and the storm repeats the name on every tick.
+			source_remote.play_attack(skill, true)
 	elif source_id < 0:
 		var source_bot = _network_combatant(source_id)
 		if source_bot != null and is_instance_valid(source_bot) and int(source_bot.get("team")) != target_team:

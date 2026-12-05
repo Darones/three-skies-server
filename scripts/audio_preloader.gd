@@ -16,7 +16,7 @@ extends RefCounted
 ## to parse, or a renamed constant, only means "nothing extra to preload".
 
 const MUSIC_PATH := "res://audio/music/dread/6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3"
-const AMBIENT_PATH := "res://audio/ambient/arena_wind.mp3"
+const AMBIENT_PATH := "res://audio/ambient/arena_wind.ogg"
 const GAME_SCRIPT_PATH := "res://scripts/game.gd"
 
 

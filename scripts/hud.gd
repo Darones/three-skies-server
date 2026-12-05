@@ -201,7 +201,7 @@ var heartbeat_second := -1.0
 const GOLD := Color(0.96, 0.82, 0.52)
 const PALE := Color(0.86, 0.9, 1.0)
 const DARK_BG := Color(0.05, 0.05, 0.09, 0.78)
-const HEARTBEAT_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/hits_impacts/deep_sub_impact.mp3")
+const HEARTBEAT_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/hits_impacts/deep_sub_impact.ogg")
 const ABILITY_ICONS := [
 	[
 		preload("res://assets/ui/icon/128/004.png"),
@@ -899,19 +899,25 @@ func _build_carrier_panel(root: Control) -> void:
 	carrier_panel.anchor_top = 0.085
 	carrier_panel.anchor_bottom = 0.17
 	if _mobile_ui():
-		# On the phone canvas the "СЧЁТ"/"ПАУЗА" tiles occupy y 20..84, so the
-		# carrier line starts below them (and below the announcement band).
-		# Pixel offsets keep it tied to the fixed-size tiles; the slow HUD tick
-		# shifts it further down when the player card moves.
+		# On the phone canvas the carrier line sits in the right column under
+		# the "СЧЁТ"/"ПАУЗА" block: y 150..196 starts 8px below the top-right
+		# match info (~142) and ends 75px above the ability row (y 271). It must
+		# not touch the centre column, where the local hero's screen name
+		# (x 424..744) lives on a lower canvas layer.
+		carrier_panel.anchor_left = 0.675
+		carrier_panel.anchor_right = 0.94
 		carrier_panel.anchor_top = 0.0
 		carrier_panel.anchor_bottom = 0.0
-		carrier_panel.offset_top = 160.0
-		carrier_panel.offset_bottom = 206.0
+		carrier_panel.offset_top = 150.0
+		carrier_panel.offset_bottom = 196.0
 	carrier_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	carrier_panel.visible = false
 	root.add_child(carrier_panel)
 	carrier_label = Label.new()
 	carrier_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# A long hero name must not widen the right-column panel: trim with "...".
+	carrier_label.clip_text = true
+	carrier_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	carrier_label.add_theme_font_override("font", UI_FONT)
 	carrier_label.add_theme_font_size_override("font_size", _fs(15))
 	carrier_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.55))
@@ -1555,12 +1561,12 @@ func _update_scoreboard_layout() -> void:
 			if not is_equal_approx(announce_label.offset_top, announce_top):
 				announce_label.offset_top = announce_top
 				announce_label.offset_bottom = announce_top + 60.0
-			# The carrier line and the "ОГЛУШЕНИЕ" badge share the top-centre
-			# column with the announcement: stack them under it (160 and 210 on
-			# the 540px canvas) and follow the band when the card moves down.
+			# The carrier line keeps the fixed right-column slot under the
+			# "СЧЁТ"/"ПАУЗА" tiles (150..196). It must not follow the
+			# announcement band: the centre column holds the hero's screen name.
 			if carrier_panel != null and is_instance_valid(carrier_panel):
-				carrier_panel.offset_top = announce_top + 64.0
-				carrier_panel.offset_bottom = announce_top + 110.0
+				carrier_panel.offset_top = 150.0
+				carrier_panel.offset_bottom = 196.0
 			if stun_badge != null and is_instance_valid(stun_badge):
 				stun_badge.offset_top = announce_top + 114.0
 				stun_badge.offset_bottom = announce_top + 170.0

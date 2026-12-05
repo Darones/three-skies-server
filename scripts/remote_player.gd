@@ -463,6 +463,11 @@ func apply_state(position: Vector3, rotation_y: float, animation := "") -> void:
 				if game != null and bool(game.get("shell_audit")):
 					print("[RANIM] id=%d moved=%.2f anim=%s" % [peer_id, moved, wanted])
 				_play_bot_animation(wanted)
+			else:
+				# The clip string did not change, but a one-shot (attack, death)
+				# may have interrupted and ended it. Re-arm the loop instead of
+				# leaving the puppet frozen in the last swing frame.
+				_ensure_locomotion_playing()
 		elif moved > 0.02:
 			# Old server (no animation field) or a cast/attack clip, which is not
 			# a locomotion state: keep the delta fallback so the puppet does not
@@ -523,6 +528,11 @@ func apply_bot_state(info: Dictionary) -> void:
 	if animation != _last_bot_animation:
 		_last_bot_animation = animation
 		_play_bot_animation(animation)
+	else:
+		# Repeated identical snapshots still have to re-arm the locomotion when
+		# a one-shot (swing, cast) ended on this puppet. The call is a no-op
+		# while a clip is playing, so it never restarts a walk cycle.
+		_ensure_locomotion_playing()
 	apply_crit_buff_until(float(info.get("crit", 0.0)))
 
 
@@ -577,9 +587,19 @@ func _play_bot_animation(anim_name: String) -> void:
 		target = _resolve_remote_anim("idle")
 	if target.is_empty():
 		return
+	if wanted in ["idle", "run", "walk"]:
+		# Locomotion is the state `_ensure_locomotion_playing()` re-arms after a
+		# one-shot, so remember it for every caller (bot snapshots and human
+		# state packets alike).
+		_move_anim = wanted
+	var wanted_loop := Animation.LOOP_LINEAR if wanted in ["idle", "run", "walk"] else Animation.LOOP_NONE
 	var anim := _animation_player.get_animation(target)
-	if anim != null:
-		anim.loop_mode = Animation.LOOP_LINEAR if wanted in ["idle", "run", "walk"] else Animation.LOOP_NONE
+	if anim != null and anim.loop_mode != wanted_loop:
+		# The clip lives in the shared preloaded library, so this write is seen
+		# by every body of the rig. It is the mode this playback needs and the
+		# value every body asks for, which is why it is safe here - unlike the
+		# removed warm-up `LOOP_NONE` on `Running_A`.
+		anim.loop_mode = wanted_loop
 	if _animation_player.current_animation == target and _animation_player.is_playing():
 		# Already in this clip: playing it again would seek back to frame 0 and
 		# jerk the puppet mid-stride. This is the common case for the repeated
@@ -588,6 +608,25 @@ func _play_bot_animation(anim_name: String) -> void:
 	_animation_player.play(target)
 	if game != null and bool(game.get("shell_audit")):
 		print("[RANIM] id=%d anim=%s clip=%s" % [peer_id, anim_name, target])
+
+
+## Safety net for the puppet's locomotion. A one-shot clip (attack, cast) ends
+## on its own: `AnimationPlayer.is_playing()` goes false and nothing re-issued
+## the move clip, because the state/bot snapshot string did not change. The body
+## then stood frozen in the last swing frame until the entity happened to send a
+## different animation string. Re-arm the remembered locomotion clip as soon as
+## no clip owns the puppet, never mid-swing.
+func _ensure_locomotion_playing() -> void:
+	if dead or death_anim_active:
+		return
+	if _animation_player == null or not is_instance_valid(_animation_player):
+		return
+	if Time.get_ticks_msec() < _attack_lock_msec:
+		return
+	if _animation_player.is_playing():
+		return
+	var wanted := _move_anim if not _move_anim.is_empty() else "idle"
+	_play_bot_animation(wanted)
 
 
 ## One frame per combat clip on a warm puppet. The warm pass only ever draws
@@ -610,9 +649,11 @@ func warm_combat_clips() -> void:
 		var target := _resolve_remote_anim(want)
 		if target.is_empty():
 			continue
-		var anim := _animation_player.get_animation(target)
-		if anim != null:
-			anim.loop_mode = Animation.LOOP_NONE
+		# No loop_mode write: the AnimationPlayer plays from the preloaded shared
+		# library (`kaykit_shared.res` / `kaykit_ranger.res`), so LOOP_NONE on
+		# `Running_A` hit every puppet of that rig at once and only the last
+		# warmed body still ran. `_play_bot_animation()` sets the loop mode it
+		# needs when it plays the clip.
 		_animation_player.play(target)
 		await get_tree().process_frame
 	_play_bot_animation("idle")
@@ -630,6 +671,10 @@ func _process(delta: float) -> void:
 	if _name_refresh_timer <= 0.0:
 		_name_refresh_timer = NAME_REFRESH_INTERVAL
 		_refresh_visibility()
+	# Per-frame insurance against a puppet stuck on an ended one-shot: the walk
+	# and run loops must survive an attack / cast / death packet that came with
+	# no follow-up locomotion string.
+	_ensure_locomotion_playing()
 	if dead or not _has_target:
 		return
 	var weight := 1.0 - exp(-14.0 * delta)
@@ -996,12 +1041,22 @@ func _refresh_visibility() -> void:
 	# programs in the middle of a fight. The fog rule below would hide the tag of
 	# an enemy warm body (no ally within 10 m at y=-100), so the warm must skip it.
 	var warm_body := peer_id >= 900000
+	# Until the match is live a warm body's 2D nickname and HP bar must stay
+	# hidden: they live in the shared CanvasLayer, so a warm draw on a real spawn
+	# point made them flash during the countdown, and the warm id also skips the
+	# "ally within 10 m" fog rule below. The 3D body itself keeps its normal
+	# visibility: the warm camera has to draw it or its programs stay cold. The
+	# player never sees it because game.gd puts every warm visual on the
+	# warm-only render layer, which the main camera does not cull. Real remote
+	# players (peer ids from the server) are never warm and keep the normal rules.
+	var warm_hidden := warm_body and game != null and is_instance_valid(game) \
+			and String(game.get("state")) != "live"
 	# A dead puppet keeps its body only while Death_A plays (death_anim_active)
 	# and only if it was on screen when it died; afterwards the corpse is hidden.
 	var show_death := death_anim_active and death_body_visible
 	var body_shown := (not dead or show_death) and not occluded_from_player
 	_set_body_visible(body_shown)
-	var name_shown := body_shown and not dead and not _bush_visual_hidden
+	var name_shown := body_shown and not dead and not _bush_visual_hidden and not warm_hidden
 	if name_shown and not warm_body and not _is_ally() and not _has_ally_within_view():
 		name_shown = false
 	_set_name_visible(name_shown)
@@ -1274,9 +1329,9 @@ func apply_blessing(duration: float, source_team: int = -1) -> void:
 		return
 	var root := Node3D.new()
 	root.name = "GoldenBlessingRing"
-	# RemotePlayer's node sits at hero height (y = 0.76); the rune belongs on
-	# the ground below the model.
-	root.position = Vector3(0.0, -0.70, 0.0)
+	# The puppet's origin is at its feet on the floor (y ~= 0.13), so the rune
+	# sits just above the floor instead of -0.70 under it (invisible).
+	root.position = Vector3(0.0, 0.055, 0.0)
 	if not DeviceProfile.mobile_ui:
 		var glow := OmniLight3D.new()
 		glow.name = "Glow"
@@ -1305,7 +1360,7 @@ func apply_blessing(duration: float, source_team: int = -1) -> void:
 	rune_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	rune.material_override = rune_material
 	rune.rotation_degrees.x = -90.0
-	rune.position = Vector3(0.0, 0.12, 0.0)
+	rune.position = Vector3(0.0, 0.06, 0.0)
 	rune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(rune)
 	add_child(root)
@@ -1344,8 +1399,8 @@ func apply_crit_buff_until(remaining: float) -> void:
 	var ring_color := Color(1.0, 0.28, 0.2) if hero_class == HeroUnit.Cls.WARRIOR else Color(0.72, 1.0, 0.35)
 	_crit_buff_ring = FxUtils.soft_ground_glow(1.9, Color(ring_color.r, ring_color.g, ring_color.b, 0.9), 0.0, 0.5)
 	_crit_buff_ring.name = "RemoteCriticalBuffRing"
-	# The puppet's origin sits at hero height (same offset as the blessing).
-	_crit_buff_ring.position = Vector3(0.0, -0.70, 0.0)
+	# Same convention as the blessing rune: just above the floor, not below it.
+	_crit_buff_ring.position = Vector3(0.0, 0.055, 0.0)
 	_crit_buff_ring.visible = not occluded_from_player and not _bush_visual_hidden
 	add_child(_crit_buff_ring)
 
@@ -1386,9 +1441,10 @@ func play_attack(attack_type: String, from_damage_echo := false) -> void:
 	if from_damage_echo:
 		# The damage echo may repeat an ability once per target, and a ranged
 		# basic attack arrives after its attack packet. Sound it only when no
-		# packet preceded it (a host-simulated bot's swing).
+		# packet preceded it (a host-simulated bot's swing); a named skill is
+		# never sounded from here (see _play_remote_attack_sfx).
 		if Time.get_ticks_msec() - _last_attack_packet_msec > 900 and attack_type.to_lower() == "auto":
-			_play_remote_attack_sfx(attack_type)
+			_play_remote_attack_sfx(attack_type, true)
 	else:
 		_last_attack_packet_msec = Time.get_ticks_msec()
 		_play_remote_attack_sfx(attack_type)
@@ -1434,11 +1490,17 @@ func play_attack(attack_type: String, from_damage_echo := false) -> void:
 ## played its own swing; guests never did because RemotePlayer is a puppet with
 ## no combat audio. The attack packet names the swing and the damage echo
 ## repeats it later, so one throttle covers both.
-func _play_remote_attack_sfx(attack_type: String) -> void:
+func _play_remote_attack_sfx(attack_type: String, from_damage_echo := false) -> void:
 	if game == null or not game.has_method("play_net_sfx"):
 		return
 	var lowered := attack_type.to_lower()
 	if not (lowered.is_empty() or lowered == "auto"):
+		# A named ability is sounded once, by its attack packet. The damage echo
+		# repeats the same skill name once per target and once per storm tick,
+		# which made the thunder ultimate sound five times; the impact sound of
+		# each hit still plays from _net_hit_sfx.
+		if from_damage_echo:
+			return
 		# Named ability: play the cast sound the owner heard, from the same SFX
 		# pool. Skills are rare, so the shared 220 ms throttle is enough.
 		if not game.has_method("_remote_cast_sfx_key"):

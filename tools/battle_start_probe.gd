@@ -25,7 +25,7 @@ const WARMUP_FLOW_PATH := "res://scripts/warmup_flow.gd"
 const OUT_DIR := "res://docs/qa-battle-start"
 
 const MUSIC_PATH := "res://audio/music/dread/6adcd384-a1c6-4d03-ab8f-2885c6220fd5_music_dark_fantasy_arena_battle_them__1793744175999.mp3"
-const AMBIENT_PATH := "res://audio/ambient/arena_wind.mp3"
+const AMBIENT_PATH := "res://audio/ambient/arena_wind.ogg"
 
 const HITCH_16_MS := 16.67
 const HITCH_33_MS := 33.34

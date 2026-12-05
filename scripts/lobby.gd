@@ -118,7 +118,7 @@ void fragment() {
 }
 """
 const LOBBY_LOGO: Texture2D = preload("res://ui/logo.png")
-const UI_CLICK_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/ui_menu/menu_selection_click.mp3")
+const UI_CLICK_SOUND: AudioStream = preload("res://assets/audio/Soundza_Game_SFX_Pack/ui_menu/menu_selection_click.ogg")
 const SHARD_TOPUP_SCENE := preload("res://scenes/ShardTopupPanel.tscn")
 const RULES_PANEL_SCRIPT := preload("res://scripts/rules_panel.gd")
 const SUPPORT_LINKS := preload("res://scripts/support_links.gd")
@@ -7024,7 +7024,7 @@ func _refresh_player_profile() -> void:
 
 func _play_level_up_feedback() -> void:
 	var player := AudioStreamPlayer.new()
-	player.stream = preload("res://assets/audio/Soundza_Game_SFX_Pack/jingles_stingers/level_up_chime.mp3")
+	player.stream = preload("res://assets/audio/Soundza_Game_SFX_Pack/jingles_stingers/level_up_chime.ogg")
 	player.volume_db = -1.0
 	add_child(player)
 	player.finished.connect(player.queue_free)
