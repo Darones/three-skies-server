@@ -47,13 +47,15 @@ const BATTLE_AUDIO := preload('res://scripts/audio_preloader.gd')
 const BATTLE_ASSET_KEEP_SECONDS := 8.0
 ## The battle card holds this long after Main.tscn is loaded and spends the time
 ## on what the first fight frame used to link: the remaining warm queue (dark
-## skins, weapon/shield meshes, props, VFX) and one RemotePlayer puppet per
-## roster body. client_ready is sent when the hold ends, so the server's
-## match_begin can no longer cut the warm to ~1 s (the card used to close before
-## the remainder ran). The server's own ready window is 10 s, so 7.5 s still
-## arrives in time; match_begin / a takeover still ends the hold at once.
-const BATTLE_CARD_WARM_MIN_SECONDS := 5.0
-const BATTLE_CARD_WARM_MAX_SECONDS := 7.5
+## skins, weapon/shield meshes, props, VFX), one RemotePlayer puppet per roster
+## body with its attack/run/death clips, and the tinted hit scenes / numbers /
+## stun / flat match environment. client_ready is sent when the hold ends, so
+## the server's match_begin can no longer cut the warm to ~1 s (the card used to
+## close before the remainder ran). The server's own ready window is 20 s
+## (loadingReadyTimeout in server/ws.go); a full card pass is 10-12 s, so it
+## still arrives in time. match_begin / a takeover still ends the hold at once.
+const BATTLE_CARD_WARM_MIN_SECONDS := 10.0
+const BATTLE_CARD_WARM_MAX_SECONDS := 12.0
 const SkinCatalog = preload('res://scripts/skin_catalog.gd')
 const RemoteWarmBodies := preload('res://scripts/remote_warm_bodies.gd')
 ## The tutorial loading card draws the Welcome key art: the three heroes on the
@@ -786,6 +788,9 @@ func _on_network_match_started(room_id: int, _host_id: int, players: Array) -> v
 	battle_ready_count = 0
 	battle_ready_total = maxi(1, players.size())
 	battle_loading_started_ms = Time.get_ticks_msec()
+	# A card pass from an earlier room must never tell the next match scene that
+	# its warms are done. game.gd trusts this flag only for a network match.
+	get_tree().set_meta('battle_card_warmed', false)
 	_show_loading_card('ЗАГРУЗКА БОЯ', true)
 	search_label.text = 'ЗАГРУЗКА БОЯ'
 	if not warmup_active:
@@ -866,11 +871,18 @@ func _prepare_battle_loading() -> void:
 ##   * the WarmScheduler's remaining queue (the dark skins 5/6/7, their
 ##     weapon/shield meshes, props and VFX the search screen did not reach);
 ##   * one RemotePlayer puppet per RemoteWarmBodies.BODIES entry, drawn in a
-##     hidden warm world (body, fallback gear, name tag, HP bar, shadow pass).
+##     hidden warm world (body, fallback gear, name tag, HP bar, attack/run/
+##     death clips), plus the tinted hit scenes in the same flat match
+##     environment.
 ## The scheduler advances one unit per frame on its own, so it runs under the
 ## puppet loop. min_sec is the floor the player sees; max_sec and match_begin
 ## cut the hold short, and a takeover mid-warm is honoured at the next frame.
-func _warm_battle_card(min_sec := 5.0, max_sec := 7.5) -> void:
+##
+## Only a pass that reaches its floor with the queue and every body finished
+## raises `battle_card_warmed` on the SceneTree; game.gd then skips its copies
+## of the same warms. A card cut short by match_begin leaves the old full warm
+## in the match scene intact.
+func _warm_battle_card(min_sec := 10.0, max_sec := 12.0) -> void:
 	var started := Time.get_ticks_msec()
 	var min_ms := int(min_sec * 1000.0)
 	var max_ms := int(max_sec * 1000.0)
@@ -887,12 +899,13 @@ func _warm_battle_card(min_sec := 5.0, max_sec := 7.5) -> void:
 			(started + max_ms) * 1000,
 			Callable(self, '_on_card_warm_step')
 		))
+	var bodies_drawn := 0
 	if not battle_begin_received and not transition_started:
 		# The puppets are the brief's core: skins 5/6/7 plus their gear. Their
 		# budget is what is left of the ceiling; the scheduler keeps running
 		# meanwhile because it owns its one-unit-per-frame loop.
 		var budget := maxi(1000, max_ms - (Time.get_ticks_msec() - started))
-		await RemoteWarmBodies.warm_bodies(self, budget)
+		bodies_drawn = int(await RemoteWarmBodies.warm_bodies(self, budget))
 		_card_warm_progress(97.5, 'Прогрев кукол')
 	# Floor: the card must not blink through on a fast machine. Break as soon as
 	# the floor is reached with nothing left for the scheduler to do, and always
@@ -905,12 +918,22 @@ func _warm_battle_card(min_sec := 5.0, max_sec := 7.5) -> void:
 			if not scheduler_running or scheduler == null or not bool(scheduler.call('is_remaining')):
 				break
 		await get_tree().process_frame
+	var queue_done := scheduler != null and (
+		not scheduler_running or not bool(scheduler.call('is_remaining'))
+	)
 	if scheduler_running and scheduler != null and bool(scheduler.call('is_remaining')):
 		# The hold ended before the queue did (ceiling, match_begin or a
 		# takeover): stop the hidden draw now instead of leaving it running
 		# behind the match.
 		scheduler.call('leave_scene', self)
 	_card_warm_progress(100.0, 'Прогрев боя 100%')
+	# The scene is still instantiated at match_begin, so the flag must only be
+	# raised for a card that finished on its own with the whole set drawn.
+	if is_inside_tree() and not transition_started and not battle_begin_received \
+			and queue_done \
+			and bodies_drawn >= int(RemoteWarmBodies.BODIES.size()):
+		get_tree().set_meta('battle_card_warmed', true)
+		print('[LOAD] battle card warmed: bodies=%d queue=done' % bodies_drawn)
 
 
 ## Scheduler step callback for the card: the bar used to jump 90 -> 100 with no

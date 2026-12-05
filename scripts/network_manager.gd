@@ -93,6 +93,14 @@ const MAX_QUEUED_PACKETS := 16384
 # bytes (slow link / server stall), a new sample would only queue behind them.
 # Combat packets (intents, pickups, purchases) are never dropped.
 const TX_BACKLOG_GUARD_BYTES := 32768
+# Bot snapshots are the bulkiest periodic packet (one entry per bot). They get a
+# smaller guard: a guest that sees no bot_states at all watches frozen bots, so
+# it is better to drop a sample early than to hold the whole tick behind a link
+# that is already behind. The local player's own state keeps the full guard.
+const TX_BOT_STATES_GUARD_BYTES := 8192
+# A single frame must not spend the whole budget on a long backlog: leftover
+# packets wait for the next frame (they are drained in order, so nothing is lost).
+const MAX_PACKETS_PER_FRAME := 64
 # The same (target, skill, source) intent twice within this window is always a
 # double-fired code path, never a real second hit: every attack_interval is
 # >= 0.8 s and AoE ticks are 1 s apart.
@@ -1197,7 +1205,11 @@ func _send_periodic_states(delta: float) -> void:
 	_send_accumulator += delta
 	if _send_accumulator < SEND_INTERVAL:
 		return
-	_send_accumulator = 0.0
+	_send_accumulator -= SEND_INTERVAL
+	# A long frame (or a resumed tab) must not turn into a burst of catch-up
+	# ticks: the cadence stays one sample per interval, the leftovers are dropped.
+	if _send_accumulator < 0.0:
+		_send_accumulator = 0.0
 	if _focus_hidden:
 		_tx_dropped_hidden += 1
 		return
@@ -1268,18 +1280,19 @@ func _send_bot_states() -> void:
 	_send_json({
 		"type": "bot_states",
 		"bots": bots,
-	}, true)
+	}, true, TX_BOT_STATES_GUARD_BYTES)
 
 
 ## Everything the server relays goes through here. `optional` marks periodic
 ## state traffic (the 12 Hz tick above already skips hidden tabs): it yields
 ## to a wire backlog so the buffer stays for the packets that matter. All
-## other types are delivered unconditionally.
-func _send_json(message: Dictionary, optional := false) -> void:
+## other types are delivered unconditionally. `backlog_guard` lets a bulky
+## optional type (bot_states) yield earlier than the default.
+func _send_json(message: Dictionary, optional := false, backlog_guard := TX_BACKLOG_GUARD_BYTES) -> void:
 	if socket == null or socket.get_ready_state() != WebSocketPeer.STATE_OPEN:
 		return
 	if optional:
-		if socket.get_current_outbound_buffered_amount() >= TX_BACKLOG_GUARD_BYTES:
+		if socket.get_current_outbound_buffered_amount() >= backlog_guard:
 			_tx_dropped_backlog += 1
 			return
 	var text := JSON.stringify(message)
@@ -1324,10 +1337,28 @@ func _tx_heartbeat() -> void:
 func _drain_packets() -> void:
 	var drain_started := Time.get_ticks_usec()
 	var drained := 0
+	# One state snapshot per player per frame. A long backlog (a stalled link,
+	# a hidden tab) used to apply a dozen old snapshots back to back, and the
+	# puppet "flew" over the whole path of stale samples in one frame. Only the
+	# newest sample is worth anything now; everything else is handled in order.
+	var states: Dictionary = {}
+	var state_bytes: Dictionary = {}
 	while socket != null and socket.get_available_packet_count() > 0:
+		if drained >= MAX_PACKETS_PER_FRAME:
+			break
 		var packet := socket.get_packet()
 		drained += 1
-		_handle_message(packet.get_string_from_utf8(), packet.size() if net_profile else 0)
+		var text := packet.get_string_from_utf8()
+		if text.find("\"type\":\"state\"") >= 0 or text.find("\"type\": \"state\"") >= 0:
+			var parsed: Variant = JSON.parse_string(text)
+			var state_id := int(parsed.get("id", 0)) if parsed is Dictionary else 0
+			states[state_id] = text
+			if net_profile:
+				state_bytes[state_id] = packet.size()
+			continue
+		_handle_message(text, packet.size() if net_profile else 0)
+	for state_id in states:
+		_handle_message(String(states[state_id]), int(state_bytes.get(state_id, 0)))
 	var drain_usec := Time.get_ticks_usec() - drain_started
 	if net_profile:
 		net_drain_usec_total += drain_usec

@@ -29,6 +29,31 @@ const NAME_REFRESH_INTERVAL := 0.2
 # Attack types that are a basic swing rather than a named skill. They already
 # show their impact through the victim spark; only named skills replay VFX.
 const BASIC_ATTACK_TYPES := ["", "auto", "attack", "cast"]
+# --- Smooth remote motion ----------------------------------------------------
+# Remote puppets used to fight their own smoothing: the engine's physics
+# interpolation plus an exponential lerp in _process, so every snapshot left a
+# rubber-band tail and a burst of stale snapshots read as a teleport ("flying
+# dolls"). The puppet now plays a snapshot buffer on a fixed delay: it renders
+# INTERP_DELAY behind the newest sample and always moves between two real
+# samples. The engine layer is off for this node (see setup()).
+const INTERP_DELAY := 0.125
+# How long a stalled link may keep the puppet moving on the last segment before
+# it holds still (a guess longer than this is worse than a freeze).
+const EXTRAP_MAX := 0.20
+# Hard caps on how fast the puppet may close a gap or turn in one frame, so a
+# late sample glides in instead of popping.
+const MAX_CATCHUP_SPEED := 9.0
+const MAX_TURN_RATE := 8.0
+# A snapshot that jumps farther than this in (at least) 50 ms is not motion:
+# a respawn/teleport the server did not flag. Implied speed 3.5 m / 0.05 s =
+# 70 m/s, far above the fastest dash, so ordinary running never trips it.
+const SNAP_DISTANCE := 3.5
+# Even a stall (0.5 s of running = 3.5 m) may not teleport: the body glides the
+# gap at MAX_CATCHUP_SPEED. Only a gap this large (a resumed tab, a reconnect)
+# is snapped outright, because gliding 12 m would be worse than a pop.
+const FAR_SNAP_DISTANCE := 12.0
+# Eight 12 Hz samples cover the 125 ms delay plus a whole burst of backlog.
+const SNAP_BUFFER_MAX := 8
 
 var peer_id := 0
 var display_name := ""
@@ -81,6 +106,14 @@ var game: Node = null
 var target_position := Vector3.ZERO
 var target_rotation := 0.0
 var _has_target := false
+# Snapshot buffer: [{t: seconds, p: Vector3, r: float}], oldest first.
+var _snaps: Array = []
+# Local frame clock in seconds (the sum of _process deltas). Stamp and playout
+# use the same clock, so the buffer works whether the process runs at 30, 60 or
+# 144 fps and never mixes wall-clock and frame time.
+var _clock_t := 0.0
+# Playout point, seconds on the same clock as the snapshot stamps.
+var _render_t := 0.0
 var _last_bot_animation := ""
 # Replicated swing: the attack packet and the damage echo can both call
 # play_attack() for one swing, so the sound is throttled instead of doubled.
@@ -135,6 +168,10 @@ var _crit_buff_ring: MeshInstance3D = null
 
 func setup(player_id: int, info: Dictionary) -> void:
 	peer_id = player_id
+	# Physics interpolation is on project-wide (project.godot). A puppet writes
+	# its own smoothed global_position every frame, so the engine layer only
+	# added a frame of drag on top of it and made every hard snap "stretch".
+	physics_interpolation_mode = Node3D.PHYSICS_INTERPOLATION_MODE_OFF
 	display_name = _safe_display_name(
 		String(info.get("name", "")), player_id, bool(info.get("bot", false)) or player_id < 0
 	)
@@ -177,11 +214,7 @@ func setup(player_id: int, info: Dictionary) -> void:
 	if has_state:
 		spawn = info["position"]
 		spawn_rotation = float(info.get("rotation", 0.0))
-	global_position = spawn
-	rotation.y = spawn_rotation
-	target_position = spawn
-	target_rotation = rotation.y
-	_has_target = true
+	_snap_to(spawn, spawn_rotation)
 
 	_build_visual()
 	# Same cheap fake shadow as HeroUnit, created before _collect_bush_meshes so
@@ -440,15 +473,55 @@ func apply_stats(stats_max_hp: float, stats_hp: float, stats_attack_damage: floa
 	_update_health_bar()
 
 
+## Hard placement: the body is exactly at `position` and the buffer restarts
+## from there. Used for the very first sample, a respawn and a gap too large to
+## smooth (teleport). `reset_physics_interpolation()` tells the engine to drop
+## the pose it was blending from, otherwise the next frame stretches from it.
+func _snap_to(position: Vector3, rotation_y: float) -> void:
+	global_position = position
+	rotation.y = rotation_y
+	target_position = position
+	target_rotation = rotation_y
+	_has_target = true
+	_snaps.clear()
+	_snaps.append({"t": _clock_t, "p": position, "r": rotation_y})
+	_render_t = _clock_t - INTERP_DELAY
+	reset_physics_interpolation()
+
+
+## One sample for the playout buffer. The stamp is the frame clock, so two
+## packets drained in the same frame (a state tick next to a cast pose) are
+## separated by 1 ms and keep their order instead of being dropped.
+func _push_snapshot(position: Vector3, rotation_y: float) -> void:
+	if not _has_target or _snaps.is_empty():
+		_snap_to(position, rotation_y)
+		return
+	var now := _clock_t
+	var last: Dictionary = _snaps[_snaps.size() - 1]
+	if now <= float(last["t"]):
+		now = float(last["t"]) + 0.001
+	# Teleport guard: a sample that moved farther than any hero can in the time
+	# since the previous one is a real jump (respawn, host migration), not
+	# motion, so it restarts the buffer. Sub-frame spacing is floored at 50 ms
+	# so a state tick plus a cast pose in one frame cannot fake a jump.
+	var sample_dt := maxf(now - float(last["t"]), 0.05)
+	var last_p: Vector3 = last["p"]
+	# SNAP_DISTANCE per 50 ms is 70 m/s: above any dash, so a state tick plus a
+	# cast pose in one frame cannot fake a jump.
+	if last_p.distance_to(position) > SNAP_DISTANCE * (sample_dt / 0.05):
+		_snap_to(position, rotation_y)
+		return
+	_snaps.append({"t": now, "p": position, "r": rotation_y})
+	target_position = position
+	target_rotation = rotation_y
+	while _snaps.size() > SNAP_BUFFER_MAX:
+		_snaps.remove_at(0)
+
+
 func apply_state(position: Vector3, rotation_y: float, animation := "") -> void:
 	var previous := target_position
 	var moved := previous.distance_to(position) if _has_target else 0.0
-	target_position = position
-	target_rotation = rotation_y
-	if not _has_target:
-		global_position = position
-		rotation.y = rotation_y
-		_has_target = true
+	_push_snapshot(position, rotation_y)
 	var now := Time.get_ticks_msec()
 	if now >= _attack_lock_msec:
 		var wanted := String(animation).to_lower()
@@ -517,12 +590,7 @@ func apply_bot_state(info: Dictionary) -> void:
 	if dead:
 		apply_network_respawn(position, rotation_y)
 	health = synced_hp if synced_hp > 0.0 else max_health
-	target_position = position
-	target_rotation = rotation_y
-	if not _has_target:
-		global_position = position
-		rotation.y = rotation_y
-		_has_target = true
+	_push_snapshot(position, rotation_y)
 	_update_health_bar()
 	var animation := String(info.get("animation", ""))
 	if animation != _last_bot_animation:
@@ -660,6 +728,7 @@ func warm_combat_clips() -> void:
 
 
 func _process(delta: float) -> void:
+	_clock_t += delta
 	_update_gear_transforms()
 	_update_blessing(delta)
 	_update_crit_buff(delta)
@@ -677,9 +746,63 @@ func _process(delta: float) -> void:
 	_ensure_locomotion_playing()
 	if dead or not _has_target:
 		return
-	var weight := 1.0 - exp(-14.0 * delta)
-	global_position = global_position.lerp(target_position, weight)
-	rotation.y = lerp_angle(rotation.y, target_rotation, weight)
+	_update_remote_motion(delta)
+
+
+## Play the snapshot buffer INTERP_DELAY behind the newest sample. Two real
+## samples bracket the playout point, so the body moves at the sender's real
+## speed instead of chasing a target with an exponential tail; a late link
+## extrapolates on the last segment (bounded) and then holds; a gap too large to
+## be motion is a snap.
+func _update_remote_motion(delta: float) -> void:
+	if _snaps.is_empty():
+		return
+	_render_t = _clock_t - INTERP_DELAY
+	var count := _snaps.size()
+	var first: Dictionary = _snaps[0]
+	var first_p: Vector3 = first["p"]
+	var want_p: Vector3
+	var want_r: float
+	if _render_t <= float(first["t"]) or count < 2:
+		want_p = first_p
+		want_r = float(first["r"])
+	else:
+		# s0 = newest sample at or before the playout point.
+		var idx := count - 1
+		while idx > 0 and float(_snaps[idx]["t"]) > _render_t:
+			idx -= 1
+		var s0: Dictionary = _snaps[idx]
+		var s0_p: Vector3 = s0["p"]
+		if idx + 1 < count:
+			var s1: Dictionary = _snaps[idx + 1]
+			var s1_p: Vector3 = s1["p"]
+			var span := maxf(float(s1["t"]) - float(s0["t"]), 0.001)
+			var alpha := clampf((_render_t - float(s0["t"])) / span, 0.0, 1.0)
+			want_p = s0_p.lerp(s1_p, alpha)
+			want_r = lerp_angle(float(s0["r"]), float(s1["r"]), alpha)
+		else:
+			# Every sample is older than the playout point: the link stalled.
+			# Carry the last segment for at most EXTRAP_MAX, then hold the last
+			# real sample rather than inventing a longer path.
+			var s_prev: Dictionary = _snaps[idx - 1]
+			var s_prev_p: Vector3 = s_prev["p"]
+			var span := maxf(float(s0["t"]) - float(s_prev["t"]), 0.001)
+			var ahead := clampf(_render_t - float(s0["t"]), 0.0, EXTRAP_MAX)
+			var velocity := (s0_p - s_prev_p) / span
+			want_p = s0_p + velocity * ahead
+			want_r = float(s0["r"])
+	var gap := want_p.distance_to(global_position)
+	if gap > FAR_SNAP_DISTANCE:
+		_snap_to(want_p, want_r)
+		return
+	global_position = global_position.move_toward(want_p, MAX_CATCHUP_SPEED * delta)
+	var turn := wrapf(want_r - rotation.y, -PI, PI)
+	var turn_limit := MAX_TURN_RATE * delta
+	rotation.y += clampf(turn, -turn_limit, turn_limit)
+	# Keep a second of history (enough for one interpolation window) and drop
+	# anything older, so the buffer cannot grow without bound.
+	while _snaps.size() > 2 and float(_snaps[0]["t"]) < _render_t - 1.0:
+		_snaps.remove_at(0)
 
 
 func set_bush_presence(zone: Area3D, inside: bool) -> void:
@@ -1302,11 +1425,9 @@ func apply_network_respawn(position: Vector3, rotation_y: float) -> void:
 	health = max_health
 	last_damage_msec = 0
 	last_heal_msec = 0
-	global_position = position
-	target_position = position
-	rotation.y = rotation_y
-	target_rotation = rotation_y
-	_has_target = true
+	# A respawn is a real teleport: snap and restart the playout buffer, so the
+	# body does not glide back from the death spot.
+	_snap_to(position, rotation_y)
 	visible = true
 	_refresh_visibility()
 	if _model_root != null:
@@ -1525,12 +1646,10 @@ func _play_remote_attack_sfx(attack_type: String, from_damage_echo := false) -> 
 
 ## Pose carried by an attack packet. Sent at the moment of the cast, it is
 ## fresher than the 12 Hz state snapshot (Shadow Dash moves the caster several
-## metres in one frame). Only the interpolation target is set, so the puppet
-## keeps gliding instead of popping.
+## metres in one frame). It joins the snapshot buffer as one more sample, so the
+## puppet keeps gliding instead of popping.
 func apply_cast_pose(position: Vector3, rotation_y: float) -> void:
-	target_position = position
-	target_rotation = rotation_y
-	_has_target = true
+	_push_snapshot(position, rotation_y)
 
 
 ## Replicated ability VFX. Only named skills reach this path; the game side

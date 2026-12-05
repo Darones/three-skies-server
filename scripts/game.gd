@@ -239,6 +239,13 @@ var network_takeover: Dictionary = {}
 # Set by WarmupFlow before the tutorial scene load; the scene still creates its
 # arena/HUD, but skips the expensive double warmup.
 var battle_prewarmed := false
+# The battle loading card drew the match-wide warms before client_ready: every
+# roster body with its combat clips, the tinted hit scenes, number/stun labels,
+# the pooled-VFX shaders and the flat match environment. Read once in _ready
+# from the SceneTree meta (network matches only) and clear it there. When true,
+# the match scene keeps only the real-world confirm warms instead of repeating
+# the whole set inside the 5 s countdown.
+var _card_warmed := false
 # Real-world first-clash warm: VFX pipelines and the damage-number Label3D
 # material only compile for the environment/lighting state actually used in
 # the match. Runs once behind the class-select panel (see
@@ -500,6 +507,11 @@ func _ready() -> void:
 	battle_prewarmed = bool(get_tree().get_meta("battle_prewarmed", false))
 	if battle_prewarmed:
 		get_tree().set_meta("battle_prewarmed", false)
+	# One-shot, like the other handoff metas: only a network match runs the
+	# battle loading card, and a later solo/tutorial scene must not inherit a
+	# stale "warmed" flag from the previous room.
+	_card_warmed = network_play and bool(get_tree().get_meta("battle_card_warmed", false))
+	get_tree().set_meta("battle_card_warmed", false)
 	camera = get_node_or_null("Camera3D") as Camera3D
 	if camera == null:
 		camera = Camera3D.new()
@@ -542,8 +554,9 @@ func _ready() -> void:
 	_apply_mobile_quality()
 	# Start the first-clash warm here, not at the end of _ready: its assets are
 	# spread over timers, so it can finish while the pools and the HUD are still
-	# being built.
-	if not tutorial_mode:
+	# being built. Skipped when the battle card already drew the same set (hit
+	# scenes, numbers, stun, pooled VFX) in the matching flat environment.
+	if not tutorial_mode and not _card_warmed:
 		_start_first_clash_warm()
 	await get_tree().process_frame
 	if arena_root != null:
@@ -703,6 +716,79 @@ func _warm_combat_world() -> void:
 	await get_tree().process_frame
 
 
+## Fast half of the combat warm for a match whose battle loading card already
+## drew the match-wide set (every roster body + clips, the tinted hit scenes,
+## number/stun labels, pooled-VFX shaders, the flat match environment). Only
+## what cannot exist outside the real Main scene is confirmed here: the spawned
+## heroes with their weapons/lights, the fountain corner, the two most common
+## hit scenes and the shell/crystal materials. Keeps the 5 s countdown clean
+## instead of the old 5-7 s heavy pass (2026-12-04 regression fix).
+func _warm_combat_confirm() -> void:
+	if not is_inside_tree() or state == "live" or tutorial_mode:
+		return
+	if _combat_warm_running or _combat_warm_done:
+		return
+	_combat_warm_running = true
+	_combat_warm_started_ms = Time.get_ticks_msec()
+	var warm_viewport := SubViewport.new()
+	warm_viewport.name = "CombatConfirmViewport"
+	warm_viewport.size = Vector2i(320, 180)
+	warm_viewport.own_world_3d = false
+	warm_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(warm_viewport)
+	var warm_camera := Camera3D.new()
+	warm_camera.fov = 78.0
+	warm_camera.near = 0.1
+	warm_camera.far = 250.0
+	warm_camera.position = Vector3(0.0, 48.0, 0.1)
+	warm_viewport.add_child(warm_camera)
+	warm_camera.look_at(Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	warm_camera.current = true
+	for _frame in 3:
+		await get_tree().process_frame
+	await _warm_spawn_views(warm_camera)
+	if _warm_aborted(warm_camera):
+		_finish_combat_warm(warm_viewport)
+		return
+	# The player's own rig attacks first and always: its combat clips live on a
+	# per-instance AnimationPlayer the card's RemotePlayer puppets cannot warm.
+	# Three frames, once (the five other fighters are covered on the card).
+	if player != null and is_instance_valid(player) and player.has_method("warm_combat_clips"):
+		await player.call("warm_combat_clips")
+	if _warm_aborted(warm_camera):
+		_finish_combat_warm(warm_viewport)
+		return
+	await _warm_fountain_view(warm_camera)
+	if _warm_aborted(warm_camera):
+		_finish_combat_warm(warm_viewport)
+		return
+	# The two most common hit scenes, in the real world instead of the card's
+	# mini world. `_warm_first_clash_vfx` (one scene, called from the countdown
+	# before) was the same draw and is gone.
+	warm_camera.global_position = Vector3(0.0, -94.0, 8.0)
+	warm_camera.look_at(Vector3(0.0, -100.0, 0.0), Vector3.UP)
+	for path in FIRST_CLASH_WARM_VFX.slice(0, 2):
+		if _warm_aborted(warm_camera):
+			break
+		var packed := load(path) as PackedScene
+		if packed == null:
+			continue
+		var effect := packed.instantiate() as Node3D
+		if effect == null:
+			continue
+		add_child(effect)
+		effect.global_position = Vector3(0.0, -100.0, 0.0)
+		effect.visible = true
+		_warm_particles(effect)
+		for _frame in 3:
+			await get_tree().process_frame
+		effect.queue_free()
+		await get_tree().process_frame
+	await _warm_gameplay_props(warm_camera, true)
+	_finish_combat_warm(warm_viewport)
+	await get_tree().process_frame
+
+
 ## True once the fight is live or the warm camera is gone. Every warm step
 ## checks this after its await: a warm that keeps spawning rigs, props and VFX
 ## while the player fights shares the main thread with the match and turns web
@@ -756,7 +842,11 @@ func _warm_fountain_view(camera: Camera3D) -> void:
 
 ## Everything that is spawned on demand during a match but is not one of the
 ## six hit scenes: shell, shard, coin, blessing, crit ring, numbers, remotes.
-func _warm_gameplay_props(camera: Camera3D) -> void:
+## `confirm_only` stops after the shell/coin/shard blocks: those are the real
+## match nodes with materials no other world can build. The rest (rune, rings,
+## clips, numbers, pools, remotes) is drawn by the battle card in the matching
+## environment when `_card_warmed` is set.
+func _warm_gameplay_props(camera: Camera3D, confirm_only := false) -> void:
 	if _warm_aborted(camera):
 		return
 	_prepare_crystal_node()
@@ -809,6 +899,9 @@ func _warm_gameplay_props(camera: Camera3D) -> void:
 		crystal.global_position = crystal_parked
 		if _warm_aborted(camera):
 			return
+
+	if confirm_only:
+		return
 
 	# Golden Blessing rune (shared material in FxUtils) + its omni glow.
 	var rune := FxUtils.blessing_rune(2.8)
@@ -4138,27 +4231,42 @@ func start_match(player_class: int, requested_team: int = -1) -> void:
 ##
 ## Order is unchanged from the inline version: give the _ready clash warm a
 ## 400 ms head start (both passes show the same pooled props, never in the same
-## frame), then the heavy combat-world warm, then the cheap clash VFX warm, then
-## the Huntress crit visuals. Each of those aborts itself as soon as state
-## becomes "live" (_warm_aborted / _warm_remote_bodies gate), which is why
-## start_match holds "starting" until this returns.
+## frame), then the combat-world warm, then the Huntress crit visuals. Each of
+## those aborts itself as soon as state becomes "live" (_warm_aborted /
+## _warm_remote_bodies gate), which is why start_match holds "starting" until
+## this returns.
+##
+## A match whose battle loading card finished (`_card_warmed`) already drew the
+## bodies, clips, hit scenes, labels, pooled VFX and the flat environment before
+## client_ready. It only runs the real-scene confirm, so the countdown is a clean
+## 5 s sync instead of a 5-7 s warm; solo and tutorial keep the full pass.
 func _run_match_start_warms(crit_warmer: Node) -> void:
 	_start_warms_done = false
 	var clash_warm_deadline := Time.get_ticks_msec() + 400
 	while _clash_warm_running and not _clash_warm_done and Time.get_ticks_msec() < clash_warm_deadline:
 		await get_tree().process_frame
 	if not tutorial_mode and not _combat_warm_done:
-		# Warm the freshly spawned hero models, both spawn clusters, the
-		# fountain, the shell, the shard, the blessing and every hit VFX in the
-		# REAL match world. This is the set that used to compile on the first
-		# live frame / first shell spawn / first fountain visit.
-		await _warm_combat_world()
-		await _warm_first_clash_vfx()
+		if _card_warmed:
+			# Confirm the freshly spawned heroes, the fountain corner, two hit
+			# scenes and the shell/shard in the REAL match world. Everything
+			# else was drawn on the card.
+			print("[MatchStart] battle card warmed: confirm-only combat warm")
+			await _warm_combat_confirm()
+		else:
+			# Warm the freshly spawned hero models, both spawn clusters, the
+			# fountain, the shell, the shard, the blessing and every hit VFX in
+			# the REAL match world. This is the set that used to compile on the
+			# first live frame / first shell spawn / first fountain visit.
+			# `_warm_first_clash_vfx` is not repeated: the _ready first-clash
+			# warm (or the card) already draws that hit scene.
+			await _warm_combat_world()
 	if crit_warmer != null and is_instance_valid(crit_warmer) and crit_warmer.has_method("warm_crit_cast_visuals"):
 		# The Huntress crit channel tints the equipped bow and spawns additive
 		# sparks. Those pipelines would compile on the player's first skill
 		# press (20-60 ms on Forward+, 300-400 ms on Compatibility), so draw
-		# them once now, before the countdown ends.
+		# them once now, before the countdown ends. Kept here even with a warmed
+		# card: the tinted copy is per equipped weapon and only exists on the
+		# real hero (2 frames, measured cheap).
 		await crit_warmer.call("warm_crit_cast_visuals")
 	_start_warms_done = true
 
@@ -7169,7 +7277,9 @@ func _setup_network_play() -> void:
 	# Draw every skin a roster can show once (hidden) before those bodies exist,
 	# so their first real draw reuses the linked programs. The local hero is
 	# already registered above, so the server handshake is not delayed by it.
-	if state != "live" and not _remote_warm_done:
+	# The battle loading card already drew the same bodies (with their combat
+	# clips) before client_ready, so its pass is not repeated here.
+	if state != "live" and not _remote_warm_done and not _card_warmed:
 		# Web/mobile Compatibility is where a first draw links a program for
 		# seconds; on desktop the pass still runs, inside start_match's warm.
 		if DeviceProfile.mobile_ui or OS.has_feature("web"):

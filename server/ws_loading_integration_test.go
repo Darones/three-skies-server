@@ -169,9 +169,10 @@ func TestUnreadyHostHandsBotsToReadyGuest(t *testing.T) {
 	}
 }
 
-// TestLateReadyTakesOverBot is the slow-client contract after the 10 s window:
-// the slot is a bot at match_begin, and the late client_ready takes the same
-// bot back with its HP, position, class and nickname.
+// TestLateReadyTakesOverBot is the slow-client contract after the loading
+// window (loadingReadyTimeout): the slot is a bot at match_begin, and the late
+// client_ready takes the same bot back with its HP, position, class and
+// nickname.
 func TestLateReadyTakesOverBot(t *testing.T) {
 	hub := newWebSocketHub(nil)
 	server := httptest.NewServer(http.HandlerFunc(hub.handleWebSocket))
@@ -209,13 +210,14 @@ func TestLateReadyTakesOverBot(t *testing.T) {
 		t.Fatalf("late human is not in the roster: %+v", hostStart.MatchPlayers)
 	}
 
-	// Only the host loads in time. The default 10 s window expires, the room
-	// starts with a bot in the late slot; the late client_ready comes five
-	// seconds into the live match.
+	// Only the host loads in time. The loading window (loadingReadyTimeout,
+	// 20 s while the battle card warms) expires, the room starts with a bot in
+	// the late slot; the late client_ready comes five seconds into the live
+	// match.
 	if err := host.WriteJSON(map[string]any{"type": "client_ready"}); err != nil {
 		t.Fatalf("host ready: %v", err)
 	}
-	begin := readUntilTypeWithin(t, host, "match_begin", 15*time.Second)
+	begin := readUntilTypeWithin(t, host, "match_begin", loadingReadyTimeout+10*time.Second)
 	waitRoomState(t, hub, hostJoined.RoomID, "live", time.Second)
 	time.Sleep(5 * time.Second)
 
