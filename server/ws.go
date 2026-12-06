@@ -2936,7 +2936,23 @@ func (h *wsHub) beginRoomLocked(room *wsRoom) (wsOutgoing, []*wsClient, *wsOutgo
 	room.finishTimer = time.AfterFunc(matchBeginDelay+matchLength, func() { h.finishMatchByTimeout(roomID) })
 	room.startedAt = startAt
 	room.matchEndsAt = startAt.Add(matchLength)
-	log.Printf("[WS] begin room=%d start_at=%d bots=%d", room.id, startAt.UnixMilli(), bots)
+	// The roster line is the only place that names the accounts of a finished
+	// room: "ready=0/2" and "bots=4" cannot tell a later investigation who was
+	// actually seated. Slot:h<account> for a human, slot:b<id> for a bot.
+	roster := make([]string, 0, roomSlots)
+	humans := 0
+	for slot := 0; slot < roomSlots; slot++ {
+		if player := room.players[slot]; player != nil {
+			roster = append(roster, fmt.Sprintf("%d:h%d", slot, player.playerID))
+			humans++
+			continue
+		}
+		if bot := room.bots[slot]; bot != nil {
+			roster = append(roster, fmt.Sprintf("%d:b%d", slot, bot.id))
+		}
+	}
+	log.Printf("[WS] begin room=%d start_at=%d bots=%d humans=%d host=%d roster=%s",
+		room.id, startAt.UnixMilli(), bots, humans, room.hostID, strings.Join(roster, ","))
 	return wsOutgoing{
 		Type:            "match_begin",
 		RoomID:          room.id,

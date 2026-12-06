@@ -1669,6 +1669,9 @@ func (service *api) handleProfile(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, playerProfileResponse{Error: "Internal server error"})
 		return
 	}
+	// Moderation state must be visible in the logs when a warning does not reach
+	// the client: it names the account the game really signs in as.
+	log.Printf("[PROFILE] player=%d warnings=%d at=%d", playerID, warningCount, lastWarningAt)
 	// A banned account gets no game data and no token. The separate error code
 	// lets the client show "account banned" instead of a network retry.
 	if banned {
