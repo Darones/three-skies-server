@@ -1795,6 +1795,14 @@ func (service *api) handleRename(w http.ResponseWriter, r *http.Request) {
 	if !service.requireSession(w, r, request.PlayerID) {
 		return
 	}
+	// Owner policy (06.12.2026): a nickname is given by the platform (VK/OK/
+	// Pikabu) and is never editable in game; a guest gets one at registration.
+	// The endpoint stays routed so an old cached client gets a clear refusal
+	// instead of a 404, and answers every request with this error.
+	if request.PlayerID > 0 {
+		writeJSON(w, http.StatusForbidden, renameResponse{Error: "nickname_change_disabled"})
+		return
+	}
 	nickname := strings.TrimSpace(request.Nickname)
 	if request.PlayerID <= 0 || !validNickname(nickname) {
 		writeJSON(w, http.StatusBadRequest, renameResponse{Error: "Nickname must be 3 to 32 characters"})
@@ -1941,6 +1949,12 @@ func (service *api) handleReport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		reportedPlayerID = sql.NullInt64{Int64: targetID, Valid: true}
+	} else if isBotCallsign(nickname) {
+		// A generated "БОТ 1234" label never belongs to an account: the report
+		// names an AI body, so there is nobody to moderate. Reject it instead
+		// of falling through to a nickname lookup.
+		writeJSON(w, http.StatusBadRequest, reportResponse{Error: "Cannot report a bot"})
+		return
 	} else if err := service.db.QueryRowContext(r.Context(),
 		`SELECT CASE WHEN COUNT(*) = 1 THEN MIN(id) END
 		   FROM players
@@ -1958,8 +1972,42 @@ func (service *api) handleReport(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, reportResponse{Error: "Internal server error"})
 		return
 	}
-	log.Printf("[REPORT] reporter=%d nickname=%q reason=%q", request.PlayerID, nickname, reason)
+	reportedLabel := "none"
+	if reportedPlayerID.Valid {
+		reportedLabel = strconv.FormatInt(reportedPlayerID.Int64, 10)
+	}
+	log.Printf("[REPORT] reporter=%d reported=%s nickname=%q reason=%q",
+		request.PlayerID, reportedLabel, nickname, reason)
 	writeJSON(w, http.StatusOK, reportResponse{Success: true})
+}
+
+// isBotCallsign reports whether the name is the generated "БОТ 1234" label the
+// server gives AI bodies. Bots have no players row, so a report that resolves
+// only by such a name targets nobody; handleReport rejects it explicitly.
+// A human nickname that merely starts with the same letters ("Ботаник")
+// stays an ordinary name.
+func isBotCallsign(nickname string) bool {
+	normalized := strings.ToUpper(strings.TrimSpace(nickname))
+	for _, prefix := range []string{"БОТ", "BOT"} {
+		if !strings.HasPrefix(normalized, prefix) {
+			continue
+		}
+		rest := strings.TrimSpace(normalized[len(prefix):])
+		if rest == "" {
+			continue
+		}
+		digits := true
+		for _, r := range rest {
+			if !unicode.IsDigit(r) {
+				digits = false
+				break
+			}
+		}
+		if digits {
+			return true
+		}
+	}
+	return false
 }
 
 func validNickname(nickname string) bool {

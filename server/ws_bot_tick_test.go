@@ -75,6 +75,20 @@ func rosterBot(t *testing.T, start wsOutgoing) (int64, float64) {
 	return 0, 0
 }
 
+// TestHostSilenceDefaultFitsWatchdogBudget pins the acceptance number: a
+// backgrounded host tab must not freeze the bots for longer than five seconds.
+// The 10 s window alone used to blow that budget (measured 10.1 s of bots
+// standing still in tools/run_host_freeze.ps1, before client adoption), so the
+// default is kept at or below five seconds; it is 4 s because a visible host
+// can block its main thread for ~3.5 s on a shader link and must not lose the
+// role to a false migration. The environment override exists only to shorten
+// it further for tests and local diagnosis.
+func TestHostSilenceDefaultFitsWatchdogBudget(t *testing.T) {
+	if wsHostSilenceDefault <= 0 || wsHostSilenceDefault > 5*time.Second {
+		t.Fatalf("wsHostSilenceDefault=%s, want (0, 5s]", wsHostSilenceDefault)
+	}
+}
+
 // TestBotsKeepTickingAfterHostDisconnect is the production reproduction: a
 // room with three humans plus bots, the host's socket dies without a leave,
 // and for the next five seconds the new host's bot_states keep reaching the
@@ -335,10 +349,97 @@ func TestSilentHostMigrationPicksFreshestPlayer(t *testing.T) {
 	lonely.lastSeen = now.Add(-10 * time.Second)
 	otherHung.lastSeen = now.Add(-10 * time.Second)
 
-	hostChanged, shellReset := migrateSilentHostLocked(room2, lonely, now, time.Second)
-	if hostChanged != nil || shellReset != nil || room2.hostID != lonely.id {
+	hostChanged, shellReset, roster := migrateSilentHostLocked(room2, lonely, now, time.Second)
+	if hostChanged != nil || shellReset != nil || roster != nil || room2.hostID != lonely.id {
 		t.Fatalf("the role must not move to another silent client: host=%d packets=%v/%v",
 			room2.hostID, hostChanged, shellReset)
+	}
+}
+
+// TestSilentHostHandoverSendsCanonicalBotRoster is the "bots are different and
+// there are more of them than there should be" regression. When the silent
+// host hands the role over, the broadcast must carry the canonical bot roster
+// (one entry per bot slot, ids stable at -(slot+1)) together with host_changed.
+// The promoted client adopts exactly these bodies; without the roster it built
+// its own copy next to the running ones.
+func TestSilentHostHandoverSendsCanonicalBotRoster(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	hub.hostSilence = 300 * time.Millisecond
+	server := httptest.NewServer(http.HandlerFunc(hub.handleWebSocket))
+	defer server.Close()
+
+	host := dialTestClient(t, server.URL)
+	guest := dialTestClient(t, server.URL)
+	readUntilType(t, host, "welcome")
+	readUntilType(t, guest, "welcome")
+	hostJoined, _ := joinPair(t, host, guest, 111, 112)
+	hub.startRoom(hostJoined.RoomID)
+	readUntilType(t, host, "match_start")
+	readUntilType(t, guest, "match_start")
+	readySockets(t, host, guest)
+
+	// Move the bots so the roster is a live snapshot and not the spawn row.
+	hub.mu.Lock()
+	room := hub.rooms[hostJoined.RoomID]
+	want := map[int64]int{}
+	for slot := 0; slot < roomSlots; slot++ {
+		if bot := room.bots[slot]; bot != nil {
+			bot.x = float64(slot) + 1.5
+			bot.z = -float64(slot) - 2.5
+			want[bot.id] = slot
+		}
+	}
+	hub.mu.Unlock()
+	if len(want) == 0 {
+		t.Fatal("the room has no bots to hand over")
+	}
+
+	// The host's tab hangs; the guest keeps talking and becomes the host.
+	for step := 0; step < 6; step++ {
+		if err := guest.WriteJSON(map[string]any{
+			"type": "state", "x": 1.0, "y": 0.76, "z": 2.0, "rotation": 0.0,
+		}); err != nil {
+			t.Fatalf("guest state: %v", err)
+		}
+		time.Sleep(80 * time.Millisecond)
+	}
+
+	changed := readUntilType(t, guest, "host_changed")
+	if changed.ID == 0 {
+		t.Fatalf("the promoted guest never got host_changed: %+v", changed)
+	}
+	roster := readUntilType(t, guest, "bot_roster")
+	if roster.Type != "bot_roster" {
+		t.Fatalf("the handover did not carry a bot_roster: %+v", roster)
+	}
+	if len(roster.Bots) != len(want) {
+		t.Fatalf("roster has %d bots, want %d", len(roster.Bots), len(want))
+	}
+	seen := map[int64]bool{}
+	seenSlot := map[int]bool{}
+	for _, bot := range roster.Bots {
+		if seen[bot.ID] {
+			t.Fatalf("duplicate bot id %d in the handover roster", bot.ID)
+		}
+		seen[bot.ID] = true
+		slot, ok := want[bot.ID]
+		if !ok {
+			t.Fatalf("roster carries an unknown bot id %d", bot.ID)
+		}
+		if bot.Slot != slot {
+			t.Fatalf("bot %d reported slot %d, want %d", bot.ID, bot.Slot, slot)
+		}
+		if seenSlot[bot.Slot] {
+			t.Fatalf("two bots share slot %d", bot.Slot)
+		}
+		seenSlot[bot.Slot] = true
+		// The id is the slot key the client adopts by: -(slot+1).
+		if bot.ID != -int64(bot.Slot+1) {
+			t.Fatalf("bot id %d does not match slot %d", bot.ID, bot.Slot)
+		}
+		if math.Abs(bot.X-(float64(slot)+1.5)) > 0.01 {
+			t.Fatalf("roster lost the live bot position: %+v", bot)
+		}
 	}
 }
 

@@ -12,7 +12,7 @@ import (
 // the same start instant.
 func TestLoadingPhaseWaitsForAllReady(t *testing.T) {
 	hub := newWebSocketHub(nil)
-	hub.loadingTimeout = 20 * time.Second
+	hub.loadingTimeout = 30 * time.Second
 	server := httptest.NewServer(http.HandlerFunc(hub.handleWebSocket))
 	defer server.Close()
 
@@ -169,11 +169,15 @@ func TestUnreadyHostHandsBotsToReadyGuest(t *testing.T) {
 	}
 }
 
-// TestLateReadyTakesOverBot is the slow-client contract after the 10 s window:
-// the slot is a bot at match_begin, and the late client_ready takes the same
-// bot back with its HP, position, class and nickname.
+// TestLateReadyTakesOverBot is the slow-client contract after the loading
+// window (loadingReadyTimeout): the slot is a bot at match_begin, and the late
+// client_ready takes the same bot back with its HP, position, class and
+// nickname.
 func TestLateReadyTakesOverBot(t *testing.T) {
 	hub := newWebSocketHub(nil)
+	// The contract is the timeout path, not its duration: use a short window so
+	// the suite does not sleep for the production 30 s.
+	hub.loadingTimeout = 400 * time.Millisecond
 	server := httptest.NewServer(http.HandlerFunc(hub.handleWebSocket))
 	defer server.Close()
 
@@ -203,21 +207,24 @@ func TestLateReadyTakesOverBot(t *testing.T) {
 	for _, player := range hostStart.MatchPlayers {
 		if player.ID == lateJoined.ID {
 			lateSlot = player.Slot
+			if player.AccountID != 502 {
+				t.Fatalf("match_start roster account_id = %d, want 502 (players.id)", player.AccountID)
+			}
 		}
 	}
 	if lateSlot < 0 {
 		t.Fatalf("late human is not in the roster: %+v", hostStart.MatchPlayers)
 	}
 
-	// Only the host loads in time. The default 10 s window expires, the room
-	// starts with a bot in the late slot; the late client_ready comes five
-	// seconds into the live match.
+	// Only the host loads in time. The loading window (hub.loadingTimeout, the
+	// production loadingReadyTimeout) expires, the room starts with a bot in
+	// the late slot; the late client_ready comes once the fight is live.
 	if err := host.WriteJSON(map[string]any{"type": "client_ready"}); err != nil {
 		t.Fatalf("host ready: %v", err)
 	}
-	begin := readUntilTypeWithin(t, host, "match_begin", loadingReadyTimeout+10*time.Second)
+	begin := readUntilTypeWithin(t, host, "match_begin", hub.loadingTimeout+5*time.Second)
 	waitRoomState(t, hub, hostJoined.RoomID, "live", time.Second)
-	time.Sleep(5 * time.Second)
+	time.Sleep(300 * time.Millisecond)
 
 	var beginLateEntry *wsMatchPlayer
 	for index := range begin.MatchPlayers {
@@ -259,6 +266,9 @@ func TestLateReadyTakesOverBot(t *testing.T) {
 	if own.Class != 1 || own.Name != "Late Mage" || own.ID != lateWelcome.ID {
 		t.Fatalf("takeover lost identity: %+v", own)
 	}
+	if own.AccountID != 502 {
+		t.Fatalf("match_takeover account_id = %d, want 502", own.AccountID)
+	}
 	var ownEntry *wsMatchPlayer
 	for index := range own.MatchPlayers {
 		if own.MatchPlayers[index].ID == lateWelcome.ID {
@@ -267,6 +277,9 @@ func TestLateReadyTakesOverBot(t *testing.T) {
 	}
 	if ownEntry == nil || ownEntry.Bot || ownEntry.Slot != lateSlot || ownEntry.Class != 1 || ownEntry.Name != "Late Mage" {
 		t.Fatalf("late human is not back in the roster: %+v", own.MatchPlayers)
+	}
+	if ownEntry.AccountID != 502 {
+		t.Fatalf("takeover roster account_id = %d, want 502", ownEntry.AccountID)
 	}
 
 	roster := readUntilType(t, host, "bot_roster")
@@ -278,6 +291,9 @@ func TestLateReadyTakesOverBot(t *testing.T) {
 	others := readUntilType(t, host, "player_takeover")
 	if others.ID != lateWelcome.ID || others.BotID != botID || others.Slot != lateSlot {
 		t.Fatalf("other clients got a wrong player_takeover: %+v", others)
+	}
+	if others.AccountID != 502 {
+		t.Fatalf("player_takeover account_id = %d, want 502", others.AccountID)
 	}
 
 	hub.mu.Lock()

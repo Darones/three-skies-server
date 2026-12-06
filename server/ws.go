@@ -122,10 +122,12 @@ const (
 	// loadingReadyTimeout is the longest a room waits in the loading phase for
 	// client_ready from every human. After it the match begins anyway and each
 	// silent slot is taken by a bot, which the late client can take back.
-	// 20 s: the battle loading card now holds 10-12 s of warmup before it sends
-	// client_ready (see BATTLE_CARD_WARM_* in scripts/loading_screen.gd), so the
-	// old 10 s window would fill a slow phone's slot with a bot every time.
-	loadingReadyTimeout = 20 * time.Second
+	// 30 s: the battle loading card holds its warmup (BATTLE_CARD_WARM_*) and now
+	// only sends client_ready once that warm has actually finished, so a slow
+	// phone announces readiness later than the old fixed card timer did. The
+	// extra 10 s (was 20 s) keeps such a client from losing its slot to a bot
+	// right at the start of the fight.
+	loadingReadyTimeout = 30 * time.Second
 	// matchBeginDelay is the shared countdown between match_begin and the first
 	// live frame. The client waits it out and shows 5·4·3·2·1 on top of the
 	// last five seconds, so every player starts together and the first cast
@@ -589,6 +591,7 @@ type wsIncoming struct {
 
 type wsBotSnapshot struct {
 	ID           int64   `json:"id"`
+	Slot         int     `json:"slot"`
 	Name         string  `json:"name,omitempty"`
 	Class        int     `json:"class"`
 	Team         int     `json:"team"`
@@ -705,8 +708,13 @@ func (player matchResultPlayer) stats(won bool) matchStats {
 }
 
 type wsMatchPlayer struct {
-	ID           int64   `json:"id"`
-	Bot          bool    `json:"bot"`
+	ID  int64 `json:"id"`
+	Bot bool  `json:"bot"`
+	// AccountID is players.id (the account), never the socket id in ID. The
+	// scoreboard sends it back as reported_player_id, so a report reaches the
+	// exact account even when two players share a nickname. Bots have no
+	// account and omit the field; an old client ignores it.
+	AccountID    int64   `json:"account_id,omitempty"`
 	Name         string  `json:"name"`
 	Class        int     `json:"class"`
 	Team         int     `json:"team"`
@@ -724,10 +732,13 @@ type wsMatchPlayer struct {
 }
 
 type wsOutgoing struct {
-	Type            string          `json:"type"`
-	ID              int64           `json:"id,omitempty"`
-	RoomID          int64           `json:"room_id,omitempty"`
-	HostID          int64           `json:"host_id,omitempty"`
+	Type   string `json:"type"`
+	ID     int64  `json:"id,omitempty"`
+	RoomID int64  `json:"room_id,omitempty"`
+	HostID int64  `json:"host_id,omitempty"`
+	// AccountID identifies the account behind a player packet (player_takeover
+	// and the roster rows). It is players.id, never the socket ID above.
+	AccountID       int64           `json:"account_id,omitempty"`
 	Name            string          `json:"name,omitempty"`
 	Class           int             `json:"class"`
 	Team            int             `json:"team"`
@@ -1045,7 +1056,7 @@ func (h *wsHub) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 func (h *wsHub) removeClient(client *wsClient) {
 	h.mu.Lock()
 	delete(h.clients, client.id)
-	keepSlot, hostChanged, shellReset, roomID := h.startGraceLocked(client)
+	keepSlot, hostChanged, shellReset, graceRoster, roomID := h.startGraceLocked(client)
 	h.mu.Unlock()
 	if keepSlot {
 		if hostChanged != nil {
@@ -1053,6 +1064,9 @@ func (h *wsHub) removeClient(client *wsClient) {
 		}
 		if shellReset != nil {
 			h.broadcastRoom(roomID, 0, *shellReset)
+		}
+		if graceRoster != nil {
+			h.broadcastRoom(roomID, 0, *graceRoster)
 		}
 		client.close()
 		return
@@ -1069,6 +1083,7 @@ func (h *wsHub) detachClient(client *wsClient) {
 	var roomID int64
 	var hostChanged *wsOutgoing
 	var botRoster *wsOutgoing
+	var migrationRoster *wsOutgoing
 	var lobbyState *wsOutgoing
 	var crystalState *wsOutgoing
 	var shellReset *wsOutgoing
@@ -1119,7 +1134,7 @@ func (h *wsHub) detachClient(client *wsClient) {
 			// instead of waiting on a dead room.
 			h.closeTestRoomLocked(room, "host_left")
 		}
-		hostChanged, shellReset = hostMigrationLocked(room, client)
+		hostChanged, shellReset, migrationRoster = hostMigrationLocked(room, client)
 		if room.humanCount <= 0 {
 			if room.fillTimer != nil {
 				room.fillTimer.Stop()
@@ -1174,6 +1189,12 @@ func (h *wsHub) detachClient(client *wsClient) {
 		}
 		if botRoster != nil {
 			h.broadcastRoom(roomID, 0, *botRoster)
+		} else if migrationRoster != nil {
+			// The host role moved: the canonical bot set goes out with it, so the
+			// promoted client adopts exactly these ids/slots and every guest
+			// renders the same bodies instead of waiting for the next 12 Hz
+			// snapshot to guess them.
+			h.broadcastRoom(roomID, 0, *migrationRoster)
 		}
 		if crystalState != nil {
 			h.broadcastRoom(roomID, 0, *crystalState)
@@ -1188,13 +1209,15 @@ func (h *wsHub) detachClient(client *wsClient) {
 }
 
 // hostMigrationLocked moves the host role off client when it owned it. It
-// returns the packets the room needs to follow the change. The departing
+// returns the packets the room needs to follow the change: host_changed, the
+// shell reset and the canonical bot roster, so the promoted client adopts the
+// existing bots by id/slot instead of inventing a second set. The departing
 // client itself is never a candidate: the ordinary callers already removed
 // it from players[], and the silent-host watchdog passes one that is still
 // sitting in his slot.
-func hostMigrationLocked(room *wsRoom, client *wsClient) (*wsOutgoing, *wsOutgoing) {
+func hostMigrationLocked(room *wsRoom, client *wsClient) (*wsOutgoing, *wsOutgoing, *wsOutgoing) {
 	if room.hostID != client.id {
-		return nil, nil
+		return nil, nil, nil
 	}
 	room.hostID = 0
 	for index := 0; index < roomSlots; index++ {
@@ -1213,9 +1236,14 @@ func hostMigrationLocked(room *wsRoom, client *wsClient) (*wsOutgoing, *wsOutgoi
 // as a stale packet and the shell never appears. The guest copy of the shell
 // cannot simulate strikes either, so it is killed to force a fresh local
 // spawn instead of the old remote one standing idle for two minutes.
-func hostPacketsLocked(room *wsRoom) (*wsOutgoing, *wsOutgoing) {
+//
+// The bot roster rides along: bot ids are stable per slot (-(slot+1)), and the
+// roster is what makes every client agree on the exact set after the role
+// moved. A promoted host that already shows the bots adopts them; it never
+// spawns a second copy.
+func hostPacketsLocked(room *wsRoom) (*wsOutgoing, *wsOutgoing, *wsOutgoing) {
 	if room.hostID == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	hostChanged := &wsOutgoing{Type: "host_changed", RoomID: room.id, ID: room.hostID, HostID: room.hostID}
 	room.shellSpawnID = 0
@@ -1227,7 +1255,11 @@ func hostPacketsLocked(room *wsRoom) (*wsOutgoing, *wsOutgoing) {
 		s := *room.shell
 		shellReset = &wsOutgoing{Type: "shell_state", RoomID: room.id, Shell: &s}
 	}
-	return hostChanged, shellReset
+	var roster *wsOutgoing
+	if room.state == "live" {
+		roster = &wsOutgoing{Type: "bot_roster", RoomID: room.id, Bots: botSnapshotsLocked(room)}
+	}
+	return hostChanged, shellReset, roster
 }
 
 // migrateSilentHostLocked hands the host role of a live room to the other
@@ -1237,9 +1269,9 @@ func hostPacketsLocked(room *wsRoom) (*wsOutgoing, *wsOutgoing) {
 // player is active either — handing the simulation to a second hung client
 // would just move the freeze somewhere else, so the role stays put and the
 // next packet retries.
-func migrateSilentHostLocked(room *wsRoom, host *wsClient, now time.Time, window time.Duration) (*wsOutgoing, *wsOutgoing) {
+func migrateSilentHostLocked(room *wsRoom, host *wsClient, now time.Time, window time.Duration) (*wsOutgoing, *wsOutgoing, *wsOutgoing) {
 	if room.hostID != host.id {
-		return nil, nil
+		return nil, nil, nil
 	}
 	best := -1
 	var bestSeen time.Time
@@ -1256,7 +1288,7 @@ func migrateSilentHostLocked(room *wsRoom, host *wsClient, now time.Time, window
 		}
 	}
 	if best < 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	room.hostID = room.players[best].id
 	return hostPacketsLocked(room)
@@ -1286,10 +1318,11 @@ func (h *wsHub) noteActivity(client *wsClient) {
 	client.lastSeen = now
 	var hostChanged *wsOutgoing
 	var shellReset *wsOutgoing
+	var migrationRoster *wsOutgoing
 	if h.hostSilence > 0 && room.hostID != 0 && room.hostID != client.id {
 		if host := findRoomPlayerLocked(room, room.hostID); host != nil &&
 			!host.lastSeen.IsZero() && now.Sub(host.lastSeen) >= h.hostSilence {
-			hostChanged, shellReset = migrateSilentHostLocked(room, host, now, h.hostSilence)
+			hostChanged, shellReset, migrationRoster = migrateSilentHostLocked(room, host, now, h.hostSilence)
 			if hostChanged != nil {
 				log.Printf("[WS] host %d silent for %s: host role moved room=%d new_host=%d",
 					host.id, graceLabel(h.hostSilence), room.id, hostChanged.ID)
@@ -1304,6 +1337,12 @@ func (h *wsHub) noteActivity(client *wsClient) {
 	}
 	if shellReset != nil {
 		h.broadcastRoom(roomID, 0, *shellReset)
+	}
+	if migrationRoster != nil {
+		// Canonical bot set for the new host and every guest: ids are per slot,
+		// so the promoted client adopts the running bots instead of spawning a
+		// second copy of each.
+		h.broadcastRoom(roomID, 0, *migrationRoster)
 	}
 }
 
@@ -1337,17 +1376,17 @@ func (h *wsHub) logBotTickLocked(room *wsRoom, now time.Time) {
 // player_id and session token restores the match. Returns true when the slot is
 // being kept: the caller must then only close the socket. The host packets have
 // to be broadcast by the caller, outside the lock.
-func (h *wsHub) startGraceLocked(client *wsClient) (bool, *wsOutgoing, *wsOutgoing, int64) {
+func (h *wsHub) startGraceLocked(client *wsClient) (bool, *wsOutgoing, *wsOutgoing, *wsOutgoing, int64) {
 	if h.grace <= 0 || !client.joined || client.playerID <= 0 || client.roomID == 0 {
-		return false, nil, nil, 0
+		return false, nil, nil, nil, 0
 	}
 	room := h.rooms[client.roomID]
 	if room == nil || room.state != "live" {
-		return false, nil, nil, 0
+		return false, nil, nil, nil, 0
 	}
 	slot := roomSlotOf(room, client)
 	if slot < 0 {
-		return false, nil, nil, 0
+		return false, nil, nil, nil, 0
 	}
 	if room.ghosts == nil {
 		room.ghosts = make(map[int64]*wsClient)
@@ -1363,12 +1402,12 @@ func (h *wsHub) startGraceLocked(client *wsClient) (bool, *wsOutgoing, *wsOutgoi
 	room.players[slot] = nil
 	// The guest still has to simulate the bots and the shell: if the player who
 	// dropped was the host, the role moves now (and stays moved after a resume).
-	hostChanged, shellReset := hostMigrationLocked(room, client)
+	hostChanged, shellReset, migrationRoster := hostMigrationLocked(room, client)
 	roomID := room.id
 	playerID := client.playerID
 	client.graceTimer = time.AfterFunc(h.grace, func() { h.expireGrace(roomID, playerID) })
 	log.Printf("[WS] disconnected player=%d grace=%s", playerID, graceLabel(h.grace))
-	return true, hostChanged, shellReset, roomID
+	return true, hostChanged, shellReset, migrationRoster, roomID
 }
 
 // expireGrace ends a grace window: from here the disconnect is handled exactly
@@ -1700,17 +1739,17 @@ func (h *wsHub) playerSlotLocked(playerID int64) (*wsRoom, *wsClient, int) {
 // The old socket is cut out of the room under the same lock: its id stops
 // being a slot owner and its later readPump exit cannot touch the match the
 // new socket now owns. Returns the host/shell broadcasts the caller must send.
-func (h *wsHub) takeoverPlayerSlotLocked(client *wsClient) (hostChanged, shellReset *wsOutgoing, roomID int64, ok bool) {
+func (h *wsHub) takeoverPlayerSlotLocked(client *wsClient) (hostChanged, shellReset, migrationRoster *wsOutgoing, roomID int64, ok bool) {
 	if client == nil || client.playerID <= 0 {
-		return nil, nil, 0, false
+		return nil, nil, nil, 0, false
 	}
 	room := h.rooms[client.roomID]
 	if room == nil || room.state != "live" {
-		return nil, nil, 0, false
+		return nil, nil, nil, 0, false
 	}
 	slot := roomSlotOf(room, client)
 	if slot < 0 {
-		return nil, nil, 0, false
+		return nil, nil, nil, 0, false
 	}
 	if room.ghosts == nil {
 		room.ghosts = make(map[int64]*wsClient)
@@ -1723,11 +1762,11 @@ func (h *wsHub) takeoverPlayerSlotLocked(client *wsClient) (hostChanged, shellRe
 	client.graceExpired = false
 	room.ghosts[client.playerID] = client
 	room.players[slot] = nil
-	hostChanged, shellReset = hostMigrationLocked(room, client)
+	hostChanged, shellReset, migrationRoster = hostMigrationLocked(room, client)
 	client.roomID = 0
 	client.joined = false
 	delete(h.clients, client.id)
-	return hostChanged, shellReset, room.id, true
+	return hostChanged, shellReset, migrationRoster, room.id, true
 }
 
 func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
@@ -1835,7 +1874,7 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 			client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError, RoomID: roomID})
 			return
 		}
-		hostChanged, shellReset, takeoverRoomID, ok := h.takeoverPlayerSlotLocked(occupant)
+		hostChanged, shellReset, takeoverRoster, takeoverRoomID, ok := h.takeoverPlayerSlotLocked(occupant)
 		if !ok {
 			h.mu.Unlock()
 			client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError})
@@ -1847,6 +1886,9 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 		}
 		if shellReset != nil {
 			h.broadcastRoom(takeoverRoomID, 0, *shellReset)
+		}
+		if takeoverRoster != nil {
+			h.broadcastRoom(takeoverRoomID, 0, *takeoverRoster)
 		}
 		// The browser already gave up on the old socket; closing it stops its
 		// packets and makes its readPump exit a no-op (roomID is cleared).
@@ -2191,6 +2233,7 @@ func matchPlayersLocked(room *wsRoom) []wsMatchPlayer {
 		if player := room.players[slot]; player != nil {
 			players = append(players, wsMatchPlayer{
 				ID:           player.id,
+				AccountID:    player.playerID,
 				Bot:          false,
 				Name:         player.name,
 				Class:        clampClass(player.class),
@@ -2224,6 +2267,7 @@ func matchPlayersLocked(room *wsRoom) []wsMatchPlayer {
 		if ghost := ghostInSlotLocked(room, slot); ghost != nil {
 			players = append(players, wsMatchPlayer{
 				ID:           ghost.id,
+				AccountID:    ghost.playerID,
 				Bot:          false,
 				Name:         ghost.name,
 				Class:        clampClass(ghost.class),
@@ -2722,6 +2766,7 @@ func (h *wsHub) startRoomLoadingLocked(room *wsRoom) (wsOutgoing, wsOutgoing, []
 			}
 			players = append(players, wsMatchPlayer{
 				ID:           player.id,
+				AccountID:    player.playerID,
 				Bot:          false,
 				Name:         player.name,
 				Class:        class,
@@ -2863,7 +2908,16 @@ func (h *wsHub) beginRoomLocked(room *wsRoom) (wsOutgoing, []*wsClient, *wsOutgo
 			}
 		}
 		if room.hostID != 0 {
-			hostChanged = &wsOutgoing{Type: "host_changed", RoomID: room.id, ID: room.hostID, HostID: room.hostID}
+			// The unready host's slot is a bot now and the role moved: the new
+			// host needs the whole canonical set (its match_start roster still
+			// lists the old host as a human, so it would miss that bot).
+			hostChanged = &wsOutgoing{
+				Type:   "host_changed",
+				RoomID: room.id,
+				ID:     room.hostID,
+				HostID: room.hostID,
+				Bots:   botSnapshotsLocked(room),
+			}
 		}
 	}
 	bots := 0
@@ -2904,6 +2958,7 @@ func liveRosterLocked(room *wsRoom) []wsMatchPlayer {
 		if player := room.players[slot]; player != nil {
 			players = append(players, wsMatchPlayer{
 				ID:           player.id,
+				AccountID:    player.playerID,
 				Bot:          false,
 				Name:         player.name,
 				Class:        clampClass(player.class),
@@ -3063,6 +3118,7 @@ func (h *wsHub) takeoverBotLocked(room *wsRoom, client *wsClient) (*wsOutgoing, 
 	others := wsOutgoing{
 		Type:         "player_takeover",
 		ID:           client.id,
+		AccountID:    client.playerID,
 		RoomID:       room.id,
 		Name:         client.name,
 		Class:        class,
@@ -3085,6 +3141,7 @@ func (h *wsHub) takeoverBotLocked(room *wsRoom, client *wsClient) (*wsOutgoing, 
 	own := wsOutgoing{
 		Type:            "match_takeover",
 		ID:              client.id,
+		AccountID:       client.playerID,
 		RoomID:          room.id,
 		HostID:          room.hostID,
 		Name:            client.name,
@@ -5137,6 +5194,7 @@ func botSnapshotsLocked(room *wsRoom) []wsBotSnapshot {
 		}
 		snapshots = append(snapshots, wsBotSnapshot{
 			ID:           bot.id,
+			Slot:         index,
 			Name:         bot.name,
 			Class:        bot.class,
 			Team:         bot.team,
@@ -5558,6 +5616,7 @@ func lobbyPlayersLocked(room *wsRoom) []wsMatchPlayer {
 		}
 		players = append(players, wsMatchPlayer{
 			ID:           player.id,
+			AccountID:    player.playerID,
 			Name:         player.name,
 			Class:        clampClass(player.class),
 			Team:         slot / 3,
