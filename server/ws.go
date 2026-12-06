@@ -93,6 +93,13 @@ const (
 	// СЂР°Р·РЅРёС†РµР№ РІ 10-25 СЃРµРєСѓРЅРґ (С‚РµР»РµС„РѕРЅ/РџРљ/Р·Р°РіСЂСѓР·РєР°), РїРѕРїР°Р»Рё РІ РѕРґРЅСѓ РєРѕРјРЅР°С‚Сѓ.
 	roomBotFillDelay = 30 * time.Second
 
+	// wsBotFillMinGap is the anti-spam gap between two manual "play with bots"
+	// requests on one socket. The command itself is idempotent: the first one
+	// moves the room out of "waiting", so a repeated press cannot start a
+	// second loading phase. The gap only keeps a stuck client (or a broken
+	// loop) from pushing packets and log lines at the state rate.
+	wsBotFillMinGap = 2 * time.Second
+
 	// privateRoomCodeMaxLen bounds the ?room= key from the launch URL. The
 	// key only indexes rooms, so a short cap is enough and keeps log lines
 	// and the room scan small.
@@ -450,6 +457,9 @@ type wsClient struct {
 	combatCount     int
 	combatDropped   int
 	combatDropLogAt time.Time
+	// botFillAt is the last manual "play with bots" request from this socket.
+	// readPump is its only writer, like hotWindow, so it needs no lock.
+	botFillAt time.Time
 	// tokenHash is the SHA-256 of the session token this socket joined with.
 	// It is read only when a resume arrives while the database is unreachable:
 	// the kept grace slot proves the account was verified when it joined, and
@@ -1142,7 +1152,7 @@ func (h *wsHub) detachClient(client *wsClient) {
 			}
 			if room.state == "loading" && room.humanCount > 0 && len(room.ready) >= room.humanCount {
 				// The departure removed the last missing ready: do not keep
-				// the remaining players waiting for the 10 s timeout.
+				// the remaining players waiting for the loading timeout.
 				var beginHost *wsOutgoing
 				beginMessage, beginClients, beginHost = h.beginRoomLocked(room)
 				begun = true
@@ -2449,6 +2459,57 @@ func (h *wsHub) startTestRoom(client *wsClient) {
 	h.sendToClients(clients, loading)
 }
 
+// fillBotsNow starts an ordinary waiting room early for the player who does
+// not want to wait out roomBotFillDelay. It is an accelerator, not a second
+// start rule: it calls the very same startRoom the fill timer calls, so the
+// roster, match_start, match_loading, bot difficulty and bot_roster behave
+// exactly as after 30 s.
+//
+// Allowed only while the player is seated in a room that is still waiting.
+// Coded/private rooms and the host-start test room keep their own start path
+// and are refused: an open test room is started by its host with start_room,
+// a coded room follows the ordinary timer. Once the first request moved the
+// room to "loading" every later request is a silent no-op, and a per-socket
+// gap (wsBotFillMinGap) stops the packet/log spam before that.
+func (h *wsHub) fillBotsNow(client *wsClient) {
+	now := time.Now()
+	if !client.botFillAt.IsZero() && now.Sub(client.botFillAt) < wsBotFillMinGap {
+		return
+	}
+	client.botFillAt = now
+
+	h.mu.Lock()
+	room := h.rooms[client.roomID]
+	roomID := int64(0)
+	if room != nil {
+		roomID = room.id
+	}
+	if room == nil || roomSlotOf(room, client) < 0 {
+		h.mu.Unlock()
+		client.sendJSON(wsOutgoing{Type: "error", Error: "bot_fill_unavailable", RoomID: roomID})
+		return
+	}
+	if room.state != "waiting" {
+		// Already loading or live: the command is idempotent, not an error.
+		h.mu.Unlock()
+		return
+	}
+	if room.code != "" || room.hostStart {
+		h.mu.Unlock()
+		log.Printf("[WS] manual bot fill refused room=%d code=%s open=%t state=%s",
+			roomID, safeRoomCodeForLog(room.code), room.open, room.state)
+		client.sendJSON(wsOutgoing{Type: "error", Error: "bot_fill_unavailable", RoomID: roomID})
+		return
+	}
+	humans := room.humanCount
+	h.mu.Unlock()
+
+	if humans > 0 {
+		log.Printf("[WS] manual bot fill room=%d players=%d bots=%d", roomID, humans, roomSlots-humans)
+	}
+	h.startRoom(roomID)
+}
+
 // expireOpenRoom is the 20-minute lifetime handler. A room that emptied
 // earlier is already gone from h.rooms and the flag died with it.
 func (h *wsHub) expireOpenRoom(roomID int64) {
@@ -3042,16 +3103,16 @@ func (h *wsHub) takeoverBotLocked(room *wsRoom, client *wsClient) (*wsOutgoing, 
 		BotDifficulty:   room.botDifficulty,
 		MatchPlayers:    liveRosterLocked(room),
 		MatchTimeLeftMS: maxInt64(0, time.Until(room.matchEndsAt).Milliseconds()),
-		// A takeover is a late start, not a continuation of the local clock:
-		// the client waits (start_at_ms - server_now_ms) milliseconds and
-		// counts down like a normal match_begin. Both values come from the
-		// same `now`, so the window is exact.
-		StartAtMS:       now.Add(lateMatchBeginDelay).UnixMilli(),
-		ServerNowMS:     now.UnixMilli(),
 		SkinID:          client.skinID,
 		DarkSkinID:      client.darkSkinID,
 		WeaponID:        client.weaponID,
 		ShieldID:        client.shieldID,
+		// A takeover is a late start, not a continuation of the local clock:
+		// the client waits (start_at_ms - server_now_ms) milliseconds and
+		// counts down like a normal match_begin. Both values come from the
+		// same `now`, so the window is exact.
+		StartAtMS:   now.Add(lateMatchBeginDelay).UnixMilli(),
+		ServerNowMS: now.UnixMilli(),
 	}
 	return &own, &others, &botRoster, hostChanged
 }
@@ -4990,6 +5051,11 @@ func (h *wsHub) finishMatchLocked(room *wsRoom) []matchResultPlayer {
 	return players
 }
 
+// denyAttack tells the sender why a cast was refused. sourceID names the
+// attacker the intent was about, so a client that simulates bots (or a host
+// whose own hero was refused) can tell its own denial from somebody else's and
+// does not raise "server did not confirm the cast" for every refusal in the
+// room. 0 is the client's own hero and stays omitted (json omitempty).
 func denyAttack(client *wsClient, sourceID int64, targetID int64, skill string, reason string) {
 	log.Printf("attack denied client=%d source=%d target=%d skill=%s reason=%s hp=%.0f alive=%v", client.id, sourceID, targetID, skill, reason, client.hp, client.alive)
 	client.sendJSON(wsOutgoing{
@@ -5646,6 +5712,8 @@ func (c *wsClient) readPump() {
 			c.hub.joinMatchmaking(c, message)
 		case "start_room":
 			c.hub.startTestRoom(c)
+		case "fill_bots":
+			c.hub.fillBotsNow(c)
 		case "client_ready":
 			c.hub.clientReady(c)
 		case "state":
