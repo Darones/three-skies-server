@@ -778,6 +778,16 @@ func TestMatchmakingKeepsFirstJoinDeadline(t *testing.T) {
 	}
 }
 
+// TestRoomBotFillDelayIsTenSeconds pins the ordinary-room wait. The client
+// mirrors it in scripts/loading_screen.gd (NETWORK_WAIT_SECONDS) for the
+// countdown shown before the first lobby_state arrives: change both together.
+func TestRoomBotFillDelayIsTenSeconds(t *testing.T) {
+	if roomBotFillDelay != 10*time.Second {
+		t.Fatalf("roomBotFillDelay = %s, want 10s (update NETWORK_WAIT_SECONDS too)",
+			roomBotFillDelay)
+	}
+}
+
 func TestShellStateAndDamageAreServerOwned(t *testing.T) {
 	hub := newWebSocketHub(nil)
 	host := newTestClient(1, 0, 0, 0)
@@ -1452,8 +1462,9 @@ func TestLobbyStateBroadcastsPlayersImmediately(t *testing.T) {
 	if len(firstMessages[1].MatchPlayers) != 1 {
 		t.Fatalf("lobby_state should show the first player, got %+v", firstMessages[1].MatchPlayers)
 	}
-	if firstMessages[1].StartsInMS <= 0 {
-		t.Fatalf("lobby_state must carry a positive countdown, got %d", firstMessages[1].StartsInMS)
+	if firstMessages[1].StartsInMS <= 0 || firstMessages[1].StartsInMS > int64(roomBotFillDelay/time.Millisecond) {
+		t.Fatalf("lobby_state must carry the room countdown (0..%d ms), got %d",
+			int64(roomBotFillDelay/time.Millisecond), firstMessages[1].StartsInMS)
 	}
 
 	hub.joinMatchmaking(second, wsIncoming{PlayerID: 202, Name: "Second", Class: 1})
@@ -1467,8 +1478,11 @@ func TestLobbyStateBroadcastsPlayersImmediately(t *testing.T) {
 	if update[0].MatchPlayers[0].Team == update[0].MatchPlayers[1].Team {
 		t.Fatalf("two humans were not split between teams: %+v", update[0].MatchPlayers)
 	}
-	if update[0].StartsInMS < 25000 {
-		t.Fatalf("join should reset the countdown, got %d ms", update[0].StartsInMS)
+	// The countdown belongs to the room and is armed on the first join only:
+	// a second join must keep that deadline instead of extending the wait.
+	if update[0].StartsInMS <= 0 || update[0].StartsInMS > int64(roomBotFillDelay/time.Millisecond) {
+		t.Fatalf("join must keep the room countdown (0..%d ms), got %d ms",
+			int64(roomBotFillDelay/time.Millisecond), update[0].StartsInMS)
 	}
 }
 

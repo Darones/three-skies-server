@@ -95,10 +95,14 @@ const (
 	wsBotTickLogPeriod = 5 * time.Second
 
 	roomSlots = 6
-	// Р‘РѕС‚С‹ Р·Р°РїРѕР»РЅСЏСЋС‚ РєРѕРјРЅР°С‚Сѓ С‡РµСЂРµР· 30 СЃРµРєСѓРЅРґ РїРѕСЃР»Рµ РїРѕСЃР»РµРґРЅРµРіРѕ Р¶РёРІРѕРіРѕ РёРіСЂРѕРєР°.
-	// РўР°Р№РјРµСЂ РїРµСЂРµР·Р°РїСѓСЃРєР°РµС‚СЃСЏ РЅР° РєР°Р¶РґРѕРј РІС…РѕРґРµ, С‡С‚РѕР±С‹ РґСЂСѓР·СЊСЏ, Р·Р°С€РµРґС€РёРµ СЃ
-	// СЂР°Р·РЅРёС†РµР№ РІ 10-25 СЃРµРєСѓРЅРґ (С‚РµР»РµС„РѕРЅ/РџРљ/Р·Р°РіСЂСѓР·РєР°), РїРѕРїР°Р»Рё РІ РѕРґРЅСѓ РєРѕРјРЅР°С‚Сѓ.
-	roomBotFillDelay = 30 * time.Second
+	// roomBotFillDelay is how long an ordinary matchmaking room waits for
+	// more humans before the server fills the empty slots with bots and
+	// starts the match. It counts from the FIRST human join and is never
+	// reset, so a friend who lands in the same room inside this window
+	// still plays with the host. It was 30 s; 30 s of an empty arena read
+	// as a broken search on a phone. A friend who arrives later is not
+	// stranded: their own room now starts just as fast.
+	roomBotFillDelay = 10 * time.Second
 
 	// wsBotFillMinGap is the anti-spam gap between two manual "play with bots"
 	// requests on one socket. The command itself is idempotent: the first one
@@ -2010,7 +2014,7 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 		slot = balancedSlot
 		client.team = slot / 3
 	}
-	// Variant 1: start exactly 30 seconds after the FIRST player. New joins
+	// Variant 1: start roomBotFillDelay after the FIRST player. New joins
 	// never reset the countdown; the room is locked 3 seconds before start.
 	// A waiting test room is the exception: its host starts it by hand, so no
 	// countdown and no bot fill timer are armed. hostStart outlives the open
@@ -2608,7 +2612,7 @@ func (h *wsHub) startTestRoom(client *wsClient) {
 // not want to wait out roomBotFillDelay. It is an accelerator, not a second
 // start rule: it calls the very same startRoom the fill timer calls, so the
 // roster, match_start, match_loading, bot difficulty and bot_roster behave
-// exactly as after 30 s.
+// exactly as after roomBotFillDelay.
 //
 // Allowed only while the player is seated in a room that is still waiting.
 // Coded/private rooms and the host-start test room keep their own start path
