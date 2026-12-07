@@ -4037,7 +4037,9 @@ func (h *wsHub) handleAttackIntent(client *wsClient, message wsIncoming) {
 		source = combatantFromClient(client)
 		casterID = client.id
 	}
-	if source == nil || !source.alive {
+	now := time.Now()
+	botHitAt, botHitInFlight := botInFlightHit(source, message.CastAgeMS, now)
+	if source == nil || (!source.alive && !botHitInFlight) {
 		// A negative source that does not resolve is a stale bot cast: the
 		// sender still simulates a body the server no longer has (a takeover
 		// replaced it) or it still believes it is the host (a role move the
@@ -4045,17 +4047,29 @@ func (h *wsHub) handleAttackIntent(client *wsClient, message wsIncoming) {
 		// stuck host then repeats the same refused cast for every bot tick
 		// (the field log: hundreds of "source=-2 reason=invalid_source").
 		// Tell the sender the authoritative role/roster once, then refuse.
-		// A dead bot (source != nil) is a normal one-frame race: the client
-		// already knows it died, so it needs no correction.
+		// A dead bot (source != nil) is usually a normal one-frame race: the
+		// client already knows it died, so it needs no correction. One case is
+		// not a race but a real hit: a bot's projectile that left before the
+		// server learned of the death and landed after it (see
+		// botInFlightHit). That hit is applied below instead of being refused.
 		var correction *wsOutgoing
 		if source == nil && message.SourceID < 0 {
 			correction = h.attackSourceCorrectionLocked(room, client)
+		}
+		detail := "source=dead"
+		switch {
+		case source == nil && message.SourceID < 0 && room.hostID != client.id:
+			detail = fmt.Sprintf("source=bot_foreign_host host_id=%d", room.hostID)
+		case source == nil && message.SourceID < 0:
+			detail = "source=bot_unknown"
+		case source != nil && source.bot != nil && !source.bot.deadSince.IsZero():
+			detail = fmt.Sprintf("source=bot_dead dead_ms=%d", time.Since(source.bot.deadSince).Milliseconds())
 		}
 		h.mu.Unlock()
 		if correction != nil {
 			client.sendJSON(*correction)
 		}
-		denyAttack(client, casterID, message.TargetID, skill, "invalid_source")
+		denyAttack(client, casterID, message.TargetID, skill, "invalid_source", detail)
 		return
 	}
 	target := findCombatantLocked(room, message.TargetID)
@@ -4073,7 +4087,7 @@ func (h *wsHub) handleAttackIntent(client *wsClient, message wsIncoming) {
 	if !inAttackRange(source, target, skill) {
 		h.mu.Unlock()
 		denyAttack(client, casterID, message.TargetID, skill, "out_of_range",
-			fmt.Sprintf("distance=%.2f limit=%.2f", math.Hypot(source.x-target.x, source.z-target.z), maxAttackRange(source.class, skill)+1.5))
+			fmt.Sprintf("distance=%.2f limit=%.2f", math.Hypot(source.x-target.x, source.z-target.z), attackRangeLimit(source.class, skill)))
 		return
 	}
 	if !skillAllowedForClass(source.class, skill) {
@@ -4081,7 +4095,14 @@ func (h *wsHub) handleAttackIntent(client *wsClient, message wsIncoming) {
 		denyAttack(client, casterID, message.TargetID, skill, "invalid_skill")
 		return
 	}
-	castAt := attackCastAt(source, skill, message.CastAgeMS, time.Now())
+	castAt := attackCastAt(source, skill, message.CastAgeMS, now)
+	if botHitInFlight {
+		// The bot is already dead on the server, but this shot left before the
+		// death snapshot did. Its own cast time is the honest clock for the
+		// cooldown check, and the age can be a full projectile flight (up to
+		// the bot death grace), longer than maxAutoCastAge.
+		castAt = botHitAt
+	}
 	var traceElapsed time.Duration
 	if attackTrace {
 		if last, ok := source.lastAttacks[skill]; ok {
@@ -5613,12 +5634,15 @@ func truncateText(value string, limit int) string {
 
 // autoAttackTolerance absorbs the difference between the client's cast clock
 // and the server's arrival clock for an auto attack. Both sides use the same
-// interval; without a tolerance a packet that is 4-5 ms early on ordinary
-// frame/network jitter is refused ("reason=cooldown" in the field log, every
-// few seconds). 45 ms is well under the shortest class interval (600 ms), and
-// it does not let a client attack faster: the cooldown table advances by the
-// scheduled interval, not by the arrival time.
-const autoAttackTolerance = 45 * time.Millisecond
+// interval; without a tolerance a packet that is a few milliseconds early on
+// ordinary frame/network jitter is refused ("reason=cooldown" in the field log,
+// every few seconds). Production kept 47-119 ms shortfalls after the cast-age
+// fix; a browser tab that hitches for a frame or two moves its local timer by
+// that much, so the window now covers the whole observed band. 150 ms is well
+// under the shortest class interval (600 ms), and it does not let a client
+// attack faster: the cooldown table advances by the scheduled interval, not by
+// the arrival time.
+const autoAttackTolerance = 150 * time.Millisecond
 
 // maxAutoCastAge bounds the cast age a client may report for an auto attack.
 // A ranged shot reports its damage on projectile impact, not on the cast: the
@@ -5665,6 +5689,44 @@ func cooldownShortfallDetail(combatant *wsCombatant, skill string, castAt time.T
 	}
 	shortfall := last.Add(combatant.cooldownFor(skill)).Sub(castAt)
 	return fmt.Sprintf("shortfall_ms=%d", shortfall.Milliseconds())
+}
+
+// botDeathHitGrace bounds how long after the server learned a bot died an
+// in-flight hit of that bot is still accepted. The host simulates the bot, so
+// a projectile can land after a guest's killing hit reached the server but
+// before the death snapshot reached the host. The field log had four
+// "source=-2/-5 reason=invalid_source" like this. The reported cast age proves
+// the shot left before the death (with a small clock slack, because the client
+// measures the age in game time while the server's death stamp is wall time),
+// so the hit is real, not a cast from a corpse; the window is bounded so a host
+// cannot keep a dead bot swinging.
+const botDeathHitGrace = 1200 * time.Millisecond
+
+// botHitClockSlack absorbs the client game-clock vs server wall-clock
+// difference for the cast-before-death proof. A stalled frame makes the client
+// report a slightly younger cast; 150 ms covers that without allowing a
+// long-dead bot to keep firing (the grace above is the real bound).
+const botHitClockSlack = 150 * time.Millisecond
+
+// botInFlightHit reports whether an intent from a bot the server already holds
+// dead was cast before that death, and returns its cast moment. A zero cast age
+// (melee, old client) cannot prove it and is refused.
+func botInFlightHit(source *wsCombatant, ageMS int64, now time.Time) (time.Time, bool) {
+	if source == nil || source.alive || source.bot == nil {
+		return time.Time{}, false
+	}
+	deadSince := source.bot.deadSince
+	if deadSince.IsZero() || now.Sub(deadSince) > botDeathHitGrace {
+		return time.Time{}, false
+	}
+	if ageMS <= 0 {
+		return time.Time{}, false
+	}
+	castAt := now.Add(-time.Duration(ageMS) * time.Millisecond)
+	if castAt.After(deadSince.Add(botHitClockSlack)) {
+		return time.Time{}, false
+	}
+	return castAt, true
 }
 
 // autoCooldownsMS is the server's own auto-attack interval table, sent to the
@@ -5716,6 +5778,25 @@ func attackCooldownFor(class int, skill string) time.Duration {
 	}
 }
 
+// autoAttackEdgeSlack is extra room per endpoint for the position lag between
+// the client that fired and the server's copy. A player and a moving target
+// both "are" a frame or two behind on the server, and a production hit was
+// refused at distance=15.66 vs limit=15.50. 0.5 m per side (1.0 m total) is
+// under one body radius and cannot be used to attack from another range band:
+// the client already stops at its own range + 2 m, far inside this line.
+const autoAttackEdgeSlack = 0.5
+
+// attackRangeLimit is the distance the server will really accept for a skill.
+// Every skill keeps the 1.5 m interpolation tolerance; an auto attack adds the
+// per-endpoint position slack on top.
+func attackRangeLimit(class int, skill string) float64 {
+	limit := maxAttackRange(class, skill) + 1.5
+	if strings.ToLower(skill) == "auto" {
+		limit += 2 * autoAttackEdgeSlack
+	}
+	return limit
+}
+
 func inAttackRange(source *wsCombatant, target *wsCombatant, skill string) bool {
 	if !source.hasState || !target.hasState {
 		return false
@@ -5723,7 +5804,7 @@ func inAttackRange(source *wsCombatant, target *wsCombatant, skill string) bool 
 	distance := math.Hypot(source.x-target.x, source.z-target.z)
 	// Small tolerance for interpolation: the target keeps moving while the
 	// packet travels, so an exact radius check caused false rejections.
-	return distance <= maxAttackRange(source.class, skill)+1.5
+	return distance <= attackRangeLimit(source.class, skill)
 }
 
 func maxAttackRange(class int, skill string) float64 {

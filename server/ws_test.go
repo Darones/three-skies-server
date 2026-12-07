@@ -224,18 +224,19 @@ func TestAttackIntentAutoToleranceAbsorbsJitter(t *testing.T) {
 	room := newTestRoom(first, second)
 	hub.rooms[room.id] = room
 
-	// A warrior auto attack is 600 ms. An intent that lands 20 ms early is the
-	// next scheduled shot on ordinary frame/network jitter and must land; one
-	// that lands 100 ms early is a genuinely faster client and must not.
-	first.lastAttacks["auto"] = time.Now().Add(-(classAutoInterval(0) - 20*time.Millisecond))
+	// A warrior auto attack is 600 ms. An intent that lands 120 ms early is the
+	// next scheduled shot after a browser frame hitch (the production field log
+	// had 47-119 ms shortfalls) and must land; one that lands 300 ms early is a
+	// genuinely faster client and must not.
+	first.lastAttacks["auto"] = time.Now().Add(-(classAutoInterval(0) - 120*time.Millisecond))
 	hub.handleAttackIntent(first, wsIncoming{TargetID: second.id, Skill: "auto"})
 	messages := collectMessages(t, first)
 	if len(messages) != 1 || messages[0].Type != "damage" {
-		t.Fatalf("20 ms jitter was refused: %+v", messages)
+		t.Fatalf("120 ms jitter was refused: %+v", messages)
 	}
 
 	hpBefore := second.hp
-	first.lastAttacks["auto"] = time.Now().Add(-(classAutoInterval(0) - 100*time.Millisecond))
+	first.lastAttacks["auto"] = time.Now().Add(-(classAutoInterval(0) - 300*time.Millisecond))
 	hub.handleAttackIntent(first, wsIncoming{TargetID: second.id, Skill: "auto"})
 	messages = collectMessages(t, first)
 	if len(messages) != 1 || messages[0].Type != "attack_denied" || messages[0].Reason != "cooldown" {
@@ -247,8 +248,8 @@ func TestAttackIntentAutoToleranceAbsorbsJitter(t *testing.T) {
 
 	// The tolerance must not shift the phase forward: after an accepted early
 	// hit the next window starts at the scheduled interval, so a client cannot
-	// gain 45 ms per attack.
-	first.lastAttacks["auto"] = time.Now().Add(-(classAutoInterval(0) - 20*time.Millisecond))
+	// gain 120 ms per attack.
+	first.lastAttacks["auto"] = time.Now().Add(-(classAutoInterval(0) - 120*time.Millisecond))
 	hub.handleAttackIntent(first, wsIncoming{TargetID: second.id, Skill: "auto"})
 	collectMessages(t, first)
 	hub.handleAttackIntent(first, wsIncoming{TargetID: second.id, Skill: "auto"})
