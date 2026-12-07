@@ -591,6 +591,13 @@ type wsIncoming struct {
 	// most recent pickup events so a lost snapshot still credits a guest.
 	Coins []wsCoinState `json:"coins"`
 	Picks []wsCoinPick  `json:"picks"`
+	// CastAgeMS is how long before this packet the client's cast happened.
+	// A ranged auto attack reports its hit on projectile impact, so without it
+	// the server charges the flight time (up to ~420 ms for the fairy) to the
+	// class cooldown and refuses a legitimate shot when the target moved closer
+	// since the previous one. Only `auto` reads it; bounded and forgery-guarded
+	// in attackCastAt.
+	CastAgeMS int64 `json:"cast_age_ms"`
 }
 
 type wsBotSnapshot struct {
@@ -4059,12 +4066,14 @@ func (h *wsHub) handleAttackIntent(client *wsClient, message wsIncoming) {
 	}
 	if underBaseShield(target.team, target.x, target.z) {
 		h.mu.Unlock()
-		denyAttack(client, casterID, message.TargetID, skill, "base_shield")
+		denyAttack(client, casterID, message.TargetID, skill, "base_shield",
+			fmt.Sprintf("target=(%.1f,%.1f) source=(%.1f,%.1f)", target.x, target.z, source.x, source.z))
 		return
 	}
 	if !inAttackRange(source, target, skill) {
 		h.mu.Unlock()
-		denyAttack(client, casterID, message.TargetID, skill, "out_of_range")
+		denyAttack(client, casterID, message.TargetID, skill, "out_of_range",
+			fmt.Sprintf("distance=%.2f limit=%.2f", math.Hypot(source.x-target.x, source.z-target.z), maxAttackRange(source.class, skill)+1.5))
 		return
 	}
 	if !skillAllowedForClass(source.class, skill) {
@@ -4072,21 +4081,23 @@ func (h *wsHub) handleAttackIntent(client *wsClient, message wsIncoming) {
 		denyAttack(client, casterID, message.TargetID, skill, "invalid_skill")
 		return
 	}
+	castAt := attackCastAt(source, skill, message.CastAgeMS, time.Now())
 	var traceElapsed time.Duration
 	if attackTrace {
 		if last, ok := source.lastAttacks[skill]; ok {
 			traceElapsed = time.Since(last)
 		}
 	}
-	allowed := source.allowAttack(skill, target.id)
+	allowed := source.allowAttackAt(skill, target.id, castAt)
 	if attackTrace {
-		log.Printf("attack trace client=%d source=%d target=%d skill=%s elapsed_ms=%d cooldown_ms=%d accepted=%v",
+		log.Printf("attack trace client=%d source=%d target=%d skill=%s elapsed_ms=%d cooldown_ms=%d cast_age_ms=%d accepted=%v",
 			client.id, source.id, target.id, skill, traceElapsed.Milliseconds(),
-			source.cooldownFor(skill).Milliseconds(), allowed)
+			source.cooldownFor(skill).Milliseconds(), message.CastAgeMS, allowed)
 	}
 	if !allowed {
 		h.mu.Unlock()
-		denyAttack(client, casterID, message.TargetID, skill, "cooldown")
+		denyAttack(client, casterID, message.TargetID, skill, "cooldown",
+			cooldownShortfallDetail(source, skill, castAt))
 		return
 	}
 	base := calculateDamageFor(source.attackDamage, source.class, skill)
@@ -4468,7 +4479,15 @@ func stunForSkill(skill string) float64 {
 func (combatant *wsCombatant) cooldownFor(skill string) time.Duration {
 	cooldown := attackCooldownFor(combatant.class, skill)
 	if combatant.client != nil && combatant.client.bought != nil {
-		if combatant.client.bought["hourglass"] {
+		// hourglass is "+15% cooldown reduction" on abilities only. It used to
+		// shorten the auto attack interval too, while the client kept its own
+		// 750 ms/600 ms/1000 ms timer (the item is described as "-15% КД
+		// скиллов" and hero.gd applies cooldown_reduction to ability_cds only).
+		// The mismatch was invisible because 0.85x is strictly more permissive
+		// than the client, so it never denied a hit; it only meant the item
+		// silently did nothing for autos. Keep one rule on both sides: autos
+		// follow the class interval, the item moves abilities.
+		if combatant.client.bought["hourglass"] && strings.ToLower(skill) != "auto" {
 			cooldown = time.Duration(float64(cooldown) * 0.85)
 		}
 		if combatant.client.bought["agility_mark"] && strings.ToLower(skill) == "auto" {
@@ -5264,19 +5283,23 @@ func (h *wsHub) attackSourceCorrectionLocked(room *wsRoom, client *wsClient) *ws
 	return &wsOutgoing{Type: "bot_roster", RoomID: room.id, Bots: botSnapshotsLocked(room)}
 }
 
-func denyAttack(client *wsClient, sourceID int64, targetID int64, skill string, reason string) {
+func denyAttack(client *wsClient, sourceID int64, targetID int64, skill string, reason string, detail ...string) {
 	// The retry/refusal volume of one stuck client used to reach thousands of
 	// lines per minute (the load test wrote 8480 in one run). Sampling keeps
 	// the first and the periodic "still happening" line; the client behaviour
 	// is unchanged because the packet is always sent.
+	extra := ""
+	if len(detail) > 0 && detail[0] != "" {
+		extra = " " + detail[0]
+	}
 	allowed, hidden := denyLogSampler.allowed(denyLogKey(client.id, sourceID, skill, reason))
 	if allowed {
 		if hidden > 0 {
-			log.Printf("attack denied client=%d source=%d target=%d skill=%s reason=%s hp=%.0f alive=%v suppressed=%d",
-				client.id, sourceID, targetID, skill, reason, client.hp, client.alive, hidden)
+			log.Printf("attack denied client=%d source=%d target=%d skill=%s reason=%s hp=%.0f alive=%v suppressed=%d%s",
+				client.id, sourceID, targetID, skill, reason, client.hp, client.alive, hidden, extra)
 		} else {
-			log.Printf("attack denied client=%d source=%d target=%d skill=%s reason=%s hp=%.0f alive=%v",
-				client.id, sourceID, targetID, skill, reason, client.hp, client.alive)
+			log.Printf("attack denied client=%d source=%d target=%d skill=%s reason=%s hp=%.0f alive=%v%s",
+				client.id, sourceID, targetID, skill, reason, client.hp, client.alive, extra)
 		}
 	}
 	client.sendJSON(wsOutgoing{
@@ -5460,7 +5483,15 @@ func skillAllowedForClass(class int, skill string) bool {
 // allowAttack applies the per-skill cooldown and, for one AoE cast that sends
 // one intent per target, allows each target exactly once per cast window.
 // The old check allowed unlimited hits for 350 ms after every cast.
+// callers that know when the cast happened (a projectile hit) use allowAttackAt.
 func (combatant *wsCombatant) allowAttack(skill string, targetID int64) bool {
+	return combatant.allowAttackAt(skill, targetID, time.Time{})
+}
+
+// allowAttackAt is allowAttack with the cast moment the client reported.
+// A zero castAt means "the packet arrival is the cast": melee hits, abilities
+// and clients that do not send cast_age_ms keep exactly the old behaviour.
+func (combatant *wsCombatant) allowAttackAt(skill string, targetID int64, castAt time.Time) bool {
 	now := time.Now()
 	if combatant.lastAttacks == nil {
 		combatant.lastAttacks = make(map[string]time.Time)
@@ -5532,18 +5563,29 @@ func (combatant *wsCombatant) allowAttack(skill string, targetID int64) bool {
 		// "reason=cooldown" every few seconds). Accept that small shortfall,
 		// and advance the table by the scheduled interval rather than by the
 		// arrival time, so the tolerance never accumulates into a faster rate.
+		// A projectile hit names its cast time: measure from there, not from
+		// the impact, or the flight time (0-420 ms for the fairy) is charged
+		// to the cooldown and a closing target turns every other shot into a
+		// "cooldown" denial.
+		at := now
+		if !castAt.IsZero() {
+			at = castAt
+			if at.After(now) {
+				at = now
+			}
+		}
 		if last, ok := combatant.lastAttacks[skill]; ok {
 			next := last.Add(combatant.cooldownFor(skill))
-			if now.Before(next) {
-				if next.Sub(now) > autoAttackTolerance {
+			if at.Before(next) {
+				if next.Sub(at) > autoAttackTolerance {
 					return false
 				}
 				// Keep the client's phase: the next window starts where this
 				// one would have, not autoAttackTolerance earlier.
-				now = next
+				at = next
 			}
 		}
-		combatant.lastAttacks[skill] = now
+		combatant.lastAttacks[skill] = at
 		return true
 	}
 	if last, ok := combatant.lastAttacks[skill]; ok && now.Sub(last) < combatant.cooldownFor(skill) {
@@ -5577,6 +5619,53 @@ func truncateText(value string, limit int) string {
 // it does not let a client attack faster: the cooldown table advances by the
 // scheduled interval, not by the arrival time.
 const autoAttackTolerance = 45 * time.Millisecond
+
+// maxAutoCastAge bounds the cast age a client may report for an auto attack.
+// A ranged shot reports its damage on projectile impact, not on the cast: the
+// fairy's 11 m range at the 26 m/s projectile speed is ~420 ms of flight, and
+// the mage's 9 m is ~350 ms. Anything lower would leave the residual difference
+// in the arrival clock, which is exactly the jitter this fix removes. The value
+// is only a bound (the reported age is a single number, not a rate), and the
+// forgery clamp in attackCastAt keeps a large age from moving the cooldown
+// table backwards.
+const maxAutoCastAge = 500 * time.Millisecond
+
+// attackCastAt turns the client's cast_age_ms into the moment the cast
+// happened. Zero means "the arrival is the cast" and keeps the old behaviour.
+// Forgery guard: the claimed cast can never be earlier than the previous
+// accepted hit of the same skill, so a client cannot buy extra rate by
+// reporting a large age; it can only realign a slow projectile. Together with
+// the cap this also means the table can move backwards by at most one interval
+// once, never once per hit.
+func attackCastAt(combatant *wsCombatant, skill string, ageMS int64, now time.Time) time.Time {
+	if strings.ToLower(skill) != "auto" || ageMS <= 0 {
+		return time.Time{}
+	}
+	age := time.Duration(ageMS) * time.Millisecond
+	if age > maxAutoCastAge {
+		age = maxAutoCastAge
+	}
+	castAt := now.Add(-age)
+	if last, ok := combatant.lastAttacks[skill]; ok && !last.IsZero() && castAt.Before(last) {
+		castAt = last
+	}
+	return castAt
+}
+
+// cooldownShortfallDetail annotates a "cooldown" refusal with the numbers that
+// explain it: negative shortfall means the hit was inside the tolerance, a
+// positive one is how much earlier than the class schedule the cast landed.
+func cooldownShortfallDetail(combatant *wsCombatant, skill string, castAt time.Time) string {
+	if strings.ToLower(skill) != "auto" || castAt.IsZero() {
+		return ""
+	}
+	last, ok := combatant.lastAttacks[skill]
+	if !ok || last.IsZero() {
+		return ""
+	}
+	shortfall := last.Add(combatant.cooldownFor(skill)).Sub(castAt)
+	return fmt.Sprintf("shortfall_ms=%d", shortfall.Milliseconds())
+}
 
 // autoCooldownsMS is the server's own auto-attack interval table, sent to the
 // client in `welcome` so the two sides cannot drift apart when a class value
