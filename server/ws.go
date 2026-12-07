@@ -59,6 +59,13 @@ const (
 	// wsCriticalSendWait bounds how long a critical message (match_finished)
 	// waits for room in a congested send buffer before the socket is closed.
 	wsCriticalSendWait = 1 * time.Second
+	// sessionTakenOverCloseDelay is how long a kicked socket stays open after
+	// `session_taken_over` is queued. Closing it in the same call races the
+	// pending write in writePump (done and send are both ready, the select
+	// picks at random), and the one packet that explains the kick was lost.
+	// The old socket is already cut out of the room, so the short window
+	// cannot affect the match.
+	sessionTakenOverCloseDelay = 250 * time.Millisecond
 
 	// wsGraceDefault is how long a dropped socket keeps its slot in a live
 	// match. iOS Safari suspends the WebSocket without a close frame when the
@@ -1884,12 +1891,17 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	}
 	// One account owns one slot in the whole hub. A second socket for a player
 	// who is already seated is never given another slot: that is how one
-	// account used to play both teams in the same room. A resume into the
-	// player's own live room is the only way back in; a socket that is still
-	// connected server-side but already abandoned by the browser (mobile link
-	// wake-up) is taken over instead of rejected.
+	// account used to play both teams in the same room. The newest verified
+	// socket takes the seat over instead ("last login wins"): the account
+	// switched device, or the browser abandoned a socket the server has not
+	// noticed yet (mobile link wake-up). The old socket is cut out of the room
+	// and told why; the new one resumes the exact same slot and match.
+	//
+	// Only a live match can be taken over: a waiting/loading room has no fight
+	// to continue, so its duplicate stays rejected as before. A join that names
+	// a different room is not this account's match either.
 	if room, occupant, slot := h.playerSlotLocked(message.PlayerID); occupant != nil && occupant != client {
-		if !message.Resume || room.state != "live" || (message.RoomID != 0 && message.RoomID != room.id) {
+		if room.state != "live" || (message.RoomID != 0 && message.RoomID != room.id) {
 			roomID := room.id
 			h.mu.Unlock()
 			log.Printf("[WS] join rejected player=%d already in room=%d slot=%d", message.PlayerID, roomID, slot)
@@ -1912,12 +1924,21 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 		if takeoverRoster != nil {
 			h.broadcastRoom(takeoverRoomID, 0, *takeoverRoster)
 		}
-		// The browser already gave up on the old socket; closing it stops its
-		// packets and makes its readPump exit a no-op (roomID is cleared).
-		occupant.close()
-		if h.resumeDisconnectedPlayer(client, message) {
-			log.Printf("[WS] takeover player=%d room=%d old_socket=%d new_socket=%d",
-				message.PlayerID, takeoverRoomID, occupant.id, client.id)
+		// The old socket is already out of the room: tell its client why it
+		// lost the match before the socket goes away, so it stops instead of
+		// retrying. A plain close here would race the queued write.
+		occupant.disconnectAfterLastWords(wsOutgoing{
+			Type:   "session_taken_over",
+			RoomID: takeoverRoomID,
+			Reason: "another_device",
+		})
+		source := "resume"
+		if !message.Resume {
+			source = "takeover"
+		}
+		if h.resumeKeptSlot(client, message.PlayerID, takeoverRoomID, source) {
+			log.Printf("[WS] takeover player=%d room=%d old_socket=%d new_socket=%d resume=%t",
+				message.PlayerID, takeoverRoomID, occupant.id, client.id, message.Resume)
 			return
 		}
 		// Another socket claimed the slot between the takeover and the resume.
@@ -2067,11 +2088,24 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 // Only an explicit resume request may take a kept slot. An ordinary join is
 // what a player sends after leaving the battle and pressing Play again; the
 // closed socket looks exactly like a drop, so without this guard the 60 s
-// window pulled the whole new search back into the old live match.
+// window pulled the whole new search back into the old live match. (A join on
+// top of a socket that is still connected is a session takeover, decided in
+// joinMatchmaking before this function is reached.)
 func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) bool {
 	if message.PlayerID <= 0 || !message.Resume {
 		return false
 	}
+	return h.resumeKeptSlot(client, message.PlayerID, message.RoomID, "resume")
+}
+
+// resumeKeptSlot is the seating half of a resume and of a session takeover.
+// The caller has already verified the account (session token or the slot's own
+// kept token) and, for a takeover, parked the previous socket in the ghost
+// table. source is "resume" for the same page coming back after a drop, and
+// "takeover" for a fresh socket that claimed the account from another device:
+// the latter is still on the battle loading card and also needs the
+// match_takeover packet to open the live match with the server's own state.
+func (h *wsHub) resumeKeptSlot(client *wsClient, playerID, roomID int64, source string) bool {
 	h.mu.Lock()
 	if client.roomID != 0 {
 		h.mu.Unlock()
@@ -2083,13 +2117,13 @@ func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) b
 		if candidate == nil || candidate.state != "live" {
 			continue
 		}
-		found := candidate.ghosts[message.PlayerID]
+		found := candidate.ghosts[playerID]
 		if found == nil || found.graceExpired {
 			continue
 		}
 		// A client that names the room gets only that room. An older client
 		// without the resume fields matches on player_id alone.
-		if message.RoomID != 0 && message.RoomID != candidate.id {
+		if roomID != 0 && roomID != candidate.id {
 			continue
 		}
 		room, ghost = candidate, found
@@ -2174,7 +2208,7 @@ func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) b
 		room.crystal.Y = 0.5
 		carrierRebound = true
 	}
-	roomID := room.id
+	roomID = room.id
 	oldID := ghost.id
 	hostID := room.hostID
 	botDifficulty := room.botDifficulty
@@ -2192,8 +2226,46 @@ func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) b
 		copied := *room.crystal
 		crystalState = &copied
 	}
-	playerID := client.playerID
 	gold := client.gold
+	// A takeover comes from a fresh page that is still on the battle loading
+	// card: match_start alone would leave it waiting for a match_begin that a
+	// live room never sends. match_takeover is the packet the late entry
+	// already uses, and game.gd applies it as the player's live state.
+	var takeoverPacket *wsOutgoing
+	if source == "takeover" {
+		now := time.Now()
+		takeoverPacket = &wsOutgoing{
+			Type:            "match_takeover",
+			ID:              client.id,
+			AccountID:       client.playerID,
+			RoomID:          roomID,
+			HostID:          hostID,
+			Name:            client.name,
+			Class:           client.class,
+			Team:            client.team,
+			Slot:            slot,
+			X:               client.x,
+			Y:               client.y,
+			Z:               client.z,
+			Rotation:        client.rotation,
+			HP:              client.hp,
+			MaxHP:           client.maxHP,
+			AttackDamage:    client.attackDamage,
+			Alive:           client.alive,
+			BotDifficulty:   botDifficulty,
+			MatchPlayers:    players,
+			MatchTimeLeftMS: timeLeft,
+			Score0:          score0,
+			Score1:          score1,
+			SuddenDeath:     suddenDeath,
+			SkinID:          client.skinID,
+			DarkSkinID:      client.darkSkinID,
+			WeaponID:        client.weaponID,
+			ShieldID:        client.shieldID,
+			StartAtMS:       now.Add(lateMatchBeginDelay).UnixMilli(),
+			ServerNowMS:     now.UnixMilli(),
+		}
+	}
 	h.mu.Unlock()
 
 	// match_start with resumed=true is the full picture the client needs: the
@@ -2239,7 +2311,14 @@ func (h *wsHub) resumeDisconnectedPlayer(client *wsClient, message wsIncoming) b
 		// carrier now instead of waiting for the 1 Hz heartbeat.
 		h.broadcastRoom(roomID, client.id, wsOutgoing{Type: "crystal_state", RoomID: roomID, Crystal: crystalState})
 	}
-	log.Printf("[WS] resumed player=%d room=%d", playerID, roomID)
+	if takeoverPacket != nil {
+		client.sendJSON(*takeoverPacket)
+	}
+	// A takeover already logs its own single "[WS] takeover" line in the
+	// caller: two lines for one event would double-count it in the field log.
+	if source != "takeover" {
+		log.Printf("[WS] resumed player=%d room=%d", playerID, roomID)
+	}
 	if carrierRebound {
 		log.Printf("crystal rebind room=%d player=%d old=%d new=%d", roomID, playerID, oldID, client.id)
 	}
@@ -6319,6 +6398,20 @@ func (c *wsClient) close() {
 			_ = c.conn.Close()
 		}
 	})
+}
+
+// disconnectAfterLastWords queues the final packet and closes the socket a
+// moment later. Calling close() right after sendJSON races the pending write in
+// writePump: done and send are both ready, the select picks at random, and the
+// very packet that explains the disconnect could be dropped. The caller has
+// already removed this socket from the room, so the short extra window changes
+// nothing for the match.
+func (c *wsClient) disconnectAfterLastWords(message wsOutgoing) {
+	if c == nil {
+		return
+	}
+	c.sendJSON(message)
+	time.AfterFunc(sessionTakenOverCloseDelay, c.close)
 }
 
 func finite(value float64) bool {
