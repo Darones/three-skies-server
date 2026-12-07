@@ -176,6 +176,157 @@ func TestItemsAffectServerDamageAndLifesteal(t *testing.T) {
 	}
 }
 
+func TestAutoCooldownsMatchTheClassTable(t *testing.T) {
+	got := autoCooldownsMS()
+	want := []int{600, 1000, 750}
+	if len(got) != len(want) {
+		t.Fatalf("len=%d want %d", len(got), len(want))
+	}
+	for index := range want {
+		if got[index] != want[index] {
+			t.Fatalf("class %d: got %d ms, want %d ms", index, got[index], want[index])
+		}
+		if got[index] != int(classAutoInterval(index)/time.Millisecond) {
+			t.Fatalf("class %d: welcome table drifted from classAutoInterval", index)
+		}
+	}
+}
+
+func TestDenyLogSamplerLimitsOneLinePerSourcePerSecond(t *testing.T) {
+	var sampler denyLogState
+	key := denyLogKey(12, -2, "auto", "invalid_source")
+	if allowed, _ := sampler.allowed(key); !allowed {
+		t.Fatal("first refusal line was suppressed")
+	}
+	if allowed, _ := sampler.allowed(key); allowed {
+		t.Fatal("second refusal line within the gap was written")
+	}
+	if allowed, _ := sampler.allowed(key); allowed {
+		t.Fatal("third refusal line within the gap was written")
+	}
+	// Age the entry past denyLogGap: the next line must be written and report
+	// the two lines it hid, so a long flood leaves a visible count in the log.
+	sampler.last[key] = time.Now().Add(-2 * denyLogGap)
+	allowed, hidden := sampler.allowed(key)
+	if !allowed || hidden != 2 {
+		t.Fatalf("allowed=%v hidden=%d, want true/2", allowed, hidden)
+	}
+	// A different source is a different key and logs immediately.
+	if allowed, _ := sampler.allowed(denyLogKey(12, -3, "auto", "invalid_source")); !allowed {
+		t.Fatal("a second source was silenced by the first source's window")
+	}
+}
+
+func TestAttackIntentAutoToleranceAbsorbsJitter(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	first := newTestClient(1, 0, 0, 0)
+	second := newTestClient(2, 1, 0, 3)
+	room := newTestRoom(first, second)
+	hub.rooms[room.id] = room
+
+	// A warrior auto attack is 600 ms. An intent that lands 20 ms early is the
+	// next scheduled shot on ordinary frame/network jitter and must land; one
+	// that lands 100 ms early is a genuinely faster client and must not.
+	first.lastAttacks["auto"] = time.Now().Add(-(classAutoInterval(0) - 20*time.Millisecond))
+	hub.handleAttackIntent(first, wsIncoming{TargetID: second.id, Skill: "auto"})
+	messages := collectMessages(t, first)
+	if len(messages) != 1 || messages[0].Type != "damage" {
+		t.Fatalf("20 ms jitter was refused: %+v", messages)
+	}
+
+	hpBefore := second.hp
+	first.lastAttacks["auto"] = time.Now().Add(-(classAutoInterval(0) - 100*time.Millisecond))
+	hub.handleAttackIntent(first, wsIncoming{TargetID: second.id, Skill: "auto"})
+	messages = collectMessages(t, first)
+	if len(messages) != 1 || messages[0].Type != "attack_denied" || messages[0].Reason != "cooldown" {
+		t.Fatalf("early client was not refused: %+v", messages)
+	}
+	if second.hp != hpBefore {
+		t.Fatal("refused early hit still changed target hp")
+	}
+
+	// The tolerance must not shift the phase forward: after an accepted early
+	// hit the next window starts at the scheduled interval, so a client cannot
+	// gain 45 ms per attack.
+	first.lastAttacks["auto"] = time.Now().Add(-(classAutoInterval(0) - 20*time.Millisecond))
+	hub.handleAttackIntent(first, wsIncoming{TargetID: second.id, Skill: "auto"})
+	collectMessages(t, first)
+	hub.handleAttackIntent(first, wsIncoming{TargetID: second.id, Skill: "auto"})
+	messages = collectMessages(t, first)
+	if len(messages) != 1 || messages[0].Type != "attack_denied" {
+		t.Fatalf("tolerance accumulated into a faster rate: %+v", messages)
+	}
+}
+
+func TestAttackIntentStaleBotSourceGetsRoleCorrection(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	host := newTestClient(1, 0, 0, 0)
+	guest := newTestClient(2, 1, 0, 2)
+	room := newTestRoom(host, guest)
+	room.bots[2] = &wsBot{
+		id:           -3,
+		class:        0,
+		team:         1,
+		x:            0,
+		z:            2,
+		hasState:     true,
+		alive:        true,
+		maxHP:        450,
+		hp:           450,
+		attackDamage: 30,
+		lastAttacks:  make(map[string]time.Time),
+	}
+	hub.rooms[room.id] = room
+
+	// The guest still simulates a bot after the role moved away from it. The
+	// refusal alone lets it repeat the cast forever; the server has to tell it
+	// the authoritative host once.
+	hub.handleAttackIntent(guest, wsIncoming{SourceID: -3, TargetID: host.id, Skill: "auto"})
+	messages := collectMessages(t, guest)
+	hostChanged := 0
+	denied := 0
+	for _, message := range messages {
+		switch message.Type {
+		case "host_changed":
+			hostChanged++
+			if message.HostID != host.id {
+				t.Fatalf("host_changed named %d, want %d", message.HostID, host.id)
+			}
+		case "attack_denied":
+			denied++
+			if message.Reason != "invalid_source" {
+				t.Fatalf("unexpected reason %q", message.Reason)
+			}
+		}
+	}
+	if hostChanged != 1 || denied != 1 {
+		t.Fatalf("want one host_changed and one denial, got %+v", messages)
+	}
+
+	hub.handleAttackIntent(guest, wsIncoming{SourceID: -3, TargetID: host.id, Skill: "auto"})
+	messages = collectMessages(t, guest)
+	for _, message := range messages {
+		if message.Type == "host_changed" {
+			t.Fatal("role correction was not rate-limited")
+		}
+	}
+
+	// The host itself naming a bot that no longer exists gets the canonical
+	// roster so it can drop the stale body (a takeover it missed).
+	room.bots[2] = nil
+	hub.handleAttackIntent(host, wsIncoming{SourceID: -3, TargetID: guest.id, Skill: "auto"})
+	messages = collectMessages(t, host)
+	roster := false
+	for _, message := range messages {
+		if message.Type == "bot_roster" {
+			roster = true
+		}
+	}
+	if !roster {
+		t.Fatalf("missing bot_roster correction: %+v", messages)
+	}
+}
+
 func TestAttackIntentRejectsDistanceAndCooldown(t *testing.T) {
 	hub := newWebSocketHub(nil)
 	first := newTestClient(1, 0, 0, 0)
@@ -263,7 +414,15 @@ func TestGuestCannotImpersonateBot(t *testing.T) {
 
 	hub.handleAttackIntent(guest, wsIncoming{SourceID: -3, TargetID: host.id, Skill: "auto"})
 	messages := collectMessages(t, guest)
-	if len(messages) != 1 || messages[0].Type != "attack_denied" || messages[0].Reason != "invalid_source" {
+	// The refusal now rides with the authoritative host role: the guest that
+	// still holds bot bodies must learn it is not the simulation authority.
+	denied := false
+	for _, message := range messages {
+		if message.Type == "attack_denied" && message.Reason == "invalid_source" {
+			denied = true
+		}
+	}
+	if !denied {
 		t.Fatalf("expected invalid_source denial, got %+v", messages)
 	}
 	if host.hp != host.maxHP {

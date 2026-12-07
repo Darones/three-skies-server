@@ -311,6 +311,10 @@ type wsHub struct {
 	// every human before it starts with bots in the silent slots. Tests shorten
 	// it the same way they shorten grace.
 	loadingTimeout time.Duration
+	// roleFixAt rate-limits the host/bot-roster correction packets that tell a
+	// client its cached host role is stale. Guarded by mu. (Refusal log
+	// sampling lives in the package-wide denyLogSampler.)
+	roleFixAt map[int64]time.Time
 }
 
 type wsRoom struct {
@@ -774,23 +778,28 @@ type wsOutgoing struct {
 	// BotID names the bot a late client takes over (negative server id). The
 	// slot itself is in MatchPlayers; BotID is always non-zero for a takeover,
 	// so it survives JSON omitempty even in slot 0.
-	BotID        int64           `json:"bot_id,omitempty"`
-	Bots         []wsBotSnapshot `json:"bots,omitempty"`
-	Shell        *wsShellState   `json:"shell,omitempty"`
-	Crystal      *wsCrystalState `json:"crystal,omitempty"`
-	ShellSpawnID int64           `json:"shell_spawn_id,omitempty"`
-	Protocol     int             `json:"protocol,omitempty"`
-	Score0       int             `json:"score_0,omitempty"`
-	Score1       int             `json:"score_1,omitempty"`
-	SuddenDeath  bool            `json:"sudden_death,omitempty"`
-	Event        string          `json:"event,omitempty"`
-	Reason       string          `json:"reason,omitempty"`
-	Error        string          `json:"error,omitempty"`
-	Gold         int             `json:"gold,omitempty"`
-	ItemID       string          `json:"item_id,omitempty"`
-	OK           bool            `json:"ok,omitempty"`
-	Stun         float64         `json:"stun,omitempty"`
-	Duration     float64         `json:"duration,omitempty"`
+	BotID int64           `json:"bot_id,omitempty"`
+	Bots  []wsBotSnapshot `json:"bots,omitempty"`
+	// AttackCooldownsMS is the server's auto-attack interval per class
+	// (WARRIOR, MAGE, FAIRY). The client uses it instead of its own
+	// CLASS_DATA interval so the local cooldown and the server check are the
+	// same number; a game without it keeps the local fallback.
+	AttackCooldownsMS []int           `json:"attack_cooldowns_ms,omitempty"`
+	Shell             *wsShellState   `json:"shell,omitempty"`
+	Crystal           *wsCrystalState `json:"crystal,omitempty"`
+	ShellSpawnID      int64           `json:"shell_spawn_id,omitempty"`
+	Protocol          int             `json:"protocol,omitempty"`
+	Score0            int             `json:"score_0,omitempty"`
+	Score1            int             `json:"score_1,omitempty"`
+	SuddenDeath       bool            `json:"sudden_death,omitempty"`
+	Event             string          `json:"event,omitempty"`
+	Reason            string          `json:"reason,omitempty"`
+	Error             string          `json:"error,omitempty"`
+	Gold              int             `json:"gold,omitempty"`
+	ItemID            string          `json:"item_id,omitempty"`
+	OK                bool            `json:"ok,omitempty"`
+	Stun              float64         `json:"stun,omitempty"`
+	Duration          float64         `json:"duration,omitempty"`
 	// Tick is the per-entity HP revision this message was generated from.
 	// State packets and damage/heal/death/respawn packets are produced by
 	// different goroutines, so they can arrive swapped on the same socket.
@@ -1043,7 +1052,13 @@ func (h *wsHub) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 	h.clients[client.id] = client
 	h.mu.Unlock()
 
-	client.sendJSON(wsOutgoing{Type: "welcome", ID: client.id, Protocol: 5, CoinSync: true})
+	client.sendJSON(wsOutgoing{
+		Type:              "welcome",
+		ID:                client.id,
+		Protocol:          5,
+		CoinSync:          true,
+		AttackCooldownsMS: autoCooldownsMS(),
+	})
 	log.Printf("ws client %d connected", client.id)
 
 	go client.writePump()
@@ -4016,7 +4031,23 @@ func (h *wsHub) handleAttackIntent(client *wsClient, message wsIncoming) {
 		casterID = client.id
 	}
 	if source == nil || !source.alive {
+		// A negative source that does not resolve is a stale bot cast: the
+		// sender still simulates a body the server no longer has (a takeover
+		// replaced it) or it still believes it is the host (a role move the
+		// client missed). Denying alone leaves the client believing it, and a
+		// stuck host then repeats the same refused cast for every bot tick
+		// (the field log: hundreds of "source=-2 reason=invalid_source").
+		// Tell the sender the authoritative role/roster once, then refuse.
+		// A dead bot (source != nil) is a normal one-frame race: the client
+		// already knows it died, so it needs no correction.
+		var correction *wsOutgoing
+		if source == nil && message.SourceID < 0 {
+			correction = h.attackSourceCorrectionLocked(room, client)
+		}
 		h.mu.Unlock()
+		if correction != nil {
+			client.sendJSON(*correction)
+		}
 		denyAttack(client, casterID, message.TargetID, skill, "invalid_source")
 		return
 	}
@@ -4041,7 +4072,19 @@ func (h *wsHub) handleAttackIntent(client *wsClient, message wsIncoming) {
 		denyAttack(client, casterID, message.TargetID, skill, "invalid_skill")
 		return
 	}
-	if !source.allowAttack(skill, target.id) {
+	var traceElapsed time.Duration
+	if attackTrace {
+		if last, ok := source.lastAttacks[skill]; ok {
+			traceElapsed = time.Since(last)
+		}
+	}
+	allowed := source.allowAttack(skill, target.id)
+	if attackTrace {
+		log.Printf("attack trace client=%d source=%d target=%d skill=%s elapsed_ms=%d cooldown_ms=%d accepted=%v",
+			client.id, source.id, target.id, skill, traceElapsed.Milliseconds(),
+			source.cooldownFor(skill).Milliseconds(), allowed)
+	}
+	if !allowed {
 		h.mu.Unlock()
 		denyAttack(client, casterID, message.TargetID, skill, "cooldown")
 		return
@@ -5129,8 +5172,113 @@ func (h *wsHub) finishMatchLocked(room *wsRoom) []matchResultPlayer {
 // whose own hero was refused) can tell its own denial from somebody else's and
 // does not raise "server did not confirm the cast" for every refusal in the
 // room. 0 is the client's own hero and stays omitted (json omitempty).
+// attackTrace logs every auto/skill intent with the elapsed time since the
+// previous accepted hit of the same skill. It is a field-diagnostic switch
+// (THREE_SKIES_ATTACK_TRACE=1), off by default: the production log must stay
+// quiet, but a tempo regression needs the actual shortfall, not a guess.
+var attackTrace = os.Getenv("THREE_SKIES_ATTACK_TRACE") != ""
+
+// denyLogGap is the minimum time between two identical refusal log lines
+// (same client, source, skill and reason). The client still receives every
+// attack_denied packet; only the journal is sampled, so a stale host that
+// floods bot casts cannot bury the rest of the log under one line per packet.
+const denyLogGap = time.Second
+
+// denyLogState is a small sampler for refusal lines. Its own mutex keeps
+// denyAttack independent of the room lock: the same client can be refused from
+// several goroutines (its own intents and the ones it sends for bots), and
+// attack_denied is always sent after wsHub.mu is released.
+type denyLogState struct {
+	mu      sync.Mutex
+	last    map[string]time.Time
+	dropped map[string]int
+}
+
+func denyLogKey(clientID, sourceID int64, skill, reason string) string {
+	return fmt.Sprintf("%d|%d|%s|%s", clientID, sourceID, skill, reason)
+}
+
+// denyLogSampler is shared by every hub instance (one per test/server). Keys
+// include the client id, which is unique per hub in production and low in
+// tests; a shared table only means a test can inherit a "just logged" entry
+// for the same id, which is harmless for the assertions here.
+var denyLogSampler denyLogState
+
+// allowed reports whether the line may be written now. A suppressed line
+// increments the counter; the next written line reports how many were hidden
+// since the previous one.
+func (state *denyLogState) allowed(key string) (bool, int) {
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	if state.last == nil {
+		state.last = make(map[string]time.Time)
+		state.dropped = make(map[string]int)
+	}
+	now := time.Now()
+	if last, ok := state.last[key]; ok && now.Sub(last) < denyLogGap {
+		state.dropped[key]++
+		return false, 0
+	}
+	state.last[key] = now
+	dropped := state.dropped[key]
+	delete(state.dropped, key)
+	if len(state.last) > 4096 {
+		for k, at := range state.last {
+			if now.Sub(at) >= denyLogGap {
+				delete(state.last, k)
+				delete(state.dropped, k)
+			}
+		}
+	}
+	return true, dropped
+}
+
+// attackSourceCorrectionLocked builds the one packet that can stop a stale
+// client from repeating refused bot casts: the authoritative host role when the
+// sender is not the host, or the canonical bot roster when the host still owns a
+// body the server dropped (a takeover it missed). Rate-limited per client so a
+// stuck loop cannot turn every refused packet into a roster broadcast. Callers
+// hold h.mu and send the packet after unlocking.
+func (h *wsHub) attackSourceCorrectionLocked(room *wsRoom, client *wsClient) *wsOutgoing {
+	now := time.Now()
+	if last, ok := h.roleFixAt[client.id]; ok && now.Sub(last) < 2*time.Second {
+		return nil
+	}
+	if h.roleFixAt == nil {
+		h.roleFixAt = make(map[int64]time.Time)
+	}
+	if len(h.roleFixAt) > 2048 {
+		for id, at := range h.roleFixAt {
+			if now.Sub(at) >= 2*time.Second {
+				delete(h.roleFixAt, id)
+			}
+		}
+	}
+	h.roleFixAt[client.id] = now
+	if room.hostID != client.id {
+		// hostID may be 0 (nobody ready yet): the packet still tells the client
+		// that it is not the simulation authority, and game.gd drops the local
+		// bot bodies instead of attacking with their ids.
+		return &wsOutgoing{Type: "host_changed", RoomID: room.id, ID: room.hostID, HostID: room.hostID}
+	}
+	return &wsOutgoing{Type: "bot_roster", RoomID: room.id, Bots: botSnapshotsLocked(room)}
+}
+
 func denyAttack(client *wsClient, sourceID int64, targetID int64, skill string, reason string) {
-	log.Printf("attack denied client=%d source=%d target=%d skill=%s reason=%s hp=%.0f alive=%v", client.id, sourceID, targetID, skill, reason, client.hp, client.alive)
+	// The retry/refusal volume of one stuck client used to reach thousands of
+	// lines per minute (the load test wrote 8480 in one run). Sampling keeps
+	// the first and the periodic "still happening" line; the client behaviour
+	// is unchanged because the packet is always sent.
+	allowed, hidden := denyLogSampler.allowed(denyLogKey(client.id, sourceID, skill, reason))
+	if allowed {
+		if hidden > 0 {
+			log.Printf("attack denied client=%d source=%d target=%d skill=%s reason=%s hp=%.0f alive=%v suppressed=%d",
+				client.id, sourceID, targetID, skill, reason, client.hp, client.alive, hidden)
+		} else {
+			log.Printf("attack denied client=%d source=%d target=%d skill=%s reason=%s hp=%.0f alive=%v",
+				client.id, sourceID, targetID, skill, reason, client.hp, client.alive)
+		}
+	}
 	client.sendJSON(wsOutgoing{
 		Type:     "attack_denied",
 		ID:       client.id,
@@ -5375,6 +5523,29 @@ func (combatant *wsCombatant) allowAttack(skill string, targetID int64) bool {
 		combatant.castHits[skill] = map[int64]time.Time{targetID: now}
 		return true
 	}
+	if strings.ToLower(skill) == "auto" {
+		// Auto attacks are the one skill whose cadence the client controls
+		// exactly: its local timer starts on the cast and this table starts on
+		// the packet's arrival. Both use the same interval, so the packet lands
+		// a few milliseconds before the table is ready on plain frame/network
+		// jitter and a strict `<` refused a legitimate hit (production:
+		// "reason=cooldown" every few seconds). Accept that small shortfall,
+		// and advance the table by the scheduled interval rather than by the
+		// arrival time, so the tolerance never accumulates into a faster rate.
+		if last, ok := combatant.lastAttacks[skill]; ok {
+			next := last.Add(combatant.cooldownFor(skill))
+			if now.Before(next) {
+				if next.Sub(now) > autoAttackTolerance {
+					return false
+				}
+				// Keep the client's phase: the next window starts where this
+				// one would have, not autoAttackTolerance earlier.
+				now = next
+			}
+		}
+		combatant.lastAttacks[skill] = now
+		return true
+	}
 	if last, ok := combatant.lastAttacks[skill]; ok && now.Sub(last) < combatant.cooldownFor(skill) {
 		return false
 	}
@@ -5396,6 +5567,27 @@ func truncateText(value string, limit int) string {
 		return value
 	}
 	return string(runes[:limit])
+}
+
+// autoAttackTolerance absorbs the difference between the client's cast clock
+// and the server's arrival clock for an auto attack. Both sides use the same
+// interval; without a tolerance a packet that is 4-5 ms early on ordinary
+// frame/network jitter is refused ("reason=cooldown" in the field log, every
+// few seconds). 45 ms is well under the shortest class interval (600 ms), and
+// it does not let a client attack faster: the cooldown table advances by the
+// scheduled interval, not by the arrival time.
+const autoAttackTolerance = 45 * time.Millisecond
+
+// autoCooldownsMS is the server's own auto-attack interval table, sent to the
+// client in `welcome` so the two sides cannot drift apart when a class value
+// changes. The client falls back to its local CLASS_DATA for old servers.
+func autoCooldownsMS() []int {
+	classes := 3
+	values := make([]int, classes)
+	for class := 0; class < classes; class++ {
+		values[class] = int(classAutoInterval(class) / time.Millisecond)
+	}
+	return values
 }
 
 func classAutoInterval(class int) time.Duration {
