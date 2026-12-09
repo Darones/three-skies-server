@@ -6,6 +6,10 @@ WORKDIR /src
 COPY server/go.mod server/go.sum ./
 RUN go mod download
 COPY server/*.go ./
+# go:embed stats_dashboard.html: the file must be in the build stage, not only
+# in the repository. Without it the Docker build fails with
+# "pattern stats_dashboard.html: no matching files found".
+COPY server/*.html ./
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/server .
 
 FROM alpine:3.21
