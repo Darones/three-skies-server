@@ -1050,15 +1050,29 @@ func (service *api) loadPlayerPlatforms() map[int64]string {
 }
 
 // filterStatsEvents keeps the events that belong to one canonical platform.
-// Player events have no platform of their own, so the player's storefront wins;
-// page views (player_id 0) fall back to the platform detected on the request.
+// A player event carries the client's storefront in `platform`; when it names
+// a real storefront (Pikabu/VK/OK) that is more precise than the profile row,
+// which can still say standalone for an account created before the storefront
+// was known. Direct/unknown events fall back to the player's profile platform;
+// page views (player_id 0) use the platform detected on the request.
 func filterStatsEvents(events []statsEvent, platform string, playerPlatforms map[int64]string) []statsEvent {
 	if platform == "" {
 		return events
 	}
 	out := make([]statsEvent, 0, len(events))
 	for _, event := range events {
+		eventKey := ""
+		if event.Platform != "" {
+			eventKey = statsPlatformKey(event.Platform)
+		}
+		storefrontEvent := eventKey == statsPlatformPikabu || eventKey == statsPlatformVK || eventKey == statsPlatformOK
 		if event.PlayerID > 0 {
+			if storefrontEvent {
+				if eventKey == platform {
+					out = append(out, event)
+				}
+				continue
+			}
 			if key, ok := playerPlatforms[event.PlayerID]; ok {
 				if key == platform {
 					out = append(out, event)
@@ -1066,7 +1080,7 @@ func filterStatsEvents(events []statsEvent, platform string, playerPlatforms map
 				continue
 			}
 		}
-		if event.Platform != "" && statsPlatformKey(event.Platform) == platform {
+		if eventKey == platform {
 			out = append(out, event)
 		}
 	}

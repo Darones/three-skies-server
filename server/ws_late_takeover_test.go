@@ -61,10 +61,10 @@ func joinLateSlot(t *testing.T, hub *wsHub, serverURL string, hostPlayerID, late
 	return host, late, setup
 }
 
-// A second device finds the account in room.late of a live match. It must take
-// the same bot slot over (match_takeover with the bot id and the live state),
-// the old socket must be told why it was kicked, and the room must keep one
-// slot per account without answering already_in_match.
+// An explicit resume from a second device finds the account in room.late of a
+// live match. It must take the same bot slot over (match_takeover with the bot
+// id and the live state), the old socket must be told why it was kicked, and
+// the room must keep one slot per account without answering already_in_match.
 func TestSecondJoinTakesOverLateSlot(t *testing.T) {
 	var logBuf bytes.Buffer
 	setLogOutput(t, &logBuf)
@@ -89,6 +89,7 @@ func TestSecondJoinTakesOverLateSlot(t *testing.T) {
 	welcome := readUntilType(t, second, "welcome")
 	writeJoin(t, second, map[string]any{
 		"type": "join", "name": "Late New", "class": 1, "class_name": "mage", "player_id": 6202,
+		"resume": true,
 	})
 	takeover := readNextMessage(t, second, 3*time.Second)
 	if takeover.Type != "match_takeover" {
@@ -245,6 +246,7 @@ func TestLateTakeoverLeavesOtherLateAccountAlone(t *testing.T) {
 	secondWelcome := readUntilType(t, second, "welcome")
 	writeJoin(t, second, map[string]any{
 		"type": "join", "name": "Late A New", "class": 1, "class_name": "mage", "player_id": 6402,
+		"resume": true,
 	})
 	takeover := readNextMessage(t, second, 3*time.Second)
 	if takeover.Type != "match_takeover" || takeover.Slot != aSlot {
@@ -323,5 +325,169 @@ func TestLateSlotJoinDoesNotTouchAnotherAccount(t *testing.T) {
 	if !stillLate || !botThere || !lateConnected {
 		t.Fatalf("the late occupant changed by another account's join: late=%v bot=%v connected=%v",
 			stillLate, botThere, lateConnected)
+	}
+}
+
+// The production regression: after leaving a match the account still sits in
+// room.late of its old live room, and an ordinary Play (resume=false) must
+// never pull it back into that fight. The late entry is released, its bot keeps
+// playing for the human that stayed, and the new socket starts a normal lobby.
+func TestOrdinaryJoinReleasesLateSlot(t *testing.T) {
+	var logBuf bytes.Buffer
+	setLogOutput(t, &logBuf)
+
+	hub := newWebSocketHub(nil)
+	hub.loadingTimeout = 250 * time.Millisecond
+	server := httptest.NewServer(http.HandlerFunc(hub.handleWebSocket))
+	defer server.Close()
+
+	host, late, setup := joinLateSlot(t, hub, server.URL, 6501, 6502)
+
+	second := dialTestClient(t, server.URL)
+	welcome := readUntilType(t, second, "welcome")
+	writeJoin(t, second, map[string]any{
+		"type": "join", "name": "Fresh Search", "class": 1, "class_name": "mage", "player_id": 6502,
+	})
+	joined := readNextMessage(t, second, 3*time.Second)
+	if joined.Type != "room_joined" {
+		t.Fatalf("ordinary Play was not seated in a fresh lobby: %+v", joined)
+	}
+	if joined.ID != welcome.ID || joined.RoomID == setup.roomID {
+		t.Fatalf("ordinary Play room=%d socket=%d, want a fresh room and socket %d",
+			joined.RoomID, joined.ID, welcome.ID)
+	}
+
+	// The old live match keeps running for the host, with the bot in its slot.
+	left := readUntilType(t, host, "player_left")
+	if left.ID != setup.lateSocketID {
+		t.Fatalf("host saw player_left %d, want the released late socket %d", left.ID, setup.lateSocketID)
+	}
+	kicked := readUntilType(t, late, "session_taken_over")
+	if kicked.RoomID != setup.roomID || kicked.Reason != "left_for_new_match" {
+		t.Fatalf("old late socket was not told about the release: %+v", kicked)
+	}
+	waitSocketClosed(t, late)
+
+	hub.mu.Lock()
+	oldRoom := hub.rooms[setup.roomID]
+	oldLive := oldRoom != nil && oldRoom.state == "live"
+	lateEntries := 0
+	oldHumans := 0
+	oldAccountSlots := 0
+	botThere := false
+	if oldRoom != nil {
+		lateEntries = len(oldRoom.late)
+		oldHumans = oldRoom.humanCount
+		botThere = oldRoom.bots[setup.lateSlot] != nil && oldRoom.bots[setup.lateSlot].id == setup.botID
+		for slot := 0; slot < roomSlots; slot++ {
+			if player := oldRoom.players[slot]; player != nil && player.playerID == 6502 {
+				oldAccountSlots++
+			}
+		}
+	}
+	newRoom := hub.rooms[joined.RoomID]
+	newState := ""
+	newHumans := 0
+	if newRoom != nil {
+		newState = newRoom.state
+		newHumans = newRoom.humanCount
+	}
+	_, oldConnected := hub.clients[setup.lateSocketID]
+	_, newConnected := hub.clients[welcome.ID]
+	hub.mu.Unlock()
+	if !oldLive || lateEntries != 0 || oldHumans != 1 || oldAccountSlots != 0 || !botThere {
+		t.Fatalf("old live room after ordinary release: live=%v late=%d humans=%d accountSlots=%d bot=%v",
+			oldLive, lateEntries, oldHumans, oldAccountSlots, botThere)
+	}
+	if newState != "waiting" || newHumans != 1 {
+		t.Fatalf("new socket is not alone in a fresh lobby: state=%q humans=%d", newState, newHumans)
+	}
+	if oldConnected || !newConnected {
+		t.Fatalf("hub.clients after ordinary release: old=%v new=%v", oldConnected, newConnected)
+	}
+
+	logs := logBuf.String()
+	if got := strings.Count(logs, "[WS] late seat released "); got != 1 {
+		t.Fatalf("log has %d late seat releases, want 1:\n%s", got, logs)
+	}
+	if got := strings.Count(logs, "[WS] takeover room="); got != 0 {
+		t.Fatalf("an ordinary Play took a bot over:\n%s", logs)
+	}
+	if strings.Contains(logs, "already_in_match") || strings.Contains(logs, "[WS] late takeover ") {
+		t.Fatalf("ordinary Play left a takeover/error log:\n%s", logs)
+	}
+}
+
+// The other half of the release: when the late socket is the last human, an
+// ordinary Play must close the live room and stop its timers instead of leaving
+// a bot-only match running.
+func TestOrdinaryJoinClosesBotOnlyLateRoom(t *testing.T) {
+	hub := newWebSocketHub(nil)
+	hub.loadingTimeout = 200 * time.Millisecond
+	server := httptest.NewServer(http.HandlerFunc(hub.handleWebSocket))
+	defer server.Close()
+
+	late := dialTestClient(t, server.URL)
+	_ = readUntilType(t, late, "welcome")
+	joined := joinWaitingRoom(t, late, 6601, "Solo Late", "warrior")
+	hub.startRoom(joined.RoomID)
+	_ = readUntilType(t, late, "match_start")
+	waitRoomState(t, hub, joined.RoomID, "live", 3*time.Second)
+	waitForGrace(t, 3*time.Second, "late slot", func() bool {
+		hub.mu.Lock()
+		defer hub.mu.Unlock()
+		room := hub.rooms[joined.RoomID]
+		return room != nil && room.late[joined.ID] != nil
+	})
+	hub.mu.Lock()
+	room := hub.rooms[joined.RoomID]
+	lateSlot := room.late[joined.ID].lateSlot
+	botID := int64(0)
+	if bot := room.bots[lateSlot]; bot != nil {
+		botID = bot.id
+	}
+	roomID := room.id
+	hub.mu.Unlock()
+	if botID == 0 {
+		t.Fatalf("setup: no bot in the solo late slot %d", lateSlot)
+	}
+
+	second := dialTestClient(t, server.URL)
+	welcome := readUntilType(t, second, "welcome")
+	writeJoin(t, second, map[string]any{
+		"type": "join", "name": "Fresh Search", "class": 0, "class_name": "warrior", "player_id": 6601,
+	})
+	fresh := readNextMessage(t, second, 3*time.Second)
+	if fresh.Type != "room_joined" {
+		t.Fatalf("ordinary Play was not seated in a fresh lobby: %+v", fresh)
+	}
+	if fresh.RoomID == roomID || fresh.ID != welcome.ID {
+		t.Fatalf("ordinary Play room=%d socket=%d, want a fresh room and socket %d",
+			fresh.RoomID, fresh.ID, welcome.ID)
+	}
+	if kicked := readUntilType(t, late, "session_taken_over"); kicked.RoomID != roomID || kicked.Reason != "left_for_new_match" {
+		t.Fatalf("old late socket was not told about the release: %+v", kicked)
+	}
+	waitSocketClosed(t, late)
+
+	hub.mu.Lock()
+	_, oldRoomAlive := hub.rooms[roomID]
+	newRoom := hub.rooms[fresh.RoomID]
+	newState := ""
+	newHumans := 0
+	if newRoom != nil {
+		newState = newRoom.state
+		newHumans = newRoom.humanCount
+	}
+	_, oldConnected := hub.clients[joined.ID]
+	hub.mu.Unlock()
+	if oldRoomAlive {
+		t.Fatalf("bot-only live room %d survived the ordinary Play", roomID)
+	}
+	if newState != "waiting" || newHumans != 1 {
+		t.Fatalf("new socket is not alone in a fresh lobby: state=%q humans=%d", newState, newHumans)
+	}
+	if oldConnected {
+		t.Fatal("the released late socket is still in hub.clients")
 	}
 }
