@@ -53,8 +53,10 @@ const (
 	// wsCombatDropLogPeriod throttles the "combat flood" log: one line per
 	// connection per period with the number of packets dropped in between.
 	wsCombatDropLogPeriod = 5 * time.Second
-	// alreadyInMatchError tells a second socket of an account that its slot is
-	// already seated. The client shows it instead of waiting for a match.
+	// alreadyInMatchError is the last-resort answer to a second socket that
+	// cannot take its account's live seat over (a join that names another room,
+	// or a slot that vanished mid-takeover). Waiting and loading rooms are
+	// never answered with it: last login wins there.
 	alreadyInMatchError = "already_in_match"
 	// wsCriticalSendWait bounds how long a critical message (match_finished)
 	// waits for room in a congested send buffer before the socket is closed.
@@ -1108,11 +1110,59 @@ func (h *wsHub) removeClient(client *wsClient) {
 	client.close()
 }
 
+// detachResult is what detachClientLocked prepared while it held the hub lock:
+// the room clients the packets belong to, the packets themselves and, for a
+// loading room whose remaining humans are all ready, the match_begin that
+// starts the fight. The caller sends it after unlocking, so no broadcast runs
+// under the lock.
+type detachResult struct {
+	roomID  int64
+	targets []*wsClient
+	packets []wsOutgoing
+	// lobbyState is the rebalanced waiting lobby. It is kept apart from
+	// packets because a join that seats the new socket in this same lobby
+	// sends the fresh roster itself: the intermediate one would only make the
+	// returning account disappear for a frame.
+	lobbyState   *wsOutgoing
+	begin        *wsOutgoing
+	beginClients []*wsClient
+}
+
+// broadcast delivers the packets a detach produced. It must run after the hub
+// lock is released. The targets were captured under that lock, so a socket
+// seated in the same waiting room by a later join never receives a roster that
+// was built without it.
+func (result detachResult) broadcast(h *wsHub) {
+	for _, packet := range result.packets {
+		h.sendToClients(result.targets, packet)
+	}
+	if result.lobbyState != nil {
+		h.sendToClients(result.targets, *result.lobbyState)
+	}
+	if result.begin != nil {
+		h.sendToClients(result.beginClients, *result.begin)
+	}
+}
+
 // detachClient is the ordinary leave path: the slot is emptied, a live match
 // gets a bot in its place, the shard is dropped, the host role moves and a room
 // without humans is closed. It runs on a normal disconnect and, unchanged, when
-// the grace window expires.
+// the grace window expires; the room messages go out after the lock is
+// released.
 func (h *wsHub) detachClient(client *wsClient) {
+	h.mu.Lock()
+	result := h.detachClientLocked(client)
+	h.mu.Unlock()
+	result.broadcast(h)
+}
+
+// detachClientLocked is detachClient with the hub lock already held. It only
+// mutates the room and prepares the packets: the caller owns the unlock and the
+// broadcast. joinMatchmaking uses it to evict a waiting/loading occupant for
+// the same account without a gap between the one-account check and the
+// eviction.
+func (h *wsHub) detachClientLocked(client *wsClient) detachResult {
+	var result detachResult
 	var roomID int64
 	var hostChanged *wsOutgoing
 	var botRoster *wsOutgoing
@@ -1123,7 +1173,6 @@ func (h *wsHub) detachClient(client *wsClient) {
 	var beginMessage wsOutgoing
 	var beginClients []*wsClient
 	begun := false
-	h.mu.Lock()
 	delete(h.clients, client.id)
 	room := h.rooms[client.roomID]
 	if room != nil {
@@ -1188,6 +1237,10 @@ func (h *wsHub) detachClient(client *wsClient) {
 		} else {
 			roomID = room.id
 			if room.state == "waiting" {
+				// Keep the lobby balanced after a leave: the search screen
+				// shows the real teams, and the next join/start assumes the
+				// same layout.
+				balanceHumansLocked(room)
 				lobbyState = &wsOutgoing{
 					Type:         "lobby_state",
 					RoomID:       room.id,
@@ -1210,35 +1263,44 @@ func (h *wsHub) detachClient(client *wsClient) {
 			}
 		}
 	}
-	h.mu.Unlock()
-
+	// The socket owns no seat any more: a later readPump exit (removeClient)
+	// must not detach it a second time, and its in-flight packets must not
+	// reach the room the account left.
+	client.roomID = 0
+	client.joined = false
 	if roomID != 0 {
-		h.broadcastRoom(roomID, client.id, wsOutgoing{Type: "player_left", ID: client.id})
+		result.roomID = roomID
+		// The departing socket is already out of players[]: every packet below
+		// goes to the humans that remain.
+		result.targets = roomClientsLocked(room, 0)
+		result.packets = append(result.packets, wsOutgoing{Type: "player_left", ID: client.id})
 		if hostChanged != nil {
-			h.broadcastRoom(roomID, 0, *hostChanged)
+			result.packets = append(result.packets, *hostChanged)
 		}
 		if shellReset != nil {
-			h.broadcastRoom(roomID, 0, *shellReset)
+			result.packets = append(result.packets, *shellReset)
 		}
 		if botRoster != nil {
-			h.broadcastRoom(roomID, 0, *botRoster)
+			result.packets = append(result.packets, *botRoster)
 		} else if migrationRoster != nil {
 			// The host role moved: the canonical bot set goes out with it, so the
 			// promoted client adopts exactly these ids/slots and every guest
 			// renders the same bodies instead of waiting for the next 12 Hz
 			// snapshot to guess them.
-			h.broadcastRoom(roomID, 0, *migrationRoster)
+			result.packets = append(result.packets, *migrationRoster)
 		}
 		if crystalState != nil {
-			h.broadcastRoom(roomID, 0, *crystalState)
-		}
-		if lobbyState != nil {
-			h.broadcastRoom(roomID, 0, *lobbyState)
-		}
-		if begun {
-			h.sendToClients(beginClients, beginMessage)
+			result.packets = append(result.packets, *crystalState)
 		}
 	}
+	if lobbyState != nil {
+		result.lobbyState = lobbyState
+	}
+	if begun {
+		result.begin = &beginMessage
+		result.beginClients = beginClients
+	}
+	return result
 }
 
 // hostMigrationLocked moves the host role off client when it owned it. It
@@ -1749,7 +1811,7 @@ func (h *wsHub) playerSlotLocked(playerID int64) (*wsRoom, *wsClient, int) {
 		}
 		// A late human owns no player slot (a bot plays it), but he is still
 		// connected in this room: a second socket must not seat the account
-		// again while the loading takeover is pending.
+		// again, it takes this same late slot over in joinMatchmaking.
 		for _, late := range room.late {
 			if late != nil && late.playerID == playerID {
 				return room, late, late.lateSlot
@@ -1896,59 +1958,155 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	// One account owns one slot in the whole hub. A second socket for a player
 	// who is already seated is never given another slot: that is how one
 	// account used to play both teams in the same room. The newest verified
-	// socket takes the seat over instead ("last login wins"): the account
-	// switched device, or the browser abandoned a socket the server has not
-	// noticed yet (mobile link wake-up). The old socket is cut out of the room
-	// and told why; the new one resumes the exact same slot and match.
+	// socket wins ("last login wins"): the account switched device, or the
+	// browser abandoned a socket the server has not noticed yet (mobile link
+	// wake-up).
 	//
-	// Only a live match can be taken over: a waiting/loading room has no fight
-	// to continue, so its duplicate stays rejected as before. A join that names
-	// a different room is not this account's match either.
+	// A live match is taken over in place: the old socket is cut out of the
+	// room, parked as its ghost and told why; the new one resumes the exact
+	// same slot and match. The same rule covers a live-room late entry (the
+	// client never finished loading, so a bot owns its slot): the new socket
+	// takes that bot over exactly like a normal late join. A waiting or
+	// loading room has no fight to continue, so the old occupant is removed
+	// there instead (bot in a loading slot, a rebalanced lobby and roster when
+	// humans remain) and this socket goes on with the ordinary matchmaking
+	// path below. The old client gets session_taken_over and its socket is
+	// closed; the duplicate never sees already_in_match for that room. Only a
+	// live player takeover that names a different room stays rejected: that
+	// is not this account's match either.
+	var detach detachResult
+	var takenOver *wsClient
+	var takenOverRoomID int64
+	var takenOverState string
 	if room, occupant, slot := h.playerSlotLocked(message.PlayerID); occupant != nil && occupant != client {
-		if room.state != "live" || (message.RoomID != 0 && message.RoomID != room.id) {
-			roomID := room.id
+		if room.state == "live" {
+			// The occupant is not in players[]: the bot has been playing his
+			// slot since match_begin. Give the newest socket that same bot,
+			// with its HP, position and cooldowns, and evict the old entry.
+			if _, isLate := room.late[occupant.id]; isLate {
+				lateSlot := occupant.lateSlot
+				if lateSlot < 0 || lateSlot >= roomSlots || room.players[lateSlot] != nil || room.bots[lateSlot] == nil {
+					h.mu.Unlock()
+					client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError})
+					return
+				}
+				client.playerID = message.PlayerID
+				client.novice = novice
+				client.matchesPlayed = matchesPlayed
+				client.name = name
+				client.class = class
+				client.skinID = sanitizeBotSkinID(message.SkinID)
+				client.darkSkinID = sanitizeBotSkinID(message.DarkSkinID)
+				client.weaponID = sanitizeCosmeticGearID(message.WeaponID)
+				client.shieldID = sanitizeCosmeticGearID(message.ShieldID)
+				client.lateSlot = lateSlot
+				client.latePending = true
+				// This is the normal late-join seating: match_takeover carries
+				// the bot id, the live state and the shared late start delay.
+				own, others, botRoster, hostChanged := h.takeoverBotLocked(room, client)
+				if own == nil {
+					client.latePending = false
+					client.lateSlot = 0
+					h.mu.Unlock()
+					client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError})
+					return
+				}
+				client.roomID = room.id
+				client.joined = true
+				// The bot now belongs to the new socket: drop only the old late
+				// entry, never the slot or the bot it has just taken over.
+				delete(room.late, occupant.id)
+				occupant.latePending = false
+				occupant.lateSlot = 0
+				occupant.roomID = 0
+				occupant.joined = false
+				delete(h.clients, occupant.id)
+				lateRoomID := room.id
+				h.mu.Unlock()
+				if hostChanged != nil {
+					h.broadcastRoom(lateRoomID, 0, *hostChanged)
+				}
+				if botRoster != nil {
+					h.broadcastRoom(lateRoomID, client.id, *botRoster)
+				}
+				if others != nil {
+					h.broadcastRoom(lateRoomID, client.id, *others)
+				}
+				client.sendJSON(*own)
+				// The old socket is already out of room.late: tell it why it
+				// lost the seat before closing it, same as the other takeovers.
+				occupant.disconnectAfterLastWords(wsOutgoing{
+					Type:   "session_taken_over",
+					RoomID: lateRoomID,
+					Reason: "another_device",
+				})
+				log.Printf("[WS] late takeover player=%d room=%d slot=%d old_socket=%d new_socket=%d",
+					message.PlayerID, lateRoomID, lateSlot, occupant.id, client.id)
+				return
+			}
+			if message.RoomID != 0 && message.RoomID != room.id {
+				roomID := room.id
+				h.mu.Unlock()
+				log.Printf("[WS] join rejected player=%d already in room=%d slot=%d", message.PlayerID, roomID, slot)
+				client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError, RoomID: roomID})
+				return
+			}
+			hostChanged, shellReset, takeoverRoster, takeoverRoomID, ok := h.takeoverPlayerSlotLocked(occupant)
+			if !ok {
+				h.mu.Unlock()
+				client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError})
+				return
+			}
 			h.mu.Unlock()
-			log.Printf("[WS] join rejected player=%d already in room=%d slot=%d", message.PlayerID, roomID, slot)
-			client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError, RoomID: roomID})
-			return
-		}
-		hostChanged, shellReset, takeoverRoster, takeoverRoomID, ok := h.takeoverPlayerSlotLocked(occupant)
-		if !ok {
-			h.mu.Unlock()
+			if hostChanged != nil {
+				h.broadcastRoom(takeoverRoomID, 0, *hostChanged)
+			}
+			if shellReset != nil {
+				h.broadcastRoom(takeoverRoomID, 0, *shellReset)
+			}
+			if takeoverRoster != nil {
+				h.broadcastRoom(takeoverRoomID, 0, *takeoverRoster)
+			}
+			// The old socket is already out of the room: tell its client why it
+			// lost the match before the socket goes away, so it stops instead of
+			// retrying. A plain close here would race the queued write.
+			occupant.disconnectAfterLastWords(wsOutgoing{
+				Type:   "session_taken_over",
+				RoomID: takeoverRoomID,
+				Reason: "another_device",
+			})
+			source := "resume"
+			if !message.Resume {
+				source = "takeover"
+			}
+			if h.resumeKeptSlot(client, message.PlayerID, takeoverRoomID, source) {
+				log.Printf("[WS] takeover player=%d room=%d old_socket=%d new_socket=%d resume=%t",
+					message.PlayerID, takeoverRoomID, occupant.id, client.id, message.Resume)
+				return
+			}
+			// Another socket claimed the slot between the takeover and the resume.
+			// Never fall back to a second slot.
 			client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError})
 			return
 		}
-		h.mu.Unlock()
-		if hostChanged != nil {
-			h.broadcastRoom(takeoverRoomID, 0, *hostChanged)
-		}
-		if shellReset != nil {
-			h.broadcastRoom(takeoverRoomID, 0, *shellReset)
-		}
-		if takeoverRoster != nil {
-			h.broadcastRoom(takeoverRoomID, 0, *takeoverRoster)
-		}
-		// The old socket is already out of the room: tell its client why it
-		// lost the match before the socket goes away, so it stops instead of
-		// retrying. A plain close here would race the queued write.
-		occupant.disconnectAfterLastWords(wsOutgoing{
-			Type:   "session_taken_over",
-			RoomID: takeoverRoomID,
-			Reason: "another_device",
-		})
-		source := "resume"
-		if !message.Resume {
-			source = "takeover"
-		}
-		if h.resumeKeptSlot(client, message.PlayerID, takeoverRoomID, source) {
-			log.Printf("[WS] takeover player=%d room=%d old_socket=%d new_socket=%d resume=%t",
-				message.PlayerID, takeoverRoomID, occupant.id, client.id, message.Resume)
+		if room.state != "waiting" && room.state != "loading" {
+			roomID := room.id
+			h.mu.Unlock()
+			log.Printf("[WS] join rejected player=%d already in room=%d slot=%d state=%s",
+				message.PlayerID, roomID, slot, room.state)
+			client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError, RoomID: roomID})
 			return
 		}
-		// Another socket claimed the slot between the takeover and the resume.
-		// Never fall back to a second slot.
-		client.sendJSON(wsOutgoing{Type: "error", Error: alreadyInMatchError})
-		return
+		// A lobby seat is not a fight: the newest socket wins it too. The
+		// occupant is removed under the same lock that holds this join, so no
+		// second slot can be seated between the check and the eviction. Its
+		// room packets and the kick go out after the unlock, right before the
+		// ordinary join messages below, so a remaining lobby never sees a
+		// roster built before the new join.
+		takenOver = occupant
+		takenOverRoomID = room.id
+		takenOverState = room.state
+		detach = h.detachClientLocked(occupant)
 	}
 	// A resume whose window is over is told so instead of being left on its
 	// deadline. The packet is sent after the lock, before the room messages.
@@ -2056,6 +2214,25 @@ func (h *wsHub) joinMatchmaking(client *wsClient, message wsIncoming) {
 	lobbyClients := roomClientsLocked(room, 0)
 	h.mu.Unlock()
 
+	if takenOver != nil {
+		// The evicted lobby seat must be visible to the humans that remain
+		// before the new socket's own join messages, otherwise the last
+		// lobby_state they see is the one built without the returning player.
+		// When the new socket took that same lobby's free seat, the ordinary
+		// join message below is already the fresh roster: drop the
+		// intermediate one instead of showing the account leave and return.
+		if roomID == takenOverRoomID {
+			detach.lobbyState = nil
+		}
+		detach.broadcast(h)
+		log.Printf("[WS] lobby takeover player=%d room=%d state=%s old_socket=%d new_socket=%d",
+			message.PlayerID, takenOverRoomID, takenOverState, takenOver.id, client.id)
+		takenOver.disconnectAfterLastWords(wsOutgoing{
+			Type:   "session_taken_over",
+			RoomID: takenOverRoomID,
+			Reason: "another_device",
+		})
+	}
 	if resumeExpired {
 		// The window is over (or the match ended): say so instead of leaving
 		// the client on its resume deadline, then let the ordinary queue
@@ -3188,7 +3365,8 @@ func (h *wsHub) clientReady(client *wsClient) {
 // The bot's live HP, position and cooldowns are copied into the client, so the
 // fight continues exactly where the bot was, with the human's own nickname and
 // class. Returns the packet for the late client, the one for everybody else and
-// the refreshed bot roster.
+// the refreshed bot roster. joinMatchmaking also uses it to seat a new socket
+// on the same slot after evicting the account's old late entry.
 func (h *wsHub) takeoverBotLocked(room *wsRoom, client *wsClient) (*wsOutgoing, *wsOutgoing, *wsOutgoing, *wsOutgoing) {
 	slot := client.lateSlot
 	if slot < 0 || slot >= roomSlots || room.players[slot] != nil {

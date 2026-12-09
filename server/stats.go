@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"database/sql"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -85,6 +86,15 @@ var statsLocation = time.FixedZone("MSK", 3*60*60)
 const (
 	defaultStatsDays = 7
 	onlineWindow     = 90 * time.Second
+	// statsOnlinePlayersWindow is how far back the derived online_players list
+	// looks. It is wider than onlineWindow because it is built from the player
+	// event feed: a client flushes in batches, so one silent minute between two
+	// flushes must not drop a player from the list.
+	statsOnlinePlayersWindow = 120 * time.Second
+	// statsRecentLimit caps summary.Recent. The live log of the dashboard also
+	// derives its "who is online" rows from it, so it must cover more than the
+	// 90-120 seconds of the presence windows above.
+	statsRecentLimit = 120
 )
 
 // statsDaysParam reads the dashboard period. Only 1, 7 and 30 are supported;
@@ -435,7 +445,12 @@ func (service *api) handleStatsEvent(w http.ResponseWriter, r *http.Request) {
 		event.UserAgent = truncate(event.UserAgent, 256)
 		event.Session = truncate(event.Session, 64)
 		if event.TS.IsZero() || event.TS.After(now.Add(2*time.Minute)) || event.TS.Before(now.Add(-24*time.Hour)) {
-			event.TS = now
+			// The client does not send per-event timestamps: a batch of eight
+			// events used to get one identical `now`, and the unstable sort in
+			// the dashboard could show ad_reward before ad_result or match_end
+			// before match_start. Keep the client's batch order with a
+			// microsecond offset per event.
+			event.TS = now.Add(time.Duration(index) * time.Microsecond)
 		}
 		if isBotUserAgent(event.UserAgent) {
 			event.IsBot = true
@@ -499,23 +514,38 @@ type statsPlatformSource struct {
 	Share      int    `json:"share"`
 }
 
+// statsOnlinePlayer is one row of the presence list: the latest non-bot event
+// of a player seen inside statsOnlinePlayersWindow. AgeSec is computed on the
+// server so the dashboard does not depend on the viewer's clock.
+type statsOnlinePlayer struct {
+	PlayerID int64     `json:"player_id"`
+	Screen   string    `json:"screen"`
+	Platform string    `json:"platform"`
+	LastSeen time.Time `json:"last_seen"`
+	AgeSec   int       `json:"age_sec"`
+}
+
 type statsSummary struct {
-	GeneratedAt      time.Time      `json:"generated_at"`
-	WindowDays       int            `json:"window_days"`
-	PageViews        int            `json:"page_views"`
-	JunkViews        int            `json:"junk_views"`
-	VKJunkViews      int            `json:"vk_junk_views"`
-	PikabuJunkViews  int            `json:"pikabu_junk_views"`
-	Sessions         int            `json:"sessions"`
-	UniquePlayers    int            `json:"unique_players"`
-	NewPlayers       int            `json:"new_players"`
-	ReturningPlayers int            `json:"returning_players"`
-	ReturnedToday    int            `json:"returned_today"`
-	Matches          int            `json:"matches"`
-	OnlineNow        int            `json:"online_now"`
-	Ads              statsAdSummary `json:"ads"`
-	Platforms        map[string]int `json:"platforms"`
-	JunkPlatforms    map[string]int `json:"junk_platforms"`
+	GeneratedAt      time.Time `json:"generated_at"`
+	WindowDays       int       `json:"window_days"`
+	PageViews        int       `json:"page_views"`
+	JunkViews        int       `json:"junk_views"`
+	VKJunkViews      int       `json:"vk_junk_views"`
+	PikabuJunkViews  int       `json:"pikabu_junk_views"`
+	Sessions         int       `json:"sessions"`
+	UniquePlayers    int       `json:"unique_players"`
+	NewPlayers       int       `json:"new_players"`
+	ReturningPlayers int       `json:"returning_players"`
+	ReturnedToday    int       `json:"returned_today"`
+	Matches          int       `json:"matches"`
+	OnlineNow        int       `json:"online_now"`
+	// Online is the stats-derived presence list (latest non-bot player event of
+	// the last statsOnlinePlayersWindow). online_now keeps its old meaning: the
+	// count of connected game clients reported by /health.
+	Online        []statsOnlinePlayer `json:"online_players"`
+	Ads           statsAdSummary      `json:"ads"`
+	Platforms     map[string]int      `json:"platforms"`
+	JunkPlatforms map[string]int      `json:"junk_platforms"`
 	// PlatformSources is the canonical platform breakdown (vk, ok, pikabu,
 	// standalone, other) used by the dashboard panel and the platform filter.
 	PlatformSources []statsPlatformSource `json:"platform_sources"`
@@ -740,6 +770,42 @@ func summarizeWindow(events []statsEvent, days int, firstSeen map[int64]time.Tim
 	summary.UniquePlayers = len(players)
 	summary.OnlineNow = len(online)
 
+	// online_players: the latest non-bot event of every player seen in the last
+	// statsOnlinePlayersWindow. The event feed is newest-first from the database
+	// and oldest-first from the in-memory ring, so keep a map and compare
+	// timestamps instead of trusting slice order. Old events are not listed.
+	latestOnline := map[int64]statsEvent{}
+	for _, event := range events {
+		if event.PlayerID <= 0 || event.IsBot {
+			continue
+		}
+		if now.Sub(event.TS) > statsOnlinePlayersWindow {
+			continue
+		}
+		if current, ok := latestOnline[event.PlayerID]; ok && !event.TS.After(current.TS) {
+			continue
+		}
+		latestOnline[event.PlayerID] = event
+	}
+	// Always an empty slice, never nil: the dashboard expects [].
+	summary.Online = make([]statsOnlinePlayer, 0, len(latestOnline))
+	for playerID, event := range latestOnline {
+		age := int(now.Sub(event.TS).Seconds())
+		if age < 0 {
+			age = 0
+		}
+		summary.Online = append(summary.Online, statsOnlinePlayer{
+			PlayerID: playerID,
+			Screen:   event.Screen,
+			Platform: event.Platform,
+			LastSeen: event.TS,
+			AgeSec:   age,
+		})
+	}
+	sort.Slice(summary.Online, func(i, j int) bool {
+		return summary.Online[i].LastSeen.After(summary.Online[j].LastSeen)
+	})
+
 	// Ads totals: offered is the funnel denominator, watched is a completed ad,
 	// skipped is an attempt that ended without a reward, and not_watched is the
 	// share of offers the player never completed (no click or closed early).
@@ -798,14 +864,14 @@ func summarizeWindow(events []statsEvent, days int, firstSeen map[int64]time.Tim
 	}
 
 	// The database returns events newest-first, the in-memory ring returns
-	// them oldest-first. Taking the last 60 before sorting showed the oldest
+	// them oldest-first. Taking the last N before sorting showed the oldest
 	// events on a long-running production window (the 09.12 dashboard still
 	// displayed events from 21:19 while new sessions existed). Sort first,
-	// then keep the newest 60.
+	// then keep the newest statsRecentLimit events.
 	recent := append([]statsEvent(nil), events...)
 	sort.Slice(recent, func(i, j int) bool { return recent[i].TS.After(recent[j].TS) })
-	if len(recent) > 60 {
-		recent = recent[:60]
+	if len(recent) > statsRecentLimit {
+		recent = recent[:statsRecentLimit]
 	}
 	summary.Recent = recent
 	return summary
@@ -1077,9 +1143,10 @@ func (service *api) handleStatsData(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	days := statsDaysParam(r)
-	// The extra 90 seconds keep online_now correct for a session that started
-	// just before midnight; the per-day aggregation cuts at the window start.
-	since := statsWindowStart(time.Now(), days).Add(-onlineWindow)
+	// The extra statsOnlinePlayersWindow keeps online_now correct for a session
+	// that started just before midnight and gives online_players its full 120 s;
+	// the per-day aggregation cuts at the window start.
+	since := statsWindowStart(time.Now(), days).Add(-statsOnlinePlayersWindow)
 	events := service.loadStatsSince(since)
 	filter := statsPlatformFilter(r)
 	filtered := events
@@ -1230,245 +1297,14 @@ func esc(value any) string {
 	return html.EscapeString(fmt.Sprintf("%v", value))
 }
 
+// statsDashboardHTML serves the standalone dashboard. The page is embedded at
+// build time and the token is injected as a JSON string literal, so quotes or
+// backslashes in STATS_TOKEN cannot break out of the script.
+//
+//go:embed stats_dashboard.html
+var statsDashboardTemplate string
+
 func statsDashboardHTML(token string) string {
 	tokenJSON, _ := json.Marshal(token)
-	return `<!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Небесные осколки — статистика</title>
-<style>
-:root{--bg:#0a0f18;--panel:#121a27;--panel2:#0e1520;--gold:#f2c76e;--gold2:#c9963c;--text:#e9edf5;--muted:#8b97ab;--ok:#5fe08a;--bad:#ff6b6b;--blue:#6fb6ff}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1000px 500px at 50% -10%,#1a2a44 0%,var(--bg) 55%);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif}
-.wrap{max-width:1280px;margin:0 auto;padding:22px 20px 60px}
-h1{font-family:Georgia,serif;font-weight:600;color:var(--gold);letter-spacing:.5px;margin:0 0 4px;font-size:30px}
-.sub{color:var(--muted);font-size:13px;margin-bottom:18px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
-.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid #22314a;border-radius:14px;padding:14px 16px}
-.card .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
-.card .v{font-size:28px;font-weight:700;margin-top:4px}
-.card.gold .v{color:var(--gold)} .card.bad .v{color:var(--bad)} .card.ok .v{color:var(--ok)} .card.blue .v{color:var(--blue)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid #22314a;border-radius:14px;padding:14px 16px;margin-bottom:14px}
-.panel h2{font-size:15px;color:var(--gold);margin:0 0 10px;font-weight:600;letter-spacing:.4px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{color:var(--muted);text-align:left;font-weight:500;padding:5px 6px;border-bottom:1px solid #22314a}
-td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.04)}
-tr:last-child td{border-bottom:none}
-.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;background:#1b2740;color:#a9b8d0}
-.tag.bot{background:#3a1620;color:#ff9aa3}
-.tag.vk{background:#12305c;color:#8fc2ff}
-.tag.ok{background:#3a2608;color:#ffb45e}
-.tag.pikabu{background:#12351a;color:#7ee08a}
-.tag.direct{background:#2a2313;color:var(--gold)}
-.tag.other{background:#1b2740;color:#a9b8d0}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 8px}
-.bar{height:6px;background:#1b2740;border-radius:4px;overflow:hidden;margin-top:4px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold))}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-.period{display:flex;gap:6px;background:#101827;border:1px solid #22314a;border-radius:12px;padding:4px}
-.pbtn{background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 12px;color:var(--muted)}
-.pbtn:hover{color:var(--text)}
-.pbtn.active{background:linear-gradient(180deg,#2a2313,#1d1a10);border-color:var(--gold2);color:var(--gold);font-weight:600}
-.pbtn[data-platform="vk"].active{border-color:#2a6cb8;color:#8fc2ff}
-.pbtn[data-platform="ok"].active{border-color:#b06810;color:#ffb45e}
-.pbtn[data-platform="pikabu"].active{border-color:#3f8a35;color:#7ee08a}
-.pbtn[data-platform="standalone"].active{border-color:var(--gold2);color:var(--gold)}
-.rate{display:flex;align-items:center;gap:8px}
-.rate .bar{flex:1;margin-top:0}
-.rate b{font-weight:600;min-width:38px;text-align:right}
-button{background:#182338;color:var(--text);border:1px solid #2a3d5c;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px}
-button.danger{color:#ffb0b0;border-color:#5a2630}
-#status{color:var(--muted);font-size:12px;margin-left:auto;align-self:center}
-.log{font-family:Consolas,monospace;font-size:12px;color:#c7d2e5;max-height:260px;overflow:auto}
-.log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)}
-.muted{color:var(--muted)}
-a{color:var(--blue)}
-</style></head><body><div class="wrap">
-<h1>Небесные осколки · статистика</h1>
-<div class="sub">Площадки: ВКонтакте, Одноклассники, Пикабу и прямой вход. Игроки, матчи, реклама и возвраты. Мусорный трафик (боты ВК/Пикабу, краулеры, превью ссылок) считается отдельно и в игроков не входит.</div>
-<div class="toolbar">
-<div class="period" id="period">
-<button class="pbtn" data-days="1">1 день</button>
-<button class="pbtn active" data-days="7">7 дней</button>
-<button class="pbtn" data-days="30">30 дней</button>
-</div>
-<div class="period" id="platformFilter">
-<button class="pbtn active" data-platform="">Все площадки</button>
-<button class="pbtn" data-platform="vk">ВКонтакте</button>
-<button class="pbtn" data-platform="ok">Одноклассники</button>
-<button class="pbtn" data-platform="pikabu">Пикабу</button>
-<button class="pbtn" data-platform="standalone">Прямой вход</button>
-</div>
-<button onclick="load()">Обновить</button>
-<button onclick="copyJson()">Скопировать JSON</button>
-<button class="danger" onclick="resetStats()">Стереть статистику</button>
-<span id="status">загрузка...</span>
-</div>
-<div class="cards" id="cards"></div>
-<div class="grid">
-<div class="panel"><h2>Реклама за период</h2><div id="ads"></div></div>
-<div class="panel"><h2>Реклама по форматам</h2><div id="adformats"></div></div>
-</div>
-<div class="panel"><h2>Активность по дням</h2><div id="days"></div></div>
-<div class="grid">
-<div class="panel"><h2>Площадки (реальные игроки)</h2><div class="legend"><span class="tag vk">ВКонтакте</span><span class="tag ok">Одноклассники</span><span class="tag pikabu">Пикабу</span><span class="tag direct">Прямой вход</span></div><div id="platforms"></div></div>
-<div class="panel"><h2>Мусорный трафик</h2><div id="junk"></div></div>
-</div>
-<div class="grid">
-<div class="panel"><h2>Классы</h2><div id="classes"></div></div>
-<div class="panel"><h2>Исходы матчей</h2><div id="results"></div></div>
-</div>
-<div class="panel"><h2>Последние события</h2><div class="log" id="log"></div></div>
-<script>
-const TOKEN = ` + string(tokenJSON) + `;
-let lastData = null;
-let currentDays = 7;
-let currentPlatform = '';
-const DAY_LABEL = {1:'1 день', 7:'7 дней', 30:'30 дней'};
-const PLATFORM_SHORT = {vk:'ВК', ok:'ОК', pikabu:'Пикабу', standalone:'прямой', other:'другое'};
-function el(id){return document.getElementById(id)}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function platformTag(source){
-  const key = String((source&&source.key)||'other');
-  const badge = String((source&&source.badge)||key);
-  const label = String((source&&source.label)||PLATFORM_SHORT[key]||key);
-  return '<span class="tag '+esc(badge)+'">'+esc(label)+'</span>';
-}
-function platformName(raw){
-  const value = String(raw||'').toLowerCase();
-  if(!value) return '—';
-  if(value.indexOf('pikabu') >= 0 || value.indexOf('пикабу') >= 0) return 'Пикабу';
-  if(value.indexOf('vk') >= 0 || value.indexOf('вконтакте') >= 0) return 'ВКонтакте';
-  if(value.indexOf('ok') >= 0 || value.indexOf('одноклассники') >= 0) return 'Одноклассники';
-  if(value.indexOf('web') >= 0 || value.indexOf('standalone') >= 0 || value.indexOf('direct') >= 0) return 'Прямой вход';
-  return raw;
-}
-function renderPlatforms(sources){
-  sources = sources || [];
-  if(!sources.length) return '<div class="muted">пока пусто</div>';
-  return '<table><tr><th>Площадка</th><th>Игроки</th><th>Новые</th><th>Регистраций</th><th>Просмотры</th><th style="width:26%">Доля</th></tr>'+
-    sources.map(function(p){
-      const share = Math.max(0, Math.min(100, Number(p.share)||0));
-      return '<tr><td>'+platformTag(p)+'</td><td>'+(p.players||0)+'</td><td>'+(p.new_players||0)+'</td><td>'+(p.registered||0)+'</td><td>'+(p.page_views||0)+'</td><td><div class="rate"><div class="bar"><i style="width:'+share+'%"></i></div><b>'+share+'%</b></div></td></tr>';
-    }).join('')+'</table>';
-}
-function card(label,value,cls,hint){return '<div class="card '+cls+'"><div class="k">'+esc(label)+'</div><div class="v">'+esc(value)+'</div>'+(hint?'<div class="muted" style="font-size:12px;margin-top:2px">'+esc(hint)+'</div>':'')+'</div>'}
-function rateCell(rate){const value=Math.max(0,Math.min(100,Number(rate)||0));return '<div class="rate"><div class="bar"><i style="width:'+value+'%"></i></div><b>'+value+'%</b></div>'}
-function tableRows(map, total, firstHeader){
-  const entries = Object.entries(map||{}).sort((a,b)=>b[1]-a[1]);
-  if(!entries.length) return '<div class="muted">пока пусто</div>';
-  const all = total || Math.max(...entries.map(e=>e[1]));
-  return '<table><tr><th>'+esc(firstHeader||'Площадка')+'</th><th>Событий</th><th style="width:40%"></th></tr>'+
-    entries.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v+'</td><td><div class="bar"><i style="width:'+Math.round(v/all*100)+'%"></i></div></td></tr>').join('')+'</table>';
-}
-function setDays(days){
-  currentDays = days;
-  document.querySelectorAll('[data-days]').forEach(function(b){ b.classList.toggle('active', Number(b.dataset.days) === days); });
-  load();
-}
-document.getElementById('period').addEventListener('click', function(e){
-  const button = e.target.closest('[data-days]');
-  if(!button) return;
-  setDays(Number(button.dataset.days));
-});
-function setPlatform(platform){
-  currentPlatform = platform || '';
-  document.querySelectorAll('[data-platform]').forEach(function(b){ b.classList.toggle('active', String(b.dataset.platform||'') === currentPlatform); });
-  load();
-}
-document.getElementById('platformFilter').addEventListener('click', function(e){
-  const button = e.target.closest('[data-platform]');
-  if(!button) return;
-  setPlatform(button.dataset.platform||'');
-});
-function renderAds(ads){
-  ads = ads || {};
-  const formats = ads.formats || {};
-  const rewarded = formats.rewarded || {};
-  const interstitial = formats.interstitial || {};
-  return '<table>'+
-    '<tr><th>Показатель</th><th>Всего</th><th>Rewarded</th><th>Interstitial</th></tr>'+
-    '<tr><td>Предложили</td><td>'+(ads.offered||0)+'</td><td>'+(rewarded.offered||0)+'</td><td>'+(interstitial.offered||0)+'</td></tr>'+
-    '<tr><td>Посмотрели</td><td>'+(ads.watched||0)+'</td><td>'+(rewarded.watched||0)+'</td><td>'+(interstitial.watched||0)+'</td></tr>'+
-    '<tr><td>Не посмотрели</td><td>'+(ads.not_watched||0)+'</td><td>'+(rewarded.not_watched||0)+'</td><td>'+(interstitial.not_watched||0)+'</td></tr>'+
-    '<tr><td>Попытка без награды</td><td>'+(ads.skipped||0)+'</td><td>'+(rewarded.skipped||0)+'</td><td>'+(interstitial.skipped||0)+'</td></tr>'+
-    '<tr><td>Watch rate</td><td>'+rateCell(ads.watch_rate)+'</td><td>'+rateCell(rewarded.watch_rate)+'</td><td>'+rateCell(interstitial.watch_rate)+'</td></tr>'+
-    '</table>';
-}
-function renderAdFormats(ads){
-  const formats = (ads && ads.formats) || {};
-  const names = {rewarded:'Rewarded (x2)', interstitial:'Interstitial'};
-  const rows = Object.keys(names).map(function(key){
-    const item = formats[key] || {};
-    return '<tr><td>'+esc(names[key])+'</td><td>'+(item.offered||0)+'</td><td>'+(item.watched||0)+'</td><td>'+rateCell(item.watch_rate)+'</td></tr>';
-  });
-  Object.keys(formats).forEach(function(key){
-    if(names[key]) return;
-    const item = formats[key] || {};
-    rows.push('<tr><td>'+esc(key)+'</td><td>'+(item.offered||0)+'</td><td>'+(item.watched||0)+'</td><td>'+rateCell(item.watch_rate)+'</td></tr>');
-  });
-  return '<table><tr><th>Формат</th><th>Предложили</th><th>Посмотрели</th><th style="width:34%">Watch rate</th></tr>'+rows.join('')+'</table>';
-}
-function renderDays(rows){
-  rows = rows || [];
-  if(!rows.length) return '<div class="muted">пока пусто</div>';
-  const ordered = rows.slice().sort(function(a,b){ return String(a.date) < String(b.date) ? 1 : -1; });
-  return '<table><tr><th>Дата</th><th>DAU</th><th>Новые</th><th>Сессии</th><th>Матчи</th><th>Реклама (посм./предл.)</th><th style="width:26%">Watch rate</th><th>Просмотры</th></tr>'+
-    ordered.map(function(d){
-      return '<tr><td>'+esc(d.date)+'</td><td>'+(d.dau||0)+'</td><td>'+(d.new_players||0)+'</td><td>'+(d.sessions||0)+'</td><td>'+(d.matches||0)+'</td><td>'+(d.ads_watched||0)+' / '+(d.ads_offered||0)+'</td><td>'+rateCell(d.ad_watch_rate)+'</td><td>'+(d.page_views||0)+'</td></tr>';
-    }).join('')+'</table>';
-}
-async function load(){
-  try{
-    el('status').textContent = 'загрузка...';
-    const params = 'token='+encodeURIComponent(TOKEN)+'&days='+currentDays+(currentPlatform?'&platform='+encodeURIComponent(currentPlatform):'');
-    const r = await fetch('/stats/data?'+params);
-    if(r.status === 403){
-      let detail = '';
-      try{ const body = await r.json(); detail = body.hint || body.reason || body.error || ''; }catch(e){}
-      throw new Error('HTTP 403 — токен не подходит. '+(detail||'Проверьте STATS_TOKEN в переменных проекта RelaxDev.'));
-    }
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    const d = await r.json(); lastData = d;
-    const ads = d.ads || {};
-    const byPlatform = d.new_players_by_platform || {};
-    const newHint = ['vk','ok','pikabu','standalone'].map(function(key){
-      return PLATFORM_SHORT[key]+' '+(byPlatform[key]||0);
-    }).join(' · ');
-    el('cards').innerHTML =
-      card('Онлайн сейчас', d.online_now||0, 'ok')+
-      card('DAU', d.unique_players||0, 'gold', 'уникальных за '+DAY_LABEL[currentDays])+
-      card('Вернулись', d.returning_players||0, 'blue', 'играли 2+ дня')+
-      card('Вернулись сегодня', d.returned_today||0, 'blue')+
-      card('Новые', d.new_players||0, '', newHint)+
-      card('Сессий', d.sessions||0, '')+
-      card('Матчей', d.matches||0, '')+
-      card('Просмотров страницы', d.page_views||0, 'blue')+
-      card('Реклама: посмотрели', ads.watched||0, 'ok')+
-      card('Реклама: не посмотрели', ads.not_watched||0, 'bad')+
-      card('Watch rate', (ads.watch_rate||0)+'%', 'gold')+
-      card('Мусорный трафик', d.junk_views||0, 'bad', 'из них ВК '+(d.vk_junk_views||0)+' · Пикабу '+(d.pikabu_junk_views||0));
-    el('ads').innerHTML = renderAds(ads);
-    el('adformats').innerHTML = renderAdFormats(ads);
-    el('days').innerHTML = renderDays(d.days);
-    el('platforms').innerHTML = renderPlatforms(d.platform_sources);
-    el('junk').innerHTML = tableRows(d.junk_platforms, d.junk_views, 'Площадка');
-    el('classes').innerHTML = tableRows(d.classes, 0, 'Класс');
-    el('results').innerHTML = tableRows(d.results, 0, 'Исход');
-    el('log').innerHTML = (d.recent||[]).map(e=>{
-      const bot = e.is_bot ? ' <span class="tag bot">BOT</span>' : '';
-      return '<div>'+esc(new Date(e.ts).toLocaleString())+' · <b>'+esc(e.event)+'</b>'+bot+
-        ' · '+esc(platformName(e.platform))+' · player '+esc(e.player_id||'—')+
-        (e.screen?' · '+esc(e.screen):'')+'</div>';
-    }).join('') || '<div class="muted">пока пусто</div>';
-    el('status').textContent = 'обновлено '+new Date(d.generated_at).toLocaleTimeString()+' · '+DAY_LABEL[currentDays]+(currentPlatform?' · '+PLATFORM_SHORT[currentPlatform]:'');
-  }catch(e){ el('status').textContent = 'ошибка: '+e.message; }
-}
-function copyJson(){ if(lastData){ navigator.clipboard.writeText(JSON.stringify(lastData,null,2)); el('status').textContent='JSON скопирован'; } }
-function resetStats(){ if(confirm('Стереть всю статистику? Это необратимо.')) location.href='/stats/reset?token='+encodeURIComponent(TOKEN); }
-load(); setInterval(load, 15000);
-</script>
-</div></body></html>`
+	return strings.ReplaceAll(statsDashboardTemplate, "__TOKEN__", string(tokenJSON))
 }

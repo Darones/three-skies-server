@@ -224,10 +224,10 @@ func TestResumeSurvivesSessionDatabaseOutageOnlyWithTheKeptToken(t *testing.T) {
 
 // --- 2. one account, one slot ---------------------------------------------
 
-// A second socket for the same player_id without resume must not get a second
-// slot (the audit showed one account on both teams) and must not create a
-// phantom room. The first socket keeps its seat.
-func TestSecondJoinForSameAccountIsRejected(t *testing.T) {
+// Same account again, but now from the waiting lobby: last login wins there
+// too. The second socket is seated in a fresh room, the first one is told why
+// it was kicked, and the account still holds exactly one slot.
+func TestSecondJoinForSameAccountKeepsOneSlot(t *testing.T) {
 	hub := newWebSocketHub(nil)
 	server := httptest.NewServer(http.HandlerFunc(hub.handleWebSocket))
 	defer server.Close()
@@ -244,25 +244,26 @@ func TestSecondJoinForSameAccountIsRejected(t *testing.T) {
 	writeJoin(t, second, map[string]any{
 		"type": "join", "name": "Second", "class": 1, "class_name": "mage", "player_id": 777,
 	})
-	rejected := readNextMessage(t, second, 3*time.Second)
-	if rejected.Type != "error" || rejected.Error != "already_in_match" {
-		t.Fatalf("second join was not rejected with already_in_match: %+v", rejected)
+	secondJoined := readNextMessage(t, second, 3*time.Second)
+	if secondJoined.Type != "room_joined" {
+		t.Fatalf("the second socket of the account was not seated: %+v", secondJoined)
 	}
-	if rejected.RoomID != firstJoined.RoomID {
-		t.Fatalf("rejection named room %d, want %d", rejected.RoomID, firstJoined.RoomID)
+	if kicked := readUntilType(t, first, "session_taken_over"); kicked.RoomID != firstJoined.RoomID {
+		t.Fatalf("the first socket was not told about the takeover: %+v", kicked)
 	}
+	waitSocketClosed(t, first)
 
 	hub.mu.Lock()
 	defer hub.mu.Unlock()
-	if len(hub.rooms) != 1 {
-		t.Fatalf("second join changed the room count: %d", len(hub.rooms))
+	if hub.rooms[firstJoined.RoomID] != nil {
+		t.Fatal("the emptied waiting room survived the takeover")
 	}
-	room := hub.rooms[firstJoined.RoomID]
-	if room == nil {
-		t.Fatal("first room disappeared")
+	if secondJoined.RoomID == firstJoined.RoomID {
+		t.Fatalf("the new socket reused the deleted room %d", firstJoined.RoomID)
 	}
-	if room.humanCount != 1 {
-		t.Fatalf("second join changed humanCount: %d", room.humanCount)
+	room := hub.rooms[secondJoined.RoomID]
+	if room == nil || room.state != "waiting" || room.humanCount != 1 {
+		t.Fatalf("new socket is not alone in a fresh waiting room: %+v", room)
 	}
 	slots := 0
 	for slot := 0; slot < roomSlots; slot++ {
@@ -272,6 +273,12 @@ func TestSecondJoinForSameAccountIsRejected(t *testing.T) {
 	}
 	if slots != 1 {
 		t.Fatalf("account 777 holds %d slots, want 1", slots)
+	}
+	if _, exists := hub.clients[firstJoined.ID]; exists {
+		t.Fatal("the evicted socket is still in hub.clients")
+	}
+	if _, exists := hub.clients[secondJoined.ID]; !exists {
+		t.Fatal("the new socket is not in hub.clients")
 	}
 }
 

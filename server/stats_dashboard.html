@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050a14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%230a1624'/%3E%3Cpath%20d='M16%205l7%2011-7%2011-7-11z'%20fill='%235ab0ff'/%3E%3C/svg%3E">
+<title>Небесные осколки — статистика</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#050a14; --panel:rgba(255,255,255,.052); --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.06);
+  --text:#e9f3ff; --muted:#89a4bd; --dim:#5f7890;
+  --teal:#3ee6b0; --blue:#5ab0ff; --gold:#ffd166; --red:#ff6b5a; --violet:#b98cff;
+  --vk:#6fa8ff; --ok:#ffb45e; --pikabu:#7ee08a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(1100px 560px at 8% -12%,rgba(62,230,176,.10),transparent 60%),
+    radial-gradient(900px 520px at 98% -4%,rgba(90,176,255,.10),transparent 60%),
+    radial-gradient(700px 420px at 50% 112%,rgba(185,140,255,.06),transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.wrap{max-width:1480px;margin:0 auto;padding:14px 16px 32px;display:flex;flex-direction:column;gap:9px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:38px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.logo{
+  width:34px;height:34px;border-radius:10px;flex:0 0 auto;
+  background:radial-gradient(circle at 35% 28%,#c8fbff,#4f8fe6 45%,#1c2b66 82%);
+  box-shadow:0 0 18px rgba(90,176,255,.3);
+  display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;
+  text-shadow:0 0 10px rgba(255,255,255,.8);
+}
+.brand h1{margin:0;font-size:17px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.brand span{display:block;font-size:8.5px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+.status{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 3px rgba(255,255,255,.04);flex:0 0 auto}
+.dot.ok{background:var(--teal);box-shadow:0 0 10px rgba(62,230,176,.7)}
+.dot.err{background:var(--red);box-shadow:0 0 10px rgba(255,107,90,.6)}
+.dot.loading{background:var(--gold);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.filters{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px;
+  border:1px solid var(--line);border-radius:12px;
+  background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+}
+.fgroup{display:flex;gap:3px;align-items:center}
+.pbtn{
+  border:1px solid transparent;background:transparent;color:#b9cfe2;border-radius:7px;
+  padding:4px 8px;font:inherit;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;line-height:1.3;
+}
+.pbtn:hover{background:rgba(255,255,255,.06);color:#fff}
+.pbtn.active{background:rgba(255,209,102,.14);border-color:rgba(255,209,102,.45);color:var(--gold)}
+.pbtn[data-platform="vk"].active{background:rgba(111,168,255,.15);border-color:rgba(111,168,255,.5);color:var(--vk)}
+.pbtn[data-platform="ok"].active{background:rgba(255,180,94,.15);border-color:rgba(255,180,94,.5);color:var(--ok)}
+.pbtn[data-platform="pikabu"].active{background:rgba(126,224,138,.14);border-color:rgba(126,224,138,.48);color:var(--pikabu)}
+.pbtn:focus-visible,.act:focus-visible{outline:2px solid rgba(62,230,176,.7);outline-offset:1px}
+.sep{width:1px;height:18px;background:var(--line2);margin:0 2px}
+.actions{margin-left:auto;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.act{
+  border:1px solid var(--line);background:rgba(255,255,255,.045);color:#cfe3f5;border-radius:8px;
+  padding:4px 9px;font:inherit;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.act:hover{background:rgba(255,255,255,.09)}
+.act:disabled{opacity:.55;cursor:default}
+.act.danger{color:#ff9d92;border-color:rgba(255,107,90,.3)}
+.act.danger:hover{background:rgba(255,107,90,.12)}
+#refreshBtn{min-width:78px;text-align:center}
+.alert{display:none;border:1px solid rgba(255,107,90,.35);background:rgba(255,107,90,.1);color:#ffb4ab;border-radius:9px;padding:6px 10px;font-size:11px}
+.alert.show{display:block}
+.cards{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
+.card{
+  border:1px solid var(--line);border-radius:11px;min-width:0;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  padding:6px 7px;text-align:center;
+}
+.card b{display:block;font-size:18px;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card small{display:block;font-size:8px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.hot{background:linear-gradient(135deg,rgba(62,230,176,.18),rgba(14,120,100,.08));border-color:rgba(62,230,176,.35)}
+.card.hot b{color:#fff}
+.card.good b{color:var(--teal)}
+.card.bad b{color:#ff9a8f}
+.card.gold b{color:var(--gold)}
+.card.violet b{color:var(--violet)}
+.card.blue b{color:var(--blue)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);gap:9px;align-items:start}
+.col{display:flex;flex-direction:column;gap:9px;min-width:0}
+.panel{
+  border:1px solid var(--line);border-radius:13px;min-width:0;padding:9px 11px;
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.016));
+}
+.panel h2{
+  margin:0 0 7px;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#cfe3f5;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;
+}
+.panel h2 > span{font-size:9px;color:var(--muted);letter-spacing:0;text-transform:none;font-weight:400}
+.h2right{display:flex;align-items:center;gap:8px;font-size:9px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
+.h2right b{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.tech{display:flex;align-items:center;gap:3px;cursor:pointer;user-select:none;font-size:9px;color:var(--dim);white-space:nowrap}
+.tech input{width:11px;height:11px;accent-color:var(--teal);margin:0;cursor:pointer}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px;font-size:9.5px;color:var(--muted)}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:0}
+.chart{height:164px;min-height:120px;position:relative}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.chart-single{height:100%;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:0 4px}
+.cs-date{font-size:9px;color:var(--dim);text-align:center;margin-bottom:1px}
+.cs-row{display:grid;grid-template-columns:58px minmax(0,1fr) 42px;gap:7px;align-items:center;font-size:10px;color:var(--muted)}
+.cs-row b{text-align:right;color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
+.cs-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.cs-bar i{display:block;height:100%;border-radius:99px}
+.cs-bar i.players{background:linear-gradient(90deg,#2abf92,#3ee6b0)}
+.cs-bar i.sessions{background:linear-gradient(90deg,#2f7fd0,#5ab0ff)}
+.gridline{stroke:rgba(255,255,255,.06);stroke-width:1;stroke-dasharray:2 4}
+.ytick{fill:#5f7890;font-size:8.5px;font-family:inherit;font-variant-numeric:tabular-nums}
+.xtick{fill:#6f8aa1;font-size:8.5px;font-family:inherit}
+.dot-players{fill:var(--teal);stroke:#07101d;stroke-width:1.5}
+.dot-sessions{fill:var(--blue);stroke:#07101d;stroke-width:1.5}
+.ads{display:flex;flex-direction:column;gap:5px}
+.adrow{display:grid;grid-template-columns:76px minmax(0,1fr) 58px 38px;gap:6px;align-items:center;font-size:10px;color:#cfe3f5}
+.adname{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.adname i{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+.adname i.rewarded{background:var(--teal);box-shadow:0 0 6px rgba(62,230,176,.6)}
+.adname i.interstitial{background:var(--blue);box-shadow:0 0 6px rgba(90,176,255,.6)}
+.adbar{height:6px;border-radius:99px;background:rgba(255,255,255,.075);overflow:hidden}
+.adbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2abf92,#3ee6b0)}
+.adrow.interstitial .adbar i{background:linear-gradient(90deg,#2f7fd0,#5ab0ff)}
+.adnum{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#dceeff}
+.adnum b{color:#fff}
+.adrate{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:9px}
+.adfoot{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;padding-top:5px;border-top:1px solid var(--line2);font-size:9.5px;color:var(--muted)}
+.adfoot b{color:#dceeff;font-variant-numeric:tabular-nums}
+.plats{display:flex;flex-direction:column;gap:4px}
+.platrow{display:grid;grid-template-columns:48px minmax(24px,1fr) 52px 58px;gap:6px;align-items:center;padding:3px 4px;border-radius:7px}
+.platrow.sel{background:rgba(255,209,102,.07);box-shadow:inset 0 0 0 1px rgba(255,209,102,.18)}
+.pbar{height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;min-width:20px}
+.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c9963c,#ffd166)}
+.pnum{text-align:right;font-variant-numeric:tabular-nums;color:#dceeff;white-space:nowrap;line-height:1.15}
+.pnum b{display:block;font-size:12px}
+.pnum em{display:block;font-style:normal;color:var(--dim);font-size:8px}
+.pbadge{
+  display:inline-flex;align-items:center;justify-content:center;border-radius:5px;padding:1px 5px;
+  font-size:8.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;line-height:1.5;
+}
+.pbadge.vk{background:rgba(111,168,255,.16);color:#9cc6ff;border:1px solid rgba(111,168,255,.25)}
+.pbadge.ok{background:rgba(255,180,94,.15);color:#ffc783;border:1px solid rgba(255,180,94,.25)}
+.pbadge.pikabu{background:rgba(126,224,138,.14);color:#9aef9f;border:1px solid rgba(126,224,138,.24)}
+.pbadge.direct{background:rgba(255,209,102,.12);color:#ffe3a0;border:1px solid rgba(255,209,102,.22)}
+.pbadge.other{background:rgba(255,255,255,.07);color:#b9cfe2;border:1px solid rgba(255,255,255,.1)}
+.empty{font-size:10.5px;color:var(--muted);padding:7px 2px}
+.log{
+  height:352px;overflow-y:auto;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.055);
+  border-radius:9px;padding:4px 6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;
+}
+.log::-webkit-scrollbar{width:6px}
+.log::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
+.log-line{
+  display:grid;grid-template-columns:54px 58px minmax(0,1fr) 78px 50px;gap:5px;align-items:center;
+  padding:2px 0;border-bottom:1px solid rgba(255,255,255,.035);font-size:12px;line-height:1.35;min-width:0;
+}
+.log-time{color:#5f7890;font-variant-numeric:tabular-nums;font-size:10px;white-space:nowrap}
+.log-player{min-width:0;max-width:100%}
+.plink{
+  border:0;background:none;padding:0;margin:0;color:var(--teal);font:inherit;font-size:10px;
+  font-variant-numeric:tabular-nums;cursor:pointer;text-align:left;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+.plink:hover{text-decoration:underline}
+.plink:focus-visible{outline:1px solid var(--teal);outline-offset:1px}
+.log-text{color:#d9e9f7;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-text.good{color:#8ff5cf}
+.log-text.bad{color:#ff9a8f}
+.log-text.warn{color:#ffd166}
+.log-text.pay{color:#d8b8ff}
+.log-screen{color:#a9c0d3;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.log-line .pbadge{font-size:8px;padding:0 3px;justify-self:end}
+.log-day{margin:4px 0 2px;padding-top:3px;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#5f7890;border-top:1px solid rgba(255,255,255,.06)}
+.tablewrap{max-height:230px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.tablewrap::-webkit-scrollbar{width:6px;height:6px}
+.tablewrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{padding:3px 4px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap}
+th{font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;position:sticky;top:0;background:#0a1420;z-index:1}
+th.r,td.r{text-align:right}
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(2,7,13,.78);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.show{display:flex}
+body.modal-open{overflow:hidden}
+.dialog{width:min(900px,100%);max-height:90vh;background:#081321;border:1px solid rgba(255,255,255,.14);border-radius:15px;display:flex;flex-direction:column;gap:8px;padding:11px 12px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.dialog:focus{outline:none}
+.dialog-head{display:flex;align-items:center;gap:7px}
+.dialog-head h3{margin:0;font-size:15px;line-height:1.2;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dialog-head .act{font-size:9.5px;padding:4px 8px}
+.modal-status{font-size:9px;color:var(--dim);min-height:12px}
+.modal-status.bad{color:#ff9a8f}
+.psum{display:flex;flex-wrap:wrap;gap:4px}
+.psum span{background:rgba(62,230,176,.07);border:1px solid rgba(62,230,176,.2);border-radius:7px;padding:2px 6px;font-size:9.5px;color:#cfe3f5;white-space:nowrap}
+.psum b{color:#fff;font-variant-numeric:tabular-nums}
+.events{flex:1;min-height:120px;max-height:calc(90vh - 170px);overflow:auto;background:rgba(0,0,0,.23);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:7px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.events::-webkit-scrollbar{width:6px}
+.events::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
+.pday{margin:7px 0 3px;font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:#6f8aa1;border-top:1px solid rgba(255,255,255,.06);padding-top:5px}
+.pday:first-child{border-top:0;margin-top:0;padding-top:0}
+.psess{margin:4px 0 2px;font-size:8.5px;color:#5f7890;letter-spacing:.02em}
+.prow{display:grid;grid-template-columns:56px minmax(0,1fr) 76px 50px;gap:6px;align-items:baseline;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.035);font-size:11px;line-height:1.4}
+.ptime{color:#5f7890;font-size:9.5px;font-variant-numeric:tabular-nums}
+.ptext{color:#d9e9f7;min-width:0;overflow-wrap:anywhere}
+.ptext.good{color:#8ff5cf}
+.ptext.bad{color:#ff9a8f}
+.ptext.warn{color:#ffd166}
+.ptext.pay{color:#d8b8ff}
+.pscreen{font-size:9px;color:#a9c0d3;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pbadge{justify-self:end;font-size:8px;padding:0 3px}
+.pnote{font-size:9px;color:var(--gold);padding:2px 0 5px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,10px);background:#0a1624;border:1px solid var(--line);color:var(--text);font-size:10.5px;padding:7px 12px;border-radius:999px;opacity:0;pointer-events:none;transition:.18s;z-index:200;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:980px){
+  .main{grid-template-columns:1fr}
+  .col.right{order:-1}
+}
+@media(max-width:720px){
+  .wrap{padding:10px 10px 24px}
+  .filters{gap:4px;padding:4px}
+  .sep{display:none}
+  .actions{width:100%;margin-left:0;justify-content:stretch}
+  .actions .act{flex:1;text-align:center}
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card b{font-size:16px}
+  .card small{font-size:7.5px;letter-spacing:.04em}
+  .brand h1{font-size:15px}
+  .pbtn{font-size:9.5px;padding:4px 7px}
+  .act{font-size:9.5px;padding:4px 8px}
+  .chart{height:148px}
+  .log{height:330px}
+  .adrow{grid-template-columns:68px minmax(0,1fr) 54px 34px;gap:4px}
+  .platrow{grid-template-columns:44px minmax(18px,1fr) 50px 56px;gap:4px}
+}
+@media(max-width:620px){
+  .log-line{
+    grid-template-columns:48px minmax(0,1fr) auto auto;gap:4px;
+    grid-template-areas:"time player screen plat" "text text text text";row-gap:1px;padding:3px 0;
+  }
+  .log-time{grid-area:time}
+  .log-line .log-player{grid-area:player}
+  .log-text{grid-area:text;white-space:normal;overflow:visible}
+  .log-screen{grid-area:screen;font-size:9px}
+  .log-line .pbadge{grid-area:plat}
+  .overlay{padding:8px}
+  .dialog{padding:9px;max-height:94vh}
+  .events{max-height:calc(94vh - 160px)}
+  .prow{grid-template-columns:48px minmax(0,1fr) auto;grid-template-areas:"time text text" ". screen plat";row-gap:1px}
+  .ptime{grid-area:time}
+  .ptext{grid-area:text}
+  .pscreen{grid-area:screen;text-align:left}
+  .prow .pbadge{grid-area:plat}
+}
+@media(prefers-reduced-motion:reduce){.dot.loading{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">✦</div>
+      <div><h1>Небесные осколки</h1><span>статистика игры</span></div>
+    </div>
+    <div class="status" title="Автообновление каждые 15 секунд">
+      <span class="dot loading" id="dot"></span>
+      <span id="updated">Загрузка…</span>
+    </div>
+  </header>
+
+  <div class="filters">
+    <div class="fgroup" id="period" role="group" aria-label="Период">
+      <button class="pbtn" type="button" data-days="1" aria-pressed="false">1 день</button>
+      <button class="pbtn active" type="button" data-days="7" aria-pressed="true">7 дней</button>
+      <button class="pbtn" type="button" data-days="30" aria-pressed="false">30 дней</button>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <div class="fgroup" id="platformFilter" role="group" aria-label="Площадка">
+      <button class="pbtn active" type="button" data-platform="" aria-pressed="true">Все площадки</button>
+      <button class="pbtn" type="button" data-platform="vk" aria-pressed="false">ВКонтакте</button>
+      <button class="pbtn" type="button" data-platform="ok" aria-pressed="false">Одноклассники</button>
+      <button class="pbtn" type="button" data-platform="pikabu" aria-pressed="false">Пикабу</button>
+    </div>
+    <div class="actions">
+      <button class="act" type="button" id="refreshBtn">Обновить</button>
+      <button class="act" type="button" id="jsonBtn" title="Скопировать JSON">JSON</button>
+      <button class="act danger" type="button" id="resetBtn">Стереть статистику</button>
+    </div>
+  </div>
+
+  <div class="alert" id="alert" role="alert"></div>
+  <div class="cards" id="cards" aria-label="Ключевые метрики"></div>
+
+  <div class="main">
+    <div class="col left">
+      <section class="panel">
+        <h2>Игроки по дням <span>уникальные / сессии</span></h2>
+        <div class="legend">
+          <span><i style="background:#3ee6b0"></i>Игроки</span>
+          <span><i style="background:#5ab0ff"></i>Сессии</span>
+        </div>
+        <div class="chart" id="chart"></div>
+      </section>
+      <section class="panel">
+        <h2>Реклама за период <span id="adsSub">смотрели / предложили</span></h2>
+        <div id="ads"></div>
+      </section>
+      <section class="panel">
+        <h2>Площадки <span>игроки / просмотры</span></h2>
+        <div id="platforms"></div>
+      </section>
+    </div>
+    <div class="col right">
+      <section class="panel">
+        <h2>Живой лог
+          <span class="h2right"><b id="logCount">…</b><label class="tech" title="Показывать просмотры страницы и прогрев"><input type="checkbox" id="techToggle"> тех.</label></span>
+        </h2>
+        <div class="log" id="log"><div class="empty">Загрузка…</div></div>
+      </section>
+      <section class="panel">
+        <h2>Онлайн сейчас <span id="onlineCount">0 чел.</span></h2>
+        <div id="online"><div class="empty">Загрузка…</div></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+    <div class="dialog-head">
+      <h3 id="modalTitle">Игрок</h3>
+      <button class="act" type="button" id="modalRefresh">Обновить</button>
+      <button class="act" type="button" id="modalClose">Закрыть</button>
+    </div>
+    <div class="modal-status" id="modalStatus"></div>
+    <div class="psum" id="psum"></div>
+    <div class="events" id="playerEvents"><div class="empty">Загрузка…</div></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const TOKEN = __TOKEN__;
+
+const REFRESH_MS = 15000;
+const PLAYER_REFRESH_MS = 10000;
+const MAX_HISTORY = 800;
+
+const state = { days: 7, platform: '' };
+let DATA = null;
+let DATA_FETCHED_AT = 0;
+let SERVER_NOW_AT_FETCH = 0;
+let abortController = null;
+let lastError = false;
+let showTech = false;
+let playerId = null;
+let playerEvents = [];
+let playerTimer = null;
+let playerAbort = null;
+let lastFocus = null;
+let toastTimer = 0;
+let chartResizeTimer = 0;
+
+const fmtNum = new Intl.NumberFormat('ru-RU');
+const fmtTimeFmt = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+const fmtHMFmt = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const fmtDMFmt = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit' });
+const fmtDMYFmt = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric' });
+const dayKeyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+const SCREEN_RU = {
+  Lobby: 'Лобби',
+  Main: 'Бой',
+  ResultsScreen: 'Итоги',
+  LoadingScreen: 'Загрузка',
+  Welcome: 'Приветствие',
+  Warmup: 'Прогрев',
+  Tutorial: 'Обучение'
+};
+const SCREEN_LOWER = Object.fromEntries(Object.entries(SCREEN_RU).map(([key, value]) => [key.toLowerCase(), value]));
+
+const CLASS_RU = { 0: 'Воин', 1: 'Маг', 2: 'Фея', warrior: 'Воин', mage: 'Маг', fairy: 'Фея' };
+const DIFF_RU = { rookie: 'новички', novice: 'новички', easy: 'лёгкие', normal: 'обычные', hard: 'сложные' };
+const STAGE_RU = {
+  duel: 'дуэль',
+  team_fight: 'командный бой',
+  team_fight_final: 'финальный бой',
+  team_fight_final_wait: 'ожидание финала',
+  team_fight_final_start: 'старт финала',
+  shell: 'Оболочка',
+  complete: 'завершение'
+};
+const TECHNICAL = new Set(['page_view', 'warmup_done']);
+
+function $(id) { return document.getElementById(id); }
+function num(value) { const n = Number(value); return Number.isFinite(n) ? n : 0; }
+function esc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function clampPct(value) { return Math.max(0, Math.min(100, Math.round(num(value)))); }
+function tsMs(value) {
+  if (value == null || value === '') return 0;
+  if (typeof value === 'number') return value < 1e12 ? value * 1000 : value;
+  const text = String(value).trim();
+  if (!text || text === '0') return 0;
+  const parsed = Date.parse(text);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+function fmtTime(value) {
+  const ms = tsMs(value);
+  return ms ? fmtTimeFmt.format(new Date(ms)) : '—';
+}
+function fmtHM(value) {
+  const ms = tsMs(value);
+  return ms ? fmtHMFmt.format(new Date(ms)) : '—';
+}
+function fmtStamp(ms) {
+  if (!ms) return '—';
+  const date = new Date(ms);
+  const key = dayKeyOf(ms);
+  const sameYear = key.slice(0, 4) === todayKey().slice(0, 4);
+  return (sameYear ? fmtDMFmt.format(date) : fmtDMYFmt.format(date)) + ' ' + fmtHMFmt.format(date);
+}
+function dayKeyOf(ms) {
+  const parts = dayKeyFmt.formatToParts(new Date(ms));
+  const get = (type) => {
+    const part = parts.find((item) => item.type === type);
+    return part ? part.value : '';
+  };
+  return get('year') + '-' + get('month') + '-' + get('day');
+}
+function todayKey() { return dayKeyOf(Date.now()); }
+function yesterdayKey() { return dayKeyOf(Date.now() - 86400000); }
+function fmtDayLabel(key, short) {
+  const raw = String(key || '');
+  const pieces = raw.split('-');
+  if (pieces.length !== 3) return raw;
+  const dm = pieces[2] + '.' + pieces[1];
+  if (raw === todayKey()) return short ? 'Сегодня · ' + dm : 'Сегодня, ' + dm;
+  if (raw === yesterdayKey()) return short ? 'Вчера · ' + dm : 'Вчера, ' + dm;
+  if (short) return dm;
+  return pieces[0] === todayKey().slice(0, 4) ? dm : dm + '.' + pieces[0];
+}
+function chartDate(value) {
+  const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return match ? match[3] + '.' + match[2] : String(value || '');
+}
+function eventsWord(count) {
+  const n = Math.abs(count) % 100;
+  const n1 = n % 10;
+  if (n > 10 && n < 20) return 'событий';
+  if (n1 === 1) return 'событие';
+  if (n1 >= 2 && n1 <= 4) return 'события';
+  return 'событий';
+}
+function toPlayerId(value) {
+  const text = String(value == null ? '' : value).trim();
+  if (/^\d+$/.test(text) && text !== '0') {
+    const cleaned = text.replace(/^0+(?=\d)/, '');
+    return cleaned === '0' ? '' : cleaned;
+  }
+  const n = Number(text);
+  return Number.isFinite(n) && n > 0 ? String(Math.trunc(n)) : '';
+}
+function playerLink(id, extraClass) {
+  const pid = toPlayerId(id);
+  if (!pid) return '<span class="pid" style="color:var(--dim)">—</span>';
+  return '<button type="button" class="plink ' + esc(extraClass || '') + '" data-player="' + esc(pid) + '">' + esc(pid) + '</button>';
+}
+function platformInfo(value) {
+  const raw = String(value == null ? '' : value).trim();
+  const low = raw.toLowerCase();
+  if (!raw) return { key: 'other', short: '—', full: '—', cls: 'other' };
+  if (low.includes('pikabu') || low.includes('пикабу')) return { key: 'pikabu', short: 'Пикабу', full: raw, cls: 'pikabu' };
+  if (low.includes('vk') || low.includes('вконтакте')) return { key: 'vk', short: 'ВК', full: raw, cls: 'vk' };
+  if (/(^|[^a-z])ok([^a-z]|$)/.test(low) || low.includes('одноклассники')) return { key: 'ok', short: 'ОК', full: raw, cls: 'ok' };
+  if (low.includes('web') || low.includes('standalone') || low.includes('direct') || low.includes('desktop') || low.includes('app')) {
+    return { key: 'standalone', short: 'Прямой', full: raw, cls: 'direct' };
+  }
+  return { key: 'other', short: raw.split('/')[0] || raw, full: raw, cls: 'other' };
+}
+function screenRu(value) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw) return '—';
+  return SCREEN_RU[raw] || SCREEN_LOWER[raw.toLowerCase()] || raw;
+}
+function pBool(payload, key) {
+  if (!payload || typeof payload !== 'object') return false;
+  const value = payload[key];
+  return value === true || value === 1 || value === '1' || value === 'true' || value === 'ok' || value === 'yes';
+}
+function classRu(value) {
+  const key = String(value == null ? '' : value).toLowerCase();
+  return CLASS_RU[key] || '';
+}
+function adFormat(payload) {
+  const raw = String(payload.format || payload.kind || payload.ad_format || '').toLowerCase();
+  if (raw.includes('reward')) return 'rewarded';
+  if (raw.includes('inter')) return 'interstitial';
+  return '';
+}
+function adReason(value) {
+  const raw = String(value || '').toLowerCase();
+  if (!raw) return '';
+  if (raw.includes('closed') || raw.includes('cancel')) return 'закрыл';
+  if (raw.includes('not_completed') || raw.includes('not completed')) return 'не досмотрел';
+  if (raw.includes('timeout') || raw.includes('timed_out')) return 'таймаут';
+  if (raw.includes('unavailable') || raw.includes('not_available') || raw.includes('bridge') || raw.includes('adapter')) return 'недоступна';
+  if (raw.includes('error')) return 'ошибка';
+  return raw;
+}
+function warmupSeconds(payload) {
+  let seconds = num(payload.elapsed);
+  if (!(seconds > 0)) seconds = num(payload.critical_elapsed);
+  if (!(seconds > 0)) return '';
+  return fmtNum.format(Math.round(seconds * 10) / 10) + ' с';
+}
+function warmupSkipReason(value) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw) return '';
+  const names = {
+    battle_loading_budget: 'бюджет загрузки боя',
+    critical_ceiling: 'лимит критического прогрева',
+    background_deadline: 'фоновый дедлайн',
+    hard_budget: 'жёсткий лимит',
+    soft_deadline: 'мягкий дедлайн',
+    two_pass: 'двухпроходный режим'
+  };
+  if (names[raw]) return names[raw];
+  const old = raw.match(/^critical_elapsed[:_-]([\d.,]+)$/i);
+  if (old) return 'критический прогрев ' + old[1].replace('.', ',') + ' с';
+  return raw.replace(/_/g, ' ');
+}
+function warmupLongFrameSuffix(payload) {
+  let count = 0;
+  if (Array.isArray(payload.long_frames)) count = payload.long_frames.length;
+  else if (payload.long_frames != null) count = num(payload.long_frames);
+  else count = num(payload.long_frame_count);
+  const longest = num(payload.longest_frame_ms);
+  if (!(count > 0) && !(longest > 0)) return '';
+  if (!(longest > 0)) return ' · долгий кадр';
+  return ' · долгий кадр ' + fmtNum.format(Math.round(longest)) + ' мс';
+}
+function eventInfo(event) {
+  const p = event && event.payload && typeof event.payload === 'object' ? event.payload : {};
+  const name = String(event && event.event || '');
+  const format = adFormat(p);
+  switch (name) {
+    case 'session_start':
+      return { text: 'зашёл в игру', cls: '' };
+    case 'session_end':
+      return { text: 'вышел из игры', cls: '' };
+    case 'match_start': {
+      let text = 'начал бой';
+      if (pBool(p, 'tutorial')) text += ' (обучение)';
+      const cls = classRu(p.class);
+      if (cls) text += ' · ' + cls;
+      const diff = DIFF_RU[String(p.bot_difficulty || '').toLowerCase()];
+      if (diff) text += ' · боты: ' + diff;
+      return { text: text, cls: '' };
+    }
+    case 'match_end': {
+      const result = String(p.result || '').toUpperCase();
+      let text;
+      if (result.includes('ПОБЕД')) text = 'победил';
+      else if (result.includes('ПОРАЖ')) text = 'проиграл';
+      else if (result.includes('ПРЕРВ')) text = 'матч прерван';
+      else text = result ? result.toLowerCase() : 'матч завершён';
+      const score = String(p.score || '').trim();
+      if (score) text += ' ' + score;
+      const reason = String(p.reason || '').trim();
+      if (reason) text += ' · ' + reason;
+      return { text: text, cls: result.includes('ПОБЕД') ? 'good' : (result.includes('ПОРАЖ') || result.includes('ПРЕРВ') ? 'bad' : '') };
+    }
+    case 'tutorial_start':
+      return { text: 'начал обучение', cls: '' };
+    case 'tutorial_stage': {
+      const index = p.index != null ? String(p.index) : '';
+      const stage = STAGE_RU[String(p.stage || '').toLowerCase()] || String(p.stage || '').trim();
+      let text = 'обучение: этап';
+      if (index) text += ' ' + index;
+      if (stage) text += ' · ' + stage;
+      return { text: text, cls: '' };
+    }
+    case 'tutorial_complete':
+      return { text: 'прошёл обучение', cls: 'good' };
+    case 'tutorial_skip':
+      return { text: 'пропустил обучение', cls: '' };
+    case 'ad_offer':
+      return { text: format === 'rewarded' ? 'предложили x2 за рекламу' : 'предложили рекламу', cls: '' };
+    case 'ad_result': {
+      const ok = pBool(p, 'ok');
+      let text = ok ? 'посмотрел рекламу' : 'реклама не показана';
+      if (ok && format === 'rewarded') text += ' (x2)';
+      if (ok && format === 'interstitial') text += ' (межстраничная)';
+      if (!ok) {
+        const reason = adReason(p.reason || p.error);
+        if (reason) text += ' (' + reason + ')';
+      }
+      return { text: text, cls: ok ? 'good' : 'warn' };
+    }
+    case 'ad_reward': {
+      if (pBool(p, 'ok')) return { text: 'получил x2', cls: 'pay' };
+      const reason = adReason(p.reason || p.error);
+      return { text: 'x2 не выдан' + (reason ? ' (' + reason + ')' : ''), cls: 'warn' };
+    }
+    case 'page_view':
+      return { text: 'просмотр страницы', cls: '' };
+    case 'warmup_done': {
+      const failed = pBool(p, 'failed');
+      const truncated = pBool(p, 'truncated');
+      const seconds = warmupSeconds(p);
+      const timePart = seconds ? ' · ' + seconds : '';
+      const framePart = warmupLongFrameSuffix(p);
+      if (failed) return { text: 'прогрев FAIL' + timePart + framePart, cls: 'bad' };
+      if (truncated) {
+        const reason = warmupSkipReason(p.skipped);
+        return { text: 'прогрев частично' + (reason ? ' · ' + reason : '') + timePart + framePart, cls: 'warn' };
+      }
+      return { text: 'прогрев ok' + timePart + framePart, cls: 'good' };
+    }
+    case 'heartbeat':
+      return { text: 'активен', cls: '' };
+    case 'screen':
+    case 'screen_change':
+      return { text: 'перешёл: ' + screenRu(p.screen || event.screen), cls: '' };
+    case 'app_close':
+      return { text: 'закрыл игру', cls: '' };
+    default:
+      return { text: name ? name.replace(/_/g, ' ') : 'событие', cls: '' };
+  }
+}
+function isTechnical(event) {
+  return TECHNICAL.has(String(event && event.event || ''));
+}
+function eventHidden(event) {
+  return (event && event.event === 'heartbeat') || (!showTech && isTechnical(event));
+}
+function serverNowMs() {
+  if (!DATA_FETCHED_AT) return Date.now();
+  return SERVER_NOW_AT_FETCH + (Date.now() - DATA_FETCHED_AT);
+}
+function onlineRows() {
+  if (!DATA) return [];
+  const now = serverNowMs();
+  if (Array.isArray(DATA.online_players)) {
+    const byId = new Map();
+    for (const row of DATA.online_players) {
+      if (!row || row.is_bot) continue;
+      if (state.platform && platformInfo(row.platform).key !== state.platform) continue;
+      const id = toPlayerId(row.player_id);
+      if (!id) continue;
+      const seenMs = tsMs(row.last_seen) || tsMs(row.ts);
+      let age;
+      if (seenMs) age = Math.max(0, (now - seenMs) / 1000);
+      else if (row.age_sec != null) age = Math.max(0, num(row.age_sec) + (DATA_FETCHED_AT ? (Date.now() - DATA_FETCHED_AT) / 1000 : 0));
+      else age = 0;
+      const item = {
+        id: id,
+        ms: seenMs,
+        age: age,
+        ageAt: seenMs ? 0 : DATA_FETCHED_AT,
+        screen: row.screen || '',
+        platform: row.platform || ''
+      };
+      const prev = byId.get(id);
+      if (!prev || item.age < prev.age) byId.set(id, item);
+    }
+    return Array.from(byId.values()).sort((a, b) => a.age - b.age);
+  }
+  const recent = Array.isArray(DATA.recent) ? DATA.recent : [];
+  const byId = new Map();
+  for (const event of recent) {
+    if (!event || event.is_bot) continue;
+    if (state.platform && platformInfo(event.platform).key !== state.platform) continue;
+    const id = toPlayerId(event.player_id);
+    if (!id) continue;
+    const ms = tsMs(event.ts);
+    if (!ms) continue;
+    const age = (now - ms) / 1000;
+    if (age < -5 || age > 120) continue;
+    const prev = byId.get(id);
+    if (!prev || ms > prev.ms) {
+      byId.set(id, { id: id, ms: ms, age: Math.max(0, age), ageAt: 0, screen: event.screen || '', platform: event.platform || '' });
+    }
+  }
+  return Array.from(byId.values()).sort((a, b) => a.age - b.age);
+}
+function onlineCount() {
+  if (!DATA) return 0;
+  if (Array.isArray(DATA.online_players)) return onlineRows().length;
+  return Math.max(num(DATA.online_now), onlineRows().length);
+}
+function adsSummary() {
+  const raw = DATA && DATA.ads && typeof DATA.ads === 'object' ? DATA.ads : {};
+  const formats = raw.formats && typeof raw.formats === 'object' ? raw.formats : {};
+  const offered = num(raw.offered);
+  const watched = num(raw.watched);
+  return {
+    offered: offered,
+    watched: watched,
+    skipped: num(raw.skipped),
+    notWatched: raw.not_watched != null ? num(raw.not_watched) : Math.max(0, offered - watched),
+    watchRate: num(raw.watch_rate),
+    formats: formats
+  };
+}
+function adFormatData(ads, key) {
+  const raw = ads.formats && ads.formats[key] && typeof ads.formats[key] === 'object' ? ads.formats[key] : {};
+  return {
+    offered: num(raw.offered),
+    watched: num(raw.watched),
+    skipped: num(raw.skipped),
+    notWatched: raw.not_watched != null ? num(raw.not_watched) : Math.max(0, num(raw.offered) - num(raw.watched)),
+    watchRate: num(raw.watch_rate)
+  };
+}
+function resultCount(needle) {
+  const results = DATA && DATA.results && typeof DATA.results === 'object' ? DATA.results : {};
+  let total = 0;
+  for (const [key, value] of Object.entries(results)) {
+    if (String(key).toUpperCase().includes(needle)) total += num(value);
+  }
+  return total;
+}
+function newByPlatformTitle() {
+  const map = DATA && DATA.new_players_by_platform && typeof DATA.new_players_by_platform === 'object' ? DATA.new_players_by_platform : {};
+  const parts = [];
+  [['vk', 'ВК'], ['ok', 'ОК'], ['pikabu', 'Пикабу']].forEach(([key, label]) => {
+    const value = num(map[key]);
+    if (value) parts.push(label + ' ' + value);
+  });
+  return 'Первый визит за период' + (parts.length ? ' · ' + parts.join(' · ') : '');
+}
+function metric(value) { return DATA ? fmtNum.format(num(value)) : '—'; }
+function card(label, value, cls, title) {
+  return '<div class="card ' + esc(cls || '') + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>'
+    + '<b>' + esc(value) + '</b><small>' + esc(label) + '</small></div>';
+}
+function renderCards() {
+  const has = !!DATA;
+  const ads = adsSummary();
+  const newTitle = state.platform ? 'Первый визит за период' : (newByPlatformTitle() || 'Первый визит за период');
+  const items = [
+    card('Онлайн', has ? fmtNum.format(onlineCount()) : '—', 'hot', 'Активные за последние 2 минуты'),
+    card('Игроков', metric(DATA && DATA.unique_players), '', 'Уникальные игроки за период'),
+    card('Новые', metric(DATA && DATA.new_players), '', newTitle),
+    card('Вернулись', metric(DATA && DATA.returning_players), '', 'Играли 2+ дня за период' + (DATA && DATA.returned_today ? ' · вернулись сегодня: ' + num(DATA.returned_today) : '')),
+    card('Сессии', metric(DATA && DATA.sessions), '', 'Уникальные сессии за период'),
+    card('Матчи', metric(DATA && DATA.matches), '', 'Начатые бои за период'),
+    card('Победы', has ? fmtNum.format(resultCount('ПОБЕД')) : '—', 'good', 'Победы по результатам матчей'),
+    card('Поражения', has ? fmtNum.format(resultCount('ПОРАЖ')) : '—', 'bad', 'Поражения по результатам матчей'),
+    card('Просмотры', metric(DATA && DATA.page_views), 'blue', 'Просмотры страницы игры'),
+    card('Реклама', has ? fmtNum.format(ads.watched) : '—', 'gold', 'Посмотрели рекламу за период'),
+    card('Watch rate', has && ads.offered > 0 ? ads.watchRate + '%' : '—', 'violet', 'Доля просмотренных реклам от предложенных')
+  ];
+  $('cards').innerHTML = items.join('');
+}
+function niceStep(raw) {
+  if (!(raw > 0)) return 1;
+  const power = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / power;
+  const factor = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+  return factor * power;
+}
+function chartScale(maxValue) {
+  if (maxValue <= 2) return { top: 2, step: 1 };
+  const step = niceStep(maxValue / 3);
+  const top = Math.ceil(maxValue / step) * step;
+  return { top: top, step: step };
+}
+function fmtTick(value) {
+  return fmtNum.format(Math.round(value * 10) / 10);
+}
+function renderDays() {
+  const box = $('chart');
+  if (!box) return;
+  if (!DATA) {
+    box.innerHTML = '<div class="empty">Загрузка…</div>';
+    return;
+  }
+  const days = (Array.isArray(DATA.days) ? DATA.days.slice() : [])
+    .filter((day) => day && typeof day === 'object')
+    .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  const hasValues = days.some((day) => num(day.dau) > 0 || num(day.sessions) > 0);
+  if (!days.length || !hasValues) {
+    box.innerHTML = '<div class="empty">За выбранный период данных нет</div>';
+    return;
+  }
+  if (days.length === 1) {
+    const day = days[0];
+    const max = Math.max(1, num(day.dau), num(day.sessions));
+    box.innerHTML = '<div class="chart-single">'
+      + '<div class="cs-date">' + esc(fmtDayLabel(String(day.date || ''), false)) + '</div>'
+      + '<div class="cs-row"><span>Игроки</span><div class="cs-bar"><i class="players" style="width:' + clampPct(num(day.dau) * 100 / max) + '%"></i></div><b>' + fmtNum.format(num(day.dau)) + '</b></div>'
+      + '<div class="cs-row"><span>Сессии</span><div class="cs-bar"><i class="sessions" style="width:' + clampPct(num(day.sessions) * 100 / max) + '%"></i></div><b>' + fmtNum.format(num(day.sessions)) + '</b></div>'
+      + '</div>';
+    return;
+  }
+  const width = Math.max(220, box.clientWidth || 600);
+  const height = Math.max(110, box.clientHeight || 160);
+  const margin = { left: 34, right: 8, top: 10, bottom: 20 };
+  const plotW = Math.max(1, width - margin.left - margin.right);
+  const plotH = Math.max(1, height - margin.top - margin.bottom);
+  const maxValue = Math.max(1, ...days.map((day) => Math.max(num(day.dau), num(day.sessions))));
+  const scale = chartScale(maxValue);
+  const x = (index) => days.length === 1 ? margin.left + plotW / 2 : margin.left + (plotW * index) / (days.length - 1);
+  const y = (value) => margin.top + plotH - (Math.min(value, scale.top) / scale.top) * plotH;
+  const line = (key) => days.map((day, index) => (index ? 'L' : 'M') + x(index).toFixed(1) + ',' + y(num(day[key])).toFixed(1)).join(' ');
+  const bottom = (margin.top + plotH).toFixed(1);
+  const area = line('dau') + ' L' + x(days.length - 1).toFixed(1) + ',' + bottom + ' L' + x(0).toFixed(1) + ',' + bottom + ' Z';
+
+  let grid = '';
+  for (let value = 0; value <= scale.top + 1e-9; value += scale.step) {
+    const yy = y(value);
+    grid += '<line x1="' + margin.left + '" y1="' + yy.toFixed(1) + '" x2="' + (width - margin.right) + '" y2="' + yy.toFixed(1) + '" class="gridline"/>';
+    grid += '<text x="' + (margin.left - 5) + '" y="' + (yy + 3).toFixed(1) + '" class="ytick" text-anchor="end">' + esc(fmtTick(value)) + '</text>';
+  }
+
+  const maxLabels = width < 380 ? 4 : width < 560 ? 6 : 8;
+  const labelStep = Math.max(1, Math.ceil(days.length / maxLabels));
+  const labelIndexes = [];
+  for (let index = 0; index < days.length; index += labelStep) labelIndexes.push(index);
+  const lastIndex = days.length - 1;
+  if (labelIndexes[labelIndexes.length - 1] !== lastIndex) {
+    if (labelIndexes.length > 1 && x(lastIndex) - x(labelIndexes[labelIndexes.length - 1]) < 28) labelIndexes.pop();
+    labelIndexes.push(lastIndex);
+  }
+  let xlabels = '';
+  for (const index of labelIndexes) {
+    const anchor = index === 0 ? 'start' : index === lastIndex ? 'end' : 'middle';
+    xlabels += '<text x="' + x(index).toFixed(1) + '" y="' + (height - 5) + '" class="xtick" text-anchor="' + anchor + '">' + esc(chartDate(days[index].date)) + '</text>';
+  }
+
+  let points = '';
+  days.forEach((day, index) => {
+    const tip = esc(fmtDayLabel(String(day.date || ''), false) + ': игроков ' + num(day.dau) + ', сессий ' + num(day.sessions));
+    points += '<circle cx="' + x(index).toFixed(1) + '" cy="' + y(num(day.dau)).toFixed(1) + '" r="2.2" class="dot-players"><title>' + tip + '</title></circle>';
+    points += '<circle cx="' + x(index).toFixed(1) + '" cy="' + y(num(day.sessions)).toFixed(1) + '" r="1.9" class="dot-sessions"><title>' + tip + '</title></circle>';
+  });
+
+  box.innerHTML = '<svg viewBox="0 0 ' + width + ' ' + height + '" width="100%" height="100%" role="img" aria-label="Игроки и сессии по дням">'
+    + '<defs><linearGradient id="gPlayers" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="#3ee6b0" stop-opacity=".28"/><stop offset="1" stop-color="#3ee6b0" stop-opacity="0"/>'
+    + '</linearGradient></defs>'
+    + grid
+    + '<path d="' + area + '" fill="url(#gPlayers)" stroke="none"/>'
+    + '<path d="' + line('sessions') + '" fill="none" stroke="#5ab0ff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>'
+    + '<path d="' + line('dau') + '" fill="none" stroke="#3ee6b0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
+    + points + xlabels + '</svg>';
+}
+function renderAds() {
+  const box = $('ads');
+  if (!box) return;
+  if (!DATA) {
+    box.innerHTML = '<div class="empty">Загрузка…</div>';
+    $('adsSub').textContent = 'смотрели / предложили';
+    return;
+  }
+  const ads = adsSummary();
+  const rewarded = adFormatData(ads, 'rewarded');
+  const interstitial = adFormatData(ads, 'interstitial');
+  const any = ads.offered > 0 || ads.watched > 0 || ads.skipped > 0 || rewarded.offered > 0 || interstitial.offered > 0;
+  if (!any) {
+    box.innerHTML = '<div class="empty">За период рекламу не предлагали</div>';
+    $('adsSub').textContent = 'нет данных';
+    return;
+  }
+  $('adsSub').textContent = ads.offered > 0 ? 'общий watch rate ' + ads.watchRate + '%' : 'смотрели / предложили';
+  const row = (key, label) => {
+    const item = key === 'rewarded' ? rewarded : interstitial;
+    const rate = item.offered > 0 ? item.watchRate : 0;
+    return '<div class="adrow ' + key + '">'
+      + '<span class="adname"><i class="' + key + '"></i>' + label + '</span>'
+      + '<div class="adbar"><i style="width:' + clampPct(rate) + '%"></i></div>'
+      + '<span class="adnum"><b>' + fmtNum.format(item.watched) + '</b> / ' + fmtNum.format(item.offered) + '</span>'
+      + '<span class="adrate">' + (item.offered > 0 ? rate + '%' : '—') + '</span>'
+      + '</div>';
+  };
+  box.innerHTML = '<div class="ads">'
+    + row('rewarded', 'Rewarded x2')
+    + row('interstitial', 'Interstitial')
+    + '<div class="adfoot">'
+    + '<span>не посмотрели: <b>' + fmtNum.format(ads.notWatched) + '</b></span>'
+    + '<span>закрыли/ошибки: <b>' + fmtNum.format(ads.skipped) + '</b></span>'
+    + '<span>всего: <b>' + fmtNum.format(ads.watched) + '</b> / ' + fmtNum.format(ads.offered) + '</span>'
+    + '</div></div>';
+}
+function platformRows() {
+  const out = {
+    vk: { players: null, views: 0, share: 0 },
+    ok: { players: null, views: 0, share: 0 },
+    pikabu: { players: null, views: 0, share: 0 }
+  };
+  const sources = DATA && Array.isArray(DATA.platform_sources) ? DATA.platform_sources : [];
+  if (sources.length) {
+    for (const source of sources) {
+      const key = String(source && source.key || '').toLowerCase();
+      if (out[key]) {
+        out[key].players = num(source.players);
+        out[key].views = num(source.page_views);
+        out[key].share = num(source.share);
+      }
+    }
+    return out;
+  }
+  const map = DATA && DATA.platforms && typeof DATA.platforms === 'object' ? DATA.platforms : {};
+  for (const [raw, value] of Object.entries(map)) {
+    const key = platformInfo(raw).key;
+    if (out[key]) out[key].views += num(value);
+  }
+  const total = out.vk.views + out.ok.views + out.pikabu.views;
+  if (total > 0) {
+    for (const key of Object.keys(out)) out[key].share = Math.round(out[key].views * 100 / total);
+  }
+  return out;
+}
+function renderPlatforms() {
+  const box = $('platforms');
+  if (!box) return;
+  if (!DATA) {
+    box.innerHTML = '<div class="empty">Загрузка…</div>';
+    return;
+  }
+  const rows = platformRows();
+  const defs = [
+    ['vk', 'ВКонтакте', 'ВК'],
+    ['ok', 'Одноклассники', 'ОК'],
+    ['pikabu', 'Пикабу', 'Пикабу']
+  ];
+  const any = defs.some(([key]) => (rows[key].players || 0) > 0 || rows[key].views > 0);
+  if (!any) {
+    box.innerHTML = '<div class="empty">Пока нет данных по площадкам</div>';
+    return;
+  }
+  box.innerHTML = '<div class="plats">' + defs.map(([key, full, short]) => {
+    const item = rows[key];
+    const players = item.players == null ? '—' : fmtNum.format(item.players);
+    return '<div class="platrow ' + (state.platform === key ? 'sel' : '') + '" title="' + esc(full) + ': игроки ' + esc(players) + ', просмотры ' + fmtNum.format(item.views) + '">'
+      + '<span class="pbadge ' + key + '">' + esc(short) + '</span>'
+      + '<div class="pbar"><i style="width:' + clampPct(item.share) + '%"></i></div>'
+      + '<span class="pnum"><b>' + esc(players) + '</b><em>игроки</em></span>'
+      + '<span class="pnum"><b>' + fmtNum.format(item.views) + '</b><em>просм.</em></span>'
+      + '</div>';
+  }).join('') + '</div>';
+}
+function renderLog() {
+  const box = $('log');
+  if (!box) return;
+  if (!DATA) {
+    box.innerHTML = '<div class="empty">Загрузка…</div>';
+    $('logCount').textContent = '…';
+    return;
+  }
+  const recent = Array.isArray(DATA.recent) ? DATA.recent : [];
+  const visible = recent
+    .filter((event) => event && !event.is_bot && !eventHidden(event) && (!state.platform || platformInfo(event.platform).key === state.platform))
+    .sort((a, b) => tsMs(b.ts) - tsMs(a.ts))
+    .slice(0, 120);
+  $('logCount').textContent = visible.length ? visible.length + ' ' + eventsWord(visible.length) : 'нет событий';
+  if (!visible.length) {
+    const hasTechnical = recent.some((event) => event && !event.is_bot && isTechnical(event) && (!state.platform || platformInfo(event.platform).key === state.platform));
+    const emptyText = hasTechnical && !showTech
+      ? 'Только служебные события · включите «тех.»'
+      : (state.platform ? 'Нет событий по выбранной площадке' : 'Пока нет событий');
+    box.innerHTML = '<div class="empty">' + emptyText + '</div>';
+    return;
+  }
+  const scroll = box.scrollTop;
+  let html = '';
+  let lastDay = '';
+  for (const event of visible) {
+    const ms = tsMs(event.ts);
+    const day = ms ? dayKeyOf(ms) : '';
+    if (day && day !== lastDay) {
+      html += '<div class="log-day">' + esc(fmtDayLabel(day, true)) + '</div>';
+      lastDay = day;
+    }
+    const info = eventInfo(event);
+    const platform = platformInfo(event.platform);
+    html += '<div class="log-line">'
+      + '<span class="log-time">' + esc(fmtTime(event.ts)) + '</span>'
+      + playerLink(event.player_id, 'log-player')
+      + '<span class="log-text ' + info.cls + '" title="' + esc(event.event || '') + '">' + esc(info.text) + '</span>'
+      + '<span class="log-screen" title="Экран">' + esc(screenRu(event.screen)) + '</span>'
+      + '<span class="pbadge ' + platform.cls + '" title="' + esc(platform.full) + '">' + esc(platform.short) + '</span>'
+      + '</div>';
+  }
+  box.innerHTML = html;
+  box.scrollTop = scroll;
+}
+function fmtAge(seconds) {
+  const age = Math.max(0, Math.round(seconds || 0));
+  if (age < 90) return age + ' с';
+  const minutes = Math.floor(age / 60);
+  const rest = age % 60;
+  return minutes + ' мин' + (rest ? ' ' + rest + ' с' : '');
+}
+function renderOnline() {
+  const box = $('online');
+  if (!box) return;
+  if (!DATA) {
+    box.innerHTML = '<div class="empty">Загрузка…</div>';
+    $('onlineCount').textContent = '0 чел.';
+    return;
+  }
+  const rows = onlineRows();
+  const count = onlineCount();
+  $('onlineCount').textContent = fmtNum.format(count) + ' чел.';
+  if (!rows.length) {
+    const emptyText = count > 0 ? 'Нет деталей по игрокам' : (state.platform ? 'Нет игроков на выбранной площадке' : 'Сейчас никого нет');
+    box.innerHTML = '<div class="empty">' + emptyText + '</div>';
+    return;
+  }
+  const body = rows.map((row) => {
+    const platform = platformInfo(row.platform);
+    const age = Math.max(0, row.ms ? (serverNowMs() - row.ms) / 1000 : row.age);
+    const ageAttrs = row.ms
+      ? ' data-age-ms="' + row.ms + '"'
+      : ' data-age-sec="' + Math.round(row.age) + '" data-age-at="' + (row.ageAt || DATA_FETCHED_AT) + '"';
+    return '<tr>'
+      + '<td>' + playerLink(row.id) + '</td>'
+      + '<td title="' + esc(row.screen || '') + '">' + esc(screenRu(row.screen)) + '</td>'
+      + '<td><span class="pbadge ' + platform.cls + '" title="' + esc(platform.full) + '">' + esc(platform.short) + '</span></td>'
+      + '<td class="r"' + ageAttrs + '>' + esc(fmtAge(age)) + '</td>'
+      + '</tr>';
+  }).join('');
+  const oldWrap = box.querySelector('.tablewrap');
+  const scroll = oldWrap ? oldWrap.scrollTop : 0;
+  box.innerHTML = '<div class="tablewrap"><table>'
+    + '<thead><tr><th>ID</th><th>Экран</th><th>Платформа</th><th class="r">Тишина</th></tr></thead>'
+    + '<tbody>' + body + '</tbody></table></div>';
+  const newWrap = box.querySelector('.tablewrap');
+  if (newWrap) newWrap.scrollTop = scroll;
+}
+function refreshOnlineAges() {
+  document.querySelectorAll('[data-age-ms]').forEach((el) => {
+    const ms = Number(el.getAttribute('data-age-ms')) || 0;
+    if (ms) el.textContent = fmtAge((serverNowMs() - ms) / 1000);
+  });
+  document.querySelectorAll('[data-age-sec]').forEach((el) => {
+    const base = Number(el.getAttribute('data-age-sec')) || 0;
+    const at = Number(el.getAttribute('data-age-at')) || DATA_FETCHED_AT || Date.now();
+    el.textContent = fmtAge(base + (Date.now() - at) / 1000);
+  });
+}
+function renderAll() {
+  renderCards();
+  renderDays();
+  renderAds();
+  renderPlatforms();
+  renderLog();
+  renderOnline();
+}
+function renderUnavailable(message) {
+  const text = message || 'Нет данных';
+  ['chart', 'ads', 'platforms', 'log', 'online'].forEach((id) => {
+    const el = $(id);
+    if (el) el.innerHTML = '<div class="empty">' + esc(text) + '</div>';
+  });
+  const logCount = $('logCount');
+  if (logCount) logCount.textContent = 'нет данных';
+  const onlineCountEl = $('onlineCount');
+  if (onlineCountEl) onlineCountEl.textContent = '—';
+  const adsSub = $('adsSub');
+  if (adsSub) adsSub.textContent = 'смотрели / предложили';
+  renderCards();
+}
+function updateStatus(loading) {
+  const dot = $('dot');
+  if (dot) dot.className = 'dot ' + (loading ? 'loading' : lastError ? 'err' : 'ok');
+  const el = $('updated');
+  if (!el) return;
+  if (DATA) {
+    const ms = tsMs(DATA.generated_at) || Date.now();
+    el.textContent = 'Обновлено ' + fmtDMFmt.format(new Date(ms)) + ' ' + fmtTimeFmt.format(new Date(ms)) + ' МСК' + (lastError ? ' · нет связи' : '');
+  } else {
+    el.textContent = loading ? 'Загрузка…' : lastError ? 'Нет связи' : 'Нет данных';
+  }
+}
+function setBusy(on) {
+  const btn = $('refreshBtn');
+  if (btn) {
+    btn.disabled = on;
+    btn.textContent = on ? 'Обновление…' : 'Обновить';
+  }
+  updateStatus(on);
+}
+function showAlert(message) {
+  const el = $('alert');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.add('show');
+}
+function hideAlert() {
+  const el = $('alert');
+  if (!el) return;
+  el.classList.remove('show');
+  el.textContent = '';
+}
+function dataUrl() {
+  let url = '/stats/data?token=' + encodeURIComponent(TOKEN) + '&days=' + encodeURIComponent(String(state.days));
+  if (state.platform) url += '&platform=' + encodeURIComponent(state.platform);
+  return url;
+}
+async function loadData() {
+  if (abortController) abortController.abort();
+  const controller = new AbortController();
+  abortController = controller;
+  setBusy(true);
+  try {
+    const response = await fetch(dataUrl(), { signal: controller.signal, cache: 'no-store', credentials: 'same-origin' });
+    if (response.status === 403) throw new Error('403 — нет доступа, проверьте токен');
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    if (!data || typeof data !== 'object') throw new Error('пустой ответ');
+    if (abortController !== controller) return;
+    DATA = data;
+    DATA_FETCHED_AT = Date.now();
+    SERVER_NOW_AT_FETCH = tsMs(data.generated_at) || DATA_FETCHED_AT;
+    lastError = false;
+    hideAlert();
+    renderAll();
+    updateStatus(false);
+  } catch (error) {
+    if (error && error.name === 'AbortError') return;
+    if (abortController !== controller) return;
+    lastError = true;
+    showAlert('Не удалось обновить данные: ' + (error && error.message ? error.message : 'ошибка сети'));
+    updateStatus(false);
+    if (!DATA) renderUnavailable('Нет данных — проверьте связь');
+  } finally {
+    if (abortController === controller) {
+      abortController = null;
+      setBusy(false);
+    }
+  }
+}
+function syncFilterButtons() {
+  document.querySelectorAll('#period [data-days]').forEach((button) => {
+    const on = Number(button.getAttribute('data-days')) === state.days;
+    button.classList.toggle('active', on);
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('#platformFilter [data-platform]').forEach((button) => {
+    const on = String(button.getAttribute('data-platform') || '') === state.platform;
+    button.classList.toggle('active', on);
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function toast(message) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+async function copyJson() {
+  if (!DATA) { toast('Данных пока нет'); return; }
+  const text = JSON.stringify(DATA, null, 2);
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      toast('JSON скопирован');
+      return;
+    }
+  } catch (error) { /* fallback below */ }
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.style.position = 'fixed';
+  area.style.left = '-9999px';
+  area.style.top = '0';
+  document.body.appendChild(area);
+  area.focus();
+  area.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+  area.remove();
+  if (copied) { toast('JSON скопирован'); return; }
+  const opened = window.open(dataUrl(), '_blank', 'noopener');
+  toast(opened ? 'JSON открыт в новой вкладке' : 'Не удалось скопировать');
+}
+async function resetStats() {
+  if (!confirm('Стереть всю статистику? Это необратимо.')) return;
+  if (abortController) { abortController.abort(); abortController = null; }
+  const button = $('resetBtn');
+  if (button) button.disabled = true;
+  try {
+    const response = await fetch('/stats/reset?token=' + encodeURIComponent(TOKEN), { cache: 'no-store', credentials: 'same-origin' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    toast('Статистика очищена');
+    DATA = null;
+    DATA_FETCHED_AT = 0;
+    SERVER_NOW_AT_FETCH = 0;
+    lastError = false;
+    hideAlert();
+    renderAll();
+    await loadData();
+  } catch (error) {
+    toast('Не удалось стереть: ' + (error && error.message ? error.message : 'ошибка'));
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+function shortSession(value) {
+  const text = String(value || '');
+  return text.length > 7 ? text.slice(0, 7) + '…' : text;
+}
+function renderPlayerSummary(events) {
+  const raw = (Array.isArray(events) ? events : []).filter((event) => event && !event.is_bot);
+  const sum = $('psum');
+  if (!sum) return;
+  if (!raw.length) { sum.innerHTML = ''; return; }
+  const starts = raw.filter((event) => event.event === 'session_start').length;
+  const sessionSet = new Set(raw.map((event) => String(event.session || '')).filter(Boolean));
+  const visits = starts || sessionSet.size;
+  let matches = raw.filter((event) => event.event === 'match_start').length;
+  if (!matches) matches = raw.filter((event) => event.event === 'match_end').length;
+  let wins = 0;
+  let losses = 0;
+  for (const event of raw) {
+    if (event.event !== 'match_end') continue;
+    const result = String((event.payload || {}).result || '').toUpperCase();
+    if (result.includes('ПОБЕД')) wins++;
+    else if (result.includes('ПОРАЖ')) losses++;
+  }
+  const adResults = raw.filter((event) => event.event === 'ad_result');
+  let ads = adResults.filter((event) => pBool(event.payload || {}, 'ok')).length;
+  if (!adResults.length) ads = raw.filter((event) => event.event === 'ad_reward' && pBool(event.payload || {}, 'ok')).length;
+  const times = raw.map((event) => tsMs(event.ts)).filter(Boolean).sort((a, b) => a - b);
+  const first = times.length ? times[0] : 0;
+  const last = times.length ? times[times.length - 1] : 0;
+  let lastScreen = '—';
+  const sorted = raw.slice().sort((a, b) => tsMs(a.ts) - tsMs(b.ts));
+  for (let index = sorted.length - 1; index >= 0; index--) {
+    if (sorted[index].screen) { lastScreen = screenRu(sorted[index].screen); break; }
+  }
+  const chips = [
+    ['заходов', fmtNum.format(visits)],
+    ['матчей', fmtNum.format(matches)],
+    ['побед', fmtNum.format(wins)],
+    ['поражений', fmtNum.format(losses)],
+    ['реклама', fmtNum.format(ads)],
+    ['первый раз', fmtStamp(first)],
+    ['последний раз', fmtStamp(last)],
+    ['экран', lastScreen]
+  ];
+  sum.innerHTML = chips.map(([label, value]) => '<span>' + esc(label) + ' <b>' + esc(value) + '</b></span>').join('');
+}
+function renderPlayerEvents() {
+  const box = $('playerEvents');
+  if (!box) return;
+  const raw = (Array.isArray(playerEvents) ? playerEvents : []).filter((event) => event && !event.is_bot);
+  const listAll = raw
+    .filter((event) => event.event !== 'heartbeat' && (showTech || !isTechnical(event)))
+    .sort((a, b) => tsMs(a.ts) - tsMs(b.ts));
+  if (!listAll.length) {
+    const onlyTech = raw.some((event) => isTechnical(event));
+    box.innerHTML = '<div class="empty">' + (onlyTech ? 'Служебные события скрыты. Включите «тех.» в живом логе.' : 'Событий нет') + '</div>';
+    return;
+  }
+  const total = listAll.length;
+  const truncated = total > MAX_HISTORY;
+  const list = truncated ? listAll.slice(-MAX_HISTORY) : listAll;
+  const scroll = box.scrollTop;
+  let html = truncated ? '<div class="pnote">Показаны последние ' + MAX_HISTORY + ' ' + eventsWord(MAX_HISTORY) + ' из ' + total + '</div>' : '';
+  let lastDay = '';
+  let lastSession = '';
+  for (const event of list) {
+    const ms = tsMs(event.ts);
+    const day = ms ? dayKeyOf(ms) : '';
+    if (day && day !== lastDay) {
+      html += '<div class="pday">' + esc(fmtDayLabel(day, false)) + '</div>';
+      lastDay = day;
+      lastSession = '';
+    }
+    const session = String(event.session || '');
+    if (session && session !== lastSession) {
+      html += '<div class="psess" title="' + esc(session) + '">сессия · ' + esc(fmtHM(event.ts)) + ' · ' + esc(shortSession(session)) + '</div>';
+      lastSession = session;
+    } else if (!session) {
+      lastSession = '';
+    }
+    const info = eventInfo(event);
+    const platform = platformInfo(event.platform);
+    html += '<div class="prow">'
+      + '<span class="ptime">' + esc(fmtTime(event.ts)) + '</span>'
+      + '<span class="ptext ' + info.cls + '" title="' + esc(event.event || '') + '">' + esc(info.text) + '</span>'
+      + '<span class="pscreen" title="Экран">' + esc(screenRu(event.screen)) + '</span>'
+      + '<span class="pbadge ' + platform.cls + '" title="' + esc(platform.full) + '">' + esc(platform.short) + '</span>'
+      + '</div>';
+  }
+  box.innerHTML = html;
+  box.scrollTop = scroll;
+}
+async function loadPlayer() {
+  const id = playerId;
+  if (!id) return;
+  if (playerAbort) playerAbort.abort();
+  const controller = new AbortController();
+  playerAbort = controller;
+  try {
+    const response = await fetch('/stats/player?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(TOKEN), {
+      signal: controller.signal, cache: 'no-store', credentials: 'same-origin'
+    });
+    if (response.status === 403) throw new Error('403 — нет доступа');
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const json = await response.json();
+    if (id !== playerId || playerAbort !== controller) return;
+    const events = Array.isArray(json) ? json : (json && Array.isArray(json.events) ? json.events : []);
+    playerEvents = events;
+    renderPlayerSummary(events);
+    renderPlayerEvents();
+    const status = $('modalStatus');
+    if (status) {
+      status.classList.remove('bad');
+      status.textContent = 'обновлено ' + fmtTimeFmt.format(new Date()) + ' · авто 10 с';
+    }
+  } catch (error) {
+    if (error && error.name === 'AbortError') return;
+    if (id !== playerId || playerAbort !== controller) return;
+    const status = $('modalStatus');
+    if (status) {
+      status.classList.add('bad');
+      status.textContent = 'не удалось обновить: ' + (error && error.message ? error.message : 'ошибка');
+    }
+    if (!playerEvents.length) {
+      const box = $('playerEvents');
+      if (box) box.innerHTML = '<div class="empty">Не удалось загрузить историю</div>';
+    }
+  } finally {
+    if (playerAbort === controller) playerAbort = null;
+  }
+}
+async function openPlayer(id) {
+  const pid = toPlayerId(id);
+  if (!pid) return;
+  playerId = pid;
+  playerEvents = [];
+  lastFocus = document.activeElement;
+  if (playerAbort) { playerAbort.abort(); playerAbort = null; }
+  clearInterval(playerTimer);
+  playerTimer = null;
+  $('modalTitle').textContent = 'Игрок ' + pid;
+  $('modalStatus').classList.remove('bad');
+  $('modalStatus').textContent = 'Загрузка…';
+  $('psum').innerHTML = '';
+  $('playerEvents').innerHTML = '<div class="empty">Загрузка…</div>';
+  $('overlay').classList.add('show');
+  $('overlay').setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-open');
+  setTimeout(() => {
+    const dialog = document.querySelector('.dialog');
+    if (dialog) dialog.focus();
+  }, 30);
+  await loadPlayer();
+  if (playerId !== pid) return;
+  clearInterval(playerTimer);
+  playerTimer = setInterval(() => { if (!document.hidden && !playerAbort) loadPlayer(); }, PLAYER_REFRESH_MS);
+}
+function closePlayer() {
+  playerId = null;
+  playerEvents = [];
+  clearInterval(playerTimer);
+  playerTimer = null;
+  if (playerAbort) { playerAbort.abort(); playerAbort = null; }
+  $('overlay').classList.remove('show');
+  $('overlay').setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-open');
+  if (lastFocus && document.contains(lastFocus) && typeof lastFocus.focus === 'function') lastFocus.focus();
+  else {
+    const refresh = $('refreshBtn');
+    if (refresh) refresh.focus();
+  }
+  lastFocus = null;
+}
+function bindEvents() {
+  $('period').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-days]');
+    if (!button) return;
+    const days = Number(button.getAttribute('data-days'));
+    if (![1, 7, 30].includes(days) || days === state.days) return;
+    state.days = days;
+    syncFilterButtons();
+    loadData();
+  });
+  $('platformFilter').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-platform]');
+    if (!button) return;
+    const platform = String(button.getAttribute('data-platform') || '');
+    if (platform === state.platform) return;
+    state.platform = platform;
+    syncFilterButtons();
+    loadData();
+  });
+  $('refreshBtn').addEventListener('click', () => loadData());
+  $('jsonBtn').addEventListener('click', copyJson);
+  $('resetBtn').addEventListener('click', resetStats);
+  $('techToggle').addEventListener('change', (event) => {
+    showTech = !!event.target.checked;
+    try { localStorage.setItem('ts_stats_tech', showTech ? '1' : '0'); } catch (error) { /* ignore */ }
+    renderLog();
+    if (playerId) renderPlayerEvents();
+  });
+  $('modalClose').addEventListener('click', closePlayer);
+  $('modalRefresh').addEventListener('click', () => {
+    const status = $('modalStatus');
+    if (status) { status.classList.remove('bad'); status.textContent = 'обновление…'; }
+    loadPlayer();
+  });
+  $('overlay').addEventListener('click', (event) => { if (event.target === $('overlay')) closePlayer(); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && playerId) closePlayer(); });
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target.closest('[data-player]') : null;
+    if (!target) return;
+    const id = target.getAttribute('data-player');
+    if (!id) return;
+    event.preventDefault();
+    openPlayer(id);
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadData(); });
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (DATA) renderDays(); }, 140);
+  });
+  if (typeof ResizeObserver === 'function') {
+    const chart = $('chart');
+    if (chart) {
+      const observer = new ResizeObserver(() => {
+        clearTimeout(chartResizeTimer);
+        chartResizeTimer = setTimeout(() => { if (DATA) renderDays(); }, 140);
+      });
+      observer.observe(chart);
+    }
+  }
+}
+function init() {
+  try { showTech = localStorage.getItem('ts_stats_tech') === '1'; } catch (error) { showTech = false; }
+  const toggle = $('techToggle');
+  if (toggle) toggle.checked = showTech;
+  bindEvents();
+  syncFilterButtons();
+  renderAll();
+  updateStatus(true);
+  loadData();
+  setInterval(() => { if (!document.hidden && !abortController) loadData(); }, REFRESH_MS);
+  setInterval(refreshOnlineAges, 1000);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
