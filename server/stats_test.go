@@ -417,3 +417,29 @@ func TestStatsDashboardShowsPikabuNextToVKOK(t *testing.T) {
 		}
 	}
 }
+
+func TestStatsRecentKeepsNewestEvents(t *testing.T) {
+	now := statsTestNow()
+	events := make([]statsEvent, 0, 80)
+	for i := 0; i < 80; i++ {
+		events = append(events, statsEventAt(
+			now.Add(time.Duration(i)*time.Minute),
+			"heartbeat",
+			int64(i+1),
+			"s",
+			nil,
+		))
+	}
+	summary := summarizeWindow(events, 1, nil)
+	if len(summary.Recent) != 60 {
+		t.Fatalf("recent len = %d, want 60", len(summary.Recent))
+	}
+	if got := summary.Recent[0].PlayerID; got != 80 {
+		t.Fatalf("newest recent player = %d, want 80", got)
+	}
+	for i := 1; i < len(summary.Recent); i++ {
+		if !summary.Recent[i-1].TS.After(summary.Recent[i].TS) {
+			t.Fatalf("recent is not newest-first at index %d", i)
+		}
+	}
+}

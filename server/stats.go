@@ -797,12 +797,17 @@ func summarizeWindow(events []statsEvent, days int, firstSeen map[int64]time.Tim
 		})
 	}
 
-	summary.Recent = append([]statsEvent(nil), events...)
-	if len(summary.Recent) > 60 {
-		summary.Recent = summary.Recent[len(summary.Recent)-60:]
+	// The database returns events newest-first, the in-memory ring returns
+	// them oldest-first. Taking the last 60 before sorting showed the oldest
+	// events on a long-running production window (the 09.12 dashboard still
+	// displayed events from 21:19 while new sessions existed). Sort first,
+	// then keep the newest 60.
+	recent := append([]statsEvent(nil), events...)
+	sort.Slice(recent, func(i, j int) bool { return recent[i].TS.After(recent[j].TS) })
+	if len(recent) > 60 {
+		recent = recent[:60]
 	}
-	// newest first
-	sort.Slice(summary.Recent, func(i, j int) bool { return summary.Recent[i].TS.After(summary.Recent[j].TS) })
+	summary.Recent = recent
 	return summary
 }
 
