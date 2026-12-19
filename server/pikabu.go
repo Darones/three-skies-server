@@ -471,11 +471,11 @@ func (service *api) pikabuProductShards(ctx context.Context, productID string) (
 			return 0, false, err
 		}
 	}
-	item, ok := vkPaymentItem(productID)
-	if !ok {
+	shards, ok := shardSKUAmount(productID)
+	if !ok || shards%paymentShardStep != 0 {
 		return 0, false, nil
 	}
-	return item.Shards, true, nil
+	return shards, true, nil
 }
 
 // grantPikabuPurchase writes the purchase row and the shards in one

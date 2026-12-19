@@ -10,19 +10,45 @@ import (
 )
 
 func TestVKPaymentItemCatalog(t *testing.T) {
-	for _, sku := range []string{"shards_100", "shards_500", "shards_10000"} {
-		item, ok := vkPaymentItem(sku)
+	vkVotes := map[string]int{
+		"shards_100": 7, "shards_250": 12, "shards_500": 22, "shards_750": 32,
+		"shards_1000": 36, "shards_2500": 85, "shards_5000": 142,
+		"shards_7500": 199, "shards_10000": 256,
+	}
+	for sku, want := range vkVotes {
+		item, ok := paymentItemFor(sku, platformVK)
 		if !ok {
-			t.Fatalf("%s should be a valid item", sku)
+			t.Fatalf("%s should be a valid VK item", sku)
 		}
-		if item.Shards != item.Price*100 {
-			t.Fatalf("%s: shards=%d price=%d", sku, item.Shards, item.Price)
+		if item.Price != want {
+			t.Fatalf("%s VK price=%d, want %d", sku, item.Price, want)
 		}
 	}
-	for _, sku := range []string{"", "shards_50", "shards_150", "shards_20000", "coins_100"} {
-		if _, ok := vkPaymentItem(sku); ok {
-			t.Fatalf("%s should be rejected", sku)
+	okPrices := map[string]int{
+		"shards_100": 49, "shards_250": 79, "shards_500": 149, "shards_750": 219,
+		"shards_1000": 249, "shards_2500": 590, "shards_5000": 990,
+		"shards_7500": 1390, "shards_10000": 1790,
+	}
+	for sku, want := range okPrices {
+		item, ok := paymentItemFor(sku, platformOK)
+		if !ok {
+			t.Fatalf("%s should be a valid OK item", sku)
 		}
+		if item.Price != want {
+			t.Fatalf("%s OK price=%d, want %d", sku, item.Price, want)
+		}
+	}
+	for _, sku := range []string{"", "shards_50", "shards_150", "shards_200", "shards_300", "shards_20000", "coins_100"} {
+		if _, ok := paymentItemFor(sku, platformVK); ok {
+			t.Fatalf("%s should be rejected for VK", sku)
+		}
+		if _, ok := paymentItemFor(sku, platformOK); ok {
+			t.Fatalf("%s should be rejected for OK", sku)
+		}
+	}
+	// Pikabu's placeholder fallback still parses the generic shards_<n> shape.
+	if shards, ok := shardSKUAmount("shards_300"); !ok || shards != 300 {
+		t.Fatalf("shared shards_300 parser: shards=%d ok=%t", shards, ok)
 	}
 }
 
@@ -73,7 +99,7 @@ func TestHandleVKPayGetItem(t *testing.T) {
 	if err := json.Unmarshal(recorder.Body.Bytes(), &body); err != nil {
 		t.Fatalf("json: %v (%s)", err, recorder.Body.String())
 	}
-	if body.Response.ItemID != "shards_500" || body.Response.Price != 5 {
+	if body.Response.ItemID != "shards_500" || body.Response.Price != 22 {
 		t.Fatalf("unexpected item: %+v", body.Response)
 	}
 	if body.Response.PhotoURL != "https://example.test/game/shard.png" {
@@ -87,7 +113,7 @@ func TestHandleVKPayOKGetItemSkipsSignature(t *testing.T) {
 		"app_id":            okAppID(),
 		"method":            "callbacks.getCustomProductInfo",
 		"notification_type": "get_item",
-		"item":              "shards_300",
+		"item":              "shards_1000",
 		"user_id":           "ok-user",
 	}
 	recorder := httptest.NewRecorder()
@@ -104,7 +130,7 @@ func TestHandleVKPayOKGetItemSkipsSignature(t *testing.T) {
 	if err := json.Unmarshal(recorder.Body.Bytes(), &body); err != nil {
 		t.Fatalf("json: %v", err)
 	}
-	if body.Response.Price != 3 || body.Response.ItemID != "shards_300" {
+	if body.Response.Price != 249 || body.Response.ItemID != "shards_1000" {
 		t.Fatalf("unexpected OK item: %+v", body.Response)
 	}
 }

@@ -16,15 +16,34 @@ import (
 	"time"
 )
 
-// Shard packs sold through VK Voices and OKi. The client sends the same
-// `shards_<n>` SKU to VKWebAppShowOrderBox; 100 shards cost 1 voice/OKi.
+// Shard packs sold through VK voices and OKi. Nine packs priced like the
+// Pikabu Studio catalog (RUB): VK charges ~7 RUB per voice (rounded up), OKi is
+// 1:1 with the ruble. The client panel mirrors shardPackPricesRub.
 const (
 	defaultOKAppID   = "512005268801"
 	paymentSKUPrefix = "shards_"
 	minPaymentShards = 100
 	maxPaymentShards = 10000
 	paymentShardStep = 100
+	vkRubPerVoice    = 7
+	platformVK       = "vk"
+	platformOK       = "ok"
 )
+
+// Pikabu Studio catalog prices in rubles: 100/250/500/750/1000/2500/5000/
+// 7500/10000 shards. Only these nine packs are sold in VK/OK, so every get_item
+// price has an exact source; keep in sync with scripts/shard_topup_panel.gd.
+var shardPackPricesRub = map[int]int{
+	100:   49,
+	250:   79,
+	500:   149,
+	750:   219,
+	1000:  249,
+	2500:  590,
+	5000:  990,
+	7500:  1390,
+	10000: 1790,
+}
 
 type paymentItem struct {
 	Shards int
@@ -33,20 +52,48 @@ type paymentItem struct {
 	ItemID string
 }
 
-func vkPaymentItem(sku string) (paymentItem, bool) {
+// shardSKUAmount parses the shared shards_<n> SKU shape (100..10000). VK/OK
+// additionally require the amount to be one of the priced packs; Pikabu's
+// placeholder fallback keeps its 100-step check in pikabu.go.
+func shardSKUAmount(sku string) (int, bool) {
 	sku = strings.TrimSpace(sku)
 	if !strings.HasPrefix(sku, paymentSKUPrefix) {
-		return paymentItem{}, false
+		return 0, false
 	}
 	shards, err := strconv.Atoi(strings.TrimPrefix(sku, paymentSKUPrefix))
-	if err != nil || shards < minPaymentShards || shards > maxPaymentShards || shards%paymentShardStep != 0 {
+	if err != nil || shards < minPaymentShards || shards > maxPaymentShards {
+		return 0, false
+	}
+	return shards, true
+}
+
+// shardPackPrice converts the Pikabu ruble price of a priced pack into the
+// platform currency: VK voices = ceil(RUB / 7), OKi = RUB (1 OKi ~ 1 RUB).
+func shardPackPrice(shards int, platform string) (int, bool) {
+	rub, ok := shardPackPricesRub[shards]
+	if !ok {
+		return 0, false
+	}
+	if platform == platformOK {
+		return rub, true
+	}
+	return (rub + vkRubPerVoice - 1) / vkRubPerVoice, true
+}
+
+func paymentItemFor(sku, platform string) (paymentItem, bool) {
+	shards, ok := shardSKUAmount(sku)
+	if !ok {
+		return paymentItem{}, false
+	}
+	price, ok := shardPackPrice(shards, platform)
+	if !ok {
 		return paymentItem{}, false
 	}
 	return paymentItem{
 		Shards: shards,
-		Price:  shards / paymentShardStep,
+		Price:  price,
 		Title:  fmt.Sprintf("%d осколков", shards),
-		ItemID: sku,
+		ItemID: strings.TrimSpace(sku),
 	}, true
 }
 
@@ -199,7 +246,11 @@ func (service *api) handleVKPay(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case getItem:
-		item, found := vkPaymentItem(firstPaymentValue(params, "item", "item_id"))
+		platform := platformVK
+		if okRequest {
+			platform = platformOK
+		}
+		item, found := paymentItemFor(firstPaymentValue(params, "item", "item_id"), platform)
 		if !found {
 			paymentErrorResponse(w, 20, "Unknown item")
 			return
@@ -212,7 +263,7 @@ func (service *api) handleVKPay(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		itemID := firstPaymentValue(params, "item", "item_id", "product_code")
-		item, found := vkPaymentItem(itemID)
+		item, found := paymentItemFor(itemID, platformVK)
 		if !found {
 			paymentErrorResponse(w, 20, "Unknown item")
 			return
@@ -255,7 +306,7 @@ func (service *api) handleOKPay(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ok"})
 		return
 	}
-	item, found := vkPaymentItem(itemID)
+	item, found := paymentItemFor(itemID, platformOK)
 	if !found {
 		log.Printf("[OK-PAY] unknown item=%q", itemID)
 		writeJSON(w, http.StatusOK, map[string]any{"response": map[string]any{
